@@ -60,11 +60,7 @@ class Process
         int iScale;
         std::vector<Particle> P;
 
-        // Electroweak Parameters
-        static const double Gmu = 1.16637E-5;
-        static const double EwAlfa = 1.0/137.0359895;
-        static const double EwAlfaMz = 1.0/128.937;
-        static const double sw2EffMz = 0.231676;
+        Electroweak ewParms;
 };
 
 typedef Process* (*CreateProcessFn) (void);

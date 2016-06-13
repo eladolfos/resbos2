@@ -19,6 +19,13 @@ class Process{
         void ABSetup(int nf);
         virtual void GetSudakov(int nf)=0;
 
+        virtual double PS(double * momentum) =0;
+        virtual double ME(double * momentum, Settings* s) =0;
+        virtual double XS(double * x, double wgt, MGrid* g) =0;
+        bool cuts();
+        virtual void setNDim() =0;
+        virtual int getNDim() =0;
+
         void AddPoint(std::string name, double value);
         void GetPoint();
         void ClearPoint() {gridPoint.clear();};
@@ -122,29 +129,45 @@ class Process{
 
         void UniversalSud(int type, int nf);
         double TR, beta1, beta2;
+
+        // Electroweak Parameters
+        static const double Gmu = 1.16637E-5;
+        static const double EwAlfa = 1.0/137.0359895;
+        static const double EwAlfaMz = 1.0/128.937;
+        static const double sw2EffMz = 0.231676;
 };
 
-typedef Process* (*CreateProcessFn) (void);
-
-class ProcessFactory {
-    private:
-        ProcessFactory();
-        ProcessFactory(const ProcessFactory &) { }
-        ProcessFactory &operator = (const ProcessFactory &) { return *this; }
-
-        typedef std::map<std::string, CreateProcessFn> ProcessMap;
-        ProcessMap m_ProcessMap;
-
+class DY : public Process{
     public:
-        ~ProcessFactory() { m_ProcessMap.clear(); }
+        static Process* Create() { return new DY(); }
+        void GetSudakov(int nf);
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB);
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
+};
 
-        static ProcessFactory *Get() {
-            static ProcessFactory instance;
-            return &instance;
-        }
+class Wpm : public Process{
+    public:
+        static Process* Create() { return new Wpm(); }
+        void GetSudakov(int nf);
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB);
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
+};
 
-        void Register(const std::string &ProcessName, CreateProcessFn pfnCreate);
-        Process *CreateProcess(const std::string &ProcessName);
+class Higgs : public Process{
+    public:
+        static Process* Create() { return new Higgs(); }
+        void GetSudakov(int nf);
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB);
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
 };
 
 class ZU : public Process{
@@ -204,4 +227,69 @@ class HJ : public Process{
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
 };
 
+class AA : public Process{
+    public:
+        static Process* Create() { return new AA(); }
+        void GetSudakov(int nf) {return;};
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+};
+
+class AG : public Process{
+    public:
+        static Process* Create() { return new AG(); }
+        void GetSudakov(int nf) {return;};
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+};
+
+class ZZ : public Process{
+    public:
+        static Process* Create() { return new ZZ(); }
+        void GetSudakov(int nf) {return;};
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+};
+
+class ZG : public Process{
+    public:
+        static Process* Create() { return new ZG(); }
+        void GetSudakov(int nf) {return;};
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+};
+
+class WW : public Process{
+    public:
+        static Process* Create() { return new WW(); }
+        void GetSudakov(int nf) {return;};
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+};
+
+class WPrime : public Process{
+    public:
+        static Process* Create() { return new WPrime(); }
+        void GetSudakov(int nf) {return;};
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+};
 #endif

@@ -1,0 +1,29 @@
+#include "Process.hh"
+#include "ProcessFactory.hh"
+
+ProcessFactory::ProcessFactory()
+{
+  Register("WP", &Wpm::Create);
+  Register("WM", &Wpm::Create);
+  Register("ZU", &DY::Create);
+  Register("ZD", &DY::Create);
+  Register("HIGGS", &Higgs::Create);
+  Register("AA", &AA::Create);
+  Register("AG", &AG::Create);
+  Register("ZZ", &ZZ::Create);
+  Register("ZG", &ZG::Create);
+  Register("WW", &WW::Create);
+  Register("WPrime", &WPrime::Create);
+}
+
+void ProcessFactory::Register(const std::string &ProcessName, CreateProcessFn pfnCreate)
+{
+  m_ProcessMap[ProcessName] = pfnCreate;
+}
+
+Process *ProcessFactory::CreateProcess(const std::string &ProcessName)
+{
+  ProcessMap::iterator it = m_ProcessMap.find(ProcessName);
+  if(it!=m_ProcessMap.end()) return it->second();
+  else return NULL;
+}

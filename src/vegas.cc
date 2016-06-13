@@ -1,218 +1,294 @@
-#include "vegas.h"
-#include "error.h"
-#include "log.h"
-#include <iomanip>
-#include <pthread.h>
+/***************************************************************************
+ * Class designed to preform the VEGAS integration algorithm.
+ * Contains: Function for VEGAS integration and other necessary functions
+ * Inputs: Function to integrate, number of iterations, number of event calls
+ * Output: Integrated result, uncertainty
+ *
+ * The code has been modified to use c++11 threads in order to speed up the
+ * code for functions that take a lot of time to evaluate.
+ **************************************************************************/
 
-int Vegas::mds, Vegas::ncall, Vegas::nprn, Vegas::itmx;
-double Vegas::alph, Vegas::wgt, Vegas::chi2a, Vegas::avgi, Vegas::rand[NDMX];
-int Vegas::ndo, Vegas::nd, Vegas::ng, Vegas::npg, Vegas::kd[NDMX],Vegas::ndim;
-double Vegas::dxg, Vegas::dv2g, Vegas::xjac, Vegas::dx[NDMX], Vegas::xu[NDMX], Vegas::xl[NDMX];
-double Vegas::ti, Vegas::tsi, Vegas::D[NDMX][NDMX], Vegas::Di[NDMX][NDMX];
-double Vegas::fb, Vegas::f2b, Vegas::calls, Vegas::ti2;
-double Vegas::x[NDMX], Vegas::xi[NDMX][NDMX], Vegas::f, Vegas::f2;
-double Vegas::sd, Vegas::xo, Vegas::xn, Vegas::dt[NDMX], Vegas::rc, Vegas::r[NDMX];
-int Vegas::ia[NDMX], Vegas::it, Vegas::ndm, Vegas::xnd, Vegas::kg[NDMX];
-double Vegas::si, Vegas::si2, Vegas::schi, Vegas::swgt;
-double Vegas::y_alph;
+#include "vegas.hh"
+#include <stdexcept>
+#include <chrono>
+#include <ctime>
+#include <algorithm>
 
-void Vegas::Integrate(Process *p, int init, std::ostream &logger, MGrid *g) {
 
-    std::cout << std::showpoint << std::setprecision(6);
+Vegas::Vegas(int dim, int seed, int itmax, int calls) noexcept{ ///Vegas initialization function
+    nDim = dim;
+    ran.SetSeed(seed); 
+    ncall = calls;
+    init = 0;
+    mds = 1;
+    itmx = itmax;
+}
 
-    int k, i, rthread;
-    // For Multithreading
-    std::vector<pthread_t> threads;
+void Vegas::SetRange(double* low, double* high) noexcept{ ///Set the range of the variables to integrate over
+    for(int i = 0; i < nDim; i++) {
+        xl[i] = low[i];
+        xu[i] = high[i];
+    }
+}
 
-    ndim = p -> getNDim();
-    //ndim = 1;
+double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///Main function for vegas integration
+    func = inFunc;
+    int k;
+    nThreads = 4;
 
-    if(init <= 0) {
-        mds = ndo = 1; // mds = 0 is for no stratified sampling
-        for(int j = 0; j < ndim; j++) {
-            xi[j][0] = 1.0;
-            xu[j] = 1.0;
-            xl[j] = 0.0;
+    mds = 0;
+    if(init <= 0) ///Entry point for a fresh integration
+    {
+        ndo = 1;
+        for(int iDim = 0; iDim<nDim; iDim++)
+        {
+            xi[iDim][0]=1.0;
         }
 
-        if (alph < 0.0001) alph = y_alph;
+        if(alph < 0.0001) alph=1.5;
     }
 
-    if(init <= 1) {
-        it = 0;
-        si = 0;
-        si2 = swgt = schi = 0;
+    if(init <= 1) ///Entry point for using the previous grid for a detailed run
+    {
+        it=0;
+        si=0;
+        si2=si;
+        swgt=si;
+        schi=si;
     }
 
-    if(init <= 2) {
-        nd = NDMX;
-        ng = 1;
-        if(mds != 0) {
-            ng = (int)pow(ncall/2.0+0.25,1.0/ndim);
-            mds = 1;
-            if(2*ng - NDMX >= 0) {
-                mds = -1;
-                npg = ng/NDMX + 1;
-                nd = ng/npg;
-                ng = npg*nd;
+    if(init <= 2){ ///Entry point for adding more points to a previous call to this function
+        nd=ndmx;
+        ng=1;
+        if(mds != 0){ ///Preform stratified sampling
+            ng=int(pow(ncall/2.0+0.25,1.0/nDim));
+            mds=1;
+            if(2*ng-ndmx >= 0){
+                mds=-1;
+                npg=ng/ndmx+1;
+                nd=ng/npg;
+                ng=npg*nd;
             }
         }
-        for(k = 1, i = 0; i < ndim; i++) k*=ng;
-        npg = std::max((int)ncall/k,2);
-        calls=(double)npg*(double)k;
+        nCubes = pow(ng,nDim);
+        npg=std::max((int)(ncall/nCubes),2);
+        calls=(double)npg*(double)nCubes;
         dxg=1.0/ng;
-        for(dv2g = 1, i =0; i < ndim; i++) dv2g *= dxg;
-        dv2g = pow(calls*dv2g,2)/npg/npg/(npg-1.0);
-        xnd = nd;
-        dxg *= xnd;
-        xjac = 1.0/calls;
-        for(int j = 0; j < ndim; j++) {
-            dx[j] = xu[j] - xl[j];
-            xjac *= dx[j];
+        dv2g=pow(calls*pow(dxg,nDim),2)/npg/npg/(npg-1.0);
+        xnd=nd;
+        dxg*=xnd;
+        xjac=1.0/calls;
+        for(int iDim = 0; iDim < nDim; iDim++){
+            dx[iDim]=xu[iDim]-xl[iDim];
+            xjac*=dx[iDim];
         }
-        if(nd != ndo) {
-            for(i = 0; i < std::max(nd,ndo); i++) r[i] = 1.0;
-            for(int j = 0; j < ndim; j++) rebin((double)ndo/(double)xnd,j);
+        if(nd != ndo){
+            for(int i = 0; i < std::max(nd,ndo); i++) r[i]=1.0;
+            for(int iDim = 0; iDim < nDim; iDim++) rebin(double(ndo)/double(xnd),iDim);
             ndo = nd;
         }
-        if(nprn >= 0) {
-            logger << " Interation, Integral, Accumulated Integral, Chi**2/it" << std::endl;
+        if(nprn >= 0){
+            std::cout << " Iteration, Integral, Accumulated Integral, Chi**2/it, Time for Iteration" << std::endl;
         }
     }
-    for(it = 0; it < itmx; it++) {
-        ti = 0.0;
-        tsi = ti;
-        for(int j = 0; j < ndim; j++) {
-            kg[j] = 1;
-            for(i = 0; i < nd; i++) {
-                D[i][j] = ti;
-                Di[i][j] = ti;
+
+    //parallelization code
+    std::vector<std::future<void>> futures(nThreads);
+    auto boundIntegrate = [this](int calls, int iThread){ return threadIntegrate(calls,iThread); };
+
+    for(it=0; it<itmx; it++){
+        ti=0.0;
+        tsi=ti;
+        for(int iDim = 0; iDim < nDim; iDim++){
+            kg[iDim]=1;
+            for(int i = 0; i < ndmx; i++){
+                D[iDim][i]=ti;
+                Di[iDim][i]=ti;
             }
         }
-        for(;;) {
-            fb = f2b = 0.0;
-// TESTING OUT MULTITHREADING!!
-// Only create a thread for each 10000 calls
-//            for(k = 0; k < npg/10000; k++) {
-//                pthread_t newThread;
-//                rthread = pthread_create(&newThread,NULL,Evaluate,(void *)&td[k]);
-//                threads.push_back(newThread);
-//            }
-//            for(k = 0; k < npg; k++) {
-//                pthread_join(threads[k], NULL);
-//            }
-// ADD BACK IN FOR SERIAL CALCULATION!
-            for(k = 0; k < npg; k++) {
-                yranda();
-                wgt = xjac;
-                for(int j = 0; j < ndim; j++) {
-                    xn = (kg[j] - rand[j])*dxg + 1.0;
-                    ia[j] = std::max(std::min((int)xn, NDMX),1);
-                    if(ia[j] > 1) {
-                        xo = xi[j][ia[j]-1] - xi[j][ia[j]-2];
-                        rc = xi[j][ia[j]-2] + (xn - ia[j])*xo;
-                    } else {
-                        xo = xi[j][ia[j]-1];
-                        rc = (xn - ia[j]) * xo;
-                    }
-                    x[j] = xl[j] + rc*dx[j];
-                    wgt *= xo*xnd;
-                }
-                f = wgt;
-                f *= p->XS(x,wgt,g);
-                f2 = f*f;
-                fb += f;
-                f2b += f2;
-                for(int j = 0; j <ndim; j++) {
-                    Di[ia[j]-1][j] += f;
-                    if(mds>=0) D[ia[j]-1][j] += f2;
+        std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
+        std::chrono::duration<double> elapsedTime;
+        for(;;){
+            //reset all the values for each iteration
+            fb = 0;
+            f2b = 0;
+            sfun.Reset();
+            sfun2.Reset();
+            for(int i = 0; i < nDim; i++){
+                for(int j = 0; j < ndmx; j++){
+                    d[i][j].Reset(); 
+                    d[i][j].Reset();
                 }
             }
-            f2b = sqrt(f2b*npg);
-            f2b = (f2b - fb)*(f2b + fb);
-            if(f2b <= 0.0) f2b = TINY;
+
+            int threadCalls = npg/nThreads;
+
+            //calculate npg function evaluations over nThreads, and calculate the time it took to preform all the function calls
+            start = std::chrono::system_clock::now();
+            for(int iThread = 0; iThread < nThreads; iThread++){
+                futures[iThread] = std::async(std::launch::async,boundIntegrate,threadCalls,iThread);
+            }
+
+            for(int iThread = 0; iThread < nThreads; iThread++){
+                futures[iThread].get();
+            }
+            end = std::chrono::system_clock::now();
+            elapsedTime = end-start;
+
+            for(int iDim = 0; iDim < nDim; iDim++){
+                for(int i = 0; i < ndmx; i++){
+                    D[iDim][i] = d[iDim][i].GetSum();
+                    Di[iDim][i] = di[iDim][i].GetSum();
+                }
+            }
+
+            fb = sfun.GetSum();
+            f2b = sqrt(sfun2.GetSum()*npg);
+            f2b=(f2b-fb)*(f2b+fb);
+            if(f2b <= 0.0) f2b= TINY;
             ti += fb;
             tsi += f2b;
+
             if(mds < 0) {
-                for(int j = 0; j < ndim; j++) {
-                    D[ia[j]-1][j] += f2b;
-                }
+                for(int iDim = 0; iDim < nDim; iDim++) D[iDim][ia[iDim]] += f2b;
             }
-            for(k = ndim -1; k >= 0; k--) {
-                kg[k] %= ng;
+
+            for( k = nDim-1; k >= 0; k--) {
+                kg[k] = kg[k]%ng;
                 if(++kg[k] != 1) break;
             }
             if(k < 0) break;
         }
+
+        //calculate the value of the integral for this iteration and the accumulated total value
         tsi *= dv2g;
         wgt = 1.0/tsi;
         si += wgt*ti;
         schi += wgt*ti*ti;
         swgt += wgt;
         avgi = si/swgt;
-        chi2a = (schi - si*avgi)/(it+0.0001);
-        if(chi2a < 0.0) chi2a = 0.0;
-        sd = sqrt(1.0/swgt);
+        chi2a = std::max((schi-si*avgi)/(it+0.01),0.0);
+        sd = sqrt(1/swgt);
         tsi = sqrt(tsi);
-        if(nprn >= 0 ) {
-            logger << std::setw(3) << it+1 << std::setw(10) << ti << " +/-" << std::setw(9) << tsi << std::setw(10) << avgi;
-            logger << " +/-" << std::setw(9) << sd << std::setw(10) << chi2a << std::endl;
-        }
-        for(int j = 0; j < ndim; j++) {
-            xo = D[0][j];
-            xn = D[1][j];
-            D[0][j] = (xo + xn)/2.0;
-            dt[j] = D[0][j];
-            for(i = 2; i < nd; i++) {
-                rc = xo + xn;
-                xo = xn;
-                xn = D[i][j];
-                D[i-1][j] = (rc + xn)/3.0;
-                dt[j] += D[i-1][j];
+        if(nprn>=0){
+            std::cout<< it+1 << " " << ti << " " << tsi << " " << avgi << " " << sd << " " << chi2a << " " << elapsedTime.count() << std::endl;
+            if(nprn>0){
+                for(int j = 0; j < nDim; j++){
+                    for(int i = 0; i < nd; i++){
+                        std::cout << j <<"\t" << i << "\t" <<  xi[j][i] << "\t" << Di[i][j] << "\t" << D[i][j] << std::endl;
+                    }
+                }
             }
-            D[nd-1][j] = (xn + xo)/2.0;
-            dt[j] += D[nd-1][j];
         }
-        for(int j = 0; j < ndim; j++) {
-            rc = 0;
-            for(i = 0; i < nd; i++) {
-                if(D[i][j] < TINY) D[i][j] = TINY;
-                r[i] = pow((1.0-D[i][j]/dt[j])/(log(dt[j])-log(D[i][j])),alph);
-                rc += r[i];
+
+        //Refine the grid
+        for(int j = 0; j < nDim; j++){
+            xo=D[j][0];
+            xn=D[j][1];
+            D[j][0]=(xo+xn)/2.0;
+            dt[j]=D[j][0];
+            for(int i = 2; i < nd; i++){
+                rc=xo+xn;
+                xo=xn;
+                xn=D[j][i];
+                D[j][i-1]=(rc+xn)/3.0;
+                dt[j]+=D[j][i-1];
+            }
+            D[j][nd-1]=(xn+xo)/2.0;
+            dt[j]+=D[j][nd-1];
+        }
+        for(int j = 0; j < nDim; j++){
+            rc=0;
+            for(int i = 0; i < nd; i++){
+                if(D[j][i] < TINY) D[j][i] = TINY;
+                r[i]=pow((1.0-D[j][i]/dt[j])/(log(dt[j])-log(D[j][i])),alph);
+                rc+=r[i];
             }
             rebin(rc/xnd,j);
         }
     }
-}//End VEGAS
 
-void Vegas::rebin(double ra, int j) {
-    int i, k=-1;
+    return avgi;
+}
+
+void Vegas::rebin(double ra, int j) noexcept{ ///Refine the grid to improve the accuracy of the integration
+    int i;
+    int k=0;
     double dr = 0.0, xn = 0.0, xo = 0.0;
-    double xin[NDMX];
+    double xin[ndmx];
 
-    for(i = 0; i < nd - 1; i++) {
+    for(i=0; i < nd-1; i++){
         while(ra > dr) {
-            dr += r[(++k)];
-            xo = xn;
+            dr += r[(++k)-1];
         }
-        if(k>0) xo = xi[j][k-1];
-        xn = xi[j][k];
+        if(k>1) xo=xi[j][k-2];
+        xn=xi[j][k-1];
         dr -= ra;
-        xin[i] = xn - (xn - xo)*dr/r[k];
+        xin[i]=xn-(xn-xo)*dr/r[k-1];
     }
-    for(i = 0; i < nd - 1; i++) xi[j][i] = xin[i];
-    xi[j][nd-1] = 1.0;
-}//End rebin
-
-Vegas::Vegas(const Settings* s) {
-   ncall = s -> ncall1;
-   mds = 0;
-   itmx = s -> itmax1;
-   alph = 1.5;
+    for(i=0; i<nd-1;i++) xi[j][i]=xin[i];
+    xi[j][nd-1]=1.0;
 }
 
-void Vegas::Update(const Settings* s) {
-    ncall = s -> ncall2;
-    itmx = s -> itmax2;
+void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the part of the function desired to be calculated in parallel
+    double lfb, lf2b, lwgt, lxn, lxo, lrc, lx[nDim], lf, lf2;
+    int lia[nDim], lkg[nDim];
+    int k;
+
+    //Loop over the number of calls that need to be made in each thread
+    for(unsigned call = 0; call < nCubes; call++){         
+        lwgt = xjac;
+        double xArr[nDim];
+
+        //Obtain random number for this iteration, the random number generator is not thread safe,
+        //and therefore needs to be surrounded by a mutex
+        RandomNumber.lock();
+        ran.RndmArray(nDim,xArr);
+        RandomNumber.unlock();
+
+        //Loop over the number of dimensions inside the integral
+        for(int iDim = 0; iDim < nDim; iDim++){
+            lxn = (kg[iDim]-xArr[iDim])*dxg+1.0;
+            lia[iDim] = std::max(std::min((int)lxn,ndmx),1);
+            if(lia[iDim] > 1) {
+                lxo = xi[iDim][lia[iDim]-1] - xi[iDim][lia[iDim]-2];
+                lrc = xi[iDim][lia[iDim]-2] + (lxn-lia[iDim])*lxo;
+            } else {
+                lxo = xi[iDim][lia[iDim]-1];
+                lrc = (lxn-lia[iDim])*lxo;
+            }
+            lx[iDim] = xl[iDim] + lrc*dx[iDim]; 
+            lwgt *= lxo*xnd;
+        }
+        //Calculate the function value and multiple by its weight for the total integral
+        lf=lwgt*func(lx,lwgt);
+        lf2=lf*lf;
+
+        //Add the results for this function call to the variables containing the total results
+        //Note: This has to be done in a thread safe way to ensure the correct results
+        GridRefine.lock();
+        sfun.AddTerm(lf);
+        sfun2.AddTerm(lf2);
+        for(int iDim = 0; iDim < nDim; iDim++){
+            di[iDim][lia[iDim]].AddTerm(lf);
+            ia[iDim] == lia[iDim];
+            if(mds >= 0) {
+                d[iDim][lia[iDim]].AddTerm(lf2);
+            }
+        }
+        GridRefine.unlock();
+    }
 }
 
+
+//Below are functions for preforming the modified Kahan Summation, to ensure that the number of threads does
+//not effect the result for a fixed random seed
+void KBNSummation::AddTerm(double value) noexcept { ///Function to add a value to the sum that is being calculated and keep the correction term
+    double t = sum + value;
+    if(std::abs(sum) >= std::abs(value)){
+        correction += ((sum - t) + value);
+    } else {
+        correction += ((value - t) + sum);
+    }
+    sum = t;
+}

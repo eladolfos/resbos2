@@ -1,46 +1,63 @@
-#ifndef VEGAS_H
-#define VEGAS_H
+#ifndef VEGAS_HH
+#define VEGAS_HH
 
 #include <stdint.h>
-#include <math.h>
+#include <vector>
+#include <future>
 #include <algorithm>
-#include "process.h"
+#include <fstream>
+#include <cmath>
+#include <iostream>
+#include "TRandom3.h"
 
-#define NDMX 50
-#define TINY 1.E-30
+#define ndmx 100
+#define TINY 1.0E-30
+
+class KBNSummation{
+    public:
+        KBNSummation(): sum{0}, correction{0} { };
+        inline double GetSum() noexcept {return sum + correction;};
+        void AddTerm(double value) noexcept;
+        inline void Reset() noexcept {sum = 0; correction = 0;} ;
+    private:
+        double sum, correction;
+};
 
 class Vegas{
     public:
-        void Integrate(Process *p,int init, std::ostream &logger, MGrid *g);
-        Vegas(const Settings *s);
-        void Update(const Settings *s);
-
+        Vegas(int,int,int,int) noexcept;
+        void SetRange(double*,double*) noexcept;
+        inline void SetNCalls(int nCalls) noexcept {ncall = nCalls;};
+        double VEGAS(std::function<double(double*,double)> f) noexcept;
+        int init, mds, ncall, nprn, itmx;
+        double alph, wgt, chi2a, avgi, rand[ndmx];
+        
     private:
-        void rebin(double ra, int j);
-        inline void yranda() {
-            for(int i = 0; i < ndim; i++) {
-                rand[i] = rn();
-            }
-        }//End yranda
-        inline double rn() {
-            uint64_t x=seed;
-            seed++;
-            return (double) next(x)/(pow(2,64)-1);
-        }//End rn
-        static int mds, ncall, nprn, itmx;
-        static double alph, wgt, chi2a, avgi, rand[NDMX];
-        static int ndo, nd, ng, npg, kd[NDMX],ndim;
-        static double dxg, dv2g, xjac, dx[NDMX], xu[NDMX], xl[NDMX];
-        static double ti, tsi, D[NDMX][NDMX], Di[NDMX][NDMX], fb, f2b, calls, ti2;
-        static double x[NDMX], xi[NDMX][NDMX], f, f2, sd, xo, xn, dt[NDMX], rc, r[NDMX];
-        static int ia[NDMX], it, ndm, xnd, kg[NDMX];
-        static double si, si2, schi, swgt;
-        static double y_alph;
-        uint64_t seed;
+        std::mutex GridRefine, RandomNumber;
+        static const int nGrid = 10;
+        void rebin(double ra, int j) noexcept;
+        void threadIntegrate(int calls, int iThread) noexcept;
+        std::function<double(double*,double)> func;
+        TRandom3 ran;
+        int ndo, nd, ng, npg, kd[ndmx], nDim;
+        double dxg, dv2g, xjac, dx[ndmx], xu[ndmx], xl[ndmx];
+        double ti, tsi, D[ndmx][nGrid], Di[ndmx][ndmx], fb, f2b, calls, ti2;
+        double cd[ndmx][ndmx];
+        double x[ndmx], xi[ndmx][ndmx], f, f2, sd, xo, xn, dt[ndmx], rc, r[ndmx];
+        int ia[ndmx], it, ndm, xnd, kg[ndmx];
+        double si, si2, schi, swgt;
+        double inCall, fun2;
+        double sint2, sint, result;
+        unsigned nCubes, nCubeNpg;
+        int nThreads, ndThread;
+        std::vector<double> tsiThreads, tiThreads;
+        std::vector<std::vector<std::vector<double>>> DThreads;
+        int totCalls;
 
+        KBNSummation sfun, sfun2, d[ndmx][nGrid], di[ndmx][nGrid];
+        
 };
 
-//void * Evaluate(void * args) {
-//}
+uint64_t next(uint64_t x);
 
 #endif
