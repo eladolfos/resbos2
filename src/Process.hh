@@ -47,27 +47,31 @@ class Process{
         virtual double FastCxfCxf(double sB) = 0;
         virtual double GridCxfCxf(double sB) = 0;
         virtual double FullCxfCxf(double sB) = 0;
-        double Conv(PartType parts, int pid, double x, double amu);
-        double QConvQ(int pid, double x, double amu);
-        double QConvG(int pid, double x, double amu);
-        double QConvGG(int pid, double x, double amu);
-        double QConvQQ(int pid, double x, double amu);
-        double QConvQQP(int pid, double x, double amu);
-        double GConvQ(int pid, double x, double amu);
-        double GConvG(int pid, double x, double amu);
-        double GConvG1Q(int pid, double x, double amu);
-        double GConvG1G(int pid, double x, double amu);
-        double CxFQQ(int pid, double x, double mu, double z);
-        double CxFQG(int pid, double x, double mu, double z);
-        double CxFGQ(int pid, double x, double mu, double z);
-        double CxFGG(int pid, double x, double mu, double z);
-        double CxFGG2(int pid, double x, double mu, double z);
-        double CxFQQP(int pid, double x, double mu, double z);
-        double CxFQQB(int pid, double x, double mu, double z);
-        double GxFGQ(int pid, double x, double mu, double z);
-        double GxFGG(int pid, double x, double mu, double z);
+        double Conv(PartType parts, int pid, double x, double amu, int nf);
+        double QConvQ(int pid, double x, double amu, int nf);
+        double QConvG(int pid, double x, double amu, int nf);
+        double QConvGG(int pid, double x, double amu, int nf);
+        double QConvQQ(int pid, double x, double amu, int nf);
+        double QConvQQP(int pid, double x, double amu, int nf);
+        double GConvQ(int pid, double x, double amu, int nf);
+        double GConvG(int pid, double x, double amu, int nf);
+        double GConvG1Q(int pid, double x, double amu, int nf);
+        double GConvG1G(int pid, double x, double amu, int nf);
+        double CxFQQ(int pid, double x, double mu, int nf, double z);
+        double CxFQG(int pid, double x, double mu, int nf, double z);
+        double CxFGQ(int pid, double x, double mu, int nf, double z);
+        double CxFGG(int pid, double x, double mu, int nf, double z);
+        double CxFGG2(int pid, double x, double mu, int nf, double z);
+        double CxFQQP(int pid, double x, double mu, int nf, double z);
+        double CxFQQB(int pid, double x, double mu, int nf, double z);
+        double GxFGQ(int pid, double x, double mu, int nf, double z);
+        double GxFGG(int pid, double x, double mu, int nf, double z);
         double SxF(int pid, double x, double mu, double z);
         double as(double X);
+
+        double SplitSud(PartType type, int pid, double x, double mu);
+        double Split(int pid, double x, double mu);
+        double ASud(PartType type, double mu);
 
         double Cjxfj(int pid, double x, double amu, double z);
         double CjxfjCfg(int pid, double x, double amu, double z);
@@ -104,7 +108,7 @@ class Process{
 		void PrintXSect(){std::cout << q << "\t" << qT << "\t" << y << "\t" << xSect << "\t" << pert << "\t" << asym << std::endl;};
 
     protected:
-        std::map<std::string,double> ABSetup(PartType parts);
+        std::map<std::string,double> ABSetup(PartType parts, int nf);
         double hbarc2, gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
         double ewDelR, ewDelKA, sw2Eff, swEff, cwEff, twEff;
