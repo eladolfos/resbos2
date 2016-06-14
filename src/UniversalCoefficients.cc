@@ -44,44 +44,55 @@ std::map<std::string,double> Process::ABSetup(PartType parts) {
 }
 
 double Process::Conv(PartType type, int pid, double x, double amu) {
-    if(iProc == 0) {
-        double conv = ConvQ(pid, x, amu) + ConvG(0, x, amu) + ConvGG2(0, x, amu) + ConvQQ(-pid, x, amu);
-        for(int i = -5; i < 5; i++) {
-            if(i!=0 && std::abs(i)!=pid) {
-               conv += ConvQQP(i, x, amu);
+    switch(type){
+        case PartType::qq:
+            if(iProc == 0) {
+                return QConvQ(pid, x, amu) + QConvG(0, x, amu) + QConvGG(0, x, amu) + QConvQQ(-pid, x, amu) + QConvQQP(pid, x, amu);
+            } else if(iProc == 1) {
+                return QConvQ(pid, x, amu);
+            } else if(iProc == 2) {
+                return QConvG(0, x, amu);
+            } else if(iProc == 3) {
+                return QConvGG(0, x, amu);
+            } else if(iProc == 4) {
+                return QConvQQ(pid, x, amu);
+            } else if(iProc == 5) {
+                return QConvQQP(pid, x, amu);
+            } else {
+                throw std::runtime_error("Invalid iProc");
             }
-        }
-        return conv;
-    } else if(iProc == 1) {
-        return ConvQ(pid, x, amu);
-    } else if(iProc == 2) {
-        return ConvG(0, x, amu);
-    } else if(iProc == 3) {
-        return ConvGG(0, x, amu);
-    } else if(iProc == 4) {
-        return ConvQQ(pid, x, amu);
-    } else if(iProc == 5) {
-        double conv;
-        for(int i = -5; i < 5; i++) {
-            if(i!=0 && i!=pid) conv += ConvQQP(pid, x, amu);
-        }
-    } else {
-        throw std::runtime_error("Invalid iProc");
+            break;
+        case PartType::gg:
+            if(pid != 0) throw std::runtime_error("Invalid pid in convolution");
+            if(iProc == 0) {
+                return GConvG(0, x, amu) + GConvG1G(0, x, amu) + GConvG1Q(0,x,amu) + GConvG1G(0,x,amu);
+            } else if(iProc == 1) {
+                return GConvQ(0,x,amu);
+            } else if(iProc == 2) {
+                return GConvG(0, x, amu);
+            } else if(iProc == 3) {
+                return GConvG1G(0, x, amu);
+            } else if(iProc == 4) {
+                return GConvG1Q(0,x,amu);
+            } else {
+                throw std::runtime_error("Invalid iProc");
+            }
+            break;
     }
 }
 
-double Process::ConvQ(int pid, double x, double amu) {
+double Process::QConvQ(int pid, double x, double amu) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);
-    double c0, c1, c2, c3;
     if(C == 0) return fpdf;
     else if(C > 0 && C < 3) {
+        double c0, c1, c2, c3;
         c0 = fpdf;
         double uplim = 1.0;
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQ,this,pid,x,amu,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        double c1 = CxFInt.Integral(dnlim,uplim,aerr);
+        c1 = CxFInt.Integral(dnlim,uplim,aerr);
         if(iCFlags > 4) {
             c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
             c3 = -(log(C3/2.0)+EULER)*Splitting(pid,x,amu)*alpi;
@@ -96,7 +107,7 @@ double Process::ConvQ(int pid, double x, double amu) {
     }
 }
 
-double Process::ConvG(int pid, double x, double amu) {
+double Process::QConvG(int pid, double x, double amu) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
         double fpdf = pdf -> Apdf(pid, x, amu);
@@ -111,7 +122,7 @@ double Process::ConvG(int pid, double x, double amu) {
     }
 }
 
-double Process::ConvGG2(int pid, double x, double amu) {
+double Process::QConvGG(int pid, double x, double amu) {
     if(C < 2) return 0;
     else if(C > 3) throw std::runtime_error("Invalid C order");
     double uplim = 1.0;
@@ -121,17 +132,17 @@ double Process::ConvGG2(int pid, double x, double amu) {
     return CxFInt.Integral(dnlim,uplim,aerr);
 }
 
-double Process::ConvQQ(int pid, double x, double amu) {
+double Process::QConvQQ(int pid, double x, double amu) {
     if(C < 2) return 0;
     else if(C > 3) throw std::runtime_error("Invalid C order");
     double uplim = 1.0;
     double dnlim = x;
-    auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQ,this,pid,x,amu,std::placeholders::_1));
+    auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQB,this,pid,x,amu,std::placeholders::_1));
     Integrate CxFInt(boundCxF);
     return CxFInt.Integral(dnlim,uplim,aerr);
 }
 
-double Process::ConvQQP(int pid, double x, double amu) {
+double Process::QConvQQP(int pid, double x, double amu) {
     if(C < 2) return 0;
     else if(C > 3) throw std::runtime_error("Invalid C order");
     double uplim = 1.0;
@@ -141,6 +152,72 @@ double Process::ConvQQP(int pid, double x, double amu) {
     return CxFInt.Integral(dnlim,uplim,aerr);
 }
 
+double Process::GConvQ(int pid, double x, double amu) {
+    if(C == 0) return 0;
+    else if(C > 0 && C < 3) {
+        double fpdf = pdf -> Apdf(pid, x, amu);
+        double alpi = pdf -> Alpi(amu);
+        double uplim = 1.0;
+        double dnlim = x;
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGQ,this,pid,x,amu,std::placeholders::_1));
+        Integrate CxFInt(boundCxF);
+        return CxFInt.Integral(dnlim,uplim,aerr);
+    } else {
+        throw std::runtime_error("Invalid C order");
+    }
+}
+
+double Process::GConvG(int pid, double x, double amu) {
+    double fpdf = pdf -> Apdf(pid, x, amu);
+    double alpi = pdf -> Alpi(amu);
+    if(C == 0) return fpdf;
+    else if(C > 0 && C < 3) {
+        double c0, c1, c2, c3;
+        c0 = fpdf;
+        double uplim = 1.0;
+        double dnlim = x;
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG,this,pid,x,amu,std::placeholders::_1));
+        Integrate CxFInt(boundCxF);
+        c1 = CxFInt.Integral(dnlim,uplim,aerr);
+        if(C == 1) return c0+c1;
+        auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
+        Integrate SxFInt(boundSxF);
+        c1 += ((-101.0/27.0+3.5*ZETA3)*CA*CA+14.0/27.0*CA*nf)*SxFInt.Integral(dnlim,uplim,aerr);
+        return c0+c1; 
+    } else {
+        throw std::runtime_error("Invalid C order");
+    }
+}
+
+double Process::GConvG1G(int pid, double x, double amu) {
+    if(C == 0) return 0;
+    else if(C > 0 && C < 3) {
+        double fpdf = pdf -> Apdf(pid, x, amu);
+        double alpi = pdf -> Alpi(amu);
+        double uplim = 1.0;
+        double dnlim = x;
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGG,this,pid,x,amu,std::placeholders::_1));
+        Integrate CxFInt(boundCxF);
+        return CxFInt.Integral(dnlim,uplim,aerr);
+    } else {
+        throw std::runtime_error("Invalid C order");
+    }
+}
+
+double Process::GConvG1Q(int pid, double x, double amu) {
+    if(C == 0) return 0;
+    else if(C > 0 && C < 3) {
+        double fpdf = pdf -> Apdf(pid, x, amu);
+        double alpi = pdf -> Alpi(amu);
+        double uplim = 1.0;
+        double dnlim = x;
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGQ,this,pid,x,amu,std::placeholders::_1));
+        Integrate CxFInt(boundCxF);
+        return CxFInt.Integral(dnlim,uplim,aerr);
+    } else {
+        throw std::runtime_error("Invalid C order");
+    }
+}
 
 double Process::SxF(int pid, double x, double mu, double z){
     double alpi = pdf -> Alphas(mu)/pi;
@@ -234,13 +311,18 @@ double Process::CxFGG2(int pid, double x, double mu, double z){
     return t1*t2*pow(alpi,2)*fpdf;
 
 }
+
 double Process::CxFGQ(int pid, double x, double mu, double z){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = 0;
+    for(int i = -5; i <= 5; i++){
+        if(i == 0) continue;
+        fpdf += pdf -> Apdf(i,z,mu);
+    }
 
     double t1=1.0/z;
-    double t2=0.5*y*(1-y);
+    double t2=0.5*CF*y;
     double t3=0;
     if(C > 1) {
         double poly = 1+pow(1+y,2);
@@ -282,7 +364,11 @@ double Process::CxFQQP(int pid, double x, double mu, double z){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = 0;
+    for(int i = -5; i <= 5; i++){
+        if(std::abs(i) == std::abs(pid) || i == 0) continue;
+        fpdf += pdf -> Apdf(i,z,mu);
+    }
 
     double t1=1.0/z;
     double t2=CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48*pow(log(y),3)
@@ -294,7 +380,11 @@ double Process::CxFQQP(int pid, double x, double mu, double z){
 double Process::GxFGQ(int pid, double x, double mu, double z){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = 0;
+    for(int i = -5; i <= 5; i++){
+        if(i == 0) continue;
+        fpdf += pdf -> Apdf(i,z,mu);
+    }
 
     double t1=1.0/z;
     double t2=CF*(1-y)/y;
