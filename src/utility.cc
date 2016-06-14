@@ -5,50 +5,26 @@ Integrate::Integrate(std::function<double(double)> func) {
     count = 0;
 }
 
+double Integrate::GetFunctionValue(double x) {
+    std::map<double,double>::iterator it = functionGrid.find(x);
+    double fx;
+    if(it == functionGrid.end()) {
+        fx = f(x);
+        functionGrid[x] = fx;
+    } else {
+        fx = it->second;
+    }
+    return fx;
+}
 
 double Integrate::CoarseIntegrate(double a, double b){
-    std::map<double,double>::iterator ita = functionGrid.find(a);
-    std::map<double,double>::iterator itb = functionGrid.find(b);
-    double fa, fb;
-    if(ita == functionGrid.end()) {
-        fa = f(a);
-        functionGrid[a] = fa;
-    } else {
-        fa = ita->second;
-    }
-    if(itb == functionGrid.end()) {
-        fb = f(b);
-        functionGrid[b] = fb;
-    } else {
-        fb = itb -> second;
-    }
+    double fa = GetFunctionValue(a), fb = GetFunctionValue(b);
     return 0.5*(b-a)*(fa + fb);
 }
 
 double Integrate::FineIntegrate(double a, double b){
     double c = (b+a)/2.0;
-    std::map<double,double>::iterator ita = functionGrid.find(a);
-    std::map<double,double>::iterator itb = functionGrid.find(b);
-    std::map<double,double>::iterator itc = functionGrid.find(c);
-    double fa, fb, fc;
-    if(ita == functionGrid.end()) {
-        fa = f(a);
-        functionGrid[a] = fa;
-    } else {
-        fa = ita->second;
-    }
-    if(itb == functionGrid.end()) {
-        fb = f(b);
-        functionGrid[b] = fb;
-    } else {
-        fb = itb -> second;
-    }
-    if(itc == functionGrid.end()) {
-        fc = f(c);
-        functionGrid[c] = fc;
-    } else {
-        fc = itc -> second;
-    }
+    double fa = GetFunctionValue(a), fb = GetFunctionValue(b), fc = GetFunctionValue(c);
     return 0.25*(b-a)*(fa+2.0*fc+fb);
 }
 
@@ -64,6 +40,21 @@ double Integrate::Integral(double a, double b, double tolerance) {
         ++count;
         return Integral(a, (b+a)/2.0,tolerance/2.0) + Integral((b+a)/2.0, b, tolerance/2.0);
     }
+}
+
+double Integrate::GaussQuad(double a, double b, int count) {
+    double dx = (b-a)/(double)count;
+    double dxl = dx*(0.5-sqrt(3.0)/6.0);
+    double dxr = dx*(0.5+sqrt(3.0)/6.0);
+    double sum;
+    for(int i = 0; i < count; i++) {
+        double xa = a + i*dx+dxl;
+        double xb = a + i*dx+dxr;
+        double fa = GetFunctionValue(xa);
+        double fb = GetFunctionValue(xb);
+        sum += fa+fb;
+    }
+    return sum*dx/2.0;
 }
 
 double DivDif(double* f, double* a, int nn, double x, int mm){

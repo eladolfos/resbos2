@@ -47,8 +47,12 @@ class Process{
         virtual double FastCxfCxf(double sB) = 0;
         virtual double GridCxfCxf(double sB) = 0;
         virtual double FullCxfCxf(double sB) = 0;
-        double Conv(int pid, double x, double amu);
+        double Conv(PartType parts, int pid, double x, double amu);
         double ConvQ(int pid, double x, double amu);
+        double ConvG(int pid, double x, double amu);
+        double ConvGG(int pid, double x, double amu);
+        double ConvQQ(int pid, double x, double amu);
+        double ConvQQP(int pid, double x, double amu);
         double CxFQQ(int pid, double x, double mu, double z);
         double CxFQG(int pid, double x, double mu, double z);
         double CxFGQ(int pid, double x, double mu, double z);
@@ -57,6 +61,7 @@ class Process{
         double CxFQQB(int pid, double x, double mu, double z);
         double GxFGQ(int pid, double x, double mu, double z);
         double GxFGG(int pid, double x, double mu, double z);
+        double SxF(int pid, double x, double mu, double z);
         double as(double X);
 
         double Cjxfj(int pid, double x, double amu, double z);
@@ -78,10 +83,6 @@ class Process{
         double Split(int pid, double x, double amu, double z);
         double Split2(double x);
 
-        double ConvG(int pid, double x, double amu);
-        double ConvGG(int pid, double x, double amu);
-        double ConvQQ(int pid, double x, double amu);
-        double ConvQQP(int pid, double x, double amu);
         double ResumAsy(double sB);
 
         double Perturb(double amu);

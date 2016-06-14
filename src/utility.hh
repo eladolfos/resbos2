@@ -15,8 +15,9 @@ class Integrate {
         Integrate(std::function<double(double)>);
         double Integral(double a, double b, double t);
         void SetFunction(std::function<double(double)>);
-
+        double GaussQuad(double a, double b, int count);
     private:
+        double GetFunctionValue(double x);
         double CoarseIntegrate(double a, double b);
         double FineIntegrate(double a, double b);
         int count;
