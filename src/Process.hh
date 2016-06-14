@@ -51,12 +51,14 @@ class Process{
         double ConvQ(int pid, double x, double amu);
         double ConvG(int pid, double x, double amu);
         double ConvGG(int pid, double x, double amu);
+        double ConvGG2(int pid, double x, double amu);
         double ConvQQ(int pid, double x, double amu);
         double ConvQQP(int pid, double x, double amu);
         double CxFQQ(int pid, double x, double mu, double z);
         double CxFQG(int pid, double x, double mu, double z);
         double CxFGQ(int pid, double x, double mu, double z);
         double CxFGG(int pid, double x, double mu, double z);
+        double CxFGG2(int pid, double x, double mu, double z);
         double CxFQQP(int pid, double x, double mu, double z);
         double CxFQQB(int pid, double x, double mu, double z);
         double GxFGQ(int pid, double x, double mu, double z);
