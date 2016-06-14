@@ -49,8 +49,14 @@ class Process{
         virtual double FullCxfCxf(double sB) = 0;
         double Conv(int pid, double x, double amu);
         double ConvQ(int pid, double x, double amu);
-        double CxFQ(int pid, double x, double mu2, double z);
-        double CxFG(int pid, double x, double mu2, double z);
+        double CxFQQ(int pid, double x, double mu, double z);
+        double CxFQG(int pid, double x, double mu, double z);
+        double CxFGQ(int pid, double x, double mu, double z);
+        double CxFGG(int pid, double x, double mu, double z);
+        double CxFQQP(int pid, double x, double mu, double z);
+        double CxFQQB(int pid, double x, double mu, double z);
+        double GxFGQ(int pid, double x, double mu, double z);
+        double GxFGG(int pid, double x, double mu, double z);
         double as(double X);
 
         double Cjxfj(int pid, double x, double amu, double z);
