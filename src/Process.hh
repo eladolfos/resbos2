@@ -69,9 +69,12 @@ class Process{
         double SxF(int pid, double x, double mu, double z);
         double as(double X);
 
-        double SplitSud(PartType type, int pid, double x, double mu);
+        double SplitSud(PartType type, int pid, double x, double mu, double qt);
         double Split(int pid, double x, double mu);
-        double ASud(PartType type, double mu);
+        double ASud(PartType type, double mu, double qt);
+        double SplitQ(int pid, double x, double mu, double z);
+        double SplitQ2(double x);
+        double SplitG(int pid, double x, double mu, double z);
 
         double Cjxfj(int pid, double x, double amu, double z);
         double CjxfjCfg(int pid, double x, double amu, double z);

@@ -1,0 +1,31 @@
+- Finish up writing the universal part for the asymptotic piece
+- Write universal piece for the real part
+- Implement the output formats
+- Implement the QCD class
+- Implement the EW class
+- Implement the collider class
+- Implement the Particle class
+- Implement the resumParams class
+- Implement the input file format
+- Make the PDF class thread safe
+- Write unit tests to ensure that each new process added is consistent with the ResBos version
+- Write the following processes:
+    - Drell-Yan
+    - ZU
+    - ZD
+    - Wp
+    - Wm
+    - WW
+    - AA
+    - ZZ
+    - H0
+    - HJ
+    - W->tb
+    - WJ
+    - ZJ
+    - AJ
+    - AG
+    - ZG
+    - ZA
+- Speed up the code
+- Implement MPI

@@ -403,15 +403,52 @@ double Process::GxFGG(int pid, double x, double mu, int nf, double z){
     return t1*t2*fpdf*alpi;
 }
 
-double Process::SplitSud(PartType type, int pid, double x, double mu){
+double Process::SplitSud(PartType type, int pid, double x, double mu, double qt){
     switch(type){
         case PartType::qq:
             if(pid==0) return Split(pid,x,mu);
-            else return Split(pid,x,mu)+ASud(type,mu)*pdf->Apdf(pid,x,mu);
+            else return Split(pid,x,mu)+ASud(type,mu,qt)*pdf->Apdf(pid,x,mu);
             break;
         case PartType::gg:
-            if(pid==0) return Split(pid,x,mu)+ASud(type,mu)*pdf->Apdf(pid,x,mu);
+            if(pid==0) return Split(pid,x,mu)+ASud(type,mu,qt)*pdf->Apdf(pid,x,mu);
             else return Split(pid,x,mu);
             break;
     }
+}
+
+double Process::Split(int pid, double x, double mu) {
+    if(pid==0){
+        auto boundSplitG = std::function<double(double)>(std::bind(&Process::SplitG,this,pid,x,mu,std::placeholders::_1));
+        Integrate SplitGInt(boundSplitG);
+        return SplitGInt.Integral(x,1.0,1E-6);
+    } else {
+        auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitQ,this,pid,x,mu,std::placeholders::_1));
+        Integrate SplitQInt(boundSplitQ);
+        return SplitQInt.GaussQuad(x,1.0,27)-pdf->Apdf(pid,x,mu)*SplitQ2(x);
+    }
+}
+
+double Process::SplitQ(int pid, double x, double mu, double z){
+    double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
+    double t1 = fpdf1/z - fpdf2;
+    double t2 = CF*(1.0+z*z)/(1-z);
+    return t1*t2;
+}
+
+double Process::SplitQ2(double x) {
+    return CF*(-2.0*log(1-x)-x-0.5*x*x);
+}
+
+double Process::SplitG(int pid, double x, double mu, double z) {
+    double fpdf = pdf -> Apdf(pid,x/z,mu);
+    double t1 = fpdf/z;
+    double t2 = 0.5*(z*z+pow(1-z,2));
+
+    return t1*t2;
+}
+
+double Process::ASud(PartType type, double Q, double qt) {
+    int nf = pdf -> NFL(Q);
+    std::map<std::string,double> coeff = ABSetup(type,nf);
+    return coeff["A1"]*log(Q*Q/(qt*qt))+coeff["B1"];
 }
