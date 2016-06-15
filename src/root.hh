@@ -16,12 +16,11 @@
 
 class Process;
 
-namespace ROOT
-{
+namespace ROOT {
 
-TFile * initROOT(std::string filename, Settings *settings);
-void addData(TFile *f, Process *process, Settings *settings);
-void closeROOT(TFile *f);
+    TFile * initROOT(std::string filename, Settings *settings);
+    void addData(TFile *f, Process *process, Settings *settings);
+    void closeROOT(TFile *f);
 
 }
 

@@ -1,5 +1,4 @@
-- Finish up writing the universal part for the asymptotic piece
-- Write universal piece for the real part
+- Test universal resum and asymptotic pieces
 - Implement the output formats
 - Implement the QCD class
 - Implement the EW class

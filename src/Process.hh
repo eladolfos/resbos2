@@ -71,7 +71,7 @@ class Process{
 
         double SplitSud(PartType type, int pid, double x, double mu, double qt);
         double Split(int pid, double x, double mu);
-        double ASud(PartType type, double mu, double qt);
+        virtual double ASud(PartType type, double mu, double qt);
         double SplitQ(int pid, double x, double mu, double z);
         double SplitQ2(double x);
         double SplitG(int pid, double x, double mu, double z);
@@ -111,7 +111,7 @@ class Process{
 		void PrintXSect(){std::cout << q << "\t" << qT << "\t" << y << "\t" << xSect << "\t" << pert << "\t" << asym << std::endl;};
 
     protected:
-        std::map<std::string,double> ABSetup(PartType parts, int nf);
+        virtual std::map<std::string,double> ABSetup(PartType parts, int nf);
         double hbarc2, gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
         double ewDelR, ewDelKA, sw2Eff, swEff, cwEff, twEff;
