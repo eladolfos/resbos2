@@ -1,4 +1,14 @@
-#include "settings.hh"
+#include "Settings.hh"
+
+Settings::Settings(std::ifstream &infile, LOGGER::teestream &out){
+    std::string line;
+    out << " Read from input file ------------------------------------------- " << std::endl;
+    while(std::getline(infile,line)) {
+        out << line << std::endl;
+    }
+    out << " ---------------------------------------------------------------- " << std::endl;
+    return;
+}
 
 void Settings::SetDefaults() {
 
@@ -25,50 +35,50 @@ void Settings::SetMass(std::string line, int PID) {
     double mass = atof(line.c_str());
     switch(PID) {
         case 1:
-           md = mass;
-           break;
+            md = mass;
+            break;
         case 2:
-           mu = mass;
-           break;
+            mu = mass;
+            break;
         case 3:
-           ms = mass;
-           break;
+            ms = mass;
+            break;
         case 4:
-           mc = mass;
-           break;
+            mc = mass;
+            break;
         case 5:
-           mb = mass;
-           break;
+            mb = mass;
+            break;
         case 6:
-           mt = mass;
-           break;
+            mt = mass;
+            break;
         case 22:
-           ma = mass;
-           break;
+            ma = mass;
+            break;
         case 23:
-           mz = mass;
-           break;
+            mz = mass;
+            break;
         case 24:
-           mw = mass;
-           break;
+            mw = mass;
+            break;
         case 25:
-           mh = mass;
-           break;
+            mh = mass;
+            break;
     }
 }
 
 double Settings::GetM(int PID) {
     switch(PID) {
         case 1:
-           return md;
+            return md;
         case 2:
-           return mu;
+            return mu;
         case 3:
-           return ms;
+            return ms;
         case 4:
-           return mc;
+            return mc;
         case 5:
-           return mb;
+            return mb;
     }
 }
 

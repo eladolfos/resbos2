@@ -3,10 +3,14 @@
 
 #include <string>
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
+#include "Log.hh"
 
 class Settings {
     public:
+        // Constructor
+        Settings(std::ifstream &in, LOGGER::teestream &out);
         // Setters
         void SetDefaults();
         inline void SetBeam(std::string line){beam = atoi(line.c_str());};

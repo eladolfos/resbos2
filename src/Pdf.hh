@@ -5,7 +5,7 @@
 
 #include "LHAPDF/LHAPDF.h"
 #include "LHAPDF/AlphaS.h"
-#include "error.hh"
+#include "Error.hh"
 
 extern "C" {
     void setct12_(const char* file);

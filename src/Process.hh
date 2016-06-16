@@ -8,8 +8,8 @@
 #include <functional>
 #include <vector>
 
-#include "settings.hh"
-#include "pdf.hh"
+#include "Settings.hh"
+#include "Pdf.hh"
 
 enum class PartType {
     gg,
