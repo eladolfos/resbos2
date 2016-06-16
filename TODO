@@ -1,4 +1,12 @@
+- Implement unit tests, which test the following:
+    - Ensures that each new process added is consistent with the ResBos version (single phase space and total integral?)
+    - ROOT file creation works correctly
+    - Particle class is correct
+    - Universal pieces run properly, and there are no errors
+    - Speed check for resummed, real, and asymptotic pieces
+    - Electroweak schemes produce the proper dervived values
 - Test universal resum and asymptotic pieces
+- Implement the  driver part of the code
 - Implement the output formats
 - Implement the QCD class
 - Implement the EW class
@@ -7,7 +15,6 @@
 - Implement the resumParams class
 - Implement the input file format
 - Make the PDF class thread safe
-- Write unit tests to ensure that each new process added is consistent with the ResBos version
 - Write the following processes:
     - Drell-Yan
     - ZU
