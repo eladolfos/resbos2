@@ -1,5 +1,5 @@
-#include "pdf.hh"
-#include "settings.hh"
+#include "Pdf.hh"
+#include "Settings.hh"
 
 PDF::PDF(Settings *s) {
 	std::cout << s -> GetPDF() << std::endl;

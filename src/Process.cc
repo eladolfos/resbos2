@@ -1,5 +1,5 @@
 #include "Process.hh"
-#include "utility.hh"
+#include "Utility.hh"
 
 #define pi M_PI
 #define pi2 pi*pi

@@ -36,7 +36,9 @@ DIST_COMMON = $(am__configure_deps) $(srcdir)/Makefile.am \
 	$(srcdir)/Makefile.in $(srcdir)/config.h.in \
 	$(top_srcdir)/configure TODO depcomp install-sh missing
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
-am__aclocal_m4_deps = $(top_srcdir)/configure.ac
+am__aclocal_m4_deps = $(top_srcdir)/m4/ax_cxx_compile_stdcxx_11.m4 \
+	$(top_srcdir)/m4/lhapdf.m4 $(top_srcdir)/m4/root.m4 \
+	$(top_srcdir)/configure.ac
 am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
 am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
@@ -107,9 +109,9 @@ AWK = gawk
 CC = gcc
 CCDEPMODE = depmode=gcc3
 CFLAGS = -g -O2
-CPP = gcc -E
 CPPFLAGS = 
-CXX = g++
+CXX = g++ -std=gnu++11
+CXXCPP = g++ -std=gnu++11 -E
 CXXDEPMODE = depmode=gcc3
 CXXFLAGS = -g -O2
 CYGPATH_W = echo
@@ -121,12 +123,16 @@ ECHO_T =
 EGREP = /bin/grep -E
 EXEEXT = 
 GREP = /bin/grep
+HAVE_CXX11 = 1
 INSTALL = /usr/bin/install -c
 INSTALL_DATA = ${INSTALL} -m 644
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_SCRIPT = ${INSTALL}
 INSTALL_STRIP_PROGRAM = $(install_sh) -c -s
 LDFLAGS = 
+LHAPDFCONFIG = /work/raida/isaacs21/LHAPDF/LHAPDF6/bin/lhapdf-config
+LHAPDF_CPPFLAGS = -I/home/isaacs21/work/LHAPDF/LHAPDF6/include -I/home/isaacs21/work/LHAPDF/boost_1_55_0/include
+LHAPDF_LDFLAGS = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF
 LIBOBJS = 
 LIBS = -lgfortran 
 LTLIBOBJS = 
@@ -140,6 +146,20 @@ PACKAGE_STRING = ResBos 2.0
 PACKAGE_TARNAME = resbos
 PACKAGE_VERSION = 2.0
 PATH_SEPARATOR = :
+ROOTAUXCFLAGS = -pthread -m64
+ROOTAUXLIBS = -pthread -lm -ldl -rdynamic
+ROOTCFLAGS = -I/work/raida/willisc/ROOT/root/include
+ROOTCINT = /work/raida/willisc/ROOT/root/bin/rootcint
+ROOTCONF = /work/raida/willisc/ROOT/root/bin/root-config
+ROOTETCDIR = /work/raida/willisc/ROOT/root/etc
+ROOTEXEC = /work/raida/willisc/ROOT/root/bin/root
+ROOTGLIBS = -lGui -lCore -lCint -lRIO -lNet -lHist -lGraf -lGraf3d -lGpad -lTree -lRint -lPostscript -lMatrix -lPhysics -lMathCore -lThread
+ROOTINCDIR = /work/raida/willisc/ROOT/root/include
+ROOTLIBDIR = /work/raida/willisc/ROOT/root/lib
+ROOTLIBS = -lCore -lCint -lRIO -lNet -lHist -lGraf -lGraf3d -lGpad -lTree -lRint -lPostscript -lMatrix -lPhysics -lMathCore -lThread
+ROOTRPATH = /work/raida/willisc/ROOT/root/lib
+ROOTSOVERSION = 5.34
+ROOTVERSION = 5.34/05
 SET_MAKE = 
 SHELL = /bin/sh
 STRIP = 
@@ -188,6 +208,7 @@ top_build_prefix =
 top_builddir = .
 top_srcdir = .
 AUTOMAKE_OPTIONS = foreign
+ACLOCAL_AMFLAGS = ${ACLOCAL_FLAGS} -I m4
 SUBDIRS = src
 all: config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-recursive

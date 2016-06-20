@@ -2,6 +2,10 @@
 
 #include "Electroweak.hh"
 
+double alphas(double x) {
+    return 0;
+}
+
 typedef ElectroweakParams EWP;
 
 Electroweak::Electroweak(ElectroweakScheme scheme, std::map<EWP,double> inputParams){
