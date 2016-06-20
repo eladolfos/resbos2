@@ -1,4 +1,4 @@
-#include "log.h"
+#include "Log.hh"
 
 namespace LOGGER{
 void* write_log(void *out) {

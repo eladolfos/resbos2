@@ -1,0 +1,9 @@
+bin_PROGRAMS = resbos
+resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Settings.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc
+
+CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
+AM_LDFLAGS = @LHAPDF_LDFLAGS@
+
+resbos_LDADD = @LHAPDF_LDFLAGS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@
+resbos_LDFLAGS = @LHAPDF_LDFLAGS@ @ROOTLIBS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@
+resbos_CXXFLAGS = @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@

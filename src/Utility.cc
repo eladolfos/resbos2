@@ -1,4 +1,4 @@
-#include "utility.hh"
+#include "Utility.hh"
 
 Integrate::Integrate(std::function<double(double)> func) {
     f = func;

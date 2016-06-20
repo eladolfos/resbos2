@@ -1,5 +1,5 @@
-#include "root.h"
-#include "error.h"
+#include "Root.hh"
+#include "Error.hh"
 
 namespace ROOT {
 

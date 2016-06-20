@@ -8,7 +8,7 @@
  * code for functions that take a lot of time to evaluate.
  **************************************************************************/
 
-#include "vegas.hh"
+#include "Vegas.hh"
 #include <stdexcept>
 #include <chrono>
 #include <ctime>

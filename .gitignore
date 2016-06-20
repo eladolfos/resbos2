@@ -6,5 +6,8 @@ scripts/TopDecay
 fort*
 *.a
 *.so
+*.Po
 autom4te.cache/*
-src/.deps/*
+resbos
+ResBos
+ResBos2
