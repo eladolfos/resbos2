@@ -52,7 +52,8 @@ am_resbos_OBJECTS = resbos-Electroweak.$(OBJEXT) resbos-Log.$(OBJEXT) \
 	resbos-ProcessFactory.$(OBJEXT) resbos-Settings.$(OBJEXT) \
 	resbos-Universal.$(OBJEXT) resbos-Utility.$(OBJEXT) \
 	resbos-Vegas.$(OBJEXT) resbos-Pdf.$(OBJEXT) \
-	resbos-Root.$(OBJEXT) CT14Pdf.$(OBJEXT) resbos-Error.$(OBJEXT)
+	resbos-Root.$(OBJEXT) CT14Pdf.$(OBJEXT) resbos-Error.$(OBJEXT) \
+	resbos-DY.$(OBJEXT)
 resbos_OBJECTS = $(am_resbos_OBJECTS)
 resbos_DEPENDENCIES =
 resbos_LINK = $(CXXLD) $(resbos_CXXFLAGS) $(CXXFLAGS) \
@@ -75,12 +76,12 @@ DIST_SOURCES = $(resbos_SOURCES)
 ETAGS = etags
 CTAGS = ctags
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
-ACLOCAL = ${SHELL} /home/isaacs21/work/legacy-resbos/resbos/ResBos2/missing --run aclocal-1.11
-AMTAR = ${SHELL} /home/isaacs21/work/legacy-resbos/resbos/ResBos2/missing --run tar
+ACLOCAL = ${SHELL} /work/raida/isaacs21/legacy-resbos/resbos/ResBos2/missing --run aclocal-1.11
+AMTAR = ${SHELL} /work/raida/isaacs21/legacy-resbos/resbos/ResBos2/missing --run tar
 AM_FFLAGS = 
-AUTOCONF = ${SHELL} /home/isaacs21/work/legacy-resbos/resbos/ResBos2/missing --run autoconf
-AUTOHEADER = ${SHELL} /home/isaacs21/work/legacy-resbos/resbos/ResBos2/missing --run autoheader
-AUTOMAKE = ${SHELL} /home/isaacs21/work/legacy-resbos/resbos/ResBos2/missing --run automake-1.11
+AUTOCONF = ${SHELL} /work/raida/isaacs21/legacy-resbos/resbos/ResBos2/missing --run autoconf
+AUTOHEADER = ${SHELL} /work/raida/isaacs21/legacy-resbos/resbos/ResBos2/missing --run autoheader
+AUTOMAKE = ${SHELL} /work/raida/isaacs21/legacy-resbos/resbos/ResBos2/missing --run automake-1.11
 AWK = gawk
 CC = gcc
 CCDEPMODE = depmode=gcc3
@@ -117,7 +118,7 @@ LHAPDF_LDFLAGS = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF
 LIBOBJS = 
 LIBS = -lgfortran 
 LTLIBOBJS = 
-MAKEINFO = ${SHELL} /home/isaacs21/work/legacy-resbos/resbos/ResBos2/missing --run makeinfo
+MAKEINFO = ${SHELL} /work/raida/isaacs21/legacy-resbos/resbos/ResBos2/missing --run makeinfo
 MKDIR_P = /bin/mkdir -p
 OBJEXT = o
 PACKAGE = ResBos
@@ -145,10 +146,10 @@ SET_MAKE =
 SHELL = /bin/sh
 STRIP = 
 VERSION = 2.0
-abs_builddir = /home/isaacs21/work/legacy-resbos/resbos/ResBos2/src
-abs_srcdir = /home/isaacs21/work/legacy-resbos/resbos/ResBos2/src
-abs_top_builddir = /home/isaacs21/work/legacy-resbos/resbos/ResBos2
-abs_top_srcdir = /home/isaacs21/work/legacy-resbos/resbos/ResBos2
+abs_builddir = /work/raida/isaacs21/legacy-resbos/resbos/ResBos2/src
+abs_srcdir = /work/raida/isaacs21/legacy-resbos/resbos/ResBos2/src
+abs_top_builddir = /work/raida/isaacs21/legacy-resbos/resbos/ResBos2
+abs_top_srcdir = /work/raida/isaacs21/legacy-resbos/resbos/ResBos2
 ac_ct_CC = gcc
 ac_ct_CXX = g++
 ac_ct_FC = gfortran
@@ -169,7 +170,7 @@ host_alias =
 htmldir = ${docdir}
 includedir = ${prefix}/include
 infodir = ${datarootdir}/info
-install_sh = ${SHELL} /home/isaacs21/work/legacy-resbos/resbos/ResBos2/install-sh
+install_sh = ${SHELL} /work/raida/isaacs21/legacy-resbos/resbos/ResBos2/install-sh
 libdir = ${exec_prefix}/lib
 libexecdir = ${exec_prefix}/libexec
 localedir = ${datarootdir}/locale
@@ -178,7 +179,7 @@ mandir = ${datarootdir}/man
 mkdir_p = /bin/mkdir -p
 oldincludedir = /usr/include
 pdfdir = ${docdir}
-prefix = /usr/local
+prefix = /work/raida/isaacs21/legacy-resbos/resbos/ResBos2
 program_transform_name = s,x,x,
 psdir = ${docdir}
 sbindir = ${exec_prefix}/sbin
@@ -189,7 +190,9 @@ target_alias =
 top_build_prefix = ../
 top_builddir = ..
 top_srcdir = ..
-resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Settings.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc
+resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Settings.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
+				 Process/DY.cc
+
 AM_LDFLAGS = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF
 resbos_LDADD = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF -L/work/raida/willisc/ROOT/root/lib -lCore -lCint -lRIO -lNet -lHist -lGraf -lGraf3d -lGpad -lTree -lRint -lPostscript -lMatrix -lPhysics -lMathCore -lThread -pthread -lm -ldl -rdynamic
 resbos_LDFLAGS = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF -lCore -lCint -lRIO -lNet -lHist -lGraf -lGraf3d -lGpad -lTree -lRint -lPostscript -lMatrix -lPhysics -lMathCore -lThread -L/work/raida/willisc/ROOT/root/lib -lCore -lCint -lRIO -lNet -lHist -lGraf -lGraf3d -lGpad -lTree -lRint -lPostscript -lMatrix -lPhysics -lMathCore -lThread -pthread -lm -ldl -rdynamic
@@ -207,9 +210,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am  $(am__configure_deps)
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu src/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign src/Makefile'; \
 	$(am__cd) $(top_srcdir) && \
-	  $(AUTOMAKE) --gnu src/Makefile
+	  $(AUTOMAKE) --foreign src/Makefile
 .PRECIOUS: Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
@@ -275,6 +278,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+include ./$(DEPDIR)/resbos-DY.Po
 include ./$(DEPDIR)/resbos-Electroweak.Po
 include ./$(DEPDIR)/resbos-Error.Po
 include ./$(DEPDIR)/resbos-Log.Po
@@ -469,6 +473,20 @@ resbos-Error.obj: Error.cc
 #	source='Error.cc' object='resbos-Error.obj' libtool=no \
 #	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
 #	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Error.obj `if test -f 'Error.cc'; then $(CYGPATH_W) 'Error.cc'; else $(CYGPATH_W) '$(srcdir)/Error.cc'; fi`
+
+resbos-DY.o: Process/DY.cc
+	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-DY.o -MD -MP -MF $(DEPDIR)/resbos-DY.Tpo -c -o resbos-DY.o `test -f 'Process/DY.cc' || echo '$(srcdir)/'`Process/DY.cc
+	$(am__mv) $(DEPDIR)/resbos-DY.Tpo $(DEPDIR)/resbos-DY.Po
+#	source='Process/DY.cc' object='resbos-DY.o' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-DY.o `test -f 'Process/DY.cc' || echo '$(srcdir)/'`Process/DY.cc
+
+resbos-DY.obj: Process/DY.cc
+	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-DY.obj -MD -MP -MF $(DEPDIR)/resbos-DY.Tpo -c -o resbos-DY.obj `if test -f 'Process/DY.cc'; then $(CYGPATH_W) 'Process/DY.cc'; else $(CYGPATH_W) '$(srcdir)/Process/DY.cc'; fi`
+	$(am__mv) $(DEPDIR)/resbos-DY.Tpo $(DEPDIR)/resbos-DY.Po
+#	source='Process/DY.cc' object='resbos-DY.obj' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-DY.obj `if test -f 'Process/DY.cc'; then $(CYGPATH_W) 'Process/DY.cc'; else $(CYGPATH_W) '$(srcdir)/Process/DY.cc'; fi`
 
 .f.o:
 	$(F77COMPILE) -c -o $@ $<

@@ -180,6 +180,7 @@ class DY : public Process{
         static std::vector<double> angle, CM;
         static constexpr double H1();
         static constexpr double H2(const int nf);
+        double H(const double mu, const int nf);
 };
 
 class Wpm : public Process{

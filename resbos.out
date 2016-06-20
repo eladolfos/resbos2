@@ -1,0 +1,30 @@
+ Read from input file ------------------------------------------- 
+#Configure File
+itmax1=10 
+ncall1=30000
+itmax2=40
+ncall2=50000
+iSeed=6270355 
+W-Grid=./grids/dy_uub_tev2_ct66_w321.00.out
+#./grids/LO/uub.out
+# w321_ddb_ct10nnlo.00.out
+Y-Grid=./grids/dy_uub_tev2_ct66_yk.00.out
+#0, 0,0,0,0,0                                > UnWeight,kKFacP&Y,iYG,iMG,iMM
+#0., -5.0, 0., 10000., 5.	   	             > Cuts(1): pT1,y1,DelR,pT2,y2
+#66, 116., 0., 30., -5., 5.                  > Cuts(2): QMn,QMx,QTMn,QTMx,yWmn,yWmx
+#0, 1000,0                                    > Cuts(3):iQQT,iso DelR,iso max ET
+Luminosity=1.0          #This is a comment
+Topmass=172.0
+HiggsMass=125.0
+Output=ROOTNT1
+qtSep=1.5
+pdf=CT10nnlo
+Process=0
+Scale=5
+ACut=0
+iSub=0
+iHQApprox=0
+#0.0                 > qTSep,PDF,Prc,Sc,ACt,iSub,iHQA
+#WW,0                                         > HDMode,Decay
+#-1,-1		  	             > W width
+ ---------------------------------------------------------------- 
