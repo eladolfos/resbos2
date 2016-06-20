@@ -1,0 +1,13 @@
+*.root
+*.o
+*.eps
+bin/
+scripts/TopDecay
+fort*
+*.a
+*.so
+*.Po
+autom4te.cache/*
+resbos
+ResBos
+ResBos2

@@ -3,10 +3,10 @@
 
 ProcessFactory::ProcessFactory()
 {
-  Register("WP", &Wpm::Create);
-  Register("WM", &Wpm::Create);
-  Register("ZU", &DY::Create);
-  Register("ZD", &DY::Create);
+  Register("WP", &Wm::Create);
+  Register("WM", &Wp::Create);
+  Register("ZU", &ZU::Create);
+  Register("ZD", &ZD::Create);
   Register("HIGGS", &Higgs::Create);
   Register("AA", &AA::Create);
   Register("AG", &AG::Create);

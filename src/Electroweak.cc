@@ -2,6 +2,10 @@
 
 #include "Electroweak.hh"
 
+double alphas(double x) {
+    return 0;
+}
+
 typedef ElectroweakParams EWP;
 
 Electroweak::Electroweak(ElectroweakScheme scheme, std::map<EWP,double> inputParams){
@@ -22,11 +26,13 @@ Electroweak::Electroweak(ElectroweakScheme scheme, std::map<EWP,double> inputPar
     }
 }
 
-void Electroweak::CalcMSBarParams(std::map<EWP,double> inputParams){
+void Electroweak::CalcLowEnergyParams(std::map<EWP,double> inputParams){
 
 }
 
-typedef ElectroweakParams EWP;
+void Electroweak::CalcMSBarParams(std::map<EWP,double> inputParams){
+
+}
 
 void Electroweak::CalcOnShellParams(std::map<EWP,double> inputParams){
     double alpha = EWParams[EWP::Alpha] = inputParams[EWP::Alpha];
