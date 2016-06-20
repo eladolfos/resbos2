@@ -1,0 +1,10 @@
+*.root
+*.o
+*.eps
+bin/
+scripts/TopDecay
+fort*
+*.a
+*.so
+autom4te.cache/*
+src/.deps/*

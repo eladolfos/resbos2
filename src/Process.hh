@@ -154,6 +154,10 @@ class Process{
 
         void UniversalSud(int type, int nf);
         double TR, beta1, beta2;
+
+        double QMin, QMax, pteCut, yeCut, delrCut,ptnCut,ynCut;
+        double qtMin, qtMax, MBoson, GamBoson;
+        double bQT2, qt2Max, qtMXY, S, ybCut, yb;
 };
 
 class DY : public Process{
@@ -165,10 +169,17 @@ class DY : public Process{
         double FullCxfCxf(double sB);
         double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
-        double PS(double * momentum) {return 0;};
-        double ME(double * momentum, Settings* s) {return 0;};
+        double PS(double * momentum);
+        double ME(double * momentum, Settings *s);
         void setNDim();
         int getNDim() {return 0;};
+        static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
+
+    protected:
+        static double CAA[2], CZZ[2], CZA[2];
+        static std::vector<double> angle, CM;
+        static constexpr double H1();
+        static constexpr double H2(const int nf);
 };
 
 class Wpm : public Process{
