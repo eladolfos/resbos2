@@ -53,7 +53,7 @@ am_resbos_OBJECTS = resbos-Electroweak.$(OBJEXT) resbos-Log.$(OBJEXT) \
 	resbos-Universal.$(OBJEXT) resbos-Utility.$(OBJEXT) \
 	resbos-Vegas.$(OBJEXT) resbos-Pdf.$(OBJEXT) \
 	resbos-Root.$(OBJEXT) CT14Pdf.$(OBJEXT) resbos-Error.$(OBJEXT) \
-	resbos-DY.$(OBJEXT)
+	resbos-DY.$(OBJEXT) resbos-Resum.$(OBJEXT)
 resbos_OBJECTS = $(am_resbos_OBJECTS)
 resbos_DEPENDENCIES =
 resbos_LINK = $(CXXLD) $(resbos_CXXFLAGS) $(CXXFLAGS) \
@@ -191,7 +191,7 @@ top_build_prefix = ../
 top_builddir = ..
 top_srcdir = ..
 resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Settings.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
-				 Process/DY.cc
+				 Process/DY.cc Resum.cc
 
 AM_LDFLAGS = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF
 resbos_LDADD = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF -L/work/raida/willisc/ROOT/root/lib -lCore -lCint -lRIO -lNet -lHist -lGraf -lGraf3d -lGpad -lTree -lRint -lPostscript -lMatrix -lPhysics -lMathCore -lThread -pthread -lm -ldl -rdynamic
@@ -285,6 +285,7 @@ include ./$(DEPDIR)/resbos-Log.Po
 include ./$(DEPDIR)/resbos-Pdf.Po
 include ./$(DEPDIR)/resbos-Process.Po
 include ./$(DEPDIR)/resbos-ProcessFactory.Po
+include ./$(DEPDIR)/resbos-Resum.Po
 include ./$(DEPDIR)/resbos-Root.Po
 include ./$(DEPDIR)/resbos-Settings.Po
 include ./$(DEPDIR)/resbos-Universal.Po
@@ -487,6 +488,20 @@ resbos-DY.obj: Process/DY.cc
 #	source='Process/DY.cc' object='resbos-DY.obj' libtool=no \
 #	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
 #	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-DY.obj `if test -f 'Process/DY.cc'; then $(CYGPATH_W) 'Process/DY.cc'; else $(CYGPATH_W) '$(srcdir)/Process/DY.cc'; fi`
+
+resbos-Resum.o: Resum.cc
+	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-Resum.o -MD -MP -MF $(DEPDIR)/resbos-Resum.Tpo -c -o resbos-Resum.o `test -f 'Resum.cc' || echo '$(srcdir)/'`Resum.cc
+	$(am__mv) $(DEPDIR)/resbos-Resum.Tpo $(DEPDIR)/resbos-Resum.Po
+#	source='Resum.cc' object='resbos-Resum.o' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Resum.o `test -f 'Resum.cc' || echo '$(srcdir)/'`Resum.cc
+
+resbos-Resum.obj: Resum.cc
+	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-Resum.obj -MD -MP -MF $(DEPDIR)/resbos-Resum.Tpo -c -o resbos-Resum.obj `if test -f 'Resum.cc'; then $(CYGPATH_W) 'Resum.cc'; else $(CYGPATH_W) '$(srcdir)/Resum.cc'; fi`
+	$(am__mv) $(DEPDIR)/resbos-Resum.Tpo $(DEPDIR)/resbos-Resum.Po
+#	source='Resum.cc' object='resbos-Resum.obj' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Resum.obj `if test -f 'Resum.cc'; then $(CYGPATH_W) 'Resum.cc'; else $(CYGPATH_W) '$(srcdir)/Resum.cc'; fi`
 
 .f.o:
 	$(F77COMPILE) -c -o $@ $<

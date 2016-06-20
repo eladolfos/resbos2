@@ -53,7 +53,7 @@ am_resbos_OBJECTS = resbos-Electroweak.$(OBJEXT) resbos-Log.$(OBJEXT) \
 	resbos-Universal.$(OBJEXT) resbos-Utility.$(OBJEXT) \
 	resbos-Vegas.$(OBJEXT) resbos-Pdf.$(OBJEXT) \
 	resbos-Root.$(OBJEXT) CT14Pdf.$(OBJEXT) resbos-Error.$(OBJEXT) \
-	resbos-DY.$(OBJEXT)
+	resbos-DY.$(OBJEXT) resbos-Resum.$(OBJEXT)
 resbos_OBJECTS = $(am_resbos_OBJECTS)
 resbos_DEPENDENCIES =
 resbos_LINK = $(CXXLD) $(resbos_CXXFLAGS) $(CXXFLAGS) \
@@ -191,7 +191,7 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Settings.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
-				 Process/DY.cc
+				 Process/DY.cc Resum.cc
 
 AM_LDFLAGS = @LHAPDF_LDFLAGS@
 resbos_LDADD = @LHAPDF_LDFLAGS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@
@@ -285,6 +285,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/resbos-Pdf.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/resbos-Process.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/resbos-ProcessFactory.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/resbos-Resum.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/resbos-Root.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/resbos-Settings.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/resbos-Universal.Po@am__quote@
@@ -487,6 +488,20 @@ resbos-DY.obj: Process/DY.cc
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	source='Process/DY.cc' object='resbos-DY.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-DY.obj `if test -f 'Process/DY.cc'; then $(CYGPATH_W) 'Process/DY.cc'; else $(CYGPATH_W) '$(srcdir)/Process/DY.cc'; fi`
+
+resbos-Resum.o: Resum.cc
+@am__fastdepCXX_TRUE@	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-Resum.o -MD -MP -MF $(DEPDIR)/resbos-Resum.Tpo -c -o resbos-Resum.o `test -f 'Resum.cc' || echo '$(srcdir)/'`Resum.cc
+@am__fastdepCXX_TRUE@	$(am__mv) $(DEPDIR)/resbos-Resum.Tpo $(DEPDIR)/resbos-Resum.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	source='Resum.cc' object='resbos-Resum.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Resum.o `test -f 'Resum.cc' || echo '$(srcdir)/'`Resum.cc
+
+resbos-Resum.obj: Resum.cc
+@am__fastdepCXX_TRUE@	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-Resum.obj -MD -MP -MF $(DEPDIR)/resbos-Resum.Tpo -c -o resbos-Resum.obj `if test -f 'Resum.cc'; then $(CYGPATH_W) 'Resum.cc'; else $(CYGPATH_W) '$(srcdir)/Resum.cc'; fi`
+@am__fastdepCXX_TRUE@	$(am__mv) $(DEPDIR)/resbos-Resum.Tpo $(DEPDIR)/resbos-Resum.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	source='Resum.cc' object='resbos-Resum.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Resum.obj `if test -f 'Resum.cc'; then $(CYGPATH_W) 'Resum.cc'; else $(CYGPATH_W) '$(srcdir)/Resum.cc'; fi`
 
 .f.o:
 	$(F77COMPILE) -c -o $@ $<

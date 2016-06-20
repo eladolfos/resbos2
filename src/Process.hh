@@ -22,8 +22,8 @@ class Process{
         void InitConstants(Settings* s);
         void SetPDF(PDF* pdfIn){pdf = pdfIn;};
         void SetC1C4();
-        void ABSetup(int nf);
-        virtual void GetSudakov(int nf)=0;
+        virtual std::map<std::string,double> ABSetup(PartType parts, int nf);
+        void TestAB(std::map<std::string,double> ABCoefficients);
 
         virtual double PS(double * momentum) =0;
         virtual double ME(double * momentum, Settings* s) =0;
@@ -39,12 +39,18 @@ class Process{
         void Asym() {return;};
         void Pert() {return;};
 
+        double Resum(double Q, double Qt, double y);
         double YMaximum(double q, double qT);
-        double Zjsudnpt(double z);
-        double NonPert(double sB);
-        double Sudakov(double sB);
-        double SudInt(double dlmu2);
-        double CxfCxf(double sB);
+        double Zjsudnpt(double z, double Q, double Qt, double x1, double x2);
+        double NonPert(double sB, double Q, double xa, double xb);
+        double Sudakov(double sB, double Q);
+        double SudInt(double dlmu2, double Q);
+        double CxfCxf(double sB, double x1, double x2);
+        double ResumAsy(double b, double x1, double x2, double s, double qt);
+        std::vector<double> FICIS(double b,double x1, double x2, double s, double qt);
+        double FIC(double b,double x1, double x2,double s, double qt);
+        double FIS(double b,double x1, double x2,double s, double qt);
+
         virtual double FastCxfCxf(double sB) = 0;
         virtual double GridCxfCxf(double sB) = 0;
         virtual double FullCxfCxf(double sB) = 0;
@@ -111,8 +117,6 @@ class Process{
         double Rm(double var1, double var2) {return pow(q*q-var1,2)-pow(q*q-var2,2);};
 		void PrintXSect(){std::cout << q << "\t" << qT << "\t" << y << "\t" << xSect << "\t" << pert << "\t" << asym << std::endl;};
 
-        virtual std::map<std::string,double> ABSetup(PartType parts, int nf);
-        void TestAB(std::map<std::string,double> ABCoefficients);
     protected:
         double hbarc2, gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
@@ -155,17 +159,20 @@ class Process{
         double FIS(double b);
 
         void UniversalSud(int type, int nf) {return;};
+        double bStar(double b) {return b/sqrt(1+pow(b/bMax,2));};
         double TR, beta1, beta2;
 
         double QMin, QMax, pteCut, yeCut, delrCut,ptnCut,ynCut;
         double qtMin, qtMax, MBoson, GamBoson;
         double bQT2, qt2Max, qtMXY, S, ybCut, yb;
+        PartType PType = PartType::qq;
+        const double p00=1,p02=-1.0*9.0/2.0/(8.0*8.0),p04=1.0*9.0*25.0*49.0/24.0/(pow(8,4));
+        const double q01=-1.0/8.0,q03=9.0*25.0/6.0/pow(8.0,3);
 };
 
 class DY : public Process{
     public:
         static Process* Create() { return new DY(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -189,7 +196,6 @@ class DY : public Process{
 class Wpm : public Process{
     public:
         static Process* Create() { return new Wpm(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -205,7 +211,6 @@ class Wpm : public Process{
 class Wp : public Wpm{
     public:
         static Process* Create() { return new Wp(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -221,7 +226,6 @@ class Wp : public Wpm{
 class Wm : public Wpm{
     public:
         static Process* Create() { return new Wm(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -237,7 +241,6 @@ class Wm : public Wpm{
 class Higgs : public Process{
     public:
         static Process* Create() { return new Higgs(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -253,7 +256,6 @@ class Higgs : public Process{
 class ZU : public Process{
     public:
         static Process* Create() { return new ZU(); }
-        void GetSudakov(int nf);
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -269,7 +271,6 @@ class ZU : public Process{
 class ZD : public Process{
     public:
         static Process* Create() { return new ZD(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -285,7 +286,6 @@ class ZD : public Process{
 class Z0 : public Process{
     public:
         static Process* Create() { return new Z0(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -303,7 +303,6 @@ class Z0 : public Process{
 class H0 : public Process{
     public:
         static Process* Create() { return new H0(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -319,7 +318,6 @@ class H0 : public Process{
 class HJ : public Process{
     public:
         static Process* Create() { return new HJ(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -335,7 +333,6 @@ class HJ : public Process{
 class AA : public Process{
     public:
         static Process* Create() { return new AA(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -351,7 +348,6 @@ class AA : public Process{
 class AG : public Process{
     public:
         static Process* Create() { return new AG(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -367,7 +363,6 @@ class AG : public Process{
 class ZZ : public Process{
     public:
         static Process* Create() { return new ZZ(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -383,7 +378,6 @@ class ZZ : public Process{
 class ZG : public Process{
     public:
         static Process* Create() { return new ZG(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -399,7 +393,6 @@ class ZG : public Process{
 class WW : public Process{
     public:
         static Process* Create() { return new WW(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -415,7 +408,6 @@ class WW : public Process{
 class WPrime : public Process{
     public:
         static Process* Create() { return new WPrime(); }
-        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};

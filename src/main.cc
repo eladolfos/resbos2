@@ -100,6 +100,7 @@ int main(int argv, char* argc[]) {
 //    process -> SetC1C4();
     std::map<std::string,double> coef = process -> ABSetup(PartType::qq, 5);
     process -> TestAB(coef);
+    std::cout << process -> Resum(90.0,3.0160,0) << std::endl;
     
 
     delete settings;
