@@ -8,3 +8,6 @@ fort*
 *.so
 *.Po
 autom4te.cache/*
+resbos
+ResBos
+ResBos2

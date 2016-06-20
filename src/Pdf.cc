@@ -1,3 +1,4 @@
+#include "Error.hh"
 #include "Pdf.hh"
 #include "Settings.hh"
 
@@ -45,12 +46,12 @@ void PDF::InitLHAPDF(int iPDF) {
 }
 
 void PDF::InitCTPDF(int i, std::string file){
-    setct12_(file.c_str()); 
-    ct12getpars_(xmin, qini, qmax, nloops, nf);
+    setct14_(file.c_str()); 
+    ct14getpars_(xmin, qini, qmax, nloops, nf);
 }
 
 double PDF::Alphas(double Q){
-    if(pdfType == 0) return ct12alphas_(Q);
+    if(pdfType == 0) return ct14alphas_(Q);
     else if(pdfType == 1) return pdf -> alphasQ(Q);
     else error(" Grid already contains alphas and should not be called", alphasError);
 }

@@ -1,3 +1,4 @@
+#include "Error.hh"
 #include "Process.hh"
 #include "Utility.hh"
 
@@ -129,55 +130,55 @@ void ZU::GetSudakov(int nf) {
     BVec[1] = b2;
 }
 
-void Process::UniversalSud(int type, int nf){
-    double A1, A2, A3;
-    if(AVec.size() == 0) AVec.resize(A);
-    if(BVec.size() == 0) BVec.resize(B);
-    if(type == 0) {
-        if(A>0){
-            A1 = CF;
-            AVec[0] = CF;
-        }
-        if(A>1){
-            A2 = 0.5*CF*((67.0/18.0-pi2/6.0)*CA-10.0/9.0*TR-4.0*beta1*log(B0/C1));
-            AVec[1] = A2;
-        }
-        if(A>2){
-            A3 = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11.0*ZETA3/24.0+11*pi2*pi2/720.0-67.0*pi2/216.0+245.0/96.0)
-               + CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
-            A3 += -2*A2*2*beta1*log(B0/C1)-pow(2*beta1,2)*A1*pow(log(B0/C1),2)-A1/2.0*beta2*log(B0/C1);
-            AVec[2] = A3;
-        }
-        if(A>3){
-            error(" Invalid order for A coefficient", sudError);
-        }
-        if(B>0){
-            BVec[0] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
-        }
-    } else if(type == 1) {
-        if(A>0){
-            A1 = CA;
-            AVec[0] = CA;
-        }
-        if(A>1){
-            A2 = 0.5*CF*((67.0/18.0-pi2/6.0)*CA-10.0/9.0*TR-4.0*beta1*log(B0/C1));
-            A2 = A2*CA/CF-A1*2*beta1*log(B0/C1);
-            AVec[1] = A2;
-        }
-        if(A>2){
-            A3 = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11.0*ZETA3/24.0+11*pi2*pi2/720.0-67.0*pi2/216.0+245.0/96.0)
-               + CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
-            A3 = A3*CA/CF-2*A2*2*beta1*log(B0/C1)-pow(2*beta1,2)*A1*pow(log(B0/C1),2)-A1/2.0*beta2*log(B0/C1);
-            AVec[2] = A3;
-        }
-        if(A>3){
-            error(" Invalid order for A coefficient", sudError);
-        }
-        if(B>0){
-            BVec[0] = -2*beta1;
-        }
-    }
-}
+//void Process::UniversalSud(int type, int nf){
+//    double A1, A2, A3;
+//    if(AVec.size() == 0) AVec.resize(A);
+//    if(BVec.size() == 0) BVec.resize(B);
+//    if(type == 0) {
+//        if(A>0){
+//            A1 = CF;
+//            AVec[0] = CF;
+//        }
+//        if(A>1){
+//            A2 = 0.5*CF*((67.0/18.0-pi2/6.0)*CA-10.0/9.0*TR-4.0*beta1*log(B0/C1));
+//            AVec[1] = A2;
+//        }
+//        if(A>2){
+//            A3 = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11.0*ZETA3/24.0+11*pi2*pi2/720.0-67.0*pi2/216.0+245.0/96.0)
+//               + CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
+//            A3 += -2*A2*2*beta1*log(B0/C1)-pow(2*beta1,2)*A1*pow(log(B0/C1),2)-A1/2.0*beta2*log(B0/C1);
+//            AVec[2] = A3;
+//        }
+//        if(A>3){
+//            error(" Invalid order for A coefficient", sudError);
+//        }
+//        if(B>0){
+//            BVec[0] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
+//        }
+//    } else if(type == 1) {
+//        if(A>0){
+//            A1 = CA;
+//            AVec[0] = CA;
+//        }
+//        if(A>1){
+//            A2 = 0.5*CF*((67.0/18.0-pi2/6.0)*CA-10.0/9.0*TR-4.0*beta1*log(B0/C1));
+//            A2 = A2*CA/CF-A1*2*beta1*log(B0/C1);
+//            AVec[1] = A2;
+//        }
+//        if(A>2){
+//            A3 = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11.0*ZETA3/24.0+11*pi2*pi2/720.0-67.0*pi2/216.0+245.0/96.0)
+//               + CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
+//            A3 = A3*CA/CF-2*A2*2*beta1*log(B0/C1)-pow(2*beta1,2)*A1*pow(log(B0/C1),2)-A1/2.0*beta2*log(B0/C1);
+//            AVec[2] = A3;
+//        }
+//        if(A>3){
+//            error(" Invalid order for A coefficient", sudError);
+//        }
+//        if(B>0){
+//            BVec[0] = -2*beta1;
+//        }
+//    }
+//}
 
 void Process::SetC1C4() {
     switch(iCFlags){

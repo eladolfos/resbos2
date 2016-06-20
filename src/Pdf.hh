@@ -5,12 +5,11 @@
 
 #include "LHAPDF/LHAPDF.h"
 #include "LHAPDF/AlphaS.h"
-#include "Error.hh"
 
 extern "C" {
-    void setct12_(const char* file);
-    void ct12getpars_(double& xmin, double& qini, double& qmax, double& nloops, double& nf);
-    double ct12alphas_(double& q);
+    void setct14_(const char* file);
+    void ct14getpars_(double& xmin, double& qini, double& qmax, double& nloops, double& nf);
+    double ct14alphas_(double& q);
     double partonx12_(int& pid, double& x, double& q);
 }
 

@@ -14,6 +14,17 @@ AC_PROG_CXX
 AC_LANG([C++])
 AX_CXX_COMPILE_STDCXX_11([ext], [mandatory])
 
+AC_PROG_FC
+AC_FC_LIBRARY_LDFLAGS
+AC_FC_WRAPPERS
+F77=$FC
+AM_FFLAGS+$AM_FCFLAGS
+FFLAGS="$FFLAGS $FCFLAGS"
+AC_SUBST(FCFLAGS)
+AC_SUBST(FFLAGS)
+AC_SUBST(F77)
+AC_SUBST(AM_FFLAGS)
+
 # Checks for libraries.
 # FIXME: Replace `main' with a function in `-lgfortran':
 AC_CHECK_LIB([gfortran], [main])

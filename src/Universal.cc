@@ -95,7 +95,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         c1 = CxFInt.Integral(dnlim,uplim,aerr);
         if(iCFlags > 4) {
             c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
-            c3 = -(log(C3/2.0)+EULER)*Splitting(pid,x,amu)*alpi;
+            c3 = -(log(C3/2.0)+EULER)*Split(pid,x,amu)*alpi;
         }
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));

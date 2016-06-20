@@ -33,10 +33,10 @@ class Process{
 
         void CalcXSect();
         void LO() {return;};
-        void Resum();
+        void Resum() {return;};
         void DelSig() {return;};
         void Asym() {return;};
-        void Pert();
+        void Pert() {return;};
 
         double YMaximum(double q, double qT);
         double Zjsudnpt(double z);
@@ -152,7 +152,7 @@ class Process{
         double FIC(double b);
         double FIS(double b);
 
-        void UniversalSud(int type, int nf);
+        void UniversalSud(int type, int nf) {return;};
         double TR, beta1, beta2;
 };
 
@@ -162,42 +162,72 @@ class DY : public Process{
         void GetSudakov(int nf);
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
-        double FullCxfCxf(double sB);
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
 class Wpm : public Process{
     public:
         static Process* Create() { return new Wpm(); }
-        void GetSudakov(int nf);
+        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
-        double FullCxfCxf(double sB);
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
+        int getNDim() {return 0;};
+};
+
+class Wp : public Wpm{
+    public:
+        static Process* Create() { return new Wp(); }
+        void GetSudakov(int nf) {return;};
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PS(double * momentum) {return 0;};
+        double ME(double * momentum, Settings* s) {return 0;};
+        void setNDim() {return;};
+        int getNDim() {return 0;};
+};
+
+class Wm : public Wpm{
+    public:
+        static Process* Create() { return new Wm(); }
+        void GetSudakov(int nf) {return;};
+        double FastCxfCxf(double sB) {return 0;};
+        double GridCxfCxf(double sB) {return 0;};
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PS(double * momentum) {return 0;};
+        double ME(double * momentum, Settings* s) {return 0;};
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
 class Higgs : public Process{
     public:
         static Process* Create() { return new Higgs(); }
-        void GetSudakov(int nf);
+        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
-        double FullCxfCxf(double sB);
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -207,12 +237,12 @@ class ZU : public Process{
         void GetSudakov(int nf);
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
-        double FullCxfCxf(double sB);
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -222,12 +252,12 @@ class ZD : public Process{
         void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
-        double FullCxfCxf(double sB);
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -237,12 +267,12 @@ class Z0 : public Process{
         void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
-        double FullCxfCxf(double sB);
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu);
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu);
+        double FullCxfCxf(double sB) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
     protected:
         double zeff[2];
@@ -259,7 +289,7 @@ class H0 : public Process{
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -274,7 +304,7 @@ class HJ : public Process{
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -289,7 +319,7 @@ class AA : public Process{
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -304,7 +334,7 @@ class AG : public Process{
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -319,7 +349,7 @@ class ZZ : public Process{
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -334,7 +364,7 @@ class ZG : public Process{
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -349,7 +379,7 @@ class WW : public Process{
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 
@@ -364,7 +394,7 @@ class WPrime : public Process{
         double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
-        void setNDim();
+        void setNDim() {return;};
         int getNDim() {return 0;};
 };
 #endif
