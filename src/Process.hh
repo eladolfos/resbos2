@@ -27,6 +27,7 @@ class Process{
 
         virtual double PS(double * momentum) =0;
         virtual double ME(double * momentum, Settings* s) =0;
+        virtual double METest() =0;
         virtual void setNDim() =0;
         virtual int getNDim() =0;
         bool cuts();
@@ -110,8 +111,9 @@ class Process{
         double Rm(double var1, double var2) {return pow(q*q-var1,2)-pow(q*q-var2,2);};
 		void PrintXSect(){std::cout << q << "\t" << qT << "\t" << y << "\t" << xSect << "\t" << pert << "\t" << asym << std::endl;};
 
-    protected:
         virtual std::map<std::string,double> ABSetup(PartType parts, int nf);
+        void TestAB(std::map<std::string,double> ABCoefficients);
+    protected:
         double hbarc2, gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
         double ewDelR, ewDelKA, sw2Eff, swEff, cwEff, twEff;
@@ -163,7 +165,7 @@ class Process{
 class DY : public Process{
     public:
         static Process* Create() { return new DY(); }
-        void GetSudakov(int nf);
+        void GetSudakov(int nf) {return;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -174,6 +176,7 @@ class DY : public Process{
         void setNDim() {return;};
         int getNDim() {return 0;};
         static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
+        double METest();
 
     protected:
         static double CAA[2], CZZ[2], CZA[2];
@@ -196,6 +199,7 @@ class Wpm : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class Wp : public Wpm{
@@ -211,6 +215,7 @@ class Wp : public Wpm{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class Wm : public Wpm{
@@ -226,6 +231,7 @@ class Wm : public Wpm{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class Higgs : public Process{
@@ -241,6 +247,7 @@ class Higgs : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class ZU : public Process{
@@ -256,6 +263,7 @@ class ZU : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class ZD : public Process{
@@ -271,6 +279,7 @@ class ZD : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class Z0 : public Process{
@@ -286,6 +295,7 @@ class Z0 : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
     protected:
         double zeff[2];
 };
@@ -303,6 +313,7 @@ class H0 : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class HJ : public Process{
@@ -318,6 +329,7 @@ class HJ : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class AA : public Process{
@@ -333,6 +345,7 @@ class AA : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class AG : public Process{
@@ -348,6 +361,7 @@ class AG : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class ZZ : public Process{
@@ -363,6 +377,7 @@ class ZZ : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class ZG : public Process{
@@ -378,6 +393,7 @@ class ZG : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class WW : public Process{
@@ -393,6 +409,7 @@ class WW : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 
 class WPrime : public Process{
@@ -408,5 +425,6 @@ class WPrime : public Process{
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
+        double METest(){return 0;};
 };
 #endif

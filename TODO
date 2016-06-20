@@ -2,7 +2,6 @@
     - Ensures that each new process added is consistent with the ResBos version (single phase space and total integral?)
     - ROOT file creation works correctly
     - Particle class is correct
-    - Universal pieces run properly, and there are no errors
     - Speed check for resummed, real, and asymptotic pieces
     - Electroweak schemes produce the proper dervived values
 - Test universal resum and asymptotic pieces

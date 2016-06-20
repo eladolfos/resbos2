@@ -1,8 +1,8 @@
 #include "Process.hh"
 #include "ProcessFactory.hh"
 
-ProcessFactory::ProcessFactory()
-{
+ProcessFactory::ProcessFactory(){
+  Register("DY", &DY::Create);
   Register("WP", &Wm::Create);
   Register("WM", &Wp::Create);
   Register("ZU", &ZU::Create);

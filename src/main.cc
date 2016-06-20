@@ -89,12 +89,18 @@ int main(int argv, char* argc[]) {
 
     // PDF variables
     int initPDF = 0;
-    PDF* pdf = new PDF(settings);
-    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
+//    PDF* pdf = new PDF(settings);
+    PDF* pdf = new PDF("CT10nnlo");
+//    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
+    process = ProcessFactory::Get() -> CreateProcess("DY");
     if(process == NULL) throw std::runtime_error("Invalid process type");
-    process -> InitConstants(settings);
+//    process -> InitConstants(settings);
     process -> SetPDF(pdf);
-    process -> SetC1C4();
+    std::cout << process -> METest() << std::endl;
+//    process -> SetC1C4();
+    std::map<std::string,double> coef = process -> ABSetup(PartType::qq, 5);
+    process -> TestAB(coef);
+    
 
     delete settings;
     delete process;

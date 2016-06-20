@@ -11,6 +11,7 @@
 #define B0 2.0*exp(-EULER)
 
 std::map<std::string,double> Process::ABSetup(PartType parts, int nf) {
+    C1 = B0; C2 = 1;
     typedef PartType PT;
     std::map<std::string,double> ABCoefficients;
     double beta0 = (11*CA-2*nf)/(12*pi);
@@ -34,13 +35,20 @@ std::map<std::string,double> Process::ABSetup(PartType parts, int nf) {
             ABCoefficients["A1"] = CF;
             ABCoefficients["A2"] = 0.5*CF*K;
             ABCoefficients["A3"] = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
-                +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108-209/432);
+                +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
             ABCoefficients["A3"] = ABCoefficients["A3"]-2*ABCoefficients["A2"]*2*beta0*log(B0/C1)-pow(2*beta0,2)*ABCoefficients["A1"]*pow(log(C2*B0/C1),2)
                 -ABCoefficients["A1"]/2.0*beta1*log(C2*B0/C1);
             ABCoefficients["B1"] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
             ABCoefficients["B2"] = gamma/16.0+pi*beta0*CF*pi2/6.0; 
             break;
     }
+
+    return ABCoefficients;
+}
+
+void Process::TestAB(std::map<std::string,double> ABCoefficients) {
+    std::cout << "As: " << ABCoefficients["A1"] << "\t" << ABCoefficients["A2"] << "\t" << ABCoefficients["A3"] << std::endl;
+    std::cout << "Bs: " << ABCoefficients["B1"] << "\t" << ABCoefficients["B2"] << std::endl;
 }
 
 double Process::Conv(PartType type, int pid, double x, double amu, int nf) {

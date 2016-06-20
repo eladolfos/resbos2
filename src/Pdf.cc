@@ -7,6 +7,16 @@ PDF::PDF(Settings *s) {
 	InitPDF(s);
 }
 
+PDF::PDF(std::string pdfName) {
+    InitLHAPDF(pdfName);
+}
+
+void PDF::InitLHAPDF(std::string pdfName) {
+    LHAPDF::PDFSet PDF(pdfName);
+    pdf = PDF.mkPDF(0);
+    pdfType = 1;
+}
+
 void PDF::InitPDF(Settings *s) {
     if(s -> GetPDFName() == "LHAPDF" ) {
         InitLHAPDF(s->GetPDF());
