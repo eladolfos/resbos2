@@ -54,7 +54,7 @@ am_resbos_OBJECTS = resbos-Electroweak.$(OBJEXT) resbos-Log.$(OBJEXT) \
 	resbos-Vegas.$(OBJEXT) resbos-Pdf.$(OBJEXT) \
 	resbos-Root.$(OBJEXT) CT14Pdf.$(OBJEXT) resbos-Error.$(OBJEXT) \
 	resbos-DY.$(OBJEXT) resbos-Resum.$(OBJEXT) \
-	resbos-Pert.$(OBJEXT)
+	resbos-Pert.$(OBJEXT) resbos-Asym.$(OBJEXT)
 resbos_OBJECTS = $(am_resbos_OBJECTS)
 resbos_DEPENDENCIES =
 resbos_LINK = $(CXXLD) $(resbos_CXXFLAGS) $(CXXFLAGS) \
@@ -192,7 +192,7 @@ top_build_prefix = ../
 top_builddir = ..
 top_srcdir = ..
 resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Settings.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
-				 Process/DY.cc Resum.cc Pert.cc
+				 Process/DY.cc Resum.cc Pert.cc Asym.cc
 
 AM_LDFLAGS = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF
 resbos_LDADD = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF -L/work/raida/willisc/ROOT/root/lib -lCore -lCint -lRIO -lNet -lHist -lGraf -lGraf3d -lGpad -lTree -lRint -lPostscript -lMatrix -lPhysics -lMathCore -lThread -pthread -lm -ldl -rdynamic
@@ -211,9 +211,9 @@ $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am  $(am__configure_deps)
 	      exit 1;; \
 	  esac; \
 	done; \
-	echo ' cd $(top_srcdir) && $(AUTOMAKE) --foreign src/Makefile'; \
+	echo ' cd $(top_srcdir) && $(AUTOMAKE) --gnu src/Makefile'; \
 	$(am__cd) $(top_srcdir) && \
-	  $(AUTOMAKE) --foreign src/Makefile
+	  $(AUTOMAKE) --gnu src/Makefile
 .PRECIOUS: Makefile
 Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 	@case '$?' in \
@@ -279,6 +279,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+include ./$(DEPDIR)/resbos-Asym.Po
 include ./$(DEPDIR)/resbos-DY.Po
 include ./$(DEPDIR)/resbos-Electroweak.Po
 include ./$(DEPDIR)/resbos-Error.Po
@@ -518,6 +519,20 @@ resbos-Pert.obj: Pert.cc
 #	source='Pert.cc' object='resbos-Pert.obj' libtool=no \
 #	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
 #	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Pert.obj `if test -f 'Pert.cc'; then $(CYGPATH_W) 'Pert.cc'; else $(CYGPATH_W) '$(srcdir)/Pert.cc'; fi`
+
+resbos-Asym.o: Asym.cc
+	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-Asym.o -MD -MP -MF $(DEPDIR)/resbos-Asym.Tpo -c -o resbos-Asym.o `test -f 'Asym.cc' || echo '$(srcdir)/'`Asym.cc
+	$(am__mv) $(DEPDIR)/resbos-Asym.Tpo $(DEPDIR)/resbos-Asym.Po
+#	source='Asym.cc' object='resbos-Asym.o' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Asym.o `test -f 'Asym.cc' || echo '$(srcdir)/'`Asym.cc
+
+resbos-Asym.obj: Asym.cc
+	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-Asym.obj -MD -MP -MF $(DEPDIR)/resbos-Asym.Tpo -c -o resbos-Asym.obj `if test -f 'Asym.cc'; then $(CYGPATH_W) 'Asym.cc'; else $(CYGPATH_W) '$(srcdir)/Asym.cc'; fi`
+	$(am__mv) $(DEPDIR)/resbos-Asym.Tpo $(DEPDIR)/resbos-Asym.Po
+#	source='Asym.cc' object='resbos-Asym.obj' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Asym.obj `if test -f 'Asym.cc'; then $(CYGPATH_W) 'Asym.cc'; else $(CYGPATH_W) '$(srcdir)/Asym.cc'; fi`
 
 .f.o:
 	$(F77COMPILE) -c -o $@ $<

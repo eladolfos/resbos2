@@ -10,7 +10,7 @@ double Process::Pert(double Q, double Qt, double y) {
    
     C4 = 1;
     double amu = C4*Q;
-    pert = Perturb(Q,Qt,y,amu);
+    return Perturb(Q,Qt,y,amu);
 }
 
 double Process::Perturb(double Q, double Qt, double y, double amu) {

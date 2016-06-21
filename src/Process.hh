@@ -61,6 +61,9 @@ class Process{
         double Amp2QQ(double sh, double th, double uh, double Q, double Qt);
         double Amp2GQ(double sh, double th, double uh, double Q, double Qt);
 
+        double Asym(double Q, double Qt, double y);
+        double Asympto(double x1, double x2, double amu, double Q, double Qt, double y);
+
         virtual double FastCxfCxf(double sB) = 0;
         virtual double GridCxfCxf(double sB) = 0;
         virtual double FullCxfCxf(double sB) = 0;
@@ -114,7 +117,6 @@ class Process{
 
         double ResumAsy(double sB);
 
-        double Asympto(double xa, double xb, double amu) {return 0;};
         double Rp(double var1, double var2) {return pow(q*q-var1,2)+pow(q*q-var2,2);};
         double Rm(double var1, double var2) {return pow(q*q-var1,2)-pow(q*q-var2,2);};
 		void PrintXSect(){std::cout << q << "\t" << qT << "\t" << y << "\t" << xSect << "\t" << pert << "\t" << asym << std::endl;};

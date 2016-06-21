@@ -108,6 +108,10 @@ int main(int argv, char* argc[]) {
     std::cout << process -> Pert(90.0,3.0160,0) << std::endl;
     std::cout << process -> Pert(90.0,27.2200,0) << std::endl;
     std::cout << process -> Pert(90.0,110.000,0) << std::endl;
+    std::cout << process -> Asym(90.0,0.0911,0) << std::endl;
+    std::cout << process -> Asym(90.0,3.0160,0) << std::endl;
+    std::cout << process -> Asym(90.0,27.2200,0) << std::endl;
+    std::cout << process -> Asym(90.0,110.000,0) << std::endl;
     
 
     delete settings;
