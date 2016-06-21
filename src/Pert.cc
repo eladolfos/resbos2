@@ -22,7 +22,7 @@ double Process::Pert(double Q, double Qt, double y) {
     double x1Low = rTaup*expy;
     double x2Low = rTaup/expy;
 
-    double uplim = 1.0;
+    double uplim = 1.0-1E-8;
     double x1Min = -u/(s+t-Q*Q);
     double x2Min = -t/(s+u-Q*Q);
 
@@ -44,13 +44,13 @@ double Process::Pert(double Q, double Qt, double y) {
         } else {
             auto boundX1Int = std::function<double(double)>(std::bind(&Process::X1Int,this,s,t,u,tmV,amu,std::placeholders::_1,Q,Qt));
             Integrate x1Integral(boundX1Int);
-            x1Int = x1Integral.Adzint(x1Low, uplim,1E-16,1E-4,2,2);
+            x1Int = x1Integral.Adzint(x1Min, uplim,1E-16,1E-4,2,2);
         }
     } else {
         if(doX2) {
             auto boundX2Int = std::function<double(double)>(std::bind(&Process::X2Int,this,s,t,u,tmV,amu,std::placeholders::_1,Q,Qt));
             Integrate x2Integral(boundX2Int);
-            x2Int = x2Integral.Adzint(x2Low, uplim,1E-16,1E-4,2,2);
+            x2Int = x2Integral.Adzint(x2Min, uplim,1E-16,1E-4,2,2);
         } else {
             throw std::runtime_error("Error in perturbative calculation!");
         }
@@ -125,13 +125,13 @@ double DY::PLumi2(double x1, double x2, double sh, double th, double uh, double 
     if(beam == -1) {
         g_qb = pdf->Apdf(0,x1,amu)*(pdf->Apdf(1,x2,amu)+pdf->Apdf(3,x2,amu)+pdf->Apdf(5,x2,amu));
         g_q  = pdf->Apdf(0,x1,amu)*(pdf->Apdf(-1,x2,amu)+pdf->Apdf(-3,x2,amu)+pdf->Apdf(-5,x2,amu));
-        q_g  = pdf->Apdf(0,x2,amu)*(pdf->Apdf(1,x1,amu)+pdf->Apdf(3,x1,amu)+pdf->Apdf(5,x2,amu));
-        qb_g = pdf->Apdf(0,x2,amu)*(pdf->Apdf(-1,x1,amu)+pdf->Apdf(-3,x1,amu)+pdf->Apdf(-5,x2,amu));
+        q_g  = pdf->Apdf(0,x2,amu)*(pdf->Apdf(1,x1,amu)+pdf->Apdf(3,x1,amu)+pdf->Apdf(5,x1,amu));
+        qb_g = pdf->Apdf(0,x2,amu)*(pdf->Apdf(-1,x1,amu)+pdf->Apdf(-3,x1,amu)+pdf->Apdf(-5,x1,amu));
     } else if(beam == 1) {
         g_qb = pdf->Apdf(0,x1,amu)*(pdf->Apdf(-1,x2,amu)+pdf->Apdf(-3,x2,amu)+pdf->Apdf(-5,x2,amu));
         g_q  = pdf->Apdf(0,x1,amu)*(pdf->Apdf(1,x2,amu)+pdf->Apdf(3,x2,amu)+pdf->Apdf(5,x2,amu));
-        q_g  = pdf->Apdf(0,x2,amu)*(pdf->Apdf(1,x1,amu)+pdf->Apdf(3,x1,amu)+pdf->Apdf(5,x2,amu));
-        qb_g = pdf->Apdf(0,x2,amu)*(pdf->Apdf(-1,x1,amu)+pdf->Apdf(-3,x1,amu)+pdf->Apdf(-5,x2,amu));
+        q_g  = pdf->Apdf(0,x2,amu)*(pdf->Apdf(1,x1,amu)+pdf->Apdf(3,x1,amu)+pdf->Apdf(5,x1,amu));
+        qb_g = pdf->Apdf(0,x2,amu)*(pdf->Apdf(-1,x1,amu)+pdf->Apdf(-3,x1,amu)+pdf->Apdf(-5,x1,amu));
     }
 
     return 1.0/sh*((sig1*g_q+sig3*g_qb)*Amp2GQ(sh,th,uh,Q,Qt)+(sig2*q_g+sig4*qb_g)*Amp2GQ(sh,uh,th,Q,Qt));
