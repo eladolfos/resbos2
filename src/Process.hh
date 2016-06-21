@@ -51,6 +51,16 @@ class Process{
         double FIC(double b,double x1, double x2,double s, double qt);
         double FIS(double b,double x1, double x2,double s, double qt);
 
+        double Pert(double Q, double Qt, double y);
+        double Perturb(double Q, double Qt, double y, double amu);
+        double X1Int(double s, double t, double u, double tmV, double amu, double x1, double Q, double Qt);
+        double X2Int(double s, double t, double u, double tmV, double amu, double x2, double Q, double Qt);
+        double X1X2Int(double x1, double x2, double s, double t, double u, double amu, double Q, double Qt);
+        virtual double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
+        virtual double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
+        double Amp2QQ(double sh, double th, double uh, double Q, double Qt);
+        double Amp2GQ(double sh, double th, double uh, double Q, double Qt);
+
         virtual double FastCxfCxf(double sB) = 0;
         virtual double GridCxfCxf(double sB) = 0;
         virtual double FullCxfCxf(double sB) = 0;
@@ -104,15 +114,7 @@ class Process{
 
         double ResumAsy(double sB);
 
-        double Perturb(double amu);
         double Asympto(double xa, double xb, double amu) {return 0;};
-        double X1Int(double s, double t, double u, double tmV, double amu, double x);
-        double X2Int(double s, double t, double u, double tmV, double amu, double x);
-        double X1X2Int(double x1, double x2, double sh, double th, double uh, double amu);
-        virtual double PLumi1(double x1, double x2, double sh, double th, double uh, double amu)=0;
-        virtual double PLumi2(double x1, double x2, double sh, double th, double uh, double amu)=0;
-        double Amp2QQ(double sh, double th, double uh);
-        double Amp2GQ(double sh, double th, double uh);
         double Rp(double var1, double var2) {return pow(q*q-var1,2)+pow(q*q-var2,2);};
         double Rm(double var1, double var2) {return pow(q*q-var1,2)-pow(q*q-var2,2);};
 		void PrintXSect(){std::cout << q << "\t" << qT << "\t" << y << "\t" << xSect << "\t" << pert << "\t" << asym << std::endl;};
@@ -177,8 +179,8 @@ class DY : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -200,8 +202,8 @@ class Wpm : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -215,8 +217,8 @@ class Wp : public Wpm{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -230,8 +232,8 @@ class Wm : public Wpm{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -245,8 +247,8 @@ class Higgs : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -260,8 +262,8 @@ class ZU : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -275,8 +277,8 @@ class ZD : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -290,8 +292,8 @@ class Z0 : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -307,8 +309,8 @@ class H0 : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -322,8 +324,8 @@ class HJ : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -337,8 +339,8 @@ class AA : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -352,8 +354,8 @@ class AG : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -367,8 +369,8 @@ class ZZ : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -382,8 +384,8 @@ class ZG : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -397,8 +399,8 @@ class WW : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -412,8 +414,8 @@ class WPrime : public Process{
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu) {return 0;};
+        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};

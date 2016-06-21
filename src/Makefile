@@ -53,7 +53,8 @@ am_resbos_OBJECTS = resbos-Electroweak.$(OBJEXT) resbos-Log.$(OBJEXT) \
 	resbos-Universal.$(OBJEXT) resbos-Utility.$(OBJEXT) \
 	resbos-Vegas.$(OBJEXT) resbos-Pdf.$(OBJEXT) \
 	resbos-Root.$(OBJEXT) CT14Pdf.$(OBJEXT) resbos-Error.$(OBJEXT) \
-	resbos-DY.$(OBJEXT) resbos-Resum.$(OBJEXT)
+	resbos-DY.$(OBJEXT) resbos-Resum.$(OBJEXT) \
+	resbos-Pert.$(OBJEXT)
 resbos_OBJECTS = $(am_resbos_OBJECTS)
 resbos_DEPENDENCIES =
 resbos_LINK = $(CXXLD) $(resbos_CXXFLAGS) $(CXXFLAGS) \
@@ -191,7 +192,7 @@ top_build_prefix = ../
 top_builddir = ..
 top_srcdir = ..
 resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Settings.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
-				 Process/DY.cc Resum.cc
+				 Process/DY.cc Resum.cc Pert.cc
 
 AM_LDFLAGS = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF
 resbos_LDADD = -L/home/isaacs21/work/LHAPDF/LHAPDF6/lib -lLHAPDF -L/work/raida/willisc/ROOT/root/lib -lCore -lCint -lRIO -lNet -lHist -lGraf -lGraf3d -lGpad -lTree -lRint -lPostscript -lMatrix -lPhysics -lMathCore -lThread -pthread -lm -ldl -rdynamic
@@ -283,6 +284,7 @@ include ./$(DEPDIR)/resbos-Electroweak.Po
 include ./$(DEPDIR)/resbos-Error.Po
 include ./$(DEPDIR)/resbos-Log.Po
 include ./$(DEPDIR)/resbos-Pdf.Po
+include ./$(DEPDIR)/resbos-Pert.Po
 include ./$(DEPDIR)/resbos-Process.Po
 include ./$(DEPDIR)/resbos-ProcessFactory.Po
 include ./$(DEPDIR)/resbos-Resum.Po
@@ -502,6 +504,20 @@ resbos-Resum.obj: Resum.cc
 #	source='Resum.cc' object='resbos-Resum.obj' libtool=no \
 #	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
 #	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Resum.obj `if test -f 'Resum.cc'; then $(CYGPATH_W) 'Resum.cc'; else $(CYGPATH_W) '$(srcdir)/Resum.cc'; fi`
+
+resbos-Pert.o: Pert.cc
+	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-Pert.o -MD -MP -MF $(DEPDIR)/resbos-Pert.Tpo -c -o resbos-Pert.o `test -f 'Pert.cc' || echo '$(srcdir)/'`Pert.cc
+	$(am__mv) $(DEPDIR)/resbos-Pert.Tpo $(DEPDIR)/resbos-Pert.Po
+#	source='Pert.cc' object='resbos-Pert.o' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Pert.o `test -f 'Pert.cc' || echo '$(srcdir)/'`Pert.cc
+
+resbos-Pert.obj: Pert.cc
+	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -MT resbos-Pert.obj -MD -MP -MF $(DEPDIR)/resbos-Pert.Tpo -c -o resbos-Pert.obj `if test -f 'Pert.cc'; then $(CYGPATH_W) 'Pert.cc'; else $(CYGPATH_W) '$(srcdir)/Pert.cc'; fi`
+	$(am__mv) $(DEPDIR)/resbos-Pert.Tpo $(DEPDIR)/resbos-Pert.Po
+#	source='Pert.cc' object='resbos-Pert.obj' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(resbos_CXXFLAGS) $(CXXFLAGS) -c -o resbos-Pert.obj `if test -f 'Pert.cc'; then $(CYGPATH_W) 'Pert.cc'; else $(CYGPATH_W) '$(srcdir)/Pert.cc'; fi`
 
 .f.o:
 	$(F77COMPILE) -c -o $@ $<
