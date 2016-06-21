@@ -15,6 +15,16 @@ void PDF::InitLHAPDF(std::string pdfName) {
     LHAPDF::PDFSet PDF(pdfName);
     pdf = PDF.mkPDF(0);
     pdfType = 1;
+	// Set up alphas ode based on PDF to get number of active flavors
+	as.setOrderQCD(4);
+	as.setMZ(91.18);//s->GetMZ());
+	as.setAlphaSMZ(Alphas(91.18));//s->GetMZ()));
+	as.setQuarkMass(1, 0);//s -> GetM(1));
+	as.setQuarkMass(2, 0);//s -> GetM(2));
+	as.setQuarkMass(3, 0);//s -> GetM(3));
+	as.setQuarkMass(4, 1.3);//s -> GetM(4));
+	as.setQuarkMass(5, 4.1);//s -> GetM(5));
+	as.setQuarkMass(6, 172);//s -> GetMT());
 }
 
 void PDF::InitPDF(Settings *s) {
@@ -34,14 +44,14 @@ void PDF::InitPDF(Settings *s) {
 
 	// Set up alphas ode based on PDF to get number of active flavors
 	as.setOrderQCD(4);
-	as.setMZ(s->GetMZ());
-	as.setAlphaSMZ(Alphas(s->GetMZ()));
-	as.setQuarkMass(1, s -> GetM(1));
-	as.setQuarkMass(2, s -> GetM(2));
-	as.setQuarkMass(3, s -> GetM(3));
-	as.setQuarkMass(4, s -> GetM(4));
-	as.setQuarkMass(5, s -> GetM(5));
-	as.setQuarkMass(6, s -> GetMT());
+	as.setMZ(91.18);//s->GetMZ());
+	as.setAlphaSMZ(Alphas(91.18));//s->GetMZ()));
+	as.setQuarkMass(1, 0);//s -> GetM(1));
+	as.setQuarkMass(2, 0);//s -> GetM(2));
+	as.setQuarkMass(3, 0);//s -> GetM(3));
+	as.setQuarkMass(4, 1.3);//s -> GetM(4));
+	as.setQuarkMass(5, 4.1);//s -> GetM(5));
+	as.setQuarkMass(6, 172);//s -> GetMT());
 }
 
 void PDF::InitLHAPDF(int iPDF) {

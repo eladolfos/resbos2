@@ -23,6 +23,10 @@ double Process::Resum(double Q, double Qt, double y) {
     g[1] = 0.68;
     g[2] = -0.6;
     Q0 = 1.6;
+    A = 3;
+    B = 2;
+    C = 1;
+    HOrder = 1;
 
     if(kinCorr == 0) {
         x1 = Q/ECM*exp(y);
@@ -35,30 +39,28 @@ double Process::Resum(double Q, double Qt, double y) {
     if(x1 > 1 || x2 > 1) return 0;
 
     double resTot = 0;
-    int last = 0;
-    double serr = 1E-6;
+    double suderr = 1E-4;
     auto boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2));
     Integrate zjsudnptInt(boundZjsudnpt);
-    for(int i=0; i < 22; i++){
+    int i;
+    for(i=0; i < 22; i++){
         double dnLim = zeroJ0[i];
         double upLim = zeroJ0[i+1];
-        double res = zjsudnptInt.Integral(dnLim, upLim,aerr);
+        double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
         resTot += res;
-        if(fabs(res/resTot) > serr && i > 0) break;
-        last = i;
+        if(std::abs(res/resTot) < suderr && i > 0) break;
     }
 
-    std::cout << last << std::endl;
-
-    double bE = zeroJ0[last]/Qt;
+    double bE = zeroJ0[i]/Qt;
     double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt);
 
     resTot /= (2*Qt*Qt);
+    std::cout << resTot << "\t" << res2 << std::endl;
     resTot += res2;
 
     std::cout << coupl << "\t" << hbarc2 << "\t" << resTot << "\t" << ECM << std::endl;
 
-    return coupl*hbarc2*resTot/ECM/ECM*2*Qt;
+    return coupl*hbarc2*resTot/ECM/ECM*2*Qt*H(Q);
 
 }
 
@@ -69,7 +71,6 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2) {
 
     double sud = Sudakov(sB,Q);
     double cfcf = CxfCxf(sB,x1,x2);
-    std::cout << sud << "\t" << nonPert << "\t" << cfcf << std::endl;
 
     return z*BesJ0(z)*sud*cfcf*nonPert;
 }
@@ -105,9 +106,10 @@ double Process::NonPert(double b, double Q, double xa, double xb){
     }
 
 //    if(exponent>nptCut) {
-//        iNptCut = 1;
-//        return 0;
-//    }
+    if(exponent>20.0) {
+        iNptCut = 1;
+        return 0;
+    }
     
     iNptCut = 0;
     return exp(-exponent);
@@ -125,9 +127,9 @@ double Process::Sudakov(double b, double Q) {
     auto boundSudInt = std::function<double(double)>(std::bind(&Process::SudInt,this,std::placeholders::_1,Q));
     Integrate sudInt(boundSudInt);
     if(upLim > dnLim) {
-        return exp(-sudInt.Integral(dnLim, upLim,aerr));
+        return exp(-sudInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2));
     } else {
-        return exp(sudInt.Integral(upLim, dnLim,aerr));
+        return exp(sudInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2));
     }
 }
 
@@ -137,7 +139,9 @@ double Process::SudInt(double dlmu2, double Q){
     int nfEff = pdf -> NFL(amu);
 
     std::map<std::string, double> coef = ABSetup(PType, nfEff);
-    nf = nfEff;
+
+    C2 = 1;
+    C1 = 1.123;
 
     double sQ = C2*Q;
     double sudInt = 0;
@@ -212,8 +216,8 @@ double Process::CxfCxf(double b, double x1, double x2) {
     }
 
     double u_db=0, db_u=0;
-    u_db = convPart1[1]*convPart2[-2]+convPart1[3]*convPart2[-4];
-    db_u = convPart2[1]*convPart1[-2]+convPart2[3]*convPart1[-4];
+    u_db = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
+    db_u = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
 
     return u_db+db_u;
 }

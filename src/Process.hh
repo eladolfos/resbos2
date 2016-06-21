@@ -118,6 +118,7 @@ class Process{
 		void PrintXSect(){std::cout << q << "\t" << qT << "\t" << y << "\t" << xSect << "\t" << pert << "\t" << asym << std::endl;};
 
     protected:
+        virtual double H(const double mu) {return 0;};
         double hbarc2, gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
         double ewDelR, ewDelKA, sw2Eff, swEff, cwEff, twEff;
@@ -126,7 +127,7 @@ class Process{
         double wCoupl, zCoupl, aCoupl, hCoupl, gamW, gamW2;
         double gamWNLO, gamWMz, sw2EffMz, gamZ, gamZ2, gamZNLO, gamZMz, brWEn, brZee;
         std::map<std::string, double> gridPoint;
-        int LTO, beam, kinCorr, resumType, A, B, C, FSR, iFast;
+        int LTO, beam, kinCorr, resumType, A, B, C, HOrder, FSR, iFast;
         int iNonPert, iCFlags, iProc, ngag;
         int iNptCut, lepasy, nf, iPert;
         double fractN, ECM, R, bMax, g[3], Q0;
@@ -184,13 +185,13 @@ class DY : public Process{
         int getNDim() {return 0;};
         static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
         double METest();
+        double H(const double mu);
 
     protected:
         static double CAA[2], CZZ[2], CZA[2];
         static std::vector<double> angle, CM;
         static constexpr double H1();
         static constexpr double H2(const int nf);
-        double H(const double mu, const int nf);
 };
 
 class Wpm : public Process{

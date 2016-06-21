@@ -5,6 +5,7 @@
 #include <cmath>
 #include <functional>
 #include <map>
+#include <vector>
 
 #define minLevel 10
 #define maxLevel 100
@@ -16,7 +17,9 @@ class Integrate {
         double Integral(double a, double b, double t);
         void SetFunction(std::function<double(double)>);
         double GaussQuad(double a, double b, int count);
+        double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
     private:
+        void sglint(int iact, double f1, double f2, double f3, double dx, double *fint, double *ester);
         double GetFunctionValue(double x);
         double CoarseIntegrate(double a, double b);
         double FineIntegrate(double a, double b);

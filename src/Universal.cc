@@ -94,13 +94,12 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
     double alpi = pdf -> Alpi(amu);
     if(C == 0) return fpdf;
     else if(C > 0 && C < 3) {
-        double c0, c1, c2, c3;
-        c0 = fpdf;
+        double c0 = fpdf, c1 = 0, c2 = 0, c3 = 0;
         double uplim = 1.0;
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQ,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        c1 = CxFInt.Integral(dnlim,uplim,aerr);
+        c1 = CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
         if(iCFlags > 4) {
             c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
             c3 = -(log(C3/2.0)+EULER)*Split(pid,x,amu)*alpi;
@@ -108,7 +107,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
         Integrate SxFInt(boundSxF);
-        c1 += 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*SxFInt.Integral(dnlim,uplim,aerr);
+        c1 += 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*SxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
         return c0+c1+c2+c3;
     } else {
         throw std::runtime_error("Invalid C order");
@@ -124,7 +123,7 @@ double Process::QConvG(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQG,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        return CxFInt.Integral(dnlim,uplim,aerr);
+        return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
         throw std::runtime_error("Invalid C order");
     }
@@ -137,7 +136,7 @@ double Process::QConvGG(int pid, double x, double amu,int nf) {
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG2,this,pid,x,amu,nf,std::placeholders::_1));
     Integrate CxFInt(boundCxF);
-    return CxFInt.Integral(dnlim,uplim,aerr);
+    return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
 }
 
 double Process::QConvQQ(int pid, double x, double amu, int nf) {
@@ -147,7 +146,7 @@ double Process::QConvQQ(int pid, double x, double amu, int nf) {
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQB,this,pid,x,amu,nf,std::placeholders::_1));
     Integrate CxFInt(boundCxF);
-    return CxFInt.Integral(dnlim,uplim,aerr);
+    return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
 }
 
 double Process::QConvQQP(int pid, double x, double amu,int nf) {
@@ -157,7 +156,7 @@ double Process::QConvQQP(int pid, double x, double amu,int nf) {
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQP,this,pid,x,amu,nf,std::placeholders::_1));
     Integrate CxFInt(boundCxF);
-    return CxFInt.Integral(dnlim,uplim,aerr);
+    return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
 }
 
 double Process::GConvQ(int pid, double x, double amu,int nf) {
@@ -169,7 +168,7 @@ double Process::GConvQ(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGQ,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        return CxFInt.Integral(dnlim,uplim,aerr);
+        return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
         throw std::runtime_error("Invalid C order");
     }
@@ -186,11 +185,11 @@ double Process::GConvG(int pid, double x, double amu, int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        c1 = CxFInt.Integral(dnlim,uplim,aerr);
+        c1 = CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
         if(C == 1) return c0+c1;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
         Integrate SxFInt(boundSxF);
-        c1 += ((-101.0/27.0+3.5*ZETA3)*CA*CA+14.0/27.0*CA*nf)*SxFInt.Integral(dnlim,uplim,aerr);
+        c1 += ((-101.0/27.0+3.5*ZETA3)*CA*CA+14.0/27.0*CA*nf)*SxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
         return c0+c1; 
     } else {
         throw std::runtime_error("Invalid C order");
@@ -206,7 +205,7 @@ double Process::GConvG1G(int pid, double x, double amu, int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGG,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        return CxFInt.Integral(dnlim,uplim,aerr);
+        return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
         throw std::runtime_error("Invalid C order");
     }
@@ -221,7 +220,7 @@ double Process::GConvG1Q(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGQ,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        return CxFInt.Integral(dnlim,uplim,aerr);
+        return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
         throw std::runtime_error("Invalid C order");
     }
@@ -428,11 +427,11 @@ double Process::Split(int pid, double x, double mu) {
     if(pid==0){
         auto boundSplitG = std::function<double(double)>(std::bind(&Process::SplitG,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitGInt(boundSplitG);
-        return SplitGInt.Integral(x,1.0,1E-6);
+        return SplitGInt.Adzint(x, 1.0,1E-16,1E-4,2,2);
     } else {
         auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitQ,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitQInt(boundSplitQ);
-        return SplitQInt.GaussQuad(x,1.0,27)-pdf->Apdf(pid,x,mu)*SplitQ2(x);
+        return SplitQInt.Adzint(x, 1.0,1E-16,1E-4,2,2)-pdf->Apdf(pid,x,mu)*SplitQ2(x);
     }
 }
 

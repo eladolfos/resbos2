@@ -4,11 +4,15 @@ double DY::CAA[2], DY::CZZ[2], DY::CZA[2];
 std::vector<double> DY::angle(4), DY::CM(3);
 
 double DY::METest() {
-    return H(91.18,5);
+    return H(91.18);
 }
 
-double DY::H(const double mu, const int nf) {
-    return 1+pdf->Alpi(mu)*(H1()+pdf->Alpi(mu)*H2(nf));
+double DY::H(const double mu) {
+    int nf = pdf -> NFL(mu);
+    if(HOrder==0) return 1;
+    else if(HOrder==1) return 1+pdf->Alpi(mu)*H1();
+    else if(HOrder==2) return 1+pdf->Alpi(mu)*(H1()+pdf->Alpi(mu)*H2(nf));
+    else throw std::runtime_error("Invalid HOrder value");
 }
 
 constexpr double DY::H1() {
