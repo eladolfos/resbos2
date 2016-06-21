@@ -55,6 +55,8 @@ double Process::Conv(PartType type, int pid, double x, double amu, int nf) {
     switch(type){
         case PartType::qq:
             if(iProc == 0) {
+//                std::cout << QConvQ(pid, x, amu,nf) << "\t" << QConvG(0, x, amu,nf) << "\t" <<  QConvGG(0, x, amu,nf) << "\t" <<  QConvQQ(-pid, x, amu,nf) << 
+//                    "\t" << QConvQQP(pid, x, amu,nf) << std::endl;
                 return QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
             } else if(iProc == 1) {
                 return QConvQ(pid, x, amu,nf);
@@ -107,7 +109,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
         Integrate SxFInt(boundSxF);
-        c1 += 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*SxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+        c1 += 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*SxFInt.Adzint(dnlim, uplim-1E-8,1E-16,1E-4,2,2);
         return c0+c1+c2+c3;
     } else {
         throw std::runtime_error("Invalid C order");
@@ -244,6 +246,7 @@ double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
     double t2=0.5*CF*(1-y);
     double t3=0;
     if(C > 1) {
+        if(y==1) y -= 1E-8;
         t3 = CA*CF*((1+y*y)/(1-y)*(-xLi(3,1-y)/2+xLi(3,y)-xLi(2,y)*log(y)/2-0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
            +1.0/12.0*pi2*log(1-y)-pi2/8)+1/(1-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83*y*y-36*y+29)*log(y)+pi2*y/4)
            +(1-y)*(xLi(2,y)/2+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
