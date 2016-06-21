@@ -4,7 +4,6 @@
     - Particle class is correct
     - Speed check for resummed, real, and asymptotic pieces
     - Electroweak schemes produce the proper dervived values
-- Test universal resum and asymptotic pieces
 - Implement the output formats
 - Implement the QCD class
 - Implement the EW class
@@ -16,7 +15,6 @@
 - Write the following processes:
     - Drell-Yan
     - ZU
-    - ZD
     - Z0
     - A0
     - Wp
