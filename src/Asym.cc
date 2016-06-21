@@ -58,5 +58,5 @@ double Process::Asym(double Q, double Qt, double y) {
 
     double asym = asym_1+asym_2;
 
-    return hbarc2*H(amu)*asym*pdf->Alpi(amu)/Qt/ECM/ECM*coupl;
+    return hbarc2*asym*pdf->Alpi(amu)/Qt/ECM/ECM*coupl;
 }
