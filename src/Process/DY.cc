@@ -23,3 +23,114 @@ constexpr double DY::H2(const int nf) {
     return CF*CA*(59*ZETA3/18.0-1535/192.0+215*M_PI*M_PI/216-pow(M_PI,4)/240)+0.25*CF*CF*(-15*ZETA3+511/16.0-67*M_PI*M_PI/12+17*pow(M_PI,4)/45.0)
         +CF*nf/864.0*(192*ZETA3+1143-152-152*M_PI*M_PI);
 }
+
+std::vector<double> DY::GetAsym(double x1, double x2, double amu, double Qt){
+    std::map<int,double> splitSud1, splitSud2;
+    std::map<int,double> apdf1, apdf2;
+    for(int i = 0; i < 6; i++) {
+        apdf1[i] = pdf -> Apdf(i,x1,amu);
+        if(i!=0) apdf1[-i] = pdf -> Apdf(-i,x1,amu);
+        apdf2[i] = pdf -> Apdf(i,x2,amu);
+        if(i!=0) apdf2[-i] = pdf -> Apdf(-i,x2,amu);
+
+        splitSud1[i] = SplitSud(i,x1,amu,Qt);
+        if(i!=0) splitSud1[-i] = SplitSud(-i,x1,amu,Qt);
+        splitSud2[i] = SplitSud(i,x2,amu,Qt);
+        if(i!=0) splitSud2[-i] = SplitSud(-i,x2,amu,Qt);
+    }
+
+    double d_db = splitSud1[1]*apdf2[-1]+splitSud1[3]*apdf2[-3]+splitSud1[5]*apdf2[-5];
+    double d_db_2 = splitSud2[-1]*apdf1[1]+splitSud2[-3]*apdf1[3]+splitSud2[-5]*apdf1[5];
+    double db_d = splitSud1[-1]*apdf2[1]+splitSud1[-3]*apdf2[3]+splitSud1[-5]*apdf2[5];
+    double db_d_2 = splitSud2[1]*apdf1[-1]+splitSud2[3]*apdf1[-3]+splitSud2[5]*apdf1[-5];
+
+    double asym_1 = d_db+d_db_2+db_d+db_d_2;
+    double asym_2 = d_db+d_db_2-db_d-db_d_2;
+
+    double g_db = splitSud1[0]*(apdf2[-1]+apdf2[-3]+apdf2[-5]);
+    double g_d = splitSud1[0]*(apdf2[1]+apdf2[3]+apdf2[5]);
+    double db_g = splitSud2[0]*(apdf1[-1]+apdf1[-3]+apdf1[-5]);
+    double d_g = splitSud2[0]*(apdf1[1]+apdf1[3]+apdf1[5]);
+
+    double asym_3 = g_db + g_d + db_g + d_g;
+    double asym_4 = g_db - g_d - db_g + d_g;
+
+    std::vector<double> asym(2);
+    asym[0] = asym_1+asym_3;
+    asym[1] = asym_2+asym_4;
+
+    return asym;
+}
+
+double DY::CxfCxf(double b, double x1, double x2) {
+    double bs=bStar(b);
+    double mu=C1/bs;
+    int nfEff = pdf -> NFL(mu);
+
+    std::map<int,double> convPart1, convPart2;
+    for(int i = 1; i < 6; i++) {
+        convPart1[i] = Conv(i,x1,mu,nfEff);
+        convPart1[-i] = Conv(-i,x1,mu,nfEff);
+        convPart2[i] = Conv(i,x2,mu,nfEff);
+        convPart2[-i] = Conv(-i,x2,mu,nfEff);
+    }
+
+    double u_db=0, db_u=0;
+    u_db = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
+    db_u = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
+
+    return u_db+db_u;
+}
+
+std::vector<double> DY::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
+    std::vector<double> pLumi(5);
+
+    double d_db=0;
+    double db_d=0; 
+
+    if(beam == -1) {
+        d_db = pdf->Apdf(1,x1,amu)*pdf->Apdf(1,x2,amu)+pdf->Apdf(3,x1,amu)*pdf->Apdf(3,x2,amu)+pdf->Apdf(5,x1,amu)*pdf->Apdf(5,x2,amu);
+        db_d = pdf->Apdf(-1,x1,amu)*pdf->Apdf(-1,x2,amu)+pdf->Apdf(-3,x1,amu)*pdf->Apdf(-3,x2,amu)+pdf->Apdf(-5,x1,amu)*pdf->Apdf(-5,x2,amu);
+    } else if(beam == 1) {
+        d_db = pdf->Apdf(1,x1,amu)*pdf->Apdf(-1,x2,amu)+pdf->Apdf(3,x1,amu)*pdf->Apdf(-3,x2,amu)+pdf->Apdf(5,x1,amu)*pdf->Apdf(-5,x2,amu);
+        db_d = pdf->Apdf(-1,x1,amu)*pdf->Apdf(1,x2,amu)+pdf->Apdf(-3,x1,amu)*pdf->Apdf(3,x2,amu)+pdf->Apdf(-5,x1,amu)*pdf->Apdf(5,x2,amu);
+    }
+
+    std::vector<double> amp1QQ = Amp2QQ(sh,th,uh,Q,Qt), amp2QQ = Amp2QQ(sh,uh,th,Q,Qt);
+    pLumi[0] = 1.0/sh*(d_db*amp1QQ[0]+db_d*amp2QQ[0]);
+    pLumi[1] = 1.0/sh*(d_db*amp1QQ[1]-db_d*amp2QQ[1]);
+    pLumi[2] = 1.0/sh*(d_db*amp1QQ[2]+db_d*amp2QQ[2]);
+    pLumi[3] = 1.0/sh*(d_db*amp1QQ[3]-db_d*amp2QQ[3]);
+    pLumi[4] = 1.0/sh*(d_db*amp1QQ[4]+db_d*amp2QQ[4]);
+
+
+    return pLumi;
+}
+
+std::vector<double> DY::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
+    std::vector<double> pLumi(5);
+
+    double g_qb=0, g_q=0, q_g=0, qb_g=0;
+
+    if(beam == -1) {
+        g_qb = pdf->Apdf(0,x1,amu)*(pdf->Apdf(1,x2,amu)+pdf->Apdf(3,x2,amu)+pdf->Apdf(5,x2,amu));
+        g_q  = pdf->Apdf(0,x1,amu)*(pdf->Apdf(-1,x2,amu)+pdf->Apdf(-3,x2,amu)+pdf->Apdf(-5,x2,amu));
+        q_g  = pdf->Apdf(0,x2,amu)*(pdf->Apdf(1,x1,amu)+pdf->Apdf(3,x1,amu)+pdf->Apdf(5,x1,amu));
+        qb_g = pdf->Apdf(0,x2,amu)*(pdf->Apdf(-1,x1,amu)+pdf->Apdf(-3,x1,amu)+pdf->Apdf(-5,x1,amu));
+    } else if(beam == 1) {
+        g_qb = pdf->Apdf(0,x1,amu)*(pdf->Apdf(-1,x2,amu)+pdf->Apdf(-3,x2,amu)+pdf->Apdf(-5,x2,amu));
+        g_q  = pdf->Apdf(0,x1,amu)*(pdf->Apdf(1,x2,amu)+pdf->Apdf(3,x2,amu)+pdf->Apdf(5,x2,amu));
+        q_g  = pdf->Apdf(0,x2,amu)*(pdf->Apdf(1,x1,amu)+pdf->Apdf(3,x1,amu)+pdf->Apdf(5,x1,amu));
+        qb_g = pdf->Apdf(0,x2,amu)*(pdf->Apdf(-1,x1,amu)+pdf->Apdf(-3,x1,amu)+pdf->Apdf(-5,x1,amu));
+    }
+    std::vector<double> ampGQ = Amp2GQ(sh,th,uh,Q,Qt), ampQG = Amp2GQ(sh,uh,th,Q,Qt);
+    pLumi[0] = 1.0/sh*((g_q+g_qb)*ampGQ[0]+(q_g+qb_g)*ampQG[0]);
+    pLumi[1] = 1.0/sh*((g_q+g_qb)*ampGQ[1]-(q_g+qb_g)*ampQG[1]);
+    pLumi[2] = 1.0/sh*((g_q+g_qb)*ampGQ[2]+(q_g+qb_g)*ampQG[2]);
+    pLumi[3] = 1.0/sh*((-g_q+g_qb)*ampGQ[3]+ (q_g-qb_g)*ampQG[3]);
+    pLumi[4] = 1.0/sh*((-g_q+g_qb)*ampGQ[4]+(-q_g+qb_g)*ampQG[4]);
+
+    return pLumi;
+
+
+}

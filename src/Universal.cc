@@ -10,7 +10,7 @@
 #define ZETA3 1.2020569032
 #define B0 2.0*exp(-EULER)
 
-std::map<std::string,double> Process::ABSetup(PartType parts, int nf) {
+std::map<std::string,double> Process::ABSetup(int nf) {
     C1 = B0; C2 = 1;
     typedef PartType PT;
     std::map<std::string,double> ABCoefficients;
@@ -18,7 +18,7 @@ std::map<std::string,double> Process::ABSetup(PartType parts, int nf) {
     double beta1 = (17*NC*NC-5*NC*nf-3*CF*nf)/6.0;
     double K = (67.0/18.0 - pi2/6.0)*CA-5.0/9.0*nf-4.0*beta0*log(B0/C1);
     double gamma;
-    switch(parts){
+    switch(PType){
         case PT::gg:
             gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
             ABCoefficients["A1"] = CA;
@@ -51,8 +51,8 @@ void Process::TestAB(std::map<std::string,double> ABCoefficients) {
     std::cout << "Bs: " << ABCoefficients["B1"] << "\t" << ABCoefficients["B2"] << std::endl;
 }
 
-double Process::Conv(PartType type, int pid, double x, double amu, int nf) {
-    switch(type){
+double Process::Conv(int pid, double x, double amu, int nf) {
+    switch(PType){
         case PartType::qq:
             if(iProc == 0) {
 //                std::cout << QConvQ(pid, x, amu,nf) << "\t" << QConvG(0, x, amu,nf) << "\t" <<  QConvGG(0, x, amu,nf) << "\t" <<  QConvQQ(-pid, x, amu,nf) << 
@@ -413,14 +413,14 @@ double Process::GxFGG(int pid, double x, double mu, int nf, double z){
     return t1*t2*fpdf*alpi;
 }
 
-double Process::SplitSud(PartType type, int pid, double x, double mu, double qt){
-    switch(type){
+double Process::SplitSud(int pid, double x, double mu, double qt){
+    switch(PType){
         case PartType::qq:
             if(pid==0) return Split(pid,x,mu);
-            else return Split(pid,x,mu)+ASud(type,mu,qt)*pdf->Apdf(pid,x,mu);
+            else return Split(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu);
             break;
         case PartType::gg:
-            if(pid==0) return Split(pid,x,mu)+ASud(type,mu,qt)*pdf->Apdf(pid,x,mu);
+            if(pid==0) return Split(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu);
             else return Split(pid,x,mu);
             break;
     }
@@ -457,8 +457,8 @@ double Process::SplitG(int pid, double x, double mu, double z) {
     return t1*t2;
 }
 
-double Process::ASud(PartType type, double Q, double qt) {
+double Process::ASud(double Q, double qt) {
     int nf = pdf -> NFL(Q);
-    std::map<std::string,double> coeff = ABSetup(type,nf);
+    std::map<std::string,double> coeff = ABSetup(nf);
     return coeff["A1"]*log(Q*Q/(qt*qt))+coeff["B1"];
 }

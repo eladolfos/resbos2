@@ -22,8 +22,9 @@ class Process{
         void InitConstants(Settings* s);
         void SetPDF(PDF* pdfIn){pdf = pdfIn;};
         void SetC1C4();
-        virtual std::map<std::string,double> ABSetup(PartType parts, int nf);
+        virtual std::map<std::string,double> ABSetup(int nf);
         void TestAB(std::map<std::string,double> ABCoefficients);
+        virtual void SetProcessType() = 0;
 
         virtual double PS(double * momentum) =0;
         virtual double ME(double * momentum, Settings* s) =0;
@@ -39,35 +40,21 @@ class Process{
         void Asym() {return;};
         void Pert() {return;};
 
+        // Resummation Functions
         double Resum(double Q, double Qt, double y);
         double YMaximum(double q, double qT);
         double Zjsudnpt(double z, double Q, double Qt, double x1, double x2);
         double NonPert(double sB, double Q, double xa, double xb);
         double Sudakov(double sB, double Q);
         double SudInt(double dlmu2, double Q);
-        double CxfCxf(double sB, double x1, double x2);
+        virtual double CxfCxf(double sB, double x1, double x2)=0;
         double ResumAsy(double b, double x1, double x2, double s, double qt);
         std::vector<double> FICIS(double b,double x1, double x2, double s, double qt);
         double FIC(double b,double x1, double x2,double s, double qt);
         double FIS(double b,double x1, double x2,double s, double qt);
 
-        double Pert(double Q, double Qt, double y);
-        double Perturb(double Q, double Qt, double y, double amu);
-        double X1Int(double s, double t, double u, double tmV, double amu, double x1, double Q, double Qt);
-        double X2Int(double s, double t, double u, double tmV, double amu, double x2, double Q, double Qt);
-        double X1X2Int(double x1, double x2, double s, double t, double u, double amu, double Q, double Qt);
-        virtual double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
-        virtual double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
-        double Amp2QQ(double sh, double th, double uh, double Q, double Qt);
-        double Amp2GQ(double sh, double th, double uh, double Q, double Qt);
-
-        double Asym(double Q, double Qt, double y);
-        double Asympto(double x1, double x2, double amu, double Q, double Qt, double y);
-
-        virtual double FastCxfCxf(double sB) = 0;
-        virtual double GridCxfCxf(double sB) = 0;
-        virtual double FullCxfCxf(double sB) = 0;
-        double Conv(PartType parts, int pid, double x, double amu, int nf);
+        // Convolution Functions
+        double Conv(int pid, double x, double amu, int nf);
         double QConvQ(int pid, double x, double amu, int nf);
         double QConvG(int pid, double x, double amu, int nf);
         double QConvGG(int pid, double x, double amu, int nf);
@@ -87,39 +74,32 @@ class Process{
         double GxFGQ(int pid, double x, double mu, int nf, double z);
         double GxFGG(int pid, double x, double mu, int nf, double z);
         double SxF(int pid, double x, double mu, double z);
-        double as(double X);
 
-        double SplitSud(PartType type, int pid, double x, double mu, double qt);
+        //Perturbative Functions
+        std::vector<double> Pert(double Q, double Qt, double y);
+        double Perturb(double Q, double Qt, double y, double amu);
+        double X1Int(double s, double t, double u, double tmV, double amu, double x1, double Q, double Qt,int mode);
+        double X2Int(double s, double t, double u, double tmV, double amu, double x2, double Q, double Qt,int mode);
+        std::vector<double> X1X2Int(double x1, double x2, double s, double t, double u, double amu, double Q, double Qt);
+        virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
+        virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
+        std::vector<double> Amp2QQ(double sh, double th, double uh, double Q, double Qt);
+        std::vector<double> Amp2GQ(double sh, double th, double uh, double Q, double Qt);
+
+        //Asymptotic Functions
+        std::vector<double> Asym(double Q, double Qt, double y);
+        virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt) = 0;
+        double SplitSud(int pid, double x, double mu, double qt);
         double Split(int pid, double x, double mu);
-        virtual double ASud(PartType type, double mu, double qt);
         double SplitQ(int pid, double x, double mu, double z);
         double SplitQ2(double x);
         double SplitG(int pid, double x, double mu, double z);
-
-        double Cjxfj(int pid, double x, double amu, double z);
-        double CjxfjCfg(int pid, double x, double amu, double z);
-
-        double Cjxfg(int pid, double x, double amu, double z);
-        double CjxfgCfg(int pid, double x, double amu, double z);
-
-        double Cjxfqqp(int pid, double x, double amu, double z);
-        double CjxfqqpCfg(int pid, double x, double amu, double z) {return 0;};
-
-        double Cjxfqq(int pid, double x, double amu, double z);
-        double CjxfqqCfg(int pid, double x, double amu, double z) {return 0;};
-
-        double Cjxfgg(int pid, double x, double amu, double z);
-        double CjxfggCfg(int pid, double x, double amu, double z) {return 0;};
-
-        double Splitting(int pid, double x, double amu);
-        double Split(int pid, double x, double amu, double z);
-        double Split2(double x);
+        virtual double ASud(double mu, double qt);
 
         double ResumAsy(double sB);
 
-        double Rp(double var1, double var2) {return pow(q*q-var1,2)+pow(q*q-var2,2);};
-        double Rm(double var1, double var2) {return pow(q*q-var1,2)-pow(q*q-var2,2);};
-		void PrintXSect(){std::cout << q << "\t" << qT << "\t" << y << "\t" << xSect << "\t" << pert << "\t" << asym << std::endl;};
+        double Rp(double Q, double var1, double var2) {return pow(Q*Q-var1,2)+pow(Q*Q-var2,2);};
+        double Rm(double Q, double var1, double var2) {return pow(Q*Q-var1,2)-pow(Q*Q-var2,2);};
 
     protected:
         virtual double H(const double mu) {return 0;};
@@ -143,46 +123,33 @@ class Process{
         const double nptCut = 100;
         const double coupl = 0.5;
 
-        const double aerr = 1E-16;
+        const double aerr = 1E-6;
         const double rerr = 1E-16;
         const double serr = 1E-4;
         const int iacta = 2;
         const int iactb = 2;
 
-        double qHold, qTHold, yHold;
-        int iReset, iFrstrn;
-        const int nbGrid = 20;
-        static const int nbLoop = 100;
-        const int polyo = 3;
-        std::vector<double> bDep, bDepFac;
-        double divary[nbLoop], divvec[nbLoop];
-    
         std::vector<double> AVec, BVec;
-
-        std::vector<double> FICIS(double b);
-        double FIC(double b);
-        double FIS(double b);
 
         void UniversalSud(int type, int nf) {return;};
         double bStar(double b) {return b/sqrt(1+pow(b/bMax,2));};
-        double TR, beta1, beta2;
 
-        double QMin, QMax, pteCut, yeCut, delrCut,ptnCut,ynCut;
-        double qtMin, qtMax, MBoson, GamBoson;
-        double bQT2, qt2Max, qtMXY, S, ybCut, yb;
-        PartType PType = PartType::qq;
+        PartType PType;
         const double p00=1,p02=-1.0*9.0/2.0/(8.0*8.0),p04=1.0*9.0*25.0*49.0/24.0/(pow(8,4));
         const double q01=-1.0/8.0,q03=9.0*25.0/6.0/pow(8.0,3);
 };
 
 class DY : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new DY(); }
+        double CxfCxf(double sB, double x1, double x2);
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -200,12 +167,15 @@ class DY : public Process{
 
 class Wpm : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Wpm(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -215,12 +185,15 @@ class Wpm : public Process{
 
 class Wp : public Wpm{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Wp(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -230,12 +203,15 @@ class Wp : public Wpm{
 
 class Wm : public Wpm{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Wm(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -245,12 +221,15 @@ class Wm : public Wpm{
 
 class Higgs : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Higgs(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -260,12 +239,15 @@ class Higgs : public Process{
 
 class ZU : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZU(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -275,12 +257,15 @@ class ZU : public Process{
 
 class ZD : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZD(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -290,12 +275,15 @@ class ZD : public Process{
 
 class Z0 : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Z0(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -307,12 +295,15 @@ class Z0 : public Process{
 
 class H0 : public Process{
     public:
+        void SetProcessType() {PType = PartType::gg;};
         static Process* Create() { return new H0(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -322,12 +313,15 @@ class H0 : public Process{
 
 class HJ : public Process{
     public:
+        void SetProcessType() {PType = PartType::gg;};
         static Process* Create() { return new HJ(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -337,12 +331,15 @@ class HJ : public Process{
 
 class AA : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new AA(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -352,12 +349,15 @@ class AA : public Process{
 
 class AG : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new AG(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -367,12 +367,15 @@ class AG : public Process{
 
 class ZZ : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZZ(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -382,12 +385,15 @@ class ZZ : public Process{
 
 class ZG : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZG(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -397,12 +403,15 @@ class ZG : public Process{
 
 class WW : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new WW(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};
@@ -412,12 +421,15 @@ class WW : public Process{
 
 class WPrime : public Process{
     public:
+        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new WPrime(); }
+        double CxfCxf(double sB, double x1, double x2) {return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
-        double PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
-        double PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {return 0;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double * momentum, Settings* s) {return 0;};
         void setNDim() {return;};

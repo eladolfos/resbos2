@@ -23,10 +23,10 @@ double Process::Resum(double Q, double Qt, double y) {
     g[1] = 0.68;
     g[2] = -0.6;
     Q0 = 1.6;
-    A = 3;
-    B = 2;
-    C = 1;
-    HOrder = 1;
+    A = 2;
+    B = 1;
+    C = 0;
+    HOrder = 0;
 
     if(kinCorr == 0) {
         x1 = Q/ECM*exp(y);
@@ -138,7 +138,7 @@ double Process::SudInt(double dlmu2, double Q){
     double sAlpi = pdf -> Alpi(amu);
     int nfEff = pdf -> NFL(amu);
 
-    std::map<std::string, double> coef = ABSetup(PType, nfEff);
+    std::map<std::string, double> coef = ABSetup(nfEff);
 
     C2 = 1;
     C1 = 1.123;
@@ -202,22 +202,3 @@ double Process::FIS(double b,double x1, double x2,double s, double qt) {
     return results[1]*t3*results[2];
 }
 
-double Process::CxfCxf(double b, double x1, double x2) {
-    double bs=bStar(b);
-    double mu=C1/bs;
-    int nfEff = pdf -> NFL(mu);
-
-    std::map<int,double> convPart1, convPart2;
-    for(int i = 1; i < 6; i++) {
-        convPart1[i] = Conv(PType,i,x1,mu,nfEff);
-        convPart1[-i] = Conv(PType,-i,x1,mu,nfEff);
-        convPart2[i] = Conv(PType,i,x2,mu,nfEff);
-        convPart2[-i] = Conv(PType,-i,x2,mu,nfEff);
-    }
-
-    double u_db=0, db_u=0;
-    u_db = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
-    db_u = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
-
-    return u_db+db_u;
-}
