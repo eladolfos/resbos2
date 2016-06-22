@@ -5,6 +5,9 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <tuple>
+#include <utility>
+#include <unordered_map>
 #include <functional>
 #include <vector>
 
@@ -16,6 +19,44 @@ enum class PartType {
     qq
 };
 
+typedef std::tuple<double,double> key_sud;
+
+struct SudHash : public std::unary_function<key_sud, std::size_t> {
+    std::size_t operator()(const key_sud &k) const {
+        size_t h1 = std::hash<double>()(std::get<0>(k));
+        size_t h2 = std::hash<double>()(std::get<1>(k));
+        return h1 ^ h2;
+    }
+};
+
+struct SudEqual : public std::binary_function<key_sud, key_sud, bool> {
+    bool operator()(const key_sud &v0, const key_sud &v1) const {
+        return (std::get<0>(v0) == std::get<0>(v0) &&
+                std::get<1>(v0) == std::get<1>(v1));
+    }
+};
+
+typedef std::tuple<double,double,int,int> key_cxf;
+
+struct CxFHash : public std::unary_function<key_cxf, std::size_t> {
+    std::size_t operator()(const key_cxf &k) const {
+        size_t h1 = std::hash<double>()(std::get<0>(k));
+        size_t h2 = std::hash<double>()(std::get<1>(k));
+        return h1 ^ h2 ^ std::get<2>(k) ^ std::get<3>(k);
+    }
+};
+
+struct CxFEqual : public std::binary_function<key_cxf, key_cxf, bool> {
+    bool operator()(const key_cxf &v0, const key_cxf &v1) const {
+        return (std::get<0>(v0) == std::get<0>(v0) &&
+                std::get<1>(v0) == std::get<1>(v1) &&
+                std::get<2>(v0) == std::get<2>(v1) &&
+                std::get<3>(v0) == std::get<3>(v1) );
+    }
+};
+
+typedef std::unordered_map<const key_sud,double,SudHash,SudEqual> mapSud;
+typedef std::unordered_map<const key_cxf,double,CxFHash,CxFEqual> mapCxF;
 
 class Process{
     public:
@@ -25,6 +66,7 @@ class Process{
         virtual std::map<std::string,double> ABSetup(int nf);
         void TestAB(std::map<std::string,double> ABCoefficients);
         virtual void SetProcessType() = 0;
+        double YMaximum(double q, double qT);
 
         virtual double PS(double * momentum) =0;
         virtual double ME(double * momentum, Settings* s) =0;
@@ -33,25 +75,17 @@ class Process{
         virtual int getNDim() =0;
         bool cuts();
 
-        void CalcXSect();
-        void LO() {return;};
-        void Resum() {return;};
-        void DelSig() {return;};
-        void Asym() {return;};
-        void Pert() {return;};
-
         // Resummation Functions
-        double Resum(double Q, double Qt, double y);
-        double YMaximum(double q, double qT);
-        double Zjsudnpt(double z, double Q, double Qt, double x1, double x2);
+        std::vector<double> Resum(double Q, double Qt, double y);
+        double Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode);
         double NonPert(double sB, double Q, double xa, double xb);
         double Sudakov(double sB, double Q);
         double SudInt(double dlmu2, double Q);
-        virtual double CxfCxf(double sB, double x1, double x2)=0;
-        double ResumAsy(double b, double x1, double x2, double s, double qt);
-        std::vector<double> FICIS(double b,double x1, double x2, double s, double qt);
-        double FIC(double b,double x1, double x2,double s, double qt);
-        double FIS(double b,double x1, double x2,double s, double qt);
+        virtual double CxfCxf(double sB, double x1, double x2, int mode)=0;
+        double ResumAsy(double b, double x1, double x2, double s, double qt, int mode);
+        std::vector<double> FICIS(double b,double x1, double x2, double s, double qt, int mode);
+        double FIC(double b,double x1, double x2,double s, double qt, int mode);
+        double FIS(double b,double x1, double x2,double s, double qt, int mode);
 
         // Convolution Functions
         double Conv(int pid, double x, double amu, int nf);
@@ -102,6 +136,10 @@ class Process{
         double Rm(double Q, double var1, double var2) {return pow(Q*Q-var1,2)-pow(Q*Q-var2,2);};
 
     protected:
+        mapSud SudMap;
+        mapCxF CxFMap;
+        double SearchSudMap(double Q, double b);
+        double SearchCxFMap(int i, double x, double mu, int nf);
         virtual double H(const double mu) {return 0;};
         double hbarc2, gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
@@ -117,8 +155,6 @@ class Process{
         double fractN, ECM, R, bMax, g[3], Q0;
         double md, mu, ms, mc, mb, xSect, pert, asym;
         PDF* pdf;
-        double q, qT, y;
-        double xa, xb;
         double C1, C2, C3, C4;
         const double nptCut = 100;
         const double coupl = 0.5;
@@ -143,7 +179,7 @@ class DY : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new DY(); }
-        double CxfCxf(double sB, double x1, double x2);
+        double CxfCxf(double sB, double x1, double x2, int mode);
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -169,7 +205,7 @@ class Wpm : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Wpm(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -187,7 +223,7 @@ class Wp : public Wpm{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Wp(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -205,7 +241,7 @@ class Wm : public Wpm{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Wm(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -223,7 +259,7 @@ class Higgs : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Higgs(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -241,7 +277,7 @@ class ZU : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZU(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -259,7 +295,7 @@ class ZD : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZD(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -277,7 +313,7 @@ class Z0 : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Z0(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -297,7 +333,7 @@ class H0 : public Process{
     public:
         void SetProcessType() {PType = PartType::gg;};
         static Process* Create() { return new H0(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -315,7 +351,7 @@ class HJ : public Process{
     public:
         void SetProcessType() {PType = PartType::gg;};
         static Process* Create() { return new HJ(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -333,7 +369,7 @@ class AA : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new AA(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -351,7 +387,7 @@ class AG : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new AG(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -369,7 +405,7 @@ class ZZ : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZZ(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -387,7 +423,7 @@ class ZG : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZG(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -405,7 +441,7 @@ class WW : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new WW(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};
@@ -423,7 +459,7 @@ class WPrime : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new WPrime(); }
-        double CxfCxf(double sB, double x1, double x2) {return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
         double FastCxfCxf(double sB) {return 0;};
         double GridCxfCxf(double sB) {return 0;};
         double FullCxfCxf(double sB) {return 0;};

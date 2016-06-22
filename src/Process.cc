@@ -150,32 +150,6 @@ void Process::SetC1C4() {
     }
 }
 
-void Process::CalcXSect() {
-    switch(LTO){
-        //Leading Order
-        case -1: 
-            LO();
-            break;
-        // Resummation
-        case 0:
-            Resum();
-            break;
-        // DelSig
-        case 1:
-            DelSig();
-            break ;
-        // Asymptotic
-        case 2:
-            Asym();
-            break;
-        // Y
-        case 3:
-            Pert(); 
-            break;
-    }
-
-}
-
 double Process::YMaximum(double q, double qT) {
     double t1 = ECM*ECM;
     double t2 = sqrt(qT*qT+q*q);
@@ -184,3 +158,28 @@ double Process::YMaximum(double q, double qT) {
     return acosh(t1/t3);
 }
 
+double Process::SearchSudMap(double b,  double Q) {
+    auto x = std::make_tuple(b,Q);
+    auto it = SudMap.find(x);
+    double fx;
+    if(it == SudMap.end()) {
+        fx = Sudakov(b,Q);
+        SudMap[x] = fx;
+    } else {
+        fx = it->second;
+    }
+    return fx;
+}
+
+double Process::SearchCxFMap(int i, double xin, double mu, int nf) {
+    auto x = std::make_tuple(xin,mu,i,nf);
+    auto it = CxFMap.find(x);
+    double fx;
+    if(it == CxFMap.end()) {
+        fx = Conv(i,xin,mu,nf);
+        CxFMap[x] = fx;
+    } else {
+        fx = it->second;
+    }
+    return fx;
+}

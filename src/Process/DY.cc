@@ -62,24 +62,25 @@ std::vector<double> DY::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
-double DY::CxfCxf(double b, double x1, double x2) {
+double DY::CxfCxf(double b, double x1, double x2, int mode) {
     double bs=bStar(b);
     double mu=C1/bs;
     int nfEff = pdf -> NFL(mu);
 
     std::map<int,double> convPart1, convPart2;
-    for(int i = 1; i < 6; i++) {
-        convPart1[i] = Conv(i,x1,mu,nfEff);
-        convPart1[-i] = Conv(-i,x1,mu,nfEff);
-        convPart2[i] = Conv(i,x2,mu,nfEff);
-        convPart2[-i] = Conv(-i,x2,mu,nfEff);
+    for(int i = 1; i < 6; i=i+2) {
+        convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
+        convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
+        convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
+        convPart2[-i] = SearchCxFMap(-i,x2,mu,nfEff);
     }
 
-    double u_db=0, db_u=0;
-    u_db = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
-    db_u = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
+    double u_ub=0, ub_u=0;
+    u_ub = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
+    ub_u = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
 
-    return u_db+db_u;
+    if(mode == 0) return u_ub+ub_u;
+    else return u_ub-ub_u;
 }
 
 std::vector<double> DY::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
