@@ -24,6 +24,38 @@ constexpr double DY::H2(const int nf) {
         +CF*nf/864.0*(192*ZETA3+1143-152-152*M_PI*M_PI);
 }
 
+double DY::ME(double *args, double *wgts) {
+    //Match variables to that in the original ResBos code for convience of checking
+    double Q = args[0], theSta = args[1], phiSta = args[2];
+    double SigS = wgts[0], SigA = wgts[1], SigY[5];
+    for(int i = 0; i < 5; i++){
+        SigY[i] = wgts[i+2];
+    }
+
+    double Prop = pow(Q*Q-mB*mB,2)+pow(Q,4)*pow(gamB/mB,2);
+    double ZZProp = pow(Q,4)/Prop;
+    double AAProp = 1.0;
+    double ZAProp = pow(Q,2)*(Q*Q-mB*mB)/Prop;
+
+    double alphaEMQ2 = pyalem(Q*Q);
+    ZAProp *=(alphaEMQ2/EwAlpha);
+    AAProp *=pow(alphaEMQ2/EwAlpha,2);
+
+    double fEven = (
+            (1.0 + pow(cos(theSta),2)) *      (SigS + SigY[0]) + // L0
+            (1.0 - 3.0*pow(cos(theSta),2))/2.0 *      SigY[2]  + // A0
+            sin(2.0*theSta)*cos(phiSta) *             SigY[1]  + // A1
+            pow(sin(theSta),2)*cos(2.0*phiSta)/2.0 *  SigY[2] ); // A2
+    double fOdd = (
+            2.0*cos(theSta) *                 (SigA + SigY[3]) + // A3
+            sin(theSta)*cos(phiSta) *                 SigY[4]);  // A4
+
+    double coeffEven = AAProp*CAA[0] + 2.0*ZAProp*CZA[0] + ZZProp*CZZ[0];
+    double coeffOdd = AAProp*CAA[1] + 2.0*ZAProp*CZA[1] + ZZProp*CZZ[1];
+
+    return 2.0*(M_PI/3.0)*(4.0*2.0)*(coeffEven*fEven+coeffOdd*fOdd);
+}
+
 std::vector<double> DY::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
