@@ -347,3 +347,38 @@ std::vector<double> Z0::PLumi2(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+std::vector<double> A0::GetAsym(double x1, double x2, double amu, double Qt){
+    std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt);
+    std::vector<double> asymZD = ZD::GetAsym(x1,x2,amu,Qt);
+    std::vector<double> asym(2);
+    for(int i = 0; i < 2; i++){
+        asym[i] = aeff[0]*asymZU[i]+aeff[1]*asymZD[i];
+    }
+
+    return asym;
+}
+
+double A0::CxfCxf(double b, double x1, double x2, int mode) {
+    aeff[0] = 1.0; aeff[1] = 1.0;
+    return aeff[0]*ZU::CxfCxf(b,x1,x2,mode)+aeff[1]*ZD::CxfCxf(b,x1,x2,mode);
+}
+
+std::vector<double> A0::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
+    std::vector<double> pLumi(5);
+    std::vector<double> pLumiZU = ZU::PLumi1(x1,x2,sh,th,uh,amu,Q,Qt);
+    std::vector<double> pLumiZD = ZD::PLumi1(x1,x2,sh,th,uh,amu,Q,Qt);
+
+    for(int i = 0; i < 5; i++) pLumi[i] = aeff[0]*pLumiZU[i]+aeff[1]*pLumiZD[i];
+
+    return pLumi;
+}
+
+std::vector<double> A0::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
+    std::vector<double> pLumi(5);
+    std::vector<double> pLumiZU = ZU::PLumi2(x1,x2,sh,th,uh,amu,Q,Qt);
+    std::vector<double> pLumiZD = ZD::PLumi2(x1,x2,sh,th,uh,amu,Q,Qt);
+
+    for(int i = 0; i < 5; i++) pLumi[i] = aeff[0]*pLumiZU[i]+aeff[1]*pLumiZD[i];
+
+    return pLumi;
+}

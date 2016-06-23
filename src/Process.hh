@@ -300,6 +300,21 @@ class Z0 : public ZD, public ZU{
         double zeff[2];
 };
 
+class A0 : public ZD, public ZU{
+    public:
+        static Process* Create() { return new A0(); };
+        double CxfCxf(double sB, double x1, double x2, int mode);
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        double PS(double * momentum) {return 0;};
+        void setNDim() {return;};
+        int getNDim() {return 0;};
+        double METest(){return 0;};
+    protected:
+        double aeff[2];
+};
+
 class H0 : public Process{
     public:
         void SetProcessType() {PType = PartType::gg;};
