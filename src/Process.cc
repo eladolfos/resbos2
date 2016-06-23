@@ -183,3 +183,22 @@ double Process::SearchCxFMap(int i, double xin, double mu, int nf) {
     }
     return fx;
 }
+
+double Process::pyalem(double Q) {
+    double Q2 = Q*Q;
+    double aempi=ewAlpha/(3.0*M_PI);
+    double rpigg;
+    if(Q2 < 2E-6) {
+        rpigg = 0;
+    } else if(Q2 < 0.09) {
+        rpigg=aempi*(13.4916+log(Q2))+0.00835*log(1+Q2);
+    } else if(Q2 < 9.0) {
+        rpigg=aempi*(16.32+2*log(Q2))+0.00238*log(1+3.927*Q2);
+    } else if(Q2 < 1E4) {
+        rpigg=aempi*(13.4955+3*log(Q2))+0.00165+0.00299*log(1+Q2);
+    } else {
+        rpigg=aempi*(13.4955+3.0*log(Q2))+0.00221+0.00293*log(1+Q2);
+    }
+
+    return ewAlpha/(1.0-rpigg);
+}

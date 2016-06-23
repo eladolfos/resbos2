@@ -67,6 +67,7 @@ class Process{
         void TestAB(std::map<std::string,double> ABCoefficients);
         virtual void SetProcessType() = 0;
         double YMaximum(double q, double qT);
+        double pyalem(double Q);
 
         virtual double PS(double * momentum) =0;
         virtual double ME(double *args, double *wgts) =0;
@@ -177,7 +178,7 @@ class Process{
 
 class DY : public Process{
     public:
-        void SetProcessType() {PType = PartType::qq;};
+        void SetProcessType() {PType = PartType::qq;mB=91.18;gamB=2.5;};
         static Process* Create() { return new DY(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
@@ -194,7 +195,7 @@ class DY : public Process{
     protected:
         static double CAA[2], CZZ[2], CZA[2];
         static std::vector<double> angle, CM;
-        static double mB, gamB;
+        double mB, gamB;
         static constexpr double H1();
         static constexpr double H2(const int nf);
 };

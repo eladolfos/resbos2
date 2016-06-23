@@ -25,6 +25,38 @@ constexpr double DY::H2(const int nf) {
 }
 
 double DY::ME(double *args, double *wgts) {
+    // This section is for testing purposes only
+    mB = 91.18; gamB = 2.5;
+    ewAlpha = 1.0/137.0;
+    double mW2 = pow(80.34,2);
+    double gmu = 1.16637E-5;
+    double cw2 = mW2/(mB*mB);
+    double sw2 = 1.0-cw2;
+    double acoupl = sqrt(2)*mW2*2.0*gmu*sw2;
+    double zcoupl = M_PI*1.0/(128.0)/sw2/cw2;
+    double facA = sqrt(2.0*acoupl)/2.0;
+    double qLA=(-1.0/3.0)*facA;
+    double qRA=(-1.0/3.0)*facA;
+    double eLA=-1*facA;
+    double eRA=-1*facA;
+    double facZ = sqrt(zcoupl);
+    double sw2_eff = 0.231676;
+    double sw2_eff_d = sw2_eff-0.0002;
+    double eLZ = (-0.5+sw2_eff)*facZ;
+    double eRZ = sw2_eff*facZ;
+    double qLZ = (-0.5+sw2_eff_d/3.0)*facZ;
+    double qRZ = (sw2_eff_d/3.0)*facZ;
+
+    CAA[0] = (qLA*qLA+qRA*qRA)*(eLA*eLA+eRA*eRA);
+    CAA[1] = (qLA*qLA-qRA*qRA)*(eLA*eLA-eRA*eRA);
+    CZA[0] = (qLZ*qLA+qRZ*qRA)*(eLZ*eLA+eRZ*eRA);
+    CZA[1] = (qLZ*qLA-qRZ*qRA)*(eLZ*eLA-eRZ*eRA);
+    CZZ[0] = (qLZ*qLZ+qRZ*qRZ)*(eLZ*eLZ+eRZ*eRZ);
+    CZZ[1] = (qLZ*qLZ-qRZ*qRZ)*(eLZ*eLZ-eRZ*eRZ);
+
+    for(int i = 0; i < 2; i++)
+    std::cout << CAA[i] << "\t" << CZA[i] << "\t" << CZZ[i] << std::endl;
+    
     //Match variables to that in the original ResBos code for convience of checking
     double Q = args[0], theSta = args[1], phiSta = args[2];
     double SigS = wgts[0], SigA = wgts[1], SigY[5];
@@ -38,8 +70,8 @@ double DY::ME(double *args, double *wgts) {
     double ZAProp = pow(Q,2)*(Q*Q-mB*mB)/Prop;
 
     double alphaEMQ2 = pyalem(Q*Q);
-    ZAProp *=(alphaEMQ2/EwAlpha);
-    AAProp *=pow(alphaEMQ2/EwAlpha,2);
+    ZAProp *=(alphaEMQ2/ewAlpha);
+    AAProp *=pow(alphaEMQ2/ewAlpha,2);
 
     double fEven = (
             (1.0 + pow(cos(theSta),2)) *      (SigS + SigY[0]) + // L0
