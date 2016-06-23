@@ -92,7 +92,7 @@ int main(int argv, char* argc[]) {
 //    PDF* pdf = new PDF(settings);
     PDF* pdf = new PDF("CT10nnlo");
 //    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
-    process = ProcessFactory::Get() -> CreateProcess("ZU");
+    process = ProcessFactory::Get() -> CreateProcess("Z0");
     if(process == NULL) throw std::runtime_error("Invalid process type");
     process -> SetProcessType();
 //    process -> InitConstants(settings);
@@ -202,8 +202,8 @@ int main(int argv, char* argc[]) {
 
     std::cout << process -> ME(point,wgt) << std::endl;
 
-    delete settings;
-    delete process;
+//    delete settings;
+//    delete process;
 
     return 0;
 }

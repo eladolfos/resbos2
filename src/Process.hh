@@ -259,9 +259,8 @@ class Higgs : public Process{
         double METest(){return 0;};
 };
 
-class ZU : public DY{
+class ZU : virtual public DY{
     public:
-        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZU(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
@@ -273,9 +272,8 @@ class ZU : public DY{
         double METest(){return 0;};
 };
 
-class ZD : public DY{
+class ZD : virtual public DY{
     public:
-        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new ZD(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
@@ -287,16 +285,14 @@ class ZD : public DY{
         double METest(){return 0;};
 };
 
-class Z0 : public Process{
+class Z0 : public ZD, public ZU{
     public:
-        void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Z0(); }
-        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
-        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        double CxfCxf(double sB, double x1, double x2, int mode);
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
-        double ME(double *args, double *wgts){return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
         double METest(){return 0;};
