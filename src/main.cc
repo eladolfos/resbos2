@@ -92,7 +92,7 @@ int main(int argv, char* argc[]) {
 //    PDF* pdf = new PDF(settings);
     PDF* pdf = new PDF("CT10nnlo");
 //    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
-    process = ProcessFactory::Get() -> CreateProcess("DY");
+    process = ProcessFactory::Get() -> CreateProcess("ZU");
     if(process == NULL) throw std::runtime_error("Invalid process type");
     process -> SetProcessType();
 //    process -> InitConstants(settings);
