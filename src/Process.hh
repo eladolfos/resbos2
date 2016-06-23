@@ -13,6 +13,7 @@
 
 #include "Settings.hh"
 #include "Pdf.hh"
+#include "Electroweak.hh"
 
 enum class PartType {
     gg,
@@ -137,6 +138,7 @@ class Process{
         double Rm(double Q, double var1, double var2) {return pow(Q*Q-var1,2)-pow(Q*Q-var2,2);};
 
     protected:
+        CKM VKM;
         mapSud SudMap;
         mapCxF CxFMap;
         double SearchSudMap(double Q, double b);
@@ -158,7 +160,7 @@ class Process{
         PDF* pdf;
         double C1, C2, C3, C4;
         const double nptCut = 100;
-        const double coupl = 0.5;
+        double coupl = 0.5;
 
         const double aerr = 1E-6;
         const double rerr = 1E-16;
@@ -184,7 +186,7 @@ class DY : public Process{
         virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt)=0;
         double PS(double * momentum) {return 0;};
-        double ME(double *args, double *wgts);
+        virtual double ME(double *args, double *wgts);
         void setNDim() {return;};
         int getNDim() {return 0;};
         static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
@@ -199,29 +201,29 @@ class DY : public Process{
         static constexpr double H2(const int nf);
 };
 
-class Wpm : public Process{
+class Wpm : public DY{
     public:
-        void SetProcessType() {PType = PartType::qq;};
-        static Process* Create() { return new Wpm(); }
         double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
-        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
+        virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
+        virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt)=0;
         double PS(double * momentum) {return 0;};
-        double ME(double *args, double *wgts){return 0;};
+        double ME(double *args, double *wgts);
         void setNDim() {return;};
         int getNDim() {return 0;};
         double METest(){return 0;};
+    protected:
+        int sign;
 };
 
 class Wp : public Wpm{
     public:
         void SetProcessType() {PType = PartType::qq;};
         static Process* Create() { return new Wp(); }
-        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
-        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        double CxfCxf(double sB, double x1, double x2, int mode);
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
         void setNDim() {return;};

@@ -63,7 +63,9 @@ double DY::ME(double *args, double *wgts) {
         SigY[i] = wgts[i+2];
     }
 
-    double Prop = pow(Q*Q-mB*mB,2)+pow(Q,4)*pow(gamB/mB,2);
+    double Prop;
+    if(mB == 0) Prop = pow(Q,4);
+    else Prop = pow(Q*Q-mB*mB,2)+pow(Q,4)*pow(gamB/mB,2);
     double ZZProp = pow(Q,4)/Prop;
     double AAProp = 1.0;
     double ZAProp = pow(Q,2)*(Q*Q-mB*mB)/Prop;

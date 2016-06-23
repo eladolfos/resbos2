@@ -13,10 +13,6 @@
 - Implement the input file format
 - Make the PDF class thread safe
 - Write the following processes:
-    - Drell-Yan
-    - ZU
-    - Z0
-    - A0
     - Wp
     - Wm
     - WW
@@ -31,5 +27,6 @@
     - AG
     - ZG
     - ZA
+- Add in coupling constant functions for Drell-Yan like functions
 - Speed up the code
 - Implement MPI
