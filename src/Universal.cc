@@ -14,8 +14,8 @@ std::map<std::string,double> Process::ABSetup(int nf) {
     C1 = B0; C2 = 1;
     typedef PartType PT;
     std::map<std::string,double> ABCoefficients;
-    double beta0 = (11*CA-2*nf)/(12*pi);
-    double beta1 = (17*NC*NC-5*NC*nf-3*CF*nf)/6.0;
+    double beta0 = (11*CA-2*nf)/12.0;
+    double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
     double K = (67.0/18.0 - pi2/6.0)*CA-5.0/9.0*nf-4.0*beta0*log(B0/C1);
     double gamma;
     switch(PType){
@@ -28,7 +28,7 @@ std::map<std::string,double> Process::ABSetup(int nf) {
             ABCoefficients["A3"] = ABCoefficients["A3"]*CA/CF-2*ABCoefficients["A2"]*2*beta0*log(B0/C1)-pow(2*beta0,2)*ABCoefficients["A1"]*pow(log(B0/C1),2)
                 -ABCoefficients["A1"]/2.0*beta1*log(B0/C1);
             ABCoefficients["B1"] = -1.0/6.0*(11*CA-2*nf);
-            ABCoefficients["B2"] = gamma/16.0+pi*beta0*CA*pi2/6.0; 
+            ABCoefficients["B2"] = gamma/16.0+beta0*CA*pi2/6.0; 
             break;
         case PT::qq:
             gamma = (-3+24*pi2/6.0-48*ZETA3)*CF*CF+(-17/3.0-88/3.0*pi2/6.0+24*ZETA3)*CF*CA+(2.0/3.0+16.0/3.0*pi2/6.0)*CF*nf;
@@ -39,7 +39,7 @@ std::map<std::string,double> Process::ABSetup(int nf) {
             ABCoefficients["A3"] = ABCoefficients["A3"]-2*ABCoefficients["A2"]*2*beta0*log(B0/C1)-pow(2*beta0,2)*ABCoefficients["A1"]*pow(log(C2*B0/C1),2)
                 -ABCoefficients["A1"]/2.0*beta1*log(C2*B0/C1);
             ABCoefficients["B1"] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
-            ABCoefficients["B2"] = gamma/16.0+pi*beta0*CF*pi2/6.0; 
+            ABCoefficients["B2"] = gamma/16.0+beta0*CF*pi2/6.0; 
             break;
     }
 

@@ -6,6 +6,7 @@ ProcessFactory::ProcessFactory(){
   Register("WM", &Wp::Create);
   Register("ZU", &ZU::Create);
   Register("ZD", &ZD::Create);
+  Register("Z0", &Z0::Create);
   Register("HIGGS", &Higgs::Create);
   Register("AA", &AA::Create);
   Register("AG", &AG::Create);

@@ -287,7 +287,7 @@ class ZD : virtual public DY{
 
 class Z0 : public ZD, public ZU{
     public:
-        static Process* Create() { return new Z0(); }
+        static Process* Create() { return new Z0(); };
         double CxfCxf(double sB, double x1, double x2, int mode);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
