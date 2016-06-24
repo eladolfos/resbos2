@@ -2,8 +2,8 @@
 #include "ProcessFactory.hh"
 
 ProcessFactory::ProcessFactory(){
-  Register("WP", &Wm::Create);
-  Register("WM", &Wp::Create);
+  Register("WP", &Wp::Create);
+  Register("WM", &Wm::Create);
   Register("ZU", &ZU::Create);
   Register("ZD", &ZD::Create);
   Register("Z0", &Z0::Create);

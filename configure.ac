@@ -7,6 +7,7 @@ AM_INIT_AUTOMAKE(ResBos,2.0)
 AC_OUTPUT(Makefile src/Makefile)
 AC_CONFIG_SRCDIR([src/Error.cc])
 AC_CONFIG_HEADERS([config.h])
+AC_PREFIX_DEFAULT(`pwd`)
 
 # Checks for programs.
 AC_PROG_CC

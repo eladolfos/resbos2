@@ -92,7 +92,7 @@ int main(int argv, char* argc[]) {
 //    PDF* pdf = new PDF(settings);
     PDF* pdf = new PDF("CT10nnlo");
 //    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
-    process = ProcessFactory::Get() -> CreateProcess("A0");
+    process = ProcessFactory::Get() -> CreateProcess("WM");
     if(process == NULL) throw std::runtime_error("Invalid process type");
     process -> SetProcessType();
 //    process -> InitConstants(settings);
@@ -164,7 +164,7 @@ int main(int argv, char* argc[]) {
 //    pert2 = process -> Pert(90.0,3.0160,0);
 //    pert3 = process -> Pert(90.0,27.2200,0);
 //    pert4 = process -> Pert(90.0,110.000,0);
-//    std::cout << pert1[0] << "\t" << pert1[3] << "\t" << pert1[1] << "\t" << pert1[2] << "\t" << pert1[4] << std::endl;
+    std::cout << pert1[0] << "\t" << pert1[3] << "\t" << pert1[1] << "\t" << pert1[2] << "\t" << pert1[4] << std::endl;
 //    std::cout << pert2[0] << "\t" << pert2[3] << "\t" << pert2[1] << "\t" << pert2[2] << "\t" << pert2[4] << std::endl;
 //    std::cout << pert3[0] << "\t" << pert3[3] << "\t" << pert3[1] << "\t" << pert3[2] << "\t" << pert3[4]  << std::endl;
 //    std::cout << pert4[0] << "\t" << pert4[3] << "\t" << pert4[1] << "\t" << pert4[2] << "\t" << pert4[4]  << std::endl;
@@ -180,7 +180,7 @@ int main(int argv, char* argc[]) {
 //    asym2 = process -> Asym(90.0,3.0160,0);
 //    asym3 = process -> Asym(90.0,27.2200,0);
 //    asym4 = process -> Asym(90.0,110.000,0);
-//    std::cout << asym1[0] << "\t" << asym1[1] << std::endl;
+    std::cout << asym1[0] << "\t" << asym1[1] << std::endl;
 //    std::cout << asym2[0] << "\t" << asym2[1] << std::endl;
 //    std::cout << asym3[0] << "\t" << asym3[1] << std::endl;
 //    std::cout << asym4[0] << "\t" << asym4[1] << std::endl;

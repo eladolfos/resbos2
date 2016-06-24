@@ -13,8 +13,6 @@
 - Implement the input file format
 - Make the PDF class thread safe
 - Write the following processes:
-    - Wp
-    - Wm
     - WW
     - AA
     - ZZ
