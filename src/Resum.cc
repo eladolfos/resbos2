@@ -24,10 +24,10 @@ std::vector<double> Process::Resum(double Q, double Qt, double y) {
     g[1] = 0.68;
     g[2] = -0.6;
     Q0 = 1.6;
-    A = 3;
-    B = 2;
-    C = 1;
-    HOrder = 1;
+    A = 2;
+    B = 1;
+    C = 0;
+    HOrder = 0;
 
     if(kinCorr == 0) {
         x1 = Q/ECM*exp(y);
@@ -39,7 +39,7 @@ std::vector<double> Process::Resum(double Q, double Qt, double y) {
 
     if(x1 > 1 || x2 > 1) return total;
 
-    for(int j = 0; j < 2; j++) {
+    for(int j = 0; j < nModes; j++) {
         double resTot = 0;
         double suderr = 1E-4;
         auto boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j));

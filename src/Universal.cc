@@ -54,9 +54,8 @@ void Process::TestAB(std::map<std::string,double> ABCoefficients) {
 double Process::Conv(int pid, double x, double amu, int nf) {
     switch(PType){
         case PartType::qq:
+            if(pid == 0) throw std::runtime_error("Invalid pid in convolution");
             if(iProc == 0) {
-//                std::cout << QConvQ(pid, x, amu,nf) << "\t" << QConvG(0, x, amu,nf) << "\t" <<  QConvGG(0, x, amu,nf) << "\t" <<  QConvQQ(-pid, x, amu,nf) << 
-//                    "\t" << QConvQQP(pid, x, amu,nf) << std::endl;
                 return QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
             } else if(iProc == 1) {
                 return QConvQ(pid, x, amu,nf);
@@ -420,40 +419,77 @@ double Process::SplitSud(int pid, double x, double mu, double qt){
             else return Split(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu);
             break;
         case PartType::gg:
-            if(pid==0) return Split(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu);
-            else return Split(pid,x,mu);
+            if(pid==0) return Split2(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu);
+            else return Split2(pid,x,mu);
             break;
     }
 }
 
 double Process::Split(int pid, double x, double mu) {
     if(pid==0){
-        auto boundSplitG = std::function<double(double)>(std::bind(&Process::SplitG,this,pid,x,mu,std::placeholders::_1));
+        auto boundSplitG = std::function<double(double)>(std::bind(&Process::SplitQG,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitGInt(boundSplitG);
         return SplitGInt.Adzint(x, 1.0,1E-16,1E-4,2,2);
     } else {
-        auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitQ,this,pid,x,mu,std::placeholders::_1));
+        auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitQQ,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitQInt(boundSplitQ);
-        return SplitQInt.Adzint(x, 1.0,1E-16,1E-4,2,2)-pdf->Apdf(pid,x,mu)*SplitQ2(x);
+        return SplitQInt.Adzint(x, 1.0,1E-16,1E-4,2,2)-pdf->Apdf(pid,x,mu)*SplitQQ2(x);
     }
 }
 
-double Process::SplitQ(int pid, double x, double mu, double z){
+double Process::Split2(int pid, double x, double mu) {
+    if(pid==0){
+        int nf = pdf -> NFL(mu);
+        auto boundSplitG = std::function<double(double)>(std::bind(&Process::SplitGG,this,pid,x,mu,std::placeholders::_1));
+        Integrate SplitGInt(boundSplitG);
+        auto boundSplitG2 = std::function<double(double)>(std::bind(&Process::SplitGG2,this,pid,x,mu,std::placeholders::_1));
+        Integrate SplitGInt2(boundSplitG2);
+        return 6.0*(SplitGInt.Adzint(x, 1.0,1E-16,1E-4,2,2)+pdf->Apdf(pid,x,mu)*log(1-x))+SplitGInt2.Adzint(x,1.0,1E-16,1E-4,2,2)
+            +2.0*pdf->Apdf(pid,x,mu)*(33.0-2.0*nf)/12.0;
+    } else {
+        auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitGQ,this,pid,x,mu,std::placeholders::_1));
+        Integrate SplitQInt(boundSplitQ);
+        return SplitQInt.Adzint(x, 1.0,1E-16,1E-4,2,2);
+    }
+}
+
+double Process::SplitQQ(int pid, double x, double mu, double z){
     double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
     double t1 = fpdf1/z - fpdf2;
     double t2 = CF*(1.0+z*z)/(1-z);
     return t1*t2;
 }
 
-double Process::SplitQ2(double x) {
+double Process::SplitQQ2(double x) {
     return CF*(-2.0*log(1-x)-x-0.5*x*x);
 }
 
-double Process::SplitG(int pid, double x, double mu, double z) {
+double Process::SplitQG(int pid, double x, double mu, double z) {
     double fpdf = pdf -> Apdf(pid,x/z,mu);
     double t1 = fpdf/z;
     double t2 = 0.5*(z*z+pow(1-z,2));
 
+    return t1*t2;
+}
+
+double Process::SplitGG(int pid, double x, double mu, double z) {
+    double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
+    double t1 = fpdf1/z - fpdf2;
+    double t2 = 1.0/(1.0-z);
+    return t1*t2;
+}
+
+double Process::SplitGG2(int pid, double x, double mu, double z) {
+    double fpdf = pdf -> Apdf(pid,x/z,mu);
+    double t1 = fpdf/z;
+    double t2 = 6.0*(1.0/z-2.0+z*(1-z));
+    return t1*t2;
+}
+
+double Process::SplitGQ(int pid, double x, double mu, double z) {
+    double fpdf = pdf -> Apdf(pid,x/z,mu);
+    double t1 = fpdf/z;
+    double t2 = (4.0/3.0)*(1.0+pow(1.0-z,2))/z;
     return t1*t2;
 }
 

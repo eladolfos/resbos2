@@ -127,9 +127,13 @@ class Process{
         virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt) = 0;
         double SplitSud(int pid, double x, double mu, double qt);
         double Split(int pid, double x, double mu);
-        double SplitQ(int pid, double x, double mu, double z);
-        double SplitQ2(double x);
-        double SplitG(int pid, double x, double mu, double z);
+        double Split2(int pid, double x, double mu);
+        double SplitQQ(int pid, double x, double mu, double z);
+        double SplitQQ2(double x);
+        double SplitQG(int pid, double x, double mu, double z);
+        double SplitGQ(int pid, double x, double mu, double z);
+        double SplitGG(int pid, double x, double mu, double z);
+        double SplitGG2(int pid, double x, double mu, double z);
         virtual double ASud(double mu, double qt);
 
         double ResumAsy(double sB);
@@ -161,6 +165,7 @@ class Process{
         double C1, C2, C3, C4;
         const double nptCut = 100;
         double coupl = 0.5;
+        int nModes;
 
         const double aerr = 1E-6;
         const double rerr = 1E-16;
@@ -180,7 +185,7 @@ class Process{
 
 class DY : public Process{
     public:
-        virtual void SetProcessType() {PType = PartType::qq;mB=91.18;gamB=2.5;};
+        virtual void SetProcessType() {PType = PartType::qq;mB=91.18;gamB=2.5;nModes=2;};
         virtual double CxfCxf(double sB, double x1, double x2, int mode) =0;
         virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
@@ -300,7 +305,7 @@ class Wm : public Wpm{
 
 class H0 : public Process{
     public:
-        void SetProcessType() {PType = PartType::gg;};
+        void SetProcessType() {PType = PartType::gg;nModes=1;};
         static Process* Create() { return new H0(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
@@ -311,13 +316,17 @@ class H0 : public Process{
         void setNDim() {return;};
         int getNDim() {return 0;};
         double METest();
-        double H(const double mu, const double mQ);
+        double H(const double mu);
         static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
         double Ch(const double mQ);
     protected:
-        double mh;
+        double mh, gamh;
+        double Enfs(double Q);
         double H1(const double mQ);
         double H2(const int nf, const double mQ);
+        double Hamp2GG(const double sh, const double th, const double uh, const double Q, const double Qt);
+        double Hamp2GQ(const double sh, const double th, const double uh, const double Q, const double Qt);
+        double Hamp2QQ(const double sh, const double th, const double uh, const double Q, const double Qt);
 };
 
 class HJ : public Process{
