@@ -11,3 +11,11 @@ autom4te.cache/*
 resbos
 ResBos
 ResBos2
+Makefile
+config*
+compile
+depcomp
+install*
+missing*
+*.in
+aclocal.m4
