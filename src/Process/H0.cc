@@ -96,7 +96,7 @@ double H0::CxfCxf(double b, double x1, double x2, int mode) {
     double zBeta1 = 34*3-10*(4.0/3.0+5);
     double gmu = 1.16637E-5;
     double hcoupl = sqrt(2.0)*gmu*M_PI/576.0;
-    coupl = hcoupl*pow(pdf -> Alpi(125)*125,2);
+    coupl = hcoupl*pow(pdf -> Alpi(mh)*mh,2);
 
     double bs=bStar(b);
     double mu=C1/bs;
@@ -112,7 +112,6 @@ std::vector<double> H0::PLumi1(double x1, double x2, double sh, double th, doubl
     
     pLumi[0] = 1.0/sh*g_g*Hamp2GG(sh,th,uh,Q,Qt);
 
-
     return pLumi;
 }
 
@@ -127,7 +126,7 @@ std::vector<double> H0::PLumi2(double x1, double x2, double sh, double th, doubl
 
     for(int i = 1; i <= 5; i++){
         g_q += apdf1[0]*(pdf->Apdf(i,x2,amu)+pdf->Apdf(-i,x2,amu));
-        g_q += apdf2[0]*(pdf->Apdf(i,x1,amu)+pdf->Apdf(-i,x1,amu));
+        q_g += apdf2[0]*(pdf->Apdf(i,x1,amu)+pdf->Apdf(-i,x1,amu));
         q_qb += pdf->Apdf(i,x1,amu)*pdf->Apdf(-i,x2,amu);
         qb_q += pdf->Apdf(-i,x1,amu)*pdf->Apdf(i,x2,amu);
     }

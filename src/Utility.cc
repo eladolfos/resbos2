@@ -67,6 +67,9 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
     std::vector<double> err(maxint), u(maxint), v(maxint), result(maxint), fu(maxint), fv(maxint), fw(maxint);
     double fa, fb;
     double ddx = b - a;
+    if(ddx<0) {
+        throw std::runtime_error("Integration method only works for b < a");
+    }
     if(ddx==0) {
         return 0;
     }

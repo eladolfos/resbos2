@@ -39,7 +39,7 @@ std::vector<double> Process::Resum(double Q, double Qt, double y) {
 
     if(x1 > 1 || x2 > 1) return total;
 
-    for(int j = 0; j < nModes; j++) {
+    for(int j = 0; j < nModesResum; j++) {
         double resTot = 0;
         double suderr = 1E-4;
         auto boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j));
@@ -130,7 +130,7 @@ double Process::Sudakov(double b, double Q) {
     if(upLim > dnLim) {
         return exp(-sudInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2));
     } else {
-        return exp(sudInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2));
+        return exp(sudInt.Adzint(upLim, dnLim,1E-16,1E-4,2,2));
     }
 }
 
@@ -159,7 +159,7 @@ double Process::SudInt(double dlmu2, double Q){
     for(int i=0; i<BVec.size(); i++){
         sudInt += pow(sAlpi,i+1)*BVec[i];
     }
-
+    
     return sudInt;
 }
 

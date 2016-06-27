@@ -165,7 +165,7 @@ class Process{
         double C1, C2, C3, C4;
         const double nptCut = 100;
         double coupl = 0.5;
-        int nModes;
+        int nModesResum, nModesPert, nModesAsym;
 
         const double aerr = 1E-6;
         const double rerr = 1E-16;
@@ -185,7 +185,7 @@ class Process{
 
 class DY : public Process{
     public:
-        virtual void SetProcessType() {PType = PartType::qq;mB=91.18;gamB=2.5;nModes=2;};
+        virtual void SetProcessType() {PType = PartType::qq;mB=91.18;gamB=2.5;nModesResum=2;nModesPert=5;nModesAsym=2;};
         virtual double CxfCxf(double sB, double x1, double x2, int mode) =0;
         virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
@@ -305,7 +305,7 @@ class Wm : public Wpm{
 
 class H0 : public Process{
     public:
-        void SetProcessType() {PType = PartType::gg;nModes=1;};
+        void SetProcessType() {PType = PartType::gg;nModesResum=1;nModesPert=1;nModesAsym=1;};
         static Process* Create() { return new H0(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);

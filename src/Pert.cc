@@ -3,7 +3,7 @@
 
 std::vector<double> Process::Pert(double Q, double Qt, double y) {
     double yMax = YMaximum(Q,Qt);
-    std::vector<double> x1Int(5), x2Int(5), total(5);
+    std::vector<double> x1Int(nModesPert), x2Int(nModesPert), total(nModesPert);
     std::fill(total.begin(),total.end(),0);
 
     if(y > yMax) {
@@ -33,7 +33,7 @@ std::vector<double> Process::Pert(double Q, double Qt, double y) {
     if(x1Low > 1) doX1 = false;
     if(x2Low > 1) doX2 = false;
 
-    for(int i = 0; i < 5; i++) {
+    for(int i = 0; i < nModesPert; i++) {
         if(doX1) {
             if(doX2) {
                 auto boundX1Int = std::function<double(double)>(std::bind(&Process::X1Int,this,s,t,u,tmV,amu,std::placeholders::_1,Q,Qt,i));
@@ -83,7 +83,7 @@ double Process::X2Int(double s, double t, double u, double tmV, double amu, doub
 }
 
 std::vector<double> Process::X1X2Int(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
-    std::vector<double> pLumi1(5), pLumi2(5), total(5);
+    std::vector<double> pLumi1(nModesPert), pLumi2(nModesPert), total(nModesPert);
     beam = 1;
     if(iProc != 2) {
         pLumi1 = PLumi1(x1,x2,sh,th,uh,amu,Q,Qt);
@@ -92,7 +92,7 @@ std::vector<double> Process::X1X2Int(double x1, double x2, double sh, double th,
         pLumi2 = PLumi2(x1,x2,sh,th,uh,amu,Q,Qt);
     }
 
-    for(int i = 0; i < 5; i++) {
+    for(int i = 0; i < nModesPert; i++) {
         total[i] = pLumi1[i] + pLumi2[i];
     }
 
