@@ -134,37 +134,18 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
 
     double const fac0 = 2.0, facMax=fac0*maxint;
     bool numltmax = true;
-    int ik, ikmax=10;
     while(ier==0 && ers>target && numltmax) {
-//    target = std::abs(aerr) + std::abs(rerr*res);
-//    while(ers > target) {
-//        target = std::abs(aerr) + std::abs(rerr*res);
-//        if(ers <= target) break;
         numold = numint;
         double facnum = sqrt((double)numold*fac0);
-//        ik = 0;
         do {
-//        while (true) {
             for(int i = 0; i < numold; i++) 
                 if(err[i]*facnum > target) Privspl(i);
-
-//            if(numold==numint){
-//                ik++;
-//                facnum*=fac0;
-//                if(ik>ikmax){
-//                    return res;
-//                }
-//            } else {
-//                break;
-//            }
-
             if(facnum > facMax) {numltmax=false;break;}
         }while(numold==numint && (facnum*=fac0));
     target = std::abs(aerr) + std::abs(rerr*res);
-//        }
     }
 
-    if(ier != 0) {
+    if(ier == 1) {
         std::clog << "WARNING: maxint reached: " << target << " ," << ers << std::endl;
     }
 
