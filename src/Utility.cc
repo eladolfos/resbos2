@@ -67,6 +67,7 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
     int numold;
     double  errest;
     double ddx = b - a;
+    
     result.resize(maxint);
     err.resize(maxint); 
     u.resize(maxint);
@@ -146,7 +147,7 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
     }
 
     if(ier == 1) {
-        std::clog << "WARNING: maxint reached: " << target << " ," << ers << std::endl;
+        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
     }
 
     errest = ers;
