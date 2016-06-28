@@ -20,12 +20,20 @@ class Integrate {
         double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
     private:
         void sglint(int iact, double f1, double f2, double f3, double dx, double *fint, double *ester);
+        void Privcal(int i, double &result, double &err);
+        void Privspl(int i);
         double GetFunctionValue(double x);
         double CoarseIntegrate(double a, double b);
         double FineIntegrate(double a, double b);
         int count;
         std::function<double(double)> f;
         std::map<double, double> functionGrid;
+        static const int maxint = 1000;
+        std::vector<double> err, u, v, result, fu, fv, fw;
+        double fa, fb;
+        int ib, iacta, iactb, ier;
+        int numint;
+        double res, ers;
 };
 
 inline double BesJ0(double x){return j0(x);};

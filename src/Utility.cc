@@ -57,16 +57,34 @@ double Integrate::GaussQuad(double a, double b, int count) {
     return sum*dx/2.0;
 }
 
-double Integrate::Adzint(const double a, const double b, const double aerr, const double rerr, const int iacta, const int iactb){
+double Integrate::Adzint(const double a, const double b, const double aerr, const double rerr, const int iactaIn, const int iactbIn){
+    res = 0;
+    ers = 0;
+    iacta = iactaIn;
+    iactb = iactbIn;
     double smll = 1E-20, sml = 1E-12;
     double tmp, target;
     int numold;
-    int ib;
-    double res=0, ers=0, errest;
-    static const int maxint = 1000;
-    std::vector<double> err(maxint), u(maxint), v(maxint), result(maxint), fu(maxint), fv(maxint), fw(maxint);
-    double fa, fb;
+    double  errest;
     double ddx = b - a;
+    result.resize(maxint);
+    err.resize(maxint); 
+    u.resize(maxint);
+    v.resize(maxint);
+    fu.resize(maxint);
+    fv.resize(maxint);
+    fw.resize(maxint);
+
+    result.clear();
+    err.clear(); 
+    u.clear();
+    v.clear();
+    fu.clear();
+    fv.clear();
+    fw.clear();
+
+    fa = 0; fb = 0; ib = 0; ier = 0;
+
     if(ddx<0) {
         throw std::runtime_error("Integration method only works for b < a");
     }
@@ -78,7 +96,7 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
         return GetFunctionValue(a+ddx/2.0)*ddx;
     }
 
-    int numint = 3;
+    numint = 3;
     double dx = ddx / (double)numint;
 
     for(int i = 0; i < numint; i++) {
@@ -105,27 +123,7 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
             v[i] = a+dx*(i+1);
             fv[i] = GetFunctionValue(v[i]);
         }
-        double tem, w, er;
-
-        dx = v[i] - u[i];
-        w = (u[i] + v[i])/2.0;
-
-        if(i==0 && iacta > 0) {
-            fw[i] = fa;
-            fa = GetFunctionValue(u[i]+dx/4.0);
-            sglint(iacta, fa, fw[i], fv[i], dx, &tem, &er);
-        } else if(i==ib && iactb > 0) {
-            fw[i] = fb;
-            fb = GetFunctionValue(v[i]-dx/4.0);
-            sglint(iacta, fb, fw[i], fu[i], dx, &tem, &er);
-        } else {
-            fw[i] = GetFunctionValue(w);
-            tem = dx * (fu[i] + 4.0*fw[i]+fv[i])/6.0;
-            er = dx * (fu[i] - 2.0*fw[i] + fv[i])/12.0;
-        }
-
-        result[i] = tem;
-        err[i] = std::abs(er);
+        Privcal(i,result[i],err[i]);
     }
 
     for(int i = 0; i < numint; i++){
@@ -134,94 +132,42 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
     }
 
 
-    target = std::abs(aerr) + std::abs(rerr*res);
     double const fac0 = 2.0, facMax=fac0*maxint;
     bool numltmax = true;
-    while(ers>target && numltmax) {
+    int ik, ikmax=10;
+    while(ier==0 && ers>target && numltmax) {
+//    target = std::abs(aerr) + std::abs(rerr*res);
+//    while(ers > target) {
+//        target = std::abs(aerr) + std::abs(rerr*res);
+//        if(ers <= target) break;
         numold = numint;
         double facnum = sqrt((double)numold*fac0);
+//        ik = 0;
         do {
+//        while (true) {
             for(int i = 0; i < numold; i++) 
-                if(err[i]*facnum > target) {
-                    double tiny = 1E-20, oldres, olderr, delres, goderr, sumerr, fac;
-                    if(numint >= maxint) {
-                        std::cout << target << "\t" << ers << "\t" << std::endl;
-                        std::cout << "maxint" << std::endl;
-                        return 0;
-                    }
+                if(err[i]*facnum > target) Privspl(i);
 
-                    numint++;
-                    if(i == ib) ib = numint-1;
-                    u[numint-1]=(u[i]+v[i])/2.0;
-                    v[numint-1]=v[i];
-
-                    fu[numint-1] = fw[i];
-                    fv[numint-1] = fv[i];
-
-                    v[i] = u[numint-1];
-                    fv[i] = fu[numint-1];
-
-                    oldres = result[i];
-                    olderr = err[i];
-
-                    double tem, w, er;
-
-                    dx = v[i] - u[i];
-                    w = (u[i] + v[i])/2.0;
-
-                    if(i==0 && iacta > 0) {
-                        fw[i] = fa;
-                        fa = GetFunctionValue(u[i]+dx/4.0);
-                        sglint(iacta, fa, fw[i], fv[i], dx, &tem, &er);
-                    } else if(i==ib && iactb > 0) {
-                        fw[i] = fb;
-                        fb = GetFunctionValue(v[i]-dx/4.0);
-                        sglint(iacta, fb, fw[i], fu[i], dx, &tem, &er);
-                    } else {
-                        fw[i] = GetFunctionValue(w);
-                        tem = dx * (fu[i] + 4.0*fw[i]+fv[i])/6.0;
-                        er = dx * (fu[i] - 2.0*fw[i] + fv[i])/12.0;
-                    }
-
-                    result[i] = tem;
-                    err[i] = std::abs(er);
-                    dx = v[numint-1]-u[numint-1];
-                    w = (u[numint-1]+v[numint-1])/2.0;
-
-                    if(numint==2 && iacta > 0){
-                        fw[numint-1] = fa;
-                        fa = GetFunctionValue(u[numint-1]+dx/4.0);
-                        sglint(iacta, fa, fw[numint-1], fv[numint-1], dx, &tem, &er);
-                    } else if(numint==ib+1 && iactb > 0) {
-                        fw[numint-1] = fb;
-                        fb = GetFunctionValue(v[numint-1]-dx/4.0);
-                        sglint(iacta, fb, fw[numint-1], fu[numint-1], dx, &tem, &er);
-                    } else {
-                        fw[numint-1] = GetFunctionValue(w);
-                        tem = dx * (fu[numint-1] + 4.0*fw[numint-1]+fv[numint-1])/6.0;
-                        er = dx * (fu[numint-1] - 2.0*fw[numint-1] + fv[numint-1])/12.0;
-                    }
-
-                    result[numint-1] = tem;
-                    err[numint-1] = std::abs(er);
-
-                    delres = result[i] + result[numint-1] - oldres;
-                    res += delres;
-
-                    goderr = std::abs(delres);
-                    ers += goderr - olderr;
-                    sumerr = err[i] + err[numint-1];
-                    if(sumerr > tiny) fac = goderr/sumerr;
-                    else fac = 1.0;
-
-                    err[i] *= fac;
-                    err[numint-1] *= fac;
-                }
+//            if(numold==numint){
+//                ik++;
+//                facnum*=fac0;
+//                if(ik>ikmax){
+//                    return res;
+//                }
+//            } else {
+//                break;
+//            }
 
             if(facnum > facMax) {numltmax=false;break;}
-        }while(numold!=numint && (facnum*=fac0));
-        target = std::abs(aerr) + std::abs(rerr*res);
+        }while(numold==numint && (facnum*=fac0));
+    target = std::abs(aerr) + std::abs(rerr*res);
+//        }
     }
+
+    if(ier != 0) {
+        std::clog << "WARNING: maxint reached: " << target << " ," << ers << std::endl;
+    }
+
     errest = ers;
     return res;
 }
@@ -264,7 +210,69 @@ void Integrate::sglint(int iact, double f1, double f2, double f3, double dx, dou
     *ester = er;
 }
 
+void Integrate::Privcal(int i, double &result, double &err) {
+    double tem, dx, w, er;
 
+    dx = v[i] - u[i];
+    w = (u[i] + v[i]) / 2.0;
+
+    if(i == 0 && iacta > 0) {
+        fw[i] = fa;
+        fa = GetFunctionValue(u[i] + dx/4.0);
+        sglint(iacta, fa, fw[i], fv[i], dx, &tem, &er);
+    } else if(i == ib && iactb > 0) {
+        fw[i] = fb;
+        fb = GetFunctionValue(v[i] - dx/4.0);
+        sglint(iactb, fb, fw[i], fu[i], dx, &tem, &er);
+    } else {
+        fw[i] = GetFunctionValue(w);
+        tem = dx*(fu[i] + 4.0 * fw[i] + fv[i])/6.0;
+        er = dx*(fu[i] - 2.0*fw[i]+fv[i])/12.0;
+    }
+
+    result = tem;
+    err = std::abs(er);
+}
+
+void Integrate::Privspl(int i) {
+    double tiny = 1E-20, oldres, olderr, delres, gooderr, sumerr, fac;
+
+    if(numint >= maxint){
+        ier = 1;
+        return;
+    }
+
+    if(i==ib) ib=numint;
+    u[numint]=(u[i]+v[i])/2.0;
+    v[numint]=v[i];
+
+    fu[numint]=fw[i];
+    fv[numint]=fv[i];
+
+    v[i] = u[numint];
+    fv[i] = fu[numint];
+
+    oldres = result[i];
+    olderr = err[i];
+
+    Privcal(i,result[i],err[i]);
+    Privcal(numint,result[numint],err[numint]);
+
+    delres = result[i] + result[numint] - oldres;
+    res += delres;
+
+    gooderr = std::abs(delres);
+
+    ers += gooderr - olderr;
+    sumerr = err[i] + err[numint];
+    if(sumerr > tiny) fac = gooderr / sumerr;
+    else fac = 1.0;
+
+    err[i] *= fac;
+    err[numint] *= fac;
+
+    numint++;
+}
 
 
 double DivDif(double* f, double* a, int nn, double x, int mm){
