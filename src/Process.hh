@@ -32,7 +32,7 @@ struct SudHash : public std::unary_function<key_sud, std::size_t> {
 
 struct SudEqual : public std::binary_function<key_sud, key_sud, bool> {
     bool operator()(const key_sud &v0, const key_sud &v1) const {
-        return (std::get<0>(v0) == std::get<0>(v0) &&
+        return (std::get<0>(v0) == std::get<0>(v1) &&
                 std::get<1>(v0) == std::get<1>(v1));
     }
 };
@@ -49,7 +49,7 @@ struct CxFHash : public std::unary_function<key_cxf, std::size_t> {
 
 struct CxFEqual : public std::binary_function<key_cxf, key_cxf, bool> {
     bool operator()(const key_cxf &v0, const key_cxf &v1) const {
-        return (std::get<0>(v0) == std::get<0>(v0) &&
+        return (std::get<0>(v0) == std::get<0>(v1) &&
                 std::get<1>(v0) == std::get<1>(v1) &&
                 std::get<2>(v0) == std::get<2>(v1) &&
                 std::get<3>(v0) == std::get<3>(v1) );

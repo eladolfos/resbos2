@@ -5,7 +5,7 @@ std::vector<double> Process::Asym(double Q, double Qt, double y) {
     std::vector<double> asym(2);
     double yMax = YMaximum(Q,Qt);
 
-    if(y > yMax) {
+    if(std::abs(y) > yMax) {
         return asym;
     }
 

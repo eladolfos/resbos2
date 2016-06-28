@@ -6,7 +6,7 @@ std::vector<double> Process::Pert(double Q, double Qt, double y) {
     std::vector<double> x1Int(nModesPert), x2Int(nModesPert), total(nModesPert);
     std::fill(total.begin(),total.end(),0);
 
-    if(y > yMax) {
+    if(std::abs(y) > yMax) {
         return total;
     }
 

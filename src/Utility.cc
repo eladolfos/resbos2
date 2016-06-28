@@ -94,9 +94,9 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
             fu[i] = fv[i-1];
         }
         if(i == numint-1) {
-            v[numint-1]=b;
+            v[i]=b;
             if(iactb == 0) {
-                fv[numint-1]=GetFunctionValue(b);
+                fv[i]=GetFunctionValue(b);
             } else {
                 ib = i;
                 fb=GetFunctionValue(b-dx/2.0);
@@ -135,7 +135,6 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
 
 
     target = std::abs(aerr) + std::abs(rerr*res);
-    if(target < 1E-16) target = 1E-16;
     double const fac0 = 2.0, facMax=fac0*maxint;
     bool numltmax = true;
     while(ers>target && numltmax) {
@@ -146,6 +145,7 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
                 if(err[i]*facnum > target) {
                     double tiny = 1E-20, oldres, olderr, delres, goderr, sumerr, fac;
                     if(numint >= maxint) {
+                        std::cout << target << "\t" << ers << "\t" << std::endl;
                         std::cout << "maxint" << std::endl;
                         return 0;
                     }
@@ -219,9 +219,8 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
                 }
 
             if(facnum > facMax) {numltmax=false;break;}
-        }while(numold==numint && (facnum*=fac0));
+        }while(numold!=numint && (facnum*=fac0));
         target = std::abs(aerr) + std::abs(rerr*res);
-        if(target < 1E-16) target = 1E-16;
     }
     errest = ers;
     return res;
