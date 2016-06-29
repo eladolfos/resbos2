@@ -16,6 +16,32 @@ void HJ::NonUniversal(int nf, std::map<std::string,double> &coef) {
     }
 }
 
+double HJ::ME(double *args, double *wgts) {
+    // For testing only
+    double G2 = 4*sqrt(2)*pow(pdf->Alpi(muR*mB),2)kjl
+   
+    // Higgs-Jet Tree level Matrix Element
+    double Pj = args[0];
+    double s = args[1];
+    double t = args[2];
+    double u = args[3];
+
+    double H = H0(s,t,u);
+    double K;
+
+    typedef PartType PT;
+    switch(PType){
+        case PT::gg:
+            K = 0.25/pow(NC*NC-1.0,2);
+            break;
+        case PT::qg:
+            K = 0.25/(NC*NC-1.0)/NC;
+            break;
+    }
+
+
+}
+
 double HJ::HJet(const double mu, const double Pj, const double s, const double t, const double u) {
     int nf = pdf -> NFL(mu);
     if(HOrder==0) return 1;

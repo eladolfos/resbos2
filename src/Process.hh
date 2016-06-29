@@ -346,7 +346,7 @@ class HJ : public Process{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double HJet(const double mu, const double Pj, const double s, const double t, const double u);
         double PS(double * momentum) {return 0;};
-        double ME(double *args, double *wgts){return 0;};
+        double ME(double *args, double *wgts);
         void setNDim() {return;};
         int getNDim() {return 0;};
         double METest(){return 0;};
