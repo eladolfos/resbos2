@@ -17,7 +17,8 @@
 
 enum class PartType {
     gg,
-    qq
+    qq,
+    qg
 };
 
 typedef std::tuple<double,double> key_sud;
@@ -65,6 +66,7 @@ class Process{
         void SetPDF(PDF* pdfIn){pdf = pdfIn;};
         void SetC1C4();
         virtual std::map<std::string,double> ABSetup(int nf);
+        virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);
         virtual void SetProcessType() = 0;
         double YMaximum(double q, double qT);
@@ -78,7 +80,7 @@ class Process{
         bool cuts();
 
         // Resummation Functions
-        std::vector<double> Resum(double Q, double Qt, double y);
+        std::vector<double> Resum(std::vector<double> Point);
         double Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode);
         double NonPert(double sB, double Q, double xa, double xb);
         double Sudakov(double sB, double Q);
@@ -148,6 +150,10 @@ class Process{
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);
         virtual double H(const double mu) {return 0;};
+        virtual double HJet(const double mu, const double Pj, const double s, const double t, const double u) {return 0;};
+        bool HasJet;
+        double mB;
+
         double hbarc2, gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
         double ewDelR, ewDelKA, sw2Eff, swEff, cwEff, twEff;
@@ -185,7 +191,7 @@ class Process{
 
 class DY : public Process{
     public:
-        virtual void SetProcessType() {PType = PartType::qq;mB=91.18;gamB=2.5;nModesResum=2;nModesPert=5;nModesAsym=2;};
+        virtual void SetProcessType() {PType = PartType::qq;mB=91.18;gamB=2.5;nModesResum=2;nModesPert=5;nModesAsym=2;HasJet=false;};
         virtual double CxfCxf(double sB, double x1, double x2, int mode) =0;
         virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
@@ -305,7 +311,7 @@ class Wm : public Wpm{
 
 class H0 : public Process{
     public:
-        void SetProcessType() {PType = PartType::gg;nModesResum=1;nModesPert=1;nModesAsym=1;};
+        void SetProcessType() {PType = PartType::gg;nModesResum=1;nModesPert=1;nModesAsym=1;HasJet=false;};
         static Process* Create() { return new H0(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
@@ -331,17 +337,23 @@ class H0 : public Process{
 
 class HJ : public Process{
     public:
-        void SetProcessType() {PType = PartType::gg;};
+        void SetProcessType() {PType = PartType::gg;nModesResum=1;nModesPert=1;nModesAsym=1;HasJet=true;};
+        void NonUniversal(int nf, std::map<std::string,double> &coef);
         static Process* Create() { return new HJ(); }
-        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
+        double CxfCxf(double sB, double x1, double x2, int mode);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        double HJet(const double mu, const double Pj, const double s, const double t, const double u);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
         double METest(){return 0;};
+    protected:
+        double H0(const double s, const double t, const double u);
+        double H1(const double mu, const double Pj, const double s, const double t, const double u, const int nf);
+        double muR;
 };
 
 class AA : public Process{

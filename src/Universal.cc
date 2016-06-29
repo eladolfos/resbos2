@@ -41,6 +41,14 @@ std::map<std::string,double> Process::ABSetup(int nf) {
             ABCoefficients["B1"] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
             ABCoefficients["B2"] = gamma/16.0+beta0*CF*pi2/6.0; 
             break;
+        case PT::qg:
+            ABCoefficients["A1"] = (CA+CF)/2.0;
+            ABCoefficients["A2"] = (CA+CF)*0.25*K;
+            ABCoefficients["B1"] = (-CA*beta0-0.75*CF);
+            break;
+    }
+    if(HasJet) {
+        NonUniversal(nf,ABCoefficients);
     }
 
     return ABCoefficients;

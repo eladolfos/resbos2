@@ -1,0 +1,83 @@
+#include "../Process.hh"
+#include "../Utility.hh"
+
+#define NC 3.0
+#define CA NC
+#define CF (NC*NC-1)/(2*NC)
+
+void HJ::NonUniversal(int nf, std::map<std::string,double> &coef) {
+    typedef PartType PT;
+    switch(PType){
+        case PT::gg:
+            coef["D1"] = CA;
+            break;
+        case PT::qg:
+            coef["D1"] = CF;
+    }
+}
+
+double HJ::HJet(const double mu, const double Pj, const double s, const double t, const double u) {
+    int nf = pdf -> NFL(mu);
+    if(HOrder==0) return 1;
+    else if(HOrder==1) return 1+pdf->Alpi(mu)*H1(mu,Pj,s,t,u,nf);
+    else throw std::runtime_error("Invalid HOrder value");
+}
+
+double HJ::H0(const double s, const double t, const double u) {
+    typedef PartType PT;
+    switch(PType){
+        case PT::gg:
+            return CA*(CA*CA-1)*(pow(s,4)+pow(t,4)+pow(u,4)+pow(mB,8))/(s*t*u);
+        case PT::qg:
+            return -CA*CF/u*(pow(s,2)+pow(t,2));
+    }
+}
+
+double HJ::H1(const double mu, const double Pj, const double s, const double t, const double u, const int nf) {
+    double tb = mB*mB-t;
+    double ub = mB*mB-u;
+
+    double topCorrect = 11.0;
+    double beta0 = (11*CA-2.0*nf)/12.0;
+    double adTerm = beta0/CA*12.0*log(pow(muR*mB/mu,2))*3.0/2.0;
+    double deltaH1;
+
+    typedef PartType PT;
+    switch(PType){
+        case PT::gg:
+            deltaH1 = pow(mB,2)*NC*(NC*NC-1)*(NC-nf)*(s*t*u+mB*mB*(s*t+s*u+t*u))/(3.0*s*t*u);
+            return CA*(R+67.0/9.0-23*nf/54.0+pow(M_PI,2)/2.0+pow(log(tb/pow(mB,2)),2)-pow(log(-tb/t),2)-2*log(-t/s)*log(-u/s)+pow(log(ub/pow(mB,2)),2)
+                    -pow(log(-ub/u),2)+log(pow(R,-2))*log(pow(muR*mB/Pj,2))+2*beta0/CA*log(pow(muR*mB/(Pj*R),2))-2*log(pow(muR*mB/Pj,2))*log(pow(muR*mB,2)/s)
+                    +2*xLi(2,1-pow(mB,2)/s)+2*xLi(2,t/pow(mB,2))+2*xLi(2,u/pow(mB,2)))+deltaH1/H0(s,t,u)+topCorrect+adTerm+3.3;
+        case PT::qg:
+            deltaH1 = 2.0*(CA-CF)/2.0*CA*CF*(s+t);
+            return 20*beta0/CA+CF*(R*-1.5-5*pow(M_PI,2)/6.0+pow(log(tb/pow(mB,2)),2)-pow(log(-tb/t),2)-log(pow(muR*mB/Pj,2))*log(pow(muR*mB,2)/s)
+                    +3*log(-u/pow(muR*mB,2))-2*log(R)*log(pow(muR*mB/Pj,2))-log(u/t)*log(pow(Pj/(muR*mB),2))+pow(log(pow(muR*mB/Pj,2)),2)/2.0
+                    +(3.0*log(pow(muR*mB/(Pj*R),2))/2.0+2*xLi(2,1-pow(mB,2)/s)+2*xLi(2,t/pow(mB,2))))
+                    +CA*(7.0/3.0+4*pow(M_PI,2)/3.0+pow(log(ub/pow(mB,2)),2)-pow(log(-ub/u),2)+log(pow(Pj/(muR*mB),2))*log(pow(muR*mB,2)/s)
+                    -4*beta0/CA*log(-u/pow(muR*mB,2))-2.0*log(-t/pow(muR*mB,2))*log(-u/pow(muR*mB,2))+log(u/t)*log(pow(Pj/(muR*mB),2))
+                    +pow(log(pow(muR*mB/Pj,2)),2)/2.0+2*xLi(2,u/pow(mB,2)))+deltaH1/H0(s,t,u)+topCorrect+adTerm+3.3;
+    }
+}
+
+double HJ::CxfCxf(double b, double x1, double x2, int mode) {
+    mB = 125;
+
+    double bs=bStar(b);
+    double mu=C1/bs;
+    int nfEff = pdf -> NFL(mu);
+
+    typedef PartType PT;
+    switch(PType){
+        case PT::gg:
+            return SearchCxFMap(0,x1,mu,nfEff)*SearchCxFMap(0,x2,mu,nfEff);
+        case PT::qg:
+            double gCxF = SearchCxFMap(0,x1,mu,nfEff);
+            double qCxF = 0;
+            for(int i = 1; i < 6; i++) {
+                qCxF += SearchCxFMap(i,x2,mu,nfEff);
+                qCxF += SearchCxFMap(-i,x2,mu,nfEff);
+            }
+            return gCxF*qCxF;
+    }
+}

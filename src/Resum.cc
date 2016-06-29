@@ -8,10 +8,22 @@ double zeroJ0[23]={1E-5,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0
     43.1997917,46.3411884,49.4826099,52.6240518,55.7655108,58.9069839,62.0484692,
     65.1899648,68.3314693};
 
-std::vector<double> Process::Resum(double Q, double Qt, double y) {
-    std::vector<double> total(2);
-    double yMax = YMaximum(Q,Qt);
-    if(std::abs(y) > yMax) return total;
+std::vector<double> Process::Resum(std::vector<double> Point) {
+    std::vector<double> total(nModesResum);
+    double Q, Qt, y, y2, Pj;
+
+    if(HasJet){
+       Pj = Point[0];
+       Qt = Point[1];
+       y = Point[2];
+       y2 = Point[3];
+    } else {
+        Q = Point[0];
+        Qt = Point[1];
+        y = Point[2];
+        double yMax = YMaximum(Q,Qt);
+        if(std::abs(y) > yMax) return total;
+    }
 
     double x1, x2;
 
@@ -28,8 +40,12 @@ std::vector<double> Process::Resum(double Q, double Qt, double y) {
     B = 1;
     C = 0;
     HOrder = 0;
-
-    if(kinCorr == 0) {
+    
+    if(HasJet){
+        x1 = (sqrt(mB*mB+Pj*Pj)*exp(y2) + Pj*exp(y))/ECM;
+        x2 = (sqrt(mB*mB+Pj*Pj)*exp(-y2) + Pj*exp(-y))/ECM;
+        Q = sqrt(x1*x2)*ECM;
+    } else if(kinCorr == 0) {
         x1 = Q/ECM*exp(y);
         x2 = Q/ECM/exp(y);
     } else if(kinCorr == 1) {
@@ -42,7 +58,8 @@ std::vector<double> Process::Resum(double Q, double Qt, double y) {
     for(int j = 0; j < nModesResum; j++) {
         double resTot = 0;
         double suderr = 1E-4;
-        auto boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j));
+        std::function<double(double)> boundZjsudnpt;
+        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j));
         Integrate zjsudnptInt(boundZjsudnpt);
         int i;
         for(i=0; i < 22; i++){
@@ -56,9 +73,23 @@ std::vector<double> Process::Resum(double Q, double Qt, double y) {
         double bE = zeroJ0[i]/Qt;
         double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j);
 
+        C2 = 1.0;
+
+        double HardPart;
+        double mu = C2*Q;
+
+        if(HasJet) {
+            double s = Q*Q;
+            double t = -x1*ECM*Pj*exp(-y);
+            double u = -x2*ECM*Pj*exp(y);
+            HardPart = HJet(mu,Pj,s,t,u);
+        } else {
+            HardPart = H(mu);
+        }
+
         resTot /= (2*Qt*Qt);
         resTot += res2;
-        total[j] = resTot*coupl*hbarc2/ECM/ECM*2*Qt*H(Q);
+        total[j] = resTot*coupl*hbarc2/ECM/ECM*2*Qt*HardPart;
     }
 
     return total;
@@ -158,6 +189,9 @@ double Process::SudInt(double dlmu2, double Q){
     }
     for(int i=0; i<BVec.size(); i++){
         sudInt += pow(sAlpi,i+1)*BVec[i];
+    }
+    if(HasJet) {
+        sudInt -= sAlpi*coef["D1"]*log(R*R);
     }
     
     return sudInt;
