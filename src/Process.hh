@@ -14,6 +14,7 @@
 #include "Settings.hh"
 #include "Pdf.hh"
 #include "Electroweak.hh"
+#include "TLorentzVector.h"
 
 enum class PartType {
     gg,
@@ -81,15 +82,15 @@ class Process{
 
         // Resummation Functions
         std::vector<double> Resum(std::vector<double> Point);
-        double Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode);
+        double Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj=0, double t=0, double u=0);
         double NonPert(double sB, double Q, double xa, double xb);
-        double Sudakov(double sB, double Q);
-        double SudInt(double dlmu2, double Q);
+        double Sudakov(double b, double Q, double Pj=0, double t=0, double u=0);
+        double SudInt(double dlmu2, double Q, double Pj=0, double t=0, double u=0);
         virtual double CxfCxf(double sB, double x1, double x2, int mode)=0;
-        double ResumAsy(double b, double x1, double x2, double s, double qt, int mode);
-        std::vector<double> FICIS(double b,double x1, double x2, double s, double qt, int mode);
-        double FIC(double b,double x1, double x2,double s, double qt, int mode);
-        double FIS(double b,double x1, double x2,double s, double qt, int mode);
+        double ResumAsy(double b, double x1, double x2, double s, double qt, int mode, double Pj=0, double t=0, double u=0);
+        std::vector<double> FICIS(double b,double x1, double x2, double s, double qt, int mode, double Pj=0, double t=0, double u=0);
+        double FIC(double b,double x1, double x2,double s, double qt, int mode, double Pj=0, double t=0, double u=0);
+        double FIS(double b,double x1, double x2,double s, double qt, int mode, double Pj=0, double t=0, double u=0);
 
         // Convolution Functions
         double Conv(int pid, double x, double amu, int nf);
@@ -114,7 +115,7 @@ class Process{
         double SxF(int pid, double x, double mu, double z);
 
         //Perturbative Functions
-        std::vector<double> Pert(double Q, double Qt, double y);
+        virtual std::vector<double> Pert(std::vector<double> Point);
         double Perturb(double Q, double Qt, double y, double amu);
         double X1Int(double s, double t, double u, double tmV, double amu, double x1, double Q, double Qt,int mode);
         double X2Int(double s, double t, double u, double tmV, double amu, double x2, double Q, double Qt,int mode);
@@ -151,7 +152,7 @@ class Process{
         double SearchCxFMap(int i, double x, double mu, int nf);
         virtual double H(const double mu) {return 0;};
         virtual double HJet(const double mu, const double Pj, const double s, const double t, const double u) {return 0;};
-        bool HasJet;
+        bool HasJet, HasTop;
         double mB;
 
         double hbarc2, gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
@@ -431,18 +432,26 @@ class WW : public Process{
         double METest(){return 0;};
 };
 
-class WPrime : public Process{
+class Wtb : public Process{
     public:
-        void SetProcessType() {PType = PartType::qq;};
-        static Process* Create() { return new WPrime(); }
-        double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
+        void SetProcessType() {PType = PartType::qq;HasJet=true;nModesResum=2;nModesPert=5;nModesAsym=2;HasTop=true;mt=172;};
+        static Process* Create() { return new Wtb(); }
+        void NonUniversal(int nf, std::map<std::string,double> &coef);
+        double CxfCxf(double sB, double x1, double x2, int mode);
+        std::vector<double> Pert(std::vector<double> Point);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
         double METest(){return 0;};
+    protected:
+        double jetYCut, g2, Vi, Vf, GammaW2;
+        double HJet(const double mu, const double Pj, const double s, const double t, const double u);
+        double H1(const double s, const double t, const double u, const double PJ2, const double mu2);
+        double M2qq(std::map<int,TLorentzVector> pLabIn, std::map<int,TLorentzVector> pLabOut, double scale2);
+        double M2qg(std::map<int,TLorentzVector> pLabIn, std::map<int,TLorentzVector> pLabOut, double scale2);
 };
 #endif

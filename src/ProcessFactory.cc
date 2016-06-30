@@ -9,12 +9,13 @@ ProcessFactory::ProcessFactory(){
   Register("Z0", &Z0::Create);
   Register("A0", &A0::Create);
   Register("H0", &H0::Create);
+  Register("HJ", &HJ::Create);
   Register("AA", &AA::Create);
   Register("AG", &AG::Create);
   Register("ZZ", &ZZ::Create);
   Register("ZG", &ZG::Create);
   Register("WW", &WW::Create);
-  Register("WPrime", &WPrime::Create);
+  Register("Wtb", &Wtb::Create);
 }
 
 void ProcessFactory::Register(const std::string &ProcessName, CreateProcessFn pfnCreate)

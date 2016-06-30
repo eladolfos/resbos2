@@ -10,7 +10,7 @@ double zeroJ0[23]={1E-5,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0
 
 std::vector<double> Process::Resum(std::vector<double> Point) {
     std::vector<double> total(nModesResum);
-    double Q, Qt, y, y2, Pj;
+    double Q, Qt, y, y2, Pj, t, u;
 
     if(HasJet){
        Pj = Point[0];
@@ -39,12 +39,18 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
     A = 2;
     B = 1;
     C = 0;
+    mB = 172;
+    R = 0.5;
     HOrder = 0;
     
     if(HasJet){
         x1 = (sqrt(mB*mB+Pj*Pj)*exp(y2) + Pj*exp(y))/ECM;
         x2 = (sqrt(mB*mB+Pj*Pj)*exp(-y2) + Pj*exp(-y))/ECM;
         Q = sqrt(x1*x2)*ECM;
+        t = -x1*ECM*Pj*exp(-y);
+        u = -x2*ECM*Pj*exp(y);
+        std::cout << x1 << "\t" << x2 << "\n" << -Pj-Qt << "\t" << -sqrt(172*172+pow(Pj+Qt,2))*sinh(y2) << "\t" << sqrt(172*172+pow(Pj+Qt,2))*cosh(y2) << std::endl;
+        std::cout << Pj << "\t" << Pj*sinh(y) << "\t" << Pj*cosh(y) << std::endl;
     } else if(kinCorr == 0) {
         x1 = Q/ECM*exp(y);
         x2 = Q/ECM/exp(y);
@@ -59,7 +65,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         double resTot = 0;
         double suderr = 1E-4;
         std::function<double(double)> boundZjsudnpt;
-        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j));
+        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
         Integrate zjsudnptInt(boundZjsudnpt);
         int i;
         for(i=0; i < 22; i++){
@@ -71,7 +77,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         }
 
         double bE = zeroJ0[i]/Qt;
-        double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j);
+        double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
 
         C2 = 1.0;
 
@@ -96,12 +102,17 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
 }
 
-double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode) {
+double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
     double sB = z/Qt;
     double nonPert = NonPert(sB,Q,x1,x2);
     if(iNptCut == 1) return 0;
 
-    double sud = SearchSudMap(sB,Q);
+    double sud;
+    if(HasJet) {
+        sud = Sudakov(sB,Q,Pj,t,u);
+    } else {
+        sud = SearchSudMap(sB,Q);
+    }
     double cfcf = CxfCxf(sB,x1,x2,mode);
 
     return z*BesJ0(z)*sud*cfcf*nonPert;
@@ -147,7 +158,7 @@ double Process::NonPert(double b, double Q, double xa, double xb){
     return exp(-exponent);
 }
 
-double Process::Sudakov(double b, double Q) {
+double Process::Sudakov(double b, double Q, double Pj, double t, double u) {
     double bStar=b/(sqrt(1+pow(b/bMax,2)));
 
     C2 = 1;
@@ -156,7 +167,7 @@ double Process::Sudakov(double b, double Q) {
     double upLim = 2*log(C2*Q);
     double dnLim = 2*log(C1/bStar);
 
-    auto boundSudInt = std::function<double(double)>(std::bind(&Process::SudInt,this,std::placeholders::_1,Q));
+    auto boundSudInt = std::function<double(double)>(std::bind(&Process::SudInt,this,std::placeholders::_1,Q,Pj,t,u));
     Integrate sudInt(boundSudInt);
     if(upLim > dnLim) {
         return exp(-sudInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2));
@@ -165,7 +176,7 @@ double Process::Sudakov(double b, double Q) {
     }
 }
 
-double Process::SudInt(double dlmu2, double Q){
+double Process::SudInt(double dlmu2, double Q, double Pj, double t, double u){
     double amu = sqrt(exp(dlmu2));
     double sAlpi = pdf -> Alpi(amu);
     int nfEff = pdf -> NFL(amu);
@@ -193,18 +204,21 @@ double Process::SudInt(double dlmu2, double Q){
     if(HasJet) {
         sudInt -= sAlpi*coef["D1"]*log(R*R);
     }
+    if(HasTop) {
+        sudInt += sAlpi*coef["M1"]*(log(pow((Q*Q-mt*mt)/R,2)/(Pj*Pj)/Q/Q)+log(Q*Q/mt/mt));
+    }
     
     return sudInt;
 }
 
-double Process::ResumAsy(double b, double x1, double x2, double s, double qt, int mode) {
+double Process::ResumAsy(double b, double x1, double x2, double s, double qt, int mode, double Pj, double t, double u) {
     double dbe=1.0/(b*qt*qt);
-    double fic0 = FIC(b,x1,x2,s,qt,mode);
-    double fic1 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode)-FIC(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
-    double fic2 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode)-2.0*FIC(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
-    double fis0 = FIS(b,x1,x2,s,qt,mode);
-    double fis1 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode)-FIS(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
-    double fis2 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode)-2.0*FIS(b,x1,x2,s,qt,mode)+FIS(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
+    double fic0 = FIC(b,x1,x2,s,qt,mode,Pj,t,u);
+    double fic1 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode,Pj,t,u)-FIC(b-dbe/2.0,x1,x2,s,qt,mode,Pj,t,u))/dbe;
+    double fic2 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode,Pj,t,u)-2.0*FIC(b,x1,x2,s,qt,mode,Pj,t,u)+FIC(b-dbe,x1,x2,s,qt,mode,Pj,t,u))/dbe/dbe;
+    double fis0 = FIS(b,x1,x2,s,qt,mode,Pj,t,u);
+    double fis1 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode,Pj,t,u)-FIS(b-dbe/2.0,x1,x2,s,qt,mode,Pj,t,u))/dbe;
+    double fis2 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode,Pj,t,u)-2.0*FIS(b,x1,x2,s,qt,mode,Pj,t,u)+FIS(b-dbe,x1,x2,s,qt,mode,Pj,t,u))/dbe/dbe;
     double t1 = b*qt-M_PI/4.0;
     double t2 = cos(t1);
     double t3 = sin(t1);
@@ -215,24 +229,24 @@ double Process::ResumAsy(double b, double x1, double x2, double s, double qt, in
     return 0.5*(yic-yis);
 }
 
-std::vector<double> Process::FICIS(double b,double x1, double x2, double s, double qt, int mode) {
+std::vector<double> Process::FICIS(double b,double x1, double x2, double s, double qt, int mode, double Pj, double t, double u) {
     std::vector<double> results;
     results.resize(3);
 
     results[0] = 1.0/(b*qt);
     results[1] = sqrt(2*b/M_PI/qt);
-    results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*CxfCxf(b,x1,x2,mode);
+    results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s),Pj,t,u)*CxfCxf(b,x1,x2,mode);
     return results;
 }
 
-double Process::FIC(double b,double x1, double x2,double s, double qt, int mode) {
-    std::vector<double> results = FICIS(b,x1,x2,s,qt,mode);
+double Process::FIC(double b,double x1, double x2,double s, double qt, int mode, double Pj, double t, double u) {
+    std::vector<double> results = FICIS(b,x1,x2,s,qt,mode,Pj,t,u);
     double t3=p00+p02*results[0]*results[0]+p04*pow(results[0],4);
     return results[1]*t3*results[2];
 }
 
-double Process::FIS(double b,double x1, double x2,double s, double qt, int mode) {
-    std::vector<double> results = FICIS(b,x1,x2,s,qt, mode);
+double Process::FIS(double b,double x1, double x2,double s, double qt, int mode, double Pj, double t, double u) {
+    std::vector<double> results = FICIS(b,x1,x2,s,qt, mode,Pj,t,u);
     double t3=q01*results[0]+q03*pow(results[0],3);
     return results[1]*t3*results[2];
 }

@@ -1,7 +1,10 @@
 #include "Process.hh"
 #include "Utility.hh"
 
-std::vector<double> Process::Pert(double Q, double Qt, double y) {
+std::vector<double> Process::Pert(std::vector<double> Point) {
+    double Q = Point[0];
+    double Qt = Point[1];
+    double y = Point[2];
     double yMax = YMaximum(Q,Qt);
     std::vector<double> x1Int(nModesPert), x2Int(nModesPert), total(nModesPert);
     std::fill(total.begin(),total.end(),0);
