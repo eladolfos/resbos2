@@ -17,14 +17,14 @@ void HJ::NonUniversal(int nf, std::map<std::string,double> &coef) {
 }
 
 double HJ::ME(double *args, double *wgts) {
-    // For testing only
-    double G2 = 4*sqrt(2)*pow(pdf->Alpi(muR*mB),2)kjl
-   
     // Higgs-Jet Tree level Matrix Element
     double Pj = args[0];
     double s = args[1];
     double t = args[2];
     double u = args[3];
+
+    double SigS = wgts[0];
+    double SigY = wgts[1];
 
     double H = H0(s,t,u);
     double K;
@@ -39,6 +39,7 @@ double HJ::ME(double *args, double *wgts) {
             break;
     }
 
+    return (wgts[0]+wgts[1])*pdf->Alpi(muR*mB)*M_PI/4.0/s*K*H;
 
 }
 
@@ -88,6 +89,10 @@ double HJ::H1(const double mu, const double Pj, const double s, const double t, 
 
 double HJ::CxfCxf(double b, double x1, double x2, int mode) {
     mB = 125;
+    // For testing only
+    double gmu = 1.16637E-5;
+    coupl = sqrt(2)*pow(pdf->Alpi(muR*mB),2)/(9.0)*gmu;
+   
 
     double bs=bStar(b);
     double mu=C1/bs;
@@ -106,4 +111,36 @@ double HJ::CxfCxf(double b, double x1, double x2, int mode) {
             }
             return gCxF*qCxF;
     }
+}
+
+std::vector<double> HJ::GetAsym(double x1, double x2, double amu, double Qt) {
+    std::map<int,double> apdf1, apdf2;
+    apdf1[0] = pdf->Apdf(0,x1,amu);
+    apdf2[0] = pdf->Apdf(0,x2,amu);
+
+    double g_g, g_q, q_g;
+    std::vector<double> asym(nModesAsym);
+
+    typedef PartType PT;
+    switch(PType){
+        case PT::gg:
+            g_g = SplitSud(0,x1,amu,Qt)*apdf2[0]+apdf1[0]*SplitSud(0,x2,amu,Qt);
+
+            g_q = 0, q_g = 0;
+
+            for(int i = 1; i <= 5; i++){
+                g_q += apdf1[0]*(SplitSud(i,x2,amu,Qt)+SplitSud(-i,x2,amu,Qt));
+                q_g += apdf2[0]*(SplitSud(i,x1,amu,Qt)+SplitSud(-i,x1,amu,Qt));
+            }
+
+            asym[0] = g_g + g_q + q_g;
+
+            return asym;
+        case PT::qg:
+            for(int i = 1; i <= 5; i++){
+                g_q += apdf1[0]*(SplitSud(i,x2,amu,Qt)+SplitSud(-i,x2,amu,Qt));
+                q_g += apdf2[0]*(SplitSud(i,x1,amu,Qt)+SplitSud(-i,x1,amu,Qt));
+            }
+    }
+    
 }

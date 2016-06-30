@@ -1,17 +1,30 @@
 #include "Process.hh"
 #include "Utility.hh"
 
-std::vector<double> Process::Asym(double Q, double Qt, double y) {
-    std::vector<double> asym(2);
-    double yMax = YMaximum(Q,Qt);
+std::vector<double> Process::Asym(std::vector<double> Point) {
+    std::vector<double> asym(nModesAsym);
+    double Q, Qt, y, y2, Pj;
 
-    if(std::abs(y) > yMax) {
-        return asym;
+    if(HasJet){
+       Pj = Point[0];
+       Qt = Point[1];
+       y = Point[2];
+       y2 = Point[3];
+    } else {
+        Q = Point[0];
+        Qt = Point[1];
+        y = Point[2];
+        double yMax = YMaximum(Q,Qt);
+        if(std::abs(y) > yMax) return asym;
     }
 
     double x1, x2;
 
-    if(kinCorr == 0) {
+    if(HasJet){
+        x1 = (sqrt(mB*mB+Pj*Pj)*exp(y2) + Pj*exp(y))/ECM;
+        x2 = (sqrt(mB*mB+Pj*Pj)*exp(-y2) + Pj*exp(-y))/ECM;
+        Q = sqrt(x1*x2)*ECM;
+    }else if(kinCorr == 0) {
         x1 = Q/ECM*exp(y);
         x2 = Q/ECM/exp(y);
     } else if(kinCorr == 1) {

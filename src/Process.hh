@@ -125,7 +125,7 @@ class Process{
         std::vector<double> Amp2GQ(double sh, double th, double uh, double Q, double Qt);
 
         //Asymptotic Functions
-        std::vector<double> Asym(double Q, double Qt, double y);
+        std::vector<double> Asym(std::vector<double> Point);
         virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt) = 0;
         double SplitSud(int pid, double x, double mu, double qt);
         double Split(int pid, double x, double mu);
@@ -343,7 +343,7 @@ class HJ : public Process{
         double CxfCxf(double sB, double x1, double x2, int mode);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double HJet(const double mu, const double Pj, const double s, const double t, const double u);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts);

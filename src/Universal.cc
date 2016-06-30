@@ -430,6 +430,9 @@ double Process::SplitSud(int pid, double x, double mu, double qt){
             if(pid==0) return Split2(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu);
             else return Split2(pid,x,mu);
             break;
+        case PartType::qg:
+            if(pid==0) return Split2(pid,x,mu);
+            else return Split(pid,x,mu);
     }
 }
 
