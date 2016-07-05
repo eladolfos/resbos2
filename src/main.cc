@@ -165,10 +165,10 @@ int main(int argv, char* argc[]) {
     std::vector<double> Point2Pert = {-93.016,0,0,90,0,0,0.355155*8000,0.355155*8000};
     std::vector<double> Point3Pert = {-117.22,0,0,90,0,0,0.355155*8000,0.355155*8000};
     std::vector<double> Point4Pert = {-200,0,0,90,0,0,0.355155*8000,0.355155*8000};
-    pert1 = process -> Pert(Point1Pert);
-    pert2 = process -> Pert(Point2Pert);
-    pert3 = process -> Pert(Point3Pert);
-    pert4 = process -> Pert(Point4Pert);
+    pert1 = process -> Pert(Point1);
+    pert2 = process -> Pert(Point2);
+    pert3 = process -> Pert(Point3);
+    pert4 = process -> Pert(Point4);
     std::cout << pert1[0] << std::endl;
     std::cout << pert2[0] << std::endl;
     std::cout << pert3[0] << std::endl;

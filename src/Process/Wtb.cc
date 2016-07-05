@@ -10,6 +10,20 @@ void Wtb::NonUniversal(int nf, std::map<std::string,double> &coef) {
     coef["M1"] = CF/2.0;
 }
 
+double Wtb::ME(double *args, double *wgts) {
+    double s = args[0];
+    double t = args[1];
+    double u = args[2];
+
+    double SigS = wgts[0];
+    double SigY = wgts[1];
+    double Rt=pow(g2,2)*Vi*Vi*Vf*Vf/8.0;
+
+    double H0 = 2*CA/3.0*Rt*t*(t-mt*mt)/(pow(s-mw*mw,2)+pow(mw,2)*GammaW2);
+
+    return H0/16.0/s;
+}
+
 double Wtb::HJet(const double mu, const double Pj, const double s, const double t, const double u) {
     int nf = pdf -> NFL(mu);
     if(HOrder==0) return 1;
