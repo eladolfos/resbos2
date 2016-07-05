@@ -151,6 +151,7 @@ class Process{
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);
         virtual double H(const double mu) {return 0;};
+        virtual double H(const double mu, const double s, const double t, const double u) {return 0;};
         virtual double HJet(const double mu, const double Pj, const double s, const double t, const double u) {return 0;};
         bool HasJet, HasTop;
         double mB;
@@ -365,11 +366,23 @@ class AA : public Process{
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        double H(const double mu, const double s, const double t, const double u);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
         void setNDim() {return;};
         int getNDim() {return 0;};
         double METest(){return 0;};
+    protected:
+        double H1(const double mu, const double s, const double t, const double u);
+        double H2(const double mu, const double s, const double t, const double u);
+        double ALO(const double v);
+        double F02(const double mu, const double s, const double t, const double u);
+        double As(const double mu, const double s, const double t, const double u);
+        double Bs(const double mu, const double s, const double t, const double u);
+        double D2s(const double mu, const double s, const double t, const double u);
+        double E3s(const double mu, const double s, const double t, const double u);
+        double F11(const double mu, const double s, const double t, const double u);
+        double G1s(const double mu, const double s, const double t, const double u);
 };
 
 class AG : public Process{
