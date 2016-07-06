@@ -7,7 +7,6 @@
 #define ZETA3 1.2020569032
 
 double AA::H(const double mu, const double s, const double t, const double u) {
-    int nf = pdf -> NFL(mu);
     if(HOrder==0) return 1;
     else if(HOrder==1) return 1+pdf->Alpi(mu)*H1(mu,s,t,u);
     else if(HOrder==2) return 1+pdf->Alpi(mu)*(H1(mu,s,t,u)+pdf->Alpi(mu)*H2(mu,s,t,u));
@@ -20,7 +19,12 @@ double AA::H1(const double mu, const double s, const double t, const double u) {
 }
 
 double AA::H2(const double mu, const double s, const double t, const double u) {
+    double v = -u/s;
+    int nf = pdf -> NFL(mu);
 
+    return (F02(mu,s,t,u)+F11(mu,s,t,u))/ALO(v)+M_PI*M_PI/2.0*CF*H1(mu,s,t,u)
+         - pow(M_PI,4)/8.0*CF*CF+CF*CA*(607.0/324.0+1181*M_PI*M_PI/864.0-187.0/144.0*ZETA3-7*pow(M_PI,4)/192.0)
+         + CF*nf*(-41.0/162.0-97.0/432.0*M_PI*M_PI+17.0/72.0*ZETA3);
 }
 
 double AA::ALO(const double v) {
