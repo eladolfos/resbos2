@@ -95,6 +95,12 @@ double AA::D2s(const double mu, const double s, const double t, const double u) 
 double AA::E3s(const double mu, const double s, const double t, const double u) {
     double x = -t/s, y = -u/s, z = -u/t;
     double X = log(x), Y = log(Y), S = log(s/(mu*mu)), U = log(-u/(mu*mu));
+
+    return (16.0/9.0*pow(X,3)+(-76.0/9.0+8.0/3.0*S)*X*X+16.0/9.0*M_PI*M_PI*X
+         + 8.0/9.0*pow(Y,3)+(4.0/3.0*S-2.0/9.0)*Y*Y+(8.0/9.0*M_PI*M_PI+4*S-10)*Y
+         - 1.0/3.0*M_PI*M_PI*S-202.0/27.0*S+19.0/9.0*M_PI*M_PI-2.0/9.0*ZETA3+3401.0/162.0)*t/u
+         + (16.0/9.0*M_PI*M_PI*X+16.0/9.0*pow(Y,3)+(8.0/3.0*S-52.0/9.0)*Y*Y
+         + (-76.0/9.0+8.0/3.0*S)*Y+8.0/9.0*M_PI*M_PI);
 }
 
 double AA::F11(const double mu, const double s, const double t, const double u) {
@@ -104,4 +110,10 @@ double AA::F11(const double mu, const double s, const double t, const double u) 
 double AA::G1s(const double mu, const double s, const double t, const double u) {
     double x = -t/s, y = -u/s, z = -u/t;
     double X = log(x), Y = log(Y), S = log(s/(mu*mu)), U = log(-u/(mu*mu));
+
+    return (14*pow(X,4)+28*pow(X,3)+8*pow(X*Y,2)+56*pow(X*M_PI,2)-48*X*X+12*X*X*Y+32*X*Y*M_PI*M_PI+80*M_PI*M_PI*X
+         + 2*pow(Y,4)+12*pow(Y,3)-10*pow(Y,2)+8*pow(Y*M_PI,2)+26*pow(M_PI,2)+24*M_PI*M_PI*Y-84.0*Y+102)*t/u
+         + 8*X*(pow(X,3)+X*X+4*M_PI*M_PI*X+2*M_PI*M_PI)*pow(t/u,2)+2*X*X*(X*X+pow(2*M_PI,2))*pow(t/u,3)
+         + (32*pow(X,3)+8*pow(X*Y,2)+80*M_PI*M_PI*X+32*X*Y*M_PI*M_PI+8*Y*Y*X
+         + 8*pow(Y,4)+32*pow(Y*M_PI,2)-32*Y*Y-4-56*Y+24*M_PI*M_PI);
 }
