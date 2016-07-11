@@ -14,6 +14,7 @@
 #include "Settings.hh"
 #include "Pdf.hh"
 #include "Electroweak.hh"
+#include "Particle.hh"
 #include "TLorentzVector.h"
 
 enum class PartType {
@@ -63,9 +64,31 @@ typedef std::unordered_map<const key_cxf,double,CxFHash,CxFEqual> mapCxF;
 
 class Process{
     public:
+        //Getters
+        inline double GetECM() { return ECM;};
+        inline int GetiBeam() { return beam;};
+        inline TString GetProcess() { return ProcessName;};
+        inline TString GetPDFInfo() { return PDFName;};
+        inline int GetAOrder() { return A;};
+        inline int GetBOrder() { return B;};
+        inline int GetCOrder() { return C;};
+        inline int GetHOrder() { return HOrder;};
+        virtual int getNDim() =0;
+
+        //Setters
+        inline void SetECM(double inECM) { ECM = inECM;};
+        inline void SetiBeam(int iBeam) { beam = iBeam;};
+        inline void SetProcess(TString name) { ProcessName = name;};
+        inline void SetPDFInfo(TString name) { PDFName = name;};
+        inline void SetAOrder(int iA) { A = iA;};
+        inline void SetBOrder(int iB) { B = iB;};
+        inline void SetCOrder(int iC) { C = iC;};
+        inline void SetHOrder(int iH) { HOrder = iH;};
+        inline void SetPDF(PDF* pdfIn){pdf = pdfIn;};
+        inline void SetC1C4();
+        virtual void setNDim() =0;
+
         void InitConstants(Settings* s);
-        void SetPDF(PDF* pdfIn){pdf = pdfIn;};
-        void SetC1C4();
         virtual std::map<std::string,double> ABSetup(int nf);
         virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);
@@ -76,8 +99,6 @@ class Process{
         virtual double PS(double * momentum) =0;
         virtual double ME(double *args, double *wgts) =0;
         virtual double METest() =0;
-        virtual void setNDim() =0;
-        virtual int getNDim() =0;
         bool cuts();
 
         // Resummation Functions
@@ -189,6 +210,8 @@ class Process{
         PartType PType;
         const double p00=1,p02=-1.0*9.0/2.0/(8.0*8.0),p04=1.0*9.0*25.0*49.0/24.0/(pow(8,4));
         const double q01=-1.0/8.0,q03=9.0*25.0/6.0/pow(8.0,3);
+
+        TString ProcessName, PDFName;
 };
 
 class DY : public Process{

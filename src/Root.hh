@@ -11,16 +11,22 @@
 #include "TFile.h"
 #include "TMath.h"
 #include "TStyle.h"
+#include "TNtuple.h"
 
-#include "settings.h"
-
-class Process;
+#include "Particle.hh"
+#include "Process.hh"
 
 namespace ROOT {
-
-    TFile * initROOT(std::string filename, Settings *settings);
-    void addData(TFile *f, Process *process, Settings *settings);
-    void closeROOT(TFile *f);
+    class RootOutput {
+        public:
+            RootOutput(std::string filename);
+            void AddProcessInfo(Process* p);
+            void AddData(std::vector<Particle*> parts, double wgt);
+            void CloseROOT();
+        private:
+            TFile *fOut;
+            TTree *tree;
+    };
 
 }
 

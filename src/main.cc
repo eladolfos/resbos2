@@ -92,7 +92,7 @@ int main(int argv, char* argc[]) {
 //    PDF* pdf = new PDF(settings);
     PDF* pdf = new PDF("CT10nnlo");
 //    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
-    process = ProcessFactory::Get() -> CreateProcess("Wtb");
+    process = ProcessFactory::Get() -> CreateProcess("ZU");
     if(process == NULL) throw std::runtime_error("Invalid process type");
     process -> SetProcessType();
 //    process -> InitConstants(settings);
@@ -105,6 +105,18 @@ int main(int argv, char* argc[]) {
     std::vector<double> pert1(5), pert2(5), pert3(5), pert4(5);
     std::vector<double> asym1(2), asym2(2), asym3(2), asym4(2);
     std::vector<double> Point1={90.0,0.0911,0}, Point2={90.0,3.0160,0}, Point3={90.0,27.22,0}, Point4={90.0,110,0};
+    ROOT::RootOutput rootOut(rootfile);
+    process -> SetECM(13000);
+    process -> SetiBeam(1);
+    process -> SetProcess("ZU");
+    process -> SetPDFInfo("CT10nnlo");
+    process -> SetAOrder(2);
+    process -> SetBOrder(1);
+    process -> SetCOrder(0);
+    process -> SetHOrder(0);
+
+    rootOut.AddProcessInfo(process);
+
 //    resum1 = process -> Resum(90.0,0.0911,-5);
 //    resum2 = process -> Resum(90.0,3.0160,-5);
 //    resum3 = process -> Resum(90.0,27.2200,-5);
@@ -173,7 +185,6 @@ int main(int argv, char* argc[]) {
     std::cout << pert2[0] << std::endl;
     std::cout << pert3[0] << std::endl;
     std::cout << pert4[0] << std::endl;
-    return 0;
 //    pert1 = process -> Pert(90.0,0.0911,-1);
 //    pert2 = process -> Pert(90.0,3.0160,-1);
 //    pert3 = process -> Pert(90.0,27.2200,-1);
@@ -208,8 +219,14 @@ int main(int argv, char* argc[]) {
 
     std::cout << process -> ME(point,wgt) << std::endl;
 
-//    delete settings;
-//    delete process;
+    std::vector<Particle*> Part(2);
+    Part[0] = new Particle(11,0,0,90,90);
+    Part[1] = new Particle(-11,0,0,-90,90);
+    double totWgt = process -> ME(point, wgt);
+
+    rootOut.AddData(Part,totWgt);
+
+    rootOut.CloseROOT();
 
     return 0;
 }

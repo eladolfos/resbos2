@@ -3,28 +3,37 @@
 
 #include <vector>
 #include <cmath>
+#include "TLorentzVector.h"
 
-class Particle
-{
+class Particle {
     public:
+        Particle();
         Particle(int pid);
-        Particle(int pid,std::vector<double> k);
-        int PID() {return pid;}
-        double Pt() {return pt;}
-        double Y() {return y;}
-        double Eta() { return eta;}
-        double Px() {return p.at(0);}
-        double Py() {return p.at(1);}
-        double Pz() {return p.at(2);}
-        double E() {return p.at(3);}
-        void SetPt();
-        void SetYEta();
-        void SetMass();
-        std::vector<double> p;
+        Particle(int id, double Px, double Py, double Pz, double E, double M=0);
+
+        // Only for final state particle decays in the cases of:
+        //      - H -> ZZ
+        //      - H -> WW
+        //      - H -> ZA
+        //      - W -> tb
+        void SetDecay(bool decayMode) {decay = decayMode;}
+
+        inline int PID() {return pid;}
+        inline double Pt() {return p.Pt();}
+        inline double Y() {return p.Rapidity();}
+        inline double Eta() {return p.Eta();}
+        inline double Px() {return p.Px();}
+        inline double Py() {return p.Py();}
+        inline double Pz() {return p.Pz();}
+        inline double E() {return p.E();}
+        inline double M() {return p.M();}
 
     private:
         int pid;
-        double pt, y, eta;
+        TLorentzVector p;
+        bool decay;
+
+    ClassDef(Particle,1);
 };
 
 #endif
