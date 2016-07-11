@@ -12,7 +12,7 @@ namespace ROOT {
         tree = new TTree("Events","Events");
 
         tree -> Branch("nParticles",&nParticles);
-        tree -> Branch("Particles","std::vector<Particle>",&Particles,16000,-1);
+        tree -> Branch("Particles","std::vector<Particle>",&Particles,64000,99);
         tree -> Branch("wgt",&wgt);
     }
 

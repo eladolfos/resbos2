@@ -5,7 +5,7 @@
 #include <cmath>
 #include "TLorentzVector.h"
 
-class Particle {
+class Particle : public TObject {
     public:
         Particle();
         Particle(int pid);
