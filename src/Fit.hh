@@ -12,6 +12,7 @@
 #include <cstdlib>
 
 #include "TMinuit.h"
+#include "TGraph.h"
 
 class Process;
 class PDF;
@@ -24,6 +25,7 @@ class Experiment {
         inline void SetG(double g1New, double g2New, double g3New) { g1 = g1New; g2 = g2New; g3 = g3New; };
         inline void SetNorm(double Norm) { N = Norm; };
         inline double GetChi2() { return chi2; };
+        inline double GetID() { return id; };
         void SetupProcess();
 
     private:
@@ -38,5 +40,8 @@ class Experiment {
         PDF *pdf;
         Process *p;
 };
+
+void FitNonPert(const int nparm, std::vector<std::string> expNames, int A, int B, int C, int H, PDF *pdfIn, std::vector<double> parms, std::vector<double> step,
+        std::vector<double> min, std::vector<double> max, std::vector<std::string> parmName);
 
 #endif

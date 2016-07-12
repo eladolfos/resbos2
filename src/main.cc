@@ -44,7 +44,48 @@
 #include "Log.hh"
 #include "Root.hh"
 
+#include "Fit.hh"
+
 int main(int argv, char* argc[]) {
+    
+    int nparm = 10;
+    std::vector<std::string> Names, parName;
+    Names.push_back("ptE288200");
+    Names.push_back("ptE288300");
+    Names.push_back("ptE288400");
+    Names.push_back("ptE605");
+    Names.push_back("ptR209");
+    Names.push_back("ptD0z1");
+    Names.push_back("ptD0z2");
+    Names.push_back("ptCDFz1");
+    Names.push_back("ptCDFz2");
+    int A = 2, B = 1, C = 0, H = 0;
+    PDF* pdf2 = new PDF("CT10nnlo");
+    std::vector<double> parms, stepSize, min, max;
+    parms.push_back(0.2);
+    parms.push_back(0.8);
+    parms.push_back(0.1);
+    for(int i = 3; i < nparm; i++) parms.push_back(1.0);
+    for(int i = 0; i < nparm; i++) {
+        stepSize.push_back(0.3);
+        min.push_back(0.0);
+        max.push_back(3.0);
+    }
+    parName.push_back("g1");
+    parName.push_back("g2");
+    parName.push_back("g3");
+    parName.push_back("N1");
+    parName.push_back("N2");
+    parName.push_back("N3");
+    parName.push_back("N4");
+    parName.push_back("N5");
+    parName.push_back("N6");
+    parName.push_back("N7");
+
+    
+    FitNonPert(nparm, Names, A, B, C, H, pdf2, parms, stepSize, min, max, parName);
+
+
     // I/O Variables
     std::string infile, outfile, weight, rootfile;
     std::ofstream output;

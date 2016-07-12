@@ -4,14 +4,15 @@ lib_LTLIBRARIES = libParticle.la
 resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Settings.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
 				 Resum.cc Pert.cc Asym.cc \
 				 Process/DY.cc Process/Wpm.cc Process/H0.cc Process/HJ.cc Process/Wtb.cc Process/Diboson.cc \
-				 Particle.cc ParticleDict.cc 
+				 Particle.cc ParticleDict.cc \
+				 Fit.cc
 
 CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
 CPPFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
 AM_LDFLAGS = @LHAPDF_LDFLAGS@
 
-resbos_LDADD = @LHAPDF_LDFLAGS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@
-resbos_LDFLAGS = @LHAPDF_LDFLAGS@ @ROOTLIBS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@
+resbos_LDADD = @LHAPDF_LDFLAGS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit
+resbos_LDFLAGS = @LHAPDF_LDFLAGS@ @ROOTLIBS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit
 resbos_CXXFLAGS = @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
 
 libParticle_la_SOURCES = Particle.cc ParticleDict.cc

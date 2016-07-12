@@ -3,6 +3,8 @@
 #include "Process.hh"
 #include "Pdf.hh"
 
+std::vector<Experiment*> experimentList;
+
 double smpsna(int n, double dx, std::vector<double> f, double err) {
     double simp, errd, add, tprz;
     double se, so, smpsna;
@@ -61,7 +63,7 @@ Experiment::Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn)
 
     fstream data;
     std::cout << "Initializing data for: " << name << std::endl;
-    name.insert(0,"data12e/");
+    name.insert(0,"./data12e/");
     data.open(name.c_str());
     std::string dummy;
 
@@ -256,4 +258,68 @@ void Experiment::CalcTheory() {
             theory[i] = dsigAve*DelY*2.0;
         }
     }
+}
+
+void fcn(int &npar, double *deriv, double &f, double par[], int flag) {
+    f = 0;
+
+    for(auto e : experimentList) {
+        e -> SetG(par[0],par[1],par[2]);
+        e -> SetNorm(e -> GetID() + 2);
+        e -> CalcTheory();
+        e -> CalcChi2();
+        f += e -> GetChi2();
+    }
+}
+
+void FitNonPert(const int nparm, std::vector<std::string> expNames, int A, int B, int C, int H, PDF *pdfIn, std::vector<double> parms, std::vector<double> step,
+        std::vector<double> min, std::vector<double> max, std::vector<std::string> parmName) {
+    TMinuit minuit(nparm);
+    minuit.SetFCN(fcn);
+
+    double par[nparm];
+    double stepSize[nparm];
+    double minVal[nparm];
+    double maxVal[nparm];
+    std::string parName[nparm];
+
+    std::cout << "Initializing data" << std::endl;
+    for(auto e : expNames) {
+        Experiment *exp = new Experiment(e, A, B, C, H, pdfIn);
+        experimentList.push_back(exp);
+    }
+
+    std::cout << "Initializing minuit" << std::endl;
+    for(int i = 0; i < nparm; i++) {
+        par[i] = parms[i];
+        stepSize[i] = step[i];
+        minVal[i] = min[i];
+        maxVal[i] = max[i];
+        parName[i] = parmName[i]; 
+    }
+
+    for(int i = 0; i < nparm; i++) {
+        minuit.DefineParameter(i, parName[i].c_str(),
+                par[i], stepSize[i], minVal[i], maxVal[i]);
+    }
+
+    std::cout << "Fitting..." << std::endl;
+    minuit.Migrad();
+
+    std::cout << "Fitting complete" << std::endl;
+    double output[nparm], err[nparm];
+
+    for(int i = 0; i < nparm; i++) {
+        minuit.GetParameter(i, output[i], err[i]);
+        std::cout << parName[i] << "\t" << output[i] << " +/- " << err[i] << std::endl;
+    }
+
+    TGraph *g1g2 = (TGraph*) minuit.Contour(100,0,1);
+    g1g2 -> Draw();
+    TGraph *g1g3 = (TGraph*) minuit.Contour(100,0,2);
+    g1g3 -> Draw();
+    TGraph *g2g3 = (TGraph*) minuit.Contour(100,1,2);
+    g2g3 -> Draw();
+
+    return;
 }
