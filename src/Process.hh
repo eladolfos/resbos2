@@ -76,6 +76,7 @@ class Process{
         virtual int getNDim() =0;
 
         //Setters
+        virtual void SetProcessType() = 0;
         inline void SetECM(double inECM) { ECM = inECM;};
         inline void SetiBeam(int iBeam) { beam = iBeam;};
         inline void SetProcess(TString name) { ProcessName = name;};
@@ -92,7 +93,6 @@ class Process{
         virtual std::map<std::string,double> ABSetup(int nf);
         virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);
-        virtual void SetProcessType() = 0;
         double YMaximum(double q, double qT);
         double pyalem(double Q);
 

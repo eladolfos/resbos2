@@ -1,0 +1,259 @@
+#include "Fit.hh"
+#include "ProcessFactory.hh"
+#include "Process.hh"
+#include "Pdf.hh"
+
+double smpsna(int n, double dx, std::vector<double> f, double err) {
+    double simp, errd, add, tprz;
+    double se, so, smpsna;
+    int ms, nz, nm1, im1;
+    double tiny = 1E-25;
+    if(dx < 0) return 0;
+    if(n < 0 || n > 1000) simp = 0;
+    else if(n == 1) simp = 0;
+    else if(n == 2) {
+        simp = (f[0] + f[1])/2.0;
+        errd = (f[0] - f[1])/2.0;
+    } else {
+        ms = n%2;
+        if(ms == 0) {
+            add = (9.0*f[n-1]+19.0*f[n-2]-5.0*f[n-3]+f[n-4])/24.0;
+            nz = n - 1;
+        } else {
+            add = 0;
+            nz = n;
+        }
+        
+        if(nz == 3) {
+            simp = (f[0] + 4.0*f[1] + f[2])/3.0;
+            tprz = (f[0] + 2.0*f[1] + f[2])/2.0;
+        } else {
+            se = f[1];
+            so = 0;
+            nm1 = nz - 1;
+            for(int i = 3; i < nm1; i+= 2) {
+                im1 = i -1;
+                se += f[i];
+                so += f[im1];
+            }
+            simp = (f[0] + 4.0*se + 2.0*so + f[nz-1])/3.0;
+            tprz = (f[0] + 2.0*(se+so) + f[nz-1])/2.0;
+        }
+
+        errd = tprz - simp;
+        simp = simp + add;
+    }
+
+    smpsna = simp*dx;
+
+    if(std::abs(simp) > tiny) {
+        err = errd/simp;
+    } else err = 0;
+
+    return smpsna;
+}
+
+Experiment::Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn) {
+    AOrder = A;
+    BOrder = B;
+    COrder = C;
+    HOrder = H;
+
+    fstream data;
+    std::cout << "Initializing data for: " << name << std::endl;
+    name.insert(0,"data12e/");
+    data.open(name.c_str());
+    std::string dummy;
+
+    if(name.find("E288") != std::string::npos) {
+        id = 1;
+        frac_n = 0.6;
+        p = ProcessFactory::Get() -> CreateProcess("A0");
+        iBeam = 0;
+    } else if (name.find("E605") != std::string::npos) {
+        id = 2;
+        frac_n = 0.6;
+        p = ProcessFactory::Get() -> CreateProcess("A0");
+        iBeam = 0;
+    } else if (name.find("R209") != std::string::npos) {
+        id = 3;
+        frac_n = 0;
+        p = ProcessFactory::Get() -> CreateProcess("A0");
+        iBeam = 0;
+    } else if (name.find("D0z1") != std::string::npos) {
+        id = 4;
+        frac_n = 0;
+        p = ProcessFactory::Get() -> CreateProcess("Z0");
+        iBeam = -1;
+    } else if (name.find("D0z2") != std::string::npos) {
+        id = 5;
+        frac_n = 0;
+        p = ProcessFactory::Get() -> CreateProcess("Z0");
+        iBeam = -1;
+    } else if (name.find("CDFz1") != std::string::npos) {
+        id = 6;
+        frac_n = 0;
+        p = ProcessFactory::Get() -> CreateProcess("Z0");
+        iBeam = -1;
+    } else if (name.find("CDFz2") != std::string::npos) {
+        id = 7;
+        frac_n = 0;
+        p = ProcessFactory::Get() -> CreateProcess("Z0");
+        iBeam = -1;
+    }
+
+    int nPoint;
+    if(data.is_open()) {
+        for(int i = 0; i < 4; i++) getline(data,dummy);
+        getline(data,dummy);
+        if(id < 3) {
+            std::vector<std::string> tokens;
+            std::istringstream iss(dummy);
+            copy(std::istream_iterator<std::string>(iss),
+                    std::istream_iterator<std::string>(),
+                    back_inserter(tokens));
+            ecm = atof(tokens[2].c_str());
+            yPz = atof(tokens[3].c_str());
+        } else {
+            std::vector<std::string> tokens;
+            std::istringstream iss(dummy);
+            copy(std::istream_iterator<std::string>(iss),
+                    std::istream_iterator<std::string>(),
+                    back_inserter(tokens));
+            ecm = atof(tokens[2].c_str());
+        }
+        getline(data,dummy);
+        while(getline(data,dummy)) {
+            std::vector<std::string> tokens;
+            std::istringstream iss(dummy);
+            copy(std::istream_iterator<std::string>(iss),
+                    std::istream_iterator<std::string>(),
+                    back_inserter(tokens));
+            Qmin.push_back(atof(tokens[0].c_str()));
+            Qmax.push_back(atof(tokens[1].c_str()));
+            pT.push_back(atof(tokens[2].c_str()));
+            dataPt.push_back(atof(tokens[3].c_str()));
+            statError.push_back(atof(tokens[4].c_str()));
+            sysError.push_back(atof(tokens[5].c_str()));
+            err.push_back(sqrt(pow(statError.back(),2)+pow(sysError.back(),2)));
+            yk.push_back(atof(tokens[tokens.size()-1].c_str()));
+        }
+    } else {
+        throw std::runtime_error("Invalid experiment: " + name);
+    }
+
+    SetupProcess();
+}
+
+void Experiment::SetupProcess() {
+    p -> SetProcessType();
+    p -> SetAOrder(AOrder);
+    p -> SetBOrder(BOrder);
+    p -> SetCOrder(COrder);
+    p -> SetHOrder(HOrder);
+    p -> SetiBeam(iBeam);
+    p -> SetECM(ecm);
+    p -> SetPDF(pdf);
+}
+
+void Experiment::CalcChi2() {
+    chi2 = 0;
+    for(int i = 0; i < theory.size(); i++) {
+        chi2 += pow((N*theory[i]-dataPt[i])/err[i],2);
+    }
+}
+
+void Experiment::CalcTheory() {
+    for(int i = 0; i < dataPt.size(); i++) {
+        std::vector<double> dsig, dsigb;
+        std::vector<double> SigW, SigA, SigP;
+        double SigY;
+        std::vector<double> Point(3);
+        double dsigAve, err;
+        const int Ny = 20;
+        const int NQQ = 10;
+        if( id == 1 || id == 2) {
+            double DelQQ = Qmax[i]*Qmax[i] - Qmin[i]*Qmin[i];
+            double dQQ = DelQQ/(NQQ-1);
+            double energy;
+            for(int j = 0; j < NQQ; j++) {
+                double Q = sqrt(Qmin[i]*Qmin[i]+j*dQQ);
+                if(id == 2) {
+                    Q = sqrt(pT[i]*pT[i]+Q*Q+yPz*yPz);
+                }
+                Point[0] = Q;
+                Point[1] = pT[i];
+                Point[2] = yPz;
+                SigW = p -> Resum(Point);
+                std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
+                if(it == yPiece.end()) {
+                    SigA = p -> Asym(Point);
+                    SigP = p -> Pert(Point);
+                    SigY = SigP[0] - SigA[0];
+                    yPiece[Point] = SigY;
+                } else {
+                    SigY = it -> second;
+                }
+                dsig.push_back(SigW[0]+SigY*yk[i]);
+            }
+            dsigAve = smpsna(NQQ,dQQ,dsig,err)/DelQQ;
+            theory[i] = dsigAve*DelQQ/2.0/M_PI/pT[i];
+        } else if(id == 3) {
+            double ymax = 2.5;
+            double ymin = 0.0;
+            double DelY = ymax - ymin;
+            double dy = DelY/(Ny-1);
+            double yrange = Ny;
+            double DelQQ = Qmax[i]*Qmax[i]-Qmin[i]*Qmin[i];
+            double dQQ = DelQQ/(NQQ-1);
+            for(int j = 0; j < NQQ; j++) {
+                double Q = sqrt(Qmin[i]*Qmin[i]+j*dQQ);
+                for(int k = 0; k < Ny; k++) {
+                    Point[0] = Q;
+                    Point[1] = pT[i];
+                    Point[2] = ymin + k*dy;
+                    SigW = p -> Resum(Point);
+                    std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
+                    if(it == yPiece.end()) {
+                        SigA = p -> Asym(Point);
+                        SigP = p -> Pert(Point);
+                        SigY = SigP[0] - SigA[0];
+                        yPiece[Point] = SigY;
+                    } else {
+                        SigY = it -> second;
+                    }
+                    dsig.push_back(SigW[0]+SigY*yk[i]);
+                }
+                dsigb.push_back(smpsna(Ny,dy,dsig,err)/DelY);
+            }
+            dsigAve = smpsna(NQQ,dQQ,dsigb,err)/DelQQ;
+            theory[i] = dsigAve*DelQQ*DelY/pT[i];
+        } else if(id > 3) {
+            double Q = Qmin[i];
+            double ymax = 4.0;
+            double ymin = 0.0;
+            double DelY = ymax - ymin;
+            double dy = DelY/(Ny-1);
+            double yrange = Ny;
+            if(pT[i] < 1.5) yk[i] = 0.0;
+            for(int k = 0; k < Ny; k++) {
+                Point[0] = Q;
+                Point[1] = pT[i];
+                Point[2] = ymin + k*dy;
+                SigW = p -> Resum(Point);
+                std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
+                if(it == yPiece.end()) {
+                    SigA = p -> Asym(Point);
+                    SigP = p -> Pert(Point);
+                    SigY = SigP[0] - SigA[0];
+                    yPiece[Point] = SigY;
+                } else {
+                    SigY = it -> second;
+                }
+                dsig.push_back(SigW[0]+SigY*yk[i]);
+            }
+            dsigAve = smpsna(Ny, dy, dsig, err)/DelY;
+            theory[i] = dsigAve*DelY*2.0;
+        }
+    }
+}
