@@ -60,6 +60,7 @@ Experiment::Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn)
     BOrder = B;
     COrder = C;
     HOrder = H;
+    pdf = pdfIn;
 
     fstream data;
     std::cout << "Initializing data for: " << name << std::endl;
@@ -143,6 +144,8 @@ Experiment::Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn)
     } else {
         throw std::runtime_error("Invalid experiment: " + name);
     }
+
+    theory.resize(dataPt.size());
 
     SetupProcess();
 }
@@ -269,6 +272,7 @@ void fcn(int &npar, double *deriv, double &f, double par[], int flag) {
         e -> CalcTheory();
         e -> CalcChi2();
         f += e -> GetChi2();
+        std::cout << e -> GetID() << "\t" << e -> GetChi2() << std::endl;
     }
 }
 
