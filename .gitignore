@@ -26,3 +26,4 @@ ltmain.sh
 .libs/
 *.la
 *.lo
+data12e/
