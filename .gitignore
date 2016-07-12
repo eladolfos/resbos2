@@ -19,3 +19,10 @@ install*
 missing*
 *.in
 aclocal.m4
+lib/
+libtool
+ltmain.sh
+.deps/
+.libs/
+*.la
+*.lo

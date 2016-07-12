@@ -6,6 +6,11 @@
 #include "TLorentzVector.h"
 
 class Particle : public TObject {
+    private:
+        int pid;
+        TLorentzVector p;
+        bool decay;
+
     public:
         Particle();
         Particle(int pid);
@@ -16,7 +21,9 @@ class Particle : public TObject {
         //      - H -> WW
         //      - H -> ZA
         //      - W -> tb
-        void SetDecay(bool decayMode) {decay = decayMode;}
+        inline void SetDecay(bool decayMode) {decay = decayMode;}
+        void SetMomentum(double Px, double Py, double Pz, double E, double M=0);
+        inline void SetPID(int id) { pid = id; };
 
         inline int PID() {return pid;}
         inline double Pt() {return p.Pt();}
@@ -28,12 +35,8 @@ class Particle : public TObject {
         inline double E() {return p.E();}
         inline double M() {return p.M();}
 
-    private:
-        int pid;
-        TLorentzVector p;
-        bool decay;
+        ClassDef(Particle,1);
 
-    ClassDef(Particle,1);
 };
 
 #endif
