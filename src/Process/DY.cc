@@ -349,6 +349,14 @@ std::vector<double> Z0::PLumi2(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+void Z0::SetCoupling(double Q) {
+    gmu = 1.16637E-5;
+    ewDelRho = 3.0*gmu*172*172/8.0/sqrt(2)/M_PI/M_PI;
+    ewDelRho *= (1.0-2.0/3.0*(M_PI*M_PI/3.0+1.0)*pdf->Alpi(172));
+    coupl = M_PI/3.0*sqrt(2)*mB*mB*gmu*(1.0+ewDelRho);
+
+}
+
 std::vector<double> A0::GetAsym(double x1, double x2, double amu, double Qt){
     std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt);
     std::vector<double> asymZD = ZD::GetAsym(x1,x2,amu,Qt);
@@ -361,7 +369,7 @@ std::vector<double> A0::GetAsym(double x1, double x2, double amu, double Qt){
 }
 
 void A0::SetCoupling(double Q) {
-    coupl = M_PI*M_PI*pyalem(Q)*4.0/3.0;
+    coupl = M_PI*M_PI*pyalem(Q)*4.0/3.0*pyalem(Q)/3.0/M_PI/Q/Q;
 }
 
 double A0::CxfCxf(double b, double x1, double x2, int mode) {

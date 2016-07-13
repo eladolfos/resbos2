@@ -85,6 +85,11 @@ class Process{
         inline void SetBOrder(int iB) { B = iB;};
         inline void SetCOrder(int iC) { C = iC;};
         inline void SetHOrder(int iH) { HOrder = iH;};
+        inline void SetG(double g1, double g2, double g3) {g[0] = g1; g[1] = g2; g[2] = g3;};
+        inline void SetNonPert(int i) {iNonPert = i;};
+        inline void SetBMax(double b) {bMax = b;};
+        inline void SetQ0(double q) {Q0 = q;};
+        inline void SetFractN(double f) {fractN = f;};
         inline void SetPDF(PDF* pdfIn){pdf = pdfIn;};
         inline void SetC1C4();
         virtual void SetNDim() =0;
@@ -178,7 +183,9 @@ class Process{
         bool HasJet, HasTop;
         double mB;
 
-        double hbarc2, gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
+        const double hbarc2 = 0.38937966E9;
+
+        double gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
         double ewDelR, ewDelKA, sw2Eff, swEff, cwEff, twEff;
         double aem, aemEZ, alphaEmMz, gWeak2, gWeak, gFermi, QU, QD;
@@ -276,7 +283,7 @@ class Z0 : public ZD, public ZU{
         void SetNDim() {return;};
         int GetNDim() {return 0;};
         double METest(){return 0;};
-        void SetCoupling(double Q) {return;};
+        void SetCoupling(double Q);
     protected:
         double zeff[2];
 };

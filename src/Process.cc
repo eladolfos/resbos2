@@ -40,7 +40,6 @@ void Process::InitConstants(Settings *s){
 
     double r2 = sqrt(2);
 
-    hbarc2=0.38937966*1E9;
     gmu=1.16637E-5;
     ewAlpha=1.0/137.0359895;
 
@@ -186,6 +185,7 @@ double Process::SearchCxFMap(int i, double xin, double mu, int nf) {
 
 double Process::pyalem(double Q) {
     double Q2 = Q*Q;
+    ewAlpha=1.0/137.0359895;
     double aempi=ewAlpha/(3.0*M_PI);
     double rpigg;
     if(Q2 < 2E-6) {

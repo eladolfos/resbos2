@@ -22,7 +22,7 @@ class Experiment {
         Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn); 
         void CalcChi2();
         void CalcTheory();
-        inline void SetG(double g1New, double g2New, double g3New) { g1 = g1New; g2 = g2New; g3 = g3New; };
+        void SetG(double g1New, double g2New, double g3New);
         inline void SetNorm(double Norm) { N = Norm; };
         inline double GetChi2() { return chi2; };
         inline double GetID() { return id; };

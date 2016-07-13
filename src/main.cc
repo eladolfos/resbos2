@@ -63,6 +63,10 @@ int main(int argv, char* argc[]) {
     process2 -> SetHOrder(0);
     process2 -> SetiBeam(1);
     process2 -> SetECM(19.4);
+    process2 -> SetG(0.2,0.8,0.1);
+    process2 -> SetBMax(0.5);
+    process2 -> SetNonPert(6);
+    process2 -> SetQ0(1.55);
     ResumFit = process2 -> Resum(FitPoint); 
     PertFit = process2 -> Pert(FitPoint);
     AsymFit = process2 -> Asym(FitPoint);

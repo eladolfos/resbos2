@@ -28,10 +28,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
     double x1, x2;
 
     kinCorr = 0;
-    hbarc2 = 0.38937966E9;
-    iNonPert = 6;
-    bMax = 1.5;
-    Q0 = 1.55;
     
     if(HasJet){
         x1 = (sqrt(mB*mB+Pj*Pj)*exp(y2) + Pj*exp(y))/ECM;
@@ -87,8 +83,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         resTot += res2;
         SetCoupling(Q);
         total[j] = resTot*coupl*hbarc2/ECM/ECM*2*Qt*HardPart;
-
-        std::cout << resTot << "\t" << coupl << "\t" << hbarc2 << "\t" << ECM << "\t" << Qt << "\t" << HardPart << std::endl;
     }
 
     return total;
