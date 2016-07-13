@@ -199,6 +199,8 @@ void Experiment::CalcTheory() {
                 } else {
                     SigY = it -> second;
                 }
+                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
+                SigY = 0;
                 dsig.push_back(SigW[0]+SigY*yk[i]);
             }
             dsigAve = smpsna(NQQ,dQQ,dsig,err)/DelQQ;
@@ -227,6 +229,7 @@ void Experiment::CalcTheory() {
                     } else {
                         SigY = it -> second;
                     }
+                SigY = 0;
                     dsig.push_back(SigW[0]+SigY*yk[i]);
                 }
                 dsigb.push_back(smpsna(Ny,dy,dsig,err)/DelY);
@@ -255,11 +258,13 @@ void Experiment::CalcTheory() {
                 } else {
                     SigY = it -> second;
                 }
+                SigY = 0;
                 dsig.push_back(SigW[0]+SigY*yk[i]);
             }
             dsigAve = smpsna(Ny, dy, dsig, err)/DelY;
             theory[i] = dsigAve*DelY*2.0;
         }
+        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << SigY << std::endl;
     }
 }
 

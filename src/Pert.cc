@@ -16,7 +16,6 @@ std::vector<double> Process::Pert(std::vector<double> Point) {
     C4 = 1;
     double amu = C4*Q;
 
-    double ECM = 8000;
     double expy=exp(y);
     double s = ECM*ECM;
     double tmV = sqrt(Qt*Qt+Q*Q);
@@ -59,6 +58,7 @@ std::vector<double> Process::Pert(std::vector<double> Point) {
                 throw std::runtime_error("Error in perturbative calculation!");
             }
         }
+        SetCoupling(Q);
         total[i] = hbarc2*pdf->Alpi(amu)*M_PI*(x1Int[i]+x2Int[i])*2.0*Qt*coupl;
     }
 

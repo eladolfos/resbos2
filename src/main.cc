@@ -47,6 +47,27 @@
 #include "Fit.hh"
 
 int main(int argv, char* argc[]) {
+
+    PDF* pdf3 = new PDF("CT10nnlo");
+//    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
+    Process *process2 = ProcessFactory::Get() -> CreateProcess("A0");
+    if(process2 == NULL) throw std::runtime_error("Invalid process type");
+    process2 -> SetProcessType();
+//    process -> InitConstants(settings);
+    process2 -> SetPDF(pdf3);
+    std::vector<double> FitPoint = {4,0.1,0.4};
+    std::vector<double> ResumFit, PertFit, AsymFit;
+    process2 -> SetAOrder(2);
+    process2 -> SetBOrder(1);
+    process2 -> SetCOrder(0);
+    process2 -> SetHOrder(0);
+    process2 -> SetiBeam(1);
+    process2 -> SetECM(19.4);
+    ResumFit = process2 -> Resum(FitPoint); 
+    PertFit = process2 -> Pert(FitPoint);
+    AsymFit = process2 -> Asym(FitPoint);
+
+    std::cout << ResumFit[0] << "\t" << PertFit[0] << "\t" << AsymFit[0] << std::endl;
     
     int nparm = 10;
     std::vector<std::string> Names, parName;

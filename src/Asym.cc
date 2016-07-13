@@ -40,6 +40,7 @@ std::vector<double> Process::Asym(std::vector<double> Point) {
     double amu = C4*Q;
 
     asym = GetAsym(x1,x2,amu,Qt);
+    SetCoupling(Q);
     for(int i = 0; i < nModesAsym; i++) asym[i] *= hbarc2*pdf->Alpi(amu)/Qt/ECM/ECM*coupl;
     if(nModesAsym > 1 && std::abs(asym[1]/asym[0]) < 1E-16) asym[1] = 0;
     return asym;

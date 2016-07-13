@@ -73,7 +73,7 @@ class Process{
         inline int GetBOrder() { return B;};
         inline int GetCOrder() { return C;};
         inline int GetHOrder() { return HOrder;};
-        virtual int getNDim() =0;
+        virtual int GetNDim() =0;
 
         //Setters
         virtual void SetProcessType() = 0;
@@ -87,7 +87,8 @@ class Process{
         inline void SetHOrder(int iH) { HOrder = iH;};
         inline void SetPDF(PDF* pdfIn){pdf = pdfIn;};
         inline void SetC1C4();
-        virtual void setNDim() =0;
+        virtual void SetNDim() =0;
+        virtual void SetCoupling(double Q) = 0;
 
         void InitConstants(Settings* s);
         virtual std::map<std::string,double> ABSetup(int nf);
@@ -223,11 +224,12 @@ class DY : public Process{
         virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt)=0;
         double PS(double * momentum) {return 0;};
         virtual double ME(double *args, double *wgts);
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
         double METest();
         double H(const double mu);
+        void SetCoupling(double Q) {return;};
 
     protected:
         static double CAA[2], CZZ[2], CZA[2];
@@ -245,8 +247,8 @@ class ZU : virtual public DY{
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
 };
 
@@ -258,8 +260,8 @@ class ZD : virtual public DY{
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
 };
 
@@ -271,9 +273,10 @@ class Z0 : public ZD, public ZU{
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q) {return;};
     protected:
         double zeff[2];
 };
@@ -286,9 +289,10 @@ class A0 : public ZD, public ZU{
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q);
     protected:
         double aeff[2];
 };
@@ -301,9 +305,10 @@ class Wpm : public DY{
         virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt)=0;
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts);
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q) {return;};
     protected:
         int sign;
 };
@@ -316,8 +321,8 @@ class Wp : public Wpm{
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
 };
 
@@ -329,8 +334,8 @@ class Wm : public Wpm{
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
 };
 
@@ -344,12 +349,13 @@ class H0 : public Process{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts);
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest();
         double H(const double mu);
         static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
         double Ch(const double mQ);
+        void SetCoupling(double Q) {return;};
     protected:
         double mh, gamh;
         double Enfs(double Q);
@@ -372,9 +378,10 @@ class HJ : public Process{
         double HJet(const double mu, const double Pj, const double s, const double t, const double u);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts);
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q) {return;};
     protected:
         double H0(const double s, const double t, const double u);
         double H1(const double mu, const double Pj, const double s, const double t, const double u, const int nf);
@@ -392,9 +399,10 @@ class AA : public Process{
         double H(const double mu, const double s, const double t, const double u);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q) {return;};
     protected:
         double H1(const double mu, const double s, const double t, const double u);
         double H2(const double mu, const double s, const double t, const double u);
@@ -418,9 +426,10 @@ class AG : public Process{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q) {return;};
 };
 
 class ZZ : public Process{
@@ -433,9 +442,10 @@ class ZZ : public Process{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q) {return;};
 };
 
 class ZG : public Process{
@@ -448,9 +458,10 @@ class ZG : public Process{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q) {return;};
 };
 
 class WW : public Process{
@@ -463,9 +474,10 @@ class WW : public Process{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q) {return;};
 };
 
 class Wtb : public Process{
@@ -480,9 +492,10 @@ class Wtb : public Process{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts);
-        void setNDim() {return;};
-        int getNDim() {return 0;};
+        void SetNDim() {return;};
+        int GetNDim() {return 0;};
         double METest(){return 0;};
+        void SetCoupling(double Q) {return;};
     protected:
         double jetYCut, g2, Vi, Vf, GammaW2;
         double HJet(const double mu, const double Pj, const double s, const double t, const double u);

@@ -360,8 +360,12 @@ std::vector<double> A0::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+void A0::SetCoupling(double Q) {
+    coupl = M_PI*M_PI*pyalem(Q)*4.0/3.0;
+}
+
 double A0::CxfCxf(double b, double x1, double x2, int mode) {
-    aeff[0] = 1.0; aeff[1] = 1.0;
+    aeff[0] = pow(2.0/3.0,2); aeff[1] = pow(1.0/3.0,2);
     return aeff[0]*ZU::CxfCxf(b,x1,x2,mode)+aeff[1]*ZD::CxfCxf(b,x1,x2,mode);
 }
 
