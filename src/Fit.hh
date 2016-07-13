@@ -25,7 +25,7 @@ class Experiment {
         void SetG(double g1New, double g2New, double g3New);
         inline void SetNorm(double Norm) { N = Norm; };
         inline double GetChi2() { return chi2; };
-        inline double GetID() { return id; };
+        inline int GetID() { return id; };
         void SetupProcess();
 
     private:

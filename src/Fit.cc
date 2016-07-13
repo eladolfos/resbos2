@@ -72,17 +72,17 @@ Experiment::Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn)
         id = 1;
         frac_n = 0.6;
         p = ProcessFactory::Get() -> CreateProcess("A0");
-        iBeam = 0;
+        iBeam = 1;
     } else if (name.find("E605") != std::string::npos) {
         id = 2;
         frac_n = 0.6;
         p = ProcessFactory::Get() -> CreateProcess("A0");
-        iBeam = 0;
+        iBeam = 1;
     } else if (name.find("R209") != std::string::npos) {
         id = 3;
         frac_n = 0;
         p = ProcessFactory::Get() -> CreateProcess("A0");
-        iBeam = 0;
+        iBeam = 1;
     } else if (name.find("D0z1") != std::string::npos) {
         id = 4;
         frac_n = 0;
@@ -159,7 +159,7 @@ void Experiment::SetupProcess() {
     p -> SetiBeam(iBeam);
     p -> SetECM(ecm);
     p -> SetPDF(pdf);
-    p -> SetBMax(0.5);
+    p -> SetBMax(1.5);
     p -> SetNonPert(6);
     p -> SetQ0(1.55);
     p -> SetFractN(frac_n);
@@ -265,7 +265,8 @@ void Experiment::CalcTheory() {
             dsigAve = smpsna(Ny, dy, dsig, err)/DelY;
             theory[i] = dsigAve*DelY*2.0;
         }
-        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << SigY << std::endl;
+        theory[i] *= N;
+//        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << SigY << std::endl;
     }
 }
 
@@ -274,7 +275,7 @@ void fcn(int &npar, double *deriv, double &f, double par[], int flag) {
 
     for(auto e : experimentList) {
         e -> SetG(par[0],par[1],par[2]);
-        e -> SetNorm(e -> GetID() + 2);
+        e -> SetNorm(par[e -> GetID() + 2]);
         e -> CalcTheory();
         e -> CalcChi2();
         f += e -> GetChi2();

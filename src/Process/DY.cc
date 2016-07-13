@@ -92,6 +92,9 @@ double DY::ME(double *args, double *wgts) {
 std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
+    double d_db, d_db_2, db_d, db_d_2;
+    double g_db, g_d, db_g, d_g;
+
     for(int i = 0; i < 6; i++) {
         apdf1[i] = pdf -> Apdf(i,x1,amu);
         if(i!=0) apdf1[-i] = pdf -> Apdf(-i,x1,amu);
@@ -104,18 +107,41 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
         if(i!=0) splitSud2[-i] = SplitSud(-i,x2,amu,Qt);
     }
 
-    double d_db = splitSud1[1]*apdf2[-1]+splitSud1[3]*apdf2[-3]+splitSud1[5]*apdf2[-5];
-    double d_db_2 = splitSud2[-1]*apdf1[1]+splitSud2[-3]*apdf1[3]+splitSud2[-5]*apdf1[5];
-    double db_d = splitSud1[-1]*apdf2[1]+splitSud1[-3]*apdf2[3]+splitSud1[-5]*apdf2[5];
-    double db_d_2 = splitSud2[1]*apdf1[-1]+splitSud2[3]*apdf1[-3]+splitSud2[5]*apdf1[-5];
+    if(beam == -1) {
+        d_db = splitSud1[1]*apdf2[1]+splitSud1[3]*apdf2[3]+splitSud1[5]*apdf2[5];
+        d_db_2 = splitSud2[1]*apdf1[1]+splitSud2[-3]*apdf1[3]+splitSud2[5]*apdf1[5];
+        db_d = splitSud1[-1]*apdf2[-1]+splitSud1[-3]*apdf2[-3]+splitSud1[-5]*apdf2[-5];
+        db_d_2 = splitSud2[-1]*apdf1[-1]+splitSud2[-3]*apdf1[-3]+splitSud2[-5]*apdf1[-5];
+
+        g_db = splitSud1[0]*(apdf2[1]+apdf2[3]+apdf2[5]);
+        g_d = splitSud1[0]*(apdf2[-1]+apdf2[-3]+apdf2[-5]);
+        db_g = splitSud2[0]*(apdf1[-1]+apdf1[-3]+apdf1[-5]);
+        d_g = splitSud2[0]*(apdf1[1]+apdf1[3]+apdf1[5]);
+    } else if(beam == 1) {
+        d_db = splitSud1[1]*apdf2[-1]+splitSud1[3]*apdf2[-3]+splitSud1[5]*apdf2[-5];
+        d_db_2 = splitSud2[-1]*apdf1[1]+splitSud2[-3]*apdf1[3]+splitSud2[-5]*apdf1[5];
+        db_d = splitSud1[-1]*apdf2[1]+splitSud1[-3]*apdf2[3]+splitSud1[-5]*apdf2[5];
+        db_d_2 = splitSud2[1]*apdf1[-1]+splitSud2[3]*apdf1[-3]+splitSud2[5]*apdf1[-5];
+
+        g_db = splitSud1[0]*(apdf2[-1]+apdf2[-3]+apdf2[-5]);
+        g_d = splitSud1[0]*(apdf2[1]+apdf2[3]+apdf2[5]);
+        db_g = splitSud2[0]*(apdf1[-1]+apdf1[-3]+apdf1[-5]);
+        d_g = splitSud2[0]*(apdf1[1]+apdf1[3]+apdf1[5]);
+        if(fractN != 0) {
+            d_db = (1-fractN)*d_db+fractN*(splitSud1[1]*apdf2[-2]+splitSud1[3]*apdf2[-3]+splitSud1[5]*apdf2[-5]);
+            d_db_2 = (1-fractN)*d_db_2+fractN*(splitSud2[-2]*apdf1[1]+splitSud2[-3]*apdf1[3]+splitSud2[-5]*apdf1[5]);
+            db_d = (1-fractN)*db_d+fractN*(splitSud1[-1]*apdf2[2]+splitSud1[-3]*apdf2[3]+splitSud1[-5]*apdf2[5]);
+            db_d_2 = (1-fractN)*db_d_2+fractN*(splitSud2[2]*apdf1[-1]+splitSud2[3]*apdf1[-3]+splitSud2[5]*apdf1[-5]);
+
+            g_db = (1-fractN)*g_db + fractN*(splitSud1[0]*(apdf2[-2]+apdf2[-3]+apdf2[-5]));
+            g_d = (1-fractN)*g_d + fractN*(splitSud1[0]*(apdf2[2]+apdf2[3]+apdf2[5]));
+        }
+    } else {
+        throw std::runtime_error("Invalid beam option");
+    }
 
     double asym_1 = d_db+d_db_2+db_d+db_d_2;
     double asym_2 = d_db+d_db_2-db_d-db_d_2;
-
-    double g_db = splitSud1[0]*(apdf2[-1]+apdf2[-3]+apdf2[-5]);
-    double g_d = splitSud1[0]*(apdf2[1]+apdf2[3]+apdf2[5]);
-    double db_g = splitSud2[0]*(apdf1[-1]+apdf1[-3]+apdf1[-5]);
-    double d_g = splitSud2[0]*(apdf1[1]+apdf1[3]+apdf1[5]);
 
     double asym_3 = g_db + g_d + db_g + d_g;
     double asym_4 = g_db - g_d - db_g + d_g;
@@ -133,7 +159,7 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     int nfEff = pdf -> NFL(mu);
 
     std::map<int,double> convPart1, convPart2;
-    for(int i = 1; i < 6; i=i+2) {
+    for(int i = 1; i < 6; i++) {
         convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
         convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
         convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
@@ -141,8 +167,19 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     }
 
     double d_db=0, db_d=0;
-    d_db = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
-    db_d = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
+    if(beam == -1) {
+        d_db = convPart1[1]*convPart2[1]+convPart1[3]*convPart2[3]+convPart1[5]*convPart2[5];
+        db_d = convPart2[-1]*convPart1[-1]+convPart2[-3]*convPart1[-3]+convPart2[-5]*convPart1[-5];
+    } else if(beam == 1) {
+        d_db = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
+        db_d = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
+        if(fractN != 0) {
+            d_db = (1-fractN)*d_db+fractN*(convPart1[1]*convPart2[-2]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5]);
+            db_d = (1-fractN)*db_d+fractN*(convPart2[2]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5]);
+        }
+    } else {
+        throw std::runtime_error("Invalid beam option");
+    }
 
     if(mode == 0) return d_db+db_d;
     else return d_db-db_d;
@@ -160,6 +197,12 @@ std::vector<double> ZD::PLumi1(double x1, double x2, double sh, double th, doubl
     } else if(beam == 1) {
         d_db = pdf->Apdf(1,x1,amu)*pdf->Apdf(-1,x2,amu)+pdf->Apdf(3,x1,amu)*pdf->Apdf(-3,x2,amu)+pdf->Apdf(5,x1,amu)*pdf->Apdf(-5,x2,amu);
         db_d = pdf->Apdf(-1,x1,amu)*pdf->Apdf(1,x2,amu)+pdf->Apdf(-3,x1,amu)*pdf->Apdf(3,x2,amu)+pdf->Apdf(-5,x1,amu)*pdf->Apdf(5,x2,amu);
+        if(fractN != 0) {
+            d_db = (1-fractN)*d_db+fractN*(pdf->Apdf(1,x1,amu)*pdf->Apdf(-2,x2,amu)+pdf->Apdf(3,x1,amu)*pdf->Apdf(-3,x2,amu)+pdf->Apdf(5,x1,amu)*pdf->Apdf(-5,x2,amu));
+            db_d = (1-fractN)*db_d+fractN*(pdf->Apdf(-1,x1,amu)*pdf->Apdf(2,x2,amu)+pdf->Apdf(-3,x1,amu)*pdf->Apdf(3,x2,amu)+pdf->Apdf(-5,x1,amu)*pdf->Apdf(5,x2,amu));
+        }
+    } else {
+        throw std::runtime_error("Invalid beam option");
     }
 
     std::vector<double> amp1QQ = Amp2QQ(sh,th,uh,Q,Qt), amp2QQ = Amp2QQ(sh,uh,th,Q,Qt);
@@ -188,7 +231,14 @@ std::vector<double> ZD::PLumi2(double x1, double x2, double sh, double th, doubl
         g_q  = pdf->Apdf(0,x1,amu)*(pdf->Apdf(1,x2,amu)+pdf->Apdf(3,x2,amu)+pdf->Apdf(5,x2,amu));
         q_g  = pdf->Apdf(0,x2,amu)*(pdf->Apdf(1,x1,amu)+pdf->Apdf(3,x1,amu)+pdf->Apdf(5,x1,amu));
         qb_g = pdf->Apdf(0,x2,amu)*(pdf->Apdf(-1,x1,amu)+pdf->Apdf(-3,x1,amu)+pdf->Apdf(-5,x1,amu));
+        if(fractN != 0) {
+            g_qb = (1-fractN)*g_qb+fractN*(pdf->Apdf(0,x1,amu)*(pdf->Apdf(-2,x2,amu)+pdf->Apdf(-3,x2,amu)+pdf->Apdf(-5,x2,amu)));
+            g_q  = (1-fractN)*g_q+fractN*(pdf->Apdf(0,x1,amu)*(pdf->Apdf(2,x2,amu)+pdf->Apdf(3,x2,amu)+pdf->Apdf(5,x2,amu)));
+        }
+    } else {
+        throw std::runtime_error("Invalid beam option");
     }
+    
     std::vector<double> ampGQ = Amp2GQ(sh,th,uh,Q,Qt), ampQG = Amp2GQ(sh,uh,th,Q,Qt);
     pLumi[0] = 1.0/sh*((g_q+g_qb)*ampGQ[0]+(q_g+qb_g)*ampQG[0]);
     pLumi[1] = 1.0/sh*((g_q+g_qb)*ampGQ[1]-(q_g+qb_g)*ampQG[1]);
@@ -204,6 +254,9 @@ std::vector<double> ZD::PLumi2(double x1, double x2, double sh, double th, doubl
 std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
+    double u_ub, u_ub_2, ub_u, ub_u_2;
+    double g_ub, g_u, ub_g, u_g;
+
     for(int i = 0; i < 6; i++) {
         apdf1[i] = pdf -> Apdf(i,x1,amu);
         if(i!=0) apdf1[-i] = pdf -> Apdf(-i,x1,amu);
@@ -216,18 +269,41 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
         if(i!=0) splitSud2[-i] = SplitSud(-i,x2,amu,Qt);
     }
 
-    double u_ub = splitSud1[2]*apdf2[-2]+splitSud1[4]*apdf2[-4];
-    double u_ub_2 = splitSud2[-2]*apdf1[2]+splitSud2[-4]*apdf1[4];
-    double ub_u = splitSud1[-2]*apdf2[2]+splitSud1[-4]*apdf2[4];
-    double ub_u_2 = splitSud2[2]*apdf1[-2]+splitSud2[4]*apdf1[-4];
+    if(beam == -1) {
+        u_ub = splitSud1[2]*apdf2[2]+splitSud1[4]*apdf2[4];
+        u_ub_2 = splitSud2[2]*apdf1[2]+splitSud2[4]*apdf1[4];
+        ub_u = splitSud1[-2]*apdf2[-2]+splitSud1[-4]*apdf2[-4];
+        ub_u_2 = splitSud2[-2]*apdf1[-2]+splitSud2[-4]*apdf1[-4];
+
+        g_ub = splitSud1[0]*(apdf2[2]+apdf2[4]);
+        g_u = splitSud1[0]*(apdf2[-2]+apdf2[-4]);
+        ub_g = splitSud2[0]*(apdf1[-2]+apdf1[-4]);
+        u_g = splitSud2[0]*(apdf1[2]+apdf1[4]);
+    } else if(beam == 1) {
+        u_ub = splitSud1[2]*apdf2[-2]+splitSud1[4]*apdf2[-4];
+        u_ub_2 = splitSud2[-2]*apdf1[2]+splitSud2[-4]*apdf1[4];
+        ub_u = splitSud1[-2]*apdf2[2]+splitSud1[-4]*apdf2[4];
+        ub_u_2 = splitSud2[2]*apdf1[-2]+splitSud2[4]*apdf1[-4];
+
+        g_ub = splitSud1[0]*(apdf2[-2]+apdf2[-4]);
+        g_u = splitSud1[0]*(apdf2[2]+apdf2[4]);
+        ub_g = splitSud2[0]*(apdf1[-2]+apdf1[-4]);
+        u_g = splitSud2[0]*(apdf1[2]+apdf1[4]);
+        if(fractN != 0) {
+            u_ub = (1-fractN)*u_ub+fractN*(splitSud1[2]*apdf2[-1]+splitSud1[4]*apdf2[-4]);
+            u_ub_2 = (1-fractN)*u_ub_2+fractN*(splitSud2[-1]*apdf1[2]+splitSud2[-4]*apdf1[4]);
+            ub_u = (1-fractN)*ub_u+fractN*(splitSud1[-2]*apdf2[1]+splitSud1[-4]*apdf2[4]);
+            ub_u_2 = (1-fractN)*ub_u_2+fractN*(splitSud2[1]*apdf1[-2]+splitSud2[4]*apdf1[-4]);
+
+            g_ub = (1-fractN)*g_ub + fractN*splitSud1[0]*(apdf2[-1]+apdf2[-4]);
+            g_u = (1-fractN)*g_u + fractN*splitSud1[0]*(apdf2[1]+apdf2[4]);
+        }
+    } else {
+        throw std::runtime_error("Invalid beam option");
+    }
 
     double asym_1 = u_ub+u_ub_2+ub_u+ub_u_2;
     double asym_2 = u_ub+u_ub_2-ub_u-ub_u_2;
-
-    double g_ub = splitSud1[0]*(apdf2[-2]+apdf2[-4]);
-    double g_u = splitSud1[0]*(apdf2[2]+apdf2[4]);
-    double ub_g = splitSud2[0]*(apdf1[-2]+apdf1[-4]);
-    double u_g = splitSud2[0]*(apdf1[2]+apdf1[4]);
 
     double asym_3 = g_ub + g_u + ub_g + u_g;
     double asym_4 = g_ub - g_u - ub_g + u_g;
@@ -245,7 +321,7 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     int nfEff = pdf -> NFL(mu);
 
     std::map<int,double> convPart1, convPart2;
-    for(int i = 2; i < 6; i=i+2) {
+    for(int i = 1; i < 6; i++) {
         convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
         convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
         convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
@@ -253,8 +329,19 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     }
 
     double u_ub=0, ub_u=0;
-    u_ub = convPart1[2]*convPart2[-2]+convPart1[4]*convPart2[-4];
-    ub_u = convPart2[2]*convPart1[-2]+convPart2[4]*convPart1[-4];
+    if(beam == -1) {
+        u_ub = convPart1[2]*convPart2[2]+convPart1[4]*convPart2[4];
+        ub_u = convPart2[-2]*convPart1[-2]+convPart2[-4]*convPart1[-4];
+    } else if(beam == 1) {
+        u_ub = convPart1[2]*convPart2[-2]+convPart1[4]*convPart2[-4];
+        ub_u = convPart2[2]*convPart1[-2]+convPart2[4]*convPart1[-4];
+        if(fractN != 0) {
+            u_ub = (1-fractN)*u_ub+fractN*(convPart1[2]*convPart2[-1]+convPart1[4]*convPart2[-4]);
+            ub_u = (1-fractN)*ub_u+fractN*(convPart2[1]*convPart1[-2]+convPart2[4]*convPart1[-4]);
+        }
+    } else {
+        throw std::runtime_error("Invalid beam option");
+    }
 
     if(mode == 0) return u_ub+ub_u;
     else return u_ub-ub_u;
@@ -272,6 +359,12 @@ std::vector<double> ZU::PLumi1(double x1, double x2, double sh, double th, doubl
     } else if(beam == 1) {
         u_ub = pdf->Apdf(2,x1,amu)*pdf->Apdf(-2,x2,amu)+pdf->Apdf(4,x1,amu)*pdf->Apdf(-4,x2,amu);
         ub_u = pdf->Apdf(-2,x1,amu)*pdf->Apdf(2,x2,amu)+pdf->Apdf(-4,x1,amu)*pdf->Apdf(4,x2,amu);
+        if(fractN != 0) {
+            u_ub = (1-fractN)*u_ub+fractN*(pdf->Apdf(2,x1,amu)*pdf->Apdf(-1,x2,amu)+pdf->Apdf(4,x1,amu)*pdf->Apdf(-4,x2,amu));
+            ub_u = (1-fractN)*ub_u+fractN*(pdf->Apdf(-2,x1,amu)*pdf->Apdf(1,x2,amu)+pdf->Apdf(-4,x1,amu)*pdf->Apdf(4,x2,amu));
+        }
+    } else {
+        throw std::runtime_error("Invalid beam option");
     }
 
     std::vector<double> amp1QQ = Amp2QQ(sh,th,uh,Q,Qt), amp2QQ = Amp2QQ(sh,uh,th,Q,Qt);
@@ -300,7 +393,14 @@ std::vector<double> ZU::PLumi2(double x1, double x2, double sh, double th, doubl
         g_q  = pdf->Apdf(0,x1,amu)*(pdf->Apdf(2,x2,amu)+pdf->Apdf(4,x2,amu));
         q_g  = pdf->Apdf(0,x2,amu)*(pdf->Apdf(2,x1,amu)+pdf->Apdf(4,x1,amu));
         qb_g = pdf->Apdf(0,x2,amu)*(pdf->Apdf(-2,x1,amu)+pdf->Apdf(-4,x1,amu));
+        if(fractN != 0) {
+            g_qb = (1-fractN)*g_qb+fractN*(pdf->Apdf(0,x1,amu)*(pdf->Apdf(-1,x2,amu)+pdf->Apdf(-4,x2,amu)));
+            g_q  = (1-fractN)*g_q+fractN*(pdf->Apdf(0,x1,amu)*(pdf->Apdf(1,x2,amu)+pdf->Apdf(4,x2,amu)));
+        }
+    } else {
+        throw std::runtime_error("Invalid beam option");
     }
+
     std::vector<double> ampGQ = Amp2GQ(sh,th,uh,Q,Qt), ampQG = Amp2GQ(sh,uh,th,Q,Qt);
     pLumi[0] = 1.0/sh*((g_q+g_qb)*ampGQ[0]+(q_g+qb_g)*ampQG[0]);
     pLumi[1] = 1.0/sh*((g_q+g_qb)*ampGQ[1]-(q_g+qb_g)*ampQG[1]);
