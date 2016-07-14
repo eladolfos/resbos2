@@ -28,7 +28,7 @@ double Wtb::HJet(const double mu, const double Pj, const double s, const double 
     int nf = pdf -> NFL(mu);
     if(HOrder==0) return 1;
     else if(HOrder==1) return 1+pdf->Alpi(mu)*H1(s,t,u,Pj,mu);
-    else throw std::runtime_error("Invalid HOrder value");
+    else throw std::runtime_error("Process: Invalid HOrder value");
 }
 
 double Wtb::H1(double s, double t, double u, double Pj, double mu) {

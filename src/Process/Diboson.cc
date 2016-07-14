@@ -10,7 +10,7 @@ double AA::H(const double mu, const double s, const double t, const double u) {
     if(HOrder==0) return 1;
     else if(HOrder==1) return 1+pdf->Alpi(mu)*H1(mu,s,t,u);
     else if(HOrder==2) return 1+pdf->Alpi(mu)*(H1(mu,s,t,u)+pdf->Alpi(mu)*H2(mu,s,t,u));
-    else throw std::runtime_error("Invalid HOrder value");
+    else throw std::runtime_error("Process: Invalid HOrder value");
 }
 
 double AA::H1(const double mu, const double s, const double t, const double u) {

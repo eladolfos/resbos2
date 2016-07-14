@@ -142,7 +142,7 @@ Experiment::Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn)
             yk.push_back(atof(tokens[tokens.size()-1].c_str()));
         }
     } else {
-        throw std::runtime_error("Invalid experiment: " + name);
+        throw std::runtime_error("Fitting: Invalid experiment: " + name);
     }
 
     theory.resize(dataPt.size());

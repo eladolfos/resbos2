@@ -11,7 +11,7 @@ double DY::H(const double mu) {
     if(HOrder==0) return 1;
     else if(HOrder==1) return 1+pdf->Alpi(mu)*H1();
     else if(HOrder==2) return 1+pdf->Alpi(mu)*(H1()+pdf->Alpi(mu)*H2(nf));
-    else throw std::runtime_error("Invalid HOrder value");
+    else throw std::runtime_error("Process: Invalid HOrder value");
 }
 
 constexpr double DY::H1() {
@@ -137,7 +137,7 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
             g_d = (1-fractN)*g_d + fractN*(splitSud1[0]*(apdf2[2]+apdf2[3]+apdf2[5]));
         }
     } else {
-        throw std::runtime_error("Invalid beam option");
+        throw std::runtime_error("Process: Invalid beam option");
     }
 
     double asym_1 = d_db+d_db_2+db_d+db_d_2;
@@ -178,7 +178,7 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
             db_d = (1-fractN)*db_d+fractN*(convPart2[2]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5]);
         }
     } else {
-        throw std::runtime_error("Invalid beam option");
+        throw std::runtime_error("Process: Invalid beam option");
     }
 
     if(mode == 0) return d_db+db_d;
@@ -202,7 +202,7 @@ std::vector<double> ZD::PLumi1(double x1, double x2, double sh, double th, doubl
             db_d = (1-fractN)*db_d+fractN*(pdf->Apdf(-1,x1,amu)*pdf->Apdf(2,x2,amu)+pdf->Apdf(-3,x1,amu)*pdf->Apdf(3,x2,amu)+pdf->Apdf(-5,x1,amu)*pdf->Apdf(5,x2,amu));
         }
     } else {
-        throw std::runtime_error("Invalid beam option");
+        throw std::runtime_error("Process: Invalid beam option");
     }
 
     std::vector<double> amp1QQ = Amp2QQ(sh,th,uh,Q,Qt), amp2QQ = Amp2QQ(sh,uh,th,Q,Qt);
@@ -236,7 +236,7 @@ std::vector<double> ZD::PLumi2(double x1, double x2, double sh, double th, doubl
             g_q  = (1-fractN)*g_q+fractN*(pdf->Apdf(0,x1,amu)*(pdf->Apdf(2,x2,amu)+pdf->Apdf(3,x2,amu)+pdf->Apdf(5,x2,amu)));
         }
     } else {
-        throw std::runtime_error("Invalid beam option");
+        throw std::runtime_error("Process: Invalid beam option");
     }
     
     std::vector<double> ampGQ = Amp2GQ(sh,th,uh,Q,Qt), ampQG = Amp2GQ(sh,uh,th,Q,Qt);
@@ -299,7 +299,7 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
             g_u = (1-fractN)*g_u + fractN*splitSud1[0]*(apdf2[1]+apdf2[4]);
         }
     } else {
-        throw std::runtime_error("Invalid beam option");
+        throw std::runtime_error("Process: Invalid beam option");
     }
 
     double asym_1 = u_ub+u_ub_2+ub_u+ub_u_2;
@@ -340,7 +340,7 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
             ub_u = (1-fractN)*ub_u+fractN*(convPart2[1]*convPart1[-2]+convPart2[4]*convPart1[-4]);
         }
     } else {
-        throw std::runtime_error("Invalid beam option");
+        throw std::runtime_error("Process: Invalid beam option");
     }
 
     if(mode == 0) return u_ub+ub_u;
@@ -364,7 +364,7 @@ std::vector<double> ZU::PLumi1(double x1, double x2, double sh, double th, doubl
             ub_u = (1-fractN)*ub_u+fractN*(pdf->Apdf(-2,x1,amu)*pdf->Apdf(1,x2,amu)+pdf->Apdf(-4,x1,amu)*pdf->Apdf(4,x2,amu));
         }
     } else {
-        throw std::runtime_error("Invalid beam option");
+        throw std::runtime_error("Process: Invalid beam option");
     }
 
     std::vector<double> amp1QQ = Amp2QQ(sh,th,uh,Q,Qt), amp2QQ = Amp2QQ(sh,uh,th,Q,Qt);
@@ -398,7 +398,7 @@ std::vector<double> ZU::PLumi2(double x1, double x2, double sh, double th, doubl
             g_q  = (1-fractN)*g_q+fractN*(pdf->Apdf(0,x1,amu)*(pdf->Apdf(1,x2,amu)+pdf->Apdf(4,x2,amu)));
         }
     } else {
-        throw std::runtime_error("Invalid beam option");
+        throw std::runtime_error("Process: Invalid beam option");
     }
 
     std::vector<double> ampGQ = Amp2GQ(sh,th,uh,Q,Qt), ampQG = Amp2GQ(sh,uh,th,Q,Qt);

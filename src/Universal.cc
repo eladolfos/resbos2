@@ -62,7 +62,7 @@ void Process::TestAB(std::map<std::string,double> ABCoefficients) {
 double Process::Conv(int pid, double x, double amu, int nf) {
     switch(PType){
         case PartType::qq:
-            if(pid == 0) throw std::runtime_error("Invalid pid in convolution");
+            if(pid == 0) throw std::runtime_error("Process: Invalid pid in convolution");
             if(iProc == 0) {
                 return QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
             } else if(iProc == 1) {
@@ -80,7 +80,7 @@ double Process::Conv(int pid, double x, double amu, int nf) {
             }
             break;
         case PartType::gg:
-            if(pid != 0) throw std::runtime_error("Invalid pid in convolution");
+            if(pid != 0) throw std::runtime_error("Process: Invalid pid in convolution");
             if(iProc == 0) {
                 return GConvG(0, x, amu,nf) + GConvG1G(0, x, amu,nf) + GConvG1Q(0,x,amu,nf) + GConvG1G(0,x,amu,nf);
             } else if(iProc == 1) {
@@ -92,7 +92,7 @@ double Process::Conv(int pid, double x, double amu, int nf) {
             } else if(iProc == 4) {
                 return GConvG1Q(0,x,amu,nf);
             } else {
-                throw std::runtime_error("Invalid iProc");
+                throw std::runtime_error("Process: Invalid iProc");
             }
             break;
     }
@@ -119,7 +119,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         c1 += 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*SxFInt.Adzint(dnlim, uplim-1E-8,1E-16,1E-4,2,2);
         return c0+c1+c2+c3;
     } else {
-        throw std::runtime_error("Invalid C order");
+        throw std::runtime_error("Process: Invalid C order");
     }
 }
 
@@ -134,13 +134,13 @@ double Process::QConvG(int pid, double x, double amu,int nf) {
         Integrate CxFInt(boundCxF);
         return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
-        throw std::runtime_error("Invalid C order");
+        throw std::runtime_error("Process: Invalid C order");
     }
 }
 
 double Process::QConvGG(int pid, double x, double amu,int nf) {
     if(C < 2) return 0;
-    else if(C > 3) throw std::runtime_error("Invalid C order");
+    else if(C > 3) throw std::runtime_error("Process: Invalid C order");
     double uplim = 1.0;
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG2,this,pid,x,amu,nf,std::placeholders::_1));
@@ -150,7 +150,7 @@ double Process::QConvGG(int pid, double x, double amu,int nf) {
 
 double Process::QConvQQ(int pid, double x, double amu, int nf) {
     if(C < 2) return 0;
-    else if(C > 3) throw std::runtime_error("Invalid C order");
+    else if(C > 3) throw std::runtime_error("Process: Invalid C order");
     double uplim = 1.0;
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQB,this,pid,x,amu,nf,std::placeholders::_1));
@@ -160,7 +160,7 @@ double Process::QConvQQ(int pid, double x, double amu, int nf) {
 
 double Process::QConvQQP(int pid, double x, double amu,int nf) {
     if(C < 2) return 0;
-    else if(C > 3) throw std::runtime_error("Invalid C order");
+    else if(C > 3) throw std::runtime_error("Process: Invalid C order");
     double uplim = 1.0;
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQP,this,pid,x,amu,nf,std::placeholders::_1));
@@ -179,7 +179,7 @@ double Process::GConvQ(int pid, double x, double amu,int nf) {
         Integrate CxFInt(boundCxF);
         return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
-        throw std::runtime_error("Invalid C order");
+        throw std::runtime_error("Process: Invalid C order");
     }
 }
 
@@ -201,7 +201,7 @@ double Process::GConvG(int pid, double x, double amu, int nf) {
         c1 += ((-101.0/27.0+3.5*ZETA3)*CA*CA+14.0/27.0*CA*nf)*SxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
         return c0+c1; 
     } else {
-        throw std::runtime_error("Invalid C order");
+        throw std::runtime_error("Process: Invalid C order");
     }
 }
 
@@ -216,7 +216,7 @@ double Process::GConvG1G(int pid, double x, double amu, int nf) {
         Integrate CxFInt(boundCxF);
         return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
-        throw std::runtime_error("Invalid C order");
+        throw std::runtime_error("Process: Invalid C order");
     }
 }
 
@@ -231,7 +231,7 @@ double Process::GConvG1Q(int pid, double x, double amu,int nf) {
         Integrate CxFInt(boundCxF);
         return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
-        throw std::runtime_error("Invalid C order");
+        throw std::runtime_error("Process: Invalid C order");
     }
 }
 

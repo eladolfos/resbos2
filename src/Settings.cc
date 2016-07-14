@@ -33,4 +33,9 @@ void Settings::SetDefaults() {
     defaultSettings.insert(std::make_pair<std::string, double>("ECM",13000)); 
     defaultSettings.insert(std::make_pair<std::string, double>("bMax",1.5)); 
     defaultSettings.insert(std::make_pair<std::string, double>("Q0",1.5)); 
+    defaultSettings.insert(std::make_pair<std::string, double>("CFlags",1));
+    defaultSettings.insert(std::make_pair<std::string, double>("iProc",0));
+    defaultSettings.insert(std::make_pair<std::string, double>("ngag",1));
+    defaultSettings.insert(std::make_pair<std::string, double>("KinCorr",0));
+    defaultSettings.insert(std::make_pair<std::string, double>("FSR",0));
 }

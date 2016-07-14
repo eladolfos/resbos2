@@ -15,7 +15,7 @@ double H0::H(const double mu) {
     if(HOrder==0) return 1;
     else if(HOrder==1) return 1+pdf->Alpi(mu)*H1(172);
     else if(HOrder==2) return 1+pdf->Alpi(mu)*(H1(172)+pdf->Alpi(mu)*H2(nf,172));
-    else throw std::runtime_error("Invalid HOrder value");
+    else throw std::runtime_error("Process: Invalid HOrder value");
 }
 
 double H0::H1(const double mQ) {

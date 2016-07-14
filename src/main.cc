@@ -51,7 +51,7 @@ int main(int argv, char* argc[]) {
     PDF* pdf3 = new PDF("CT10nnlo");
 //    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
     Process *process2 = ProcessFactory::Get() -> CreateProcess("Z0");
-    if(process2 == NULL) throw std::runtime_error("Invalid process type");
+    if(process2 == NULL) throw std::runtime_error("Process: Invalid process type");
     process2 -> SetProcessType();
 //    process -> InitConstants(settings);
     process2 -> SetPDF(pdf3);
@@ -113,7 +113,7 @@ int main(int argv, char* argc[]) {
 
 
     // I/O Variables
-    std::string infile, outfile, weight, rootfile;
+    std::string cutFile, outfile, weight, rootfile, modelFile, processFile;
     std::ofstream output;
     std::ifstream in;
     LOGGER::teestream out(std::cout, output);
@@ -127,45 +127,38 @@ int main(int argv, char* argc[]) {
 
     if(argv < 2) {
         // Default config file to be used
-        infile = "resbos.config";
+        processFile = "resbos.config";
+        modelFile = "standard.dat";
+        cutFile = "cuts.dat";
         outfile = "resbos.out";
         weight = "weights.dat";
         rootfile = "resbos.root";
     } else if(argv == 2) {
         // Allow the user to run with a different named config file from the command line
         std::string prefix = std::string(argc[1]);
-        infile = prefix+".config";
+        processFile = prefix+".config";
+        modelFile = "standard_"+prefix+".dat";
+        cutFile = "cuts_"+prefix+".dat";
         outfile = prefix+".out";
         weight = prefix+"_wgt.dat";
         rootfile = prefix+".root";
     } else {
-        throw std::runtime_error("Too many arguments");
+        throw std::runtime_error("ResBos: Too many arguments");
     }
 
-    output.open(outfile.c_str());
-    if(output.is_open()){
-        in.open(infile.c_str());
-        if(in.is_open()) {
-            settings = new Settings(in,out);
-        } else {
-            throw std::runtime_error(infile + " could not be opened");
-        }
-    } else {
-        throw std::runtime_error(outfile + " could not be opened");
-    }
+    std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
+    settings = new Settings(cfgFiles);
 
     // PDF variables
     int initPDF = 0;
-//    PDF* pdf = new PDF(settings);
-    PDF* pdf = new PDF("CT10nnlo");
-//    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
-    process = ProcessFactory::Get() -> CreateProcess("ZU");
-    if(process == NULL) throw std::runtime_error("Invalid process type");
+    PDF* pdf = new PDF(settings->GetSetting<std::string>("PDF"));
+//    PDF* pdf = new PDF("CT10nnlo");
+    process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
+    if(process == NULL) throw std::runtime_error("Process: Invalid process type");
     process -> SetProcessType();
-//    process -> InitConstants(settings);
+//    process -> InitProcess(settings);
     process -> SetPDF(pdf);
     std::cout << process -> METest() << std::endl;
-//    process -> SetC1C4();
     std::map<std::string,double> coef = process -> ABSetup(5);
     process -> TestAB(coef);
     std::vector<double> resum1(2), resum2(2), resum3(2), resum4(2);

@@ -18,7 +18,7 @@ Particle::Particle(int id, double Px, double Py, double Pz, double E, double M) 
     pid = id;
 
     p.SetPxPyPzE(Px,Py,Pz,E);
-    if(std::abs(p.M()-M)/M > eps) std::runtime_error("Mass of particle is not consistent");
+    if(std::abs(p.M()-M)/M > eps) std::runtime_error("Particle: Mass of particle is not consistent");
     decay = false;
 }
 
@@ -26,5 +26,5 @@ void Particle::SetMomentum(double Px, double Py, double Pz, double E, double M) 
     double eps = 1E-8;
 
     p.SetPxPyPzE(Px,Py,Pz,E);
-    if(std::abs(p.M()-M)/M > eps) std::runtime_error("Mass of particle is not consistent");
+    if(std::abs(p.M()-M)/M > eps) std::runtime_error("Particle: Mass of particle is not consistent");
 }
