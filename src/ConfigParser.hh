@@ -1,0 +1,55 @@
+#ifndef CONFIGPARSER_HH
+#define CONFIGPARSER_HH
+
+#include <iostream>
+#include <string>
+#include <sstream>
+#include <map>
+#include <fstream>
+
+class Convert {
+    public:
+        //Convert primitive type T to a std::string
+        template <typename T>
+        static std::string TtoString(T const &val) {
+            std::ostringstream ostr;
+            ostr << val;
+
+            return ostr.str();
+        };
+
+        //Convert a std::string to primitive type T
+        template <typename T>
+        static T StringtoT(std::string const &val) {
+            std::istringstream istr(val);
+            T returnVal;
+            if(!(istr >> returnVal)) throw std::runtime_error("ConfigParser: Config File has an invalid type. Please check the Config File format");
+
+            return returnVal;
+        };
+};
+
+class ConfigParser {
+    public:
+        ConfigParser(const std::string &fName);
+        bool KeyExisits(const std::string &key) const;
+        template <typename ValueType> ValueType GetValueOfKey(const std::string &key, ValueType const &defaultValue = ValueType()) const;
+
+    private:
+        std::map<std::string, std::string> contents;
+        std::string fName;
+        inline void RemoveComment(std::string &line) const {
+            if(line.find('#') != line.npos) line.erase(line.find('#'));
+        };
+        inline bool OnlyWhitespace(const std::string &line) const {
+            return (line.find_first_not_of(' ') == line.npos);
+        };
+        bool ValidLine(const std::string &line) const;
+        void ExtractKey(std::string &key, size_t const &sepPos, const std::string &line) const;
+        void ExtractValue(std::string &value, size_t const &sepPos, const std::string &line) const;
+        void ExtractContents(const std::string &line);
+        void ParseLine(const std::string &line, size_t const lineNo);
+        void ExtractKeys();
+};
+
+#endif

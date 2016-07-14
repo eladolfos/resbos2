@@ -5,7 +5,8 @@ resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Sett
 				 Resum.cc Pert.cc Asym.cc \
 				 Process/DY.cc Process/Wpm.cc Process/H0.cc Process/HJ.cc Process/Wtb.cc Process/Diboson.cc \
 				 Particle.cc ParticleDict.cc \
-				 Fit.cc
+				 Fit.cc \
+				 ConfigParser.cc
 
 CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
 CPPFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
