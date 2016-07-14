@@ -47,10 +47,6 @@ void Process::Initialize(Settings *s){
 
     double r2 = sqrt(2);
 
-    gmu=1.16637E-5;
-    ewAlpha=1.0/137.0359895;
-
-
     mw2=pow(mw,2);
     mz2=pow(mz,2);
 
@@ -110,10 +106,6 @@ void Process::Initialize(Settings *s){
 
     gamW = gFermi*pow(mw,3)/6/pi/r2*9;
     gamW2 = gamW*gamW;
-
-//  double alphasMw = alpi(mw)*pi;
-
-
 }
 
 void Process::SetC1C4() {
@@ -149,7 +141,7 @@ void Process::SetC1C4() {
             C4 = C2;
             break;
         default:
-            error(" Invalid iCFlag", cflagError);
+            throw std::runtime_error("Process: Invalid iCFlag");
     }
 }
 
@@ -189,7 +181,6 @@ double Process::SearchCxFMap(int i, double xin, double mu, int nf) {
 
 double Process::pyalem(double Q) {
     double Q2 = Q*Q;
-    ewAlpha=1.0/137.0359895;
     double aempi=ewAlpha/(3.0*M_PI);
     double rpigg;
     if(Q2 < 2E-6) {

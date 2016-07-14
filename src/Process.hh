@@ -184,21 +184,25 @@ class Process{
         double mB;
 
         const double hbarc2 = 0.38937966E9;
+        const double gmu=1.16637E-5;
+        const double ewAlpha=1.0/137.0359895;
 
-        double gmu, ewAlpha, mw, mz, mw2, mz2, ewDelA;
+        double mw, mz, mw2, mz2, ewDelA;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
         double ewDelR, ewDelKA, sw2Eff, swEff, cwEff, twEff;
         double aem, aemEZ, alphaEmMz, gWeak2, gWeak, gFermi, QU, QD;
         double XLU, XLD, XRU, XRD, QE, XLE, XRE;
         double wCoupl, zCoupl, aCoupl, hCoupl, gamW, gamW2;
         double gamWNLO, gamWMz, sw2EffMz, gamZ, gamZ2, gamZNLO, gamZMz, brWEn, brZee;
-        std::map<std::string, double> gridPoint;
-        int LTO, beam, kinCorr, resumType, A, B, C, HOrder, FSR, iFast;
+
+        int beam, kinCorr, A, B, C, HOrder, FSR;
         int iNonPert, iCFlags, iProc, ngag;
         int iNptCut, lepasy, nf, iPert;
         double fractN, ECM, R, bMax, Q0;
+
         std::vector<double> g;
         double md, mu, ms, mc, mb, xSect, pert, asym;
+
         PDF* pdf;
         double C1, C2, C3, C4;
         const double nptCut = 100;
@@ -225,7 +229,7 @@ class Process{
 
 class DY : public Process{
     public:
-        virtual void SetProcessType() {PType = PartType::qq;mB=91.18;gamB=2.5;nModesResum=2;nModesPert=5;nModesAsym=2;HasJet=false;};
+        virtual void SetProcessType() {PType = PartType::qq;mB=mZ;gamB=gamZNLO;nModesResum=2;nModesPert=5;nModesAsym=2;HasJet=false;};
         virtual double CxfCxf(double sB, double x1, double x2, int mode) =0;
         virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
@@ -366,7 +370,6 @@ class H0 : public Process{
         double Ch(const double mQ);
         void SetCoupling(double Q) {return;};
     protected:
-        double mh, gamh;
         double Enfs(double Q);
         double H1(const double mQ);
         double H2(const int nf, const double mQ);
@@ -491,7 +494,7 @@ class WW : public Process{
 
 class Wtb : public Process{
     public:
-        void SetProcessType() {PType = PartType::qq;HasJet=true;nModesResum=2;nModesPert=5;nModesAsym=2;HasTop=true;mt=172;};
+        void SetProcessType() {PType = PartType::qq;HasJet=true;nModesResum=2;nModesPert=5;nModesAsym=2;HasTop=true;};
         static Process* Create() { return new Wtb(); }
         void NonUniversal(int nf, std::map<std::string,double> &coef);
         double CxfCxf(double sB, double x1, double x2, int mode);
