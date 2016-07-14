@@ -156,7 +156,7 @@ int main(int argv, char* argc[]) {
     process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
     if(process == NULL) throw std::runtime_error("Process: Invalid process type");
     process -> SetProcessType();
-//    process -> InitProcess(settings);
+    process -> Initialize(settings);
     process -> SetPDF(pdf);
     std::cout << process -> METest() << std::endl;
     std::map<std::string,double> coef = process -> ABSetup(5);

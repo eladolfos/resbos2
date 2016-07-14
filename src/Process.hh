@@ -95,7 +95,7 @@ class Process{
         virtual void SetNDim() =0;
         virtual void SetCoupling(double Q) = 0;
 
-        void InitConstants(Settings* s);
+        void Initialize(Settings* s);
         virtual std::map<std::string,double> ABSetup(int nf);
         virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);
@@ -196,7 +196,8 @@ class Process{
         int LTO, beam, kinCorr, resumType, A, B, C, HOrder, FSR, iFast;
         int iNonPert, iCFlags, iProc, ngag;
         int iNptCut, lepasy, nf, iPert;
-        double fractN, ECM, R, bMax, g[3], Q0;
+        double fractN, ECM, R, bMax, Q0;
+        std::vector<double> g;
         double md, mu, ms, mc, mb, xSect, pert, asym;
         PDF* pdf;
         double C1, C2, C3, C4;

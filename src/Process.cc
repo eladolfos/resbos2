@@ -11,41 +11,45 @@
 #define ZETA3 1.2020569032
 #define B0 2.0*exp(-EULER)
 
-void Process::InitConstants(Settings *s){
-    LTO = s -> GetLTO();
-    beam = s -> GetBeam();
-    kinCorr = s -> GetKinCorr();
-    resumType = s -> GetResumType();
-    A = s -> GetA();
-    B = s -> GetB();
-    C = s -> GetC();
-    FSR = s -> GetFSR();
-    iFast = s -> GetFast();
-    iNonPert = s -> GetNonPert();
-    iCFlags = s -> GetCFlags();
-    iProc = s -> GetProc();
-    ngag = s -> GetNgag();
-    fractN = s -> GetFractN();
-    ECM = s -> GetECM();
-    R = s -> GetR();
-    bMax = s -> GetBMax();
-    for(int i = 0; i < 3; i++) g[i] = s -> GetG(i);
-    Q0 = s -> GetQ0();
-    md = s -> GetM(1);
-    mu = s -> GetM(2);
-    ms = s -> GetM(3);
-    mc = s -> GetM(4);
-    mb = s -> GetM(5);
+void Process::Initialize(Settings *s){
+    beam = s->GetSetting<int>("beam");
+    kinCorr = s->GetSetting<int>("kinCorr");
+    A = s -> GetSetting<int>("AOrder");
+    B = s -> GetSetting<int>("BOrder");
+    C = s -> GetSetting<int>("COrder");
+    HOrder = s -> GetSetting<int>("HOrder");
+    FSR = s -> GetSetting<int>("FSR");
+    iNonPert = s -> GetSetting<int>("iNonPert");
+    iCFlags = s -> GetSetting<int>("CFlags");
+    iProc = s -> GetSetting<int>("iProc");
+    ngag = s -> GetSetting<int>("ngag");
+    fractN = s -> GetSetting<double>("fractN");
+    ECM = s -> GetSetting<double>("ECM");
+    R = s -> GetSetting<double>("R");
+    bMax = s -> GetSetting<double>("bMax");
+    std::string gees = s -> GetSetting<std::string>("g");
+    std::stringstream ss(gees);
+    double i;
+    while( ss >> i) {
+        g.push_back(i);
+        if(ss.peek() == ',' || ss.peek() == ' ') ss.ignore();
+    }
 
+    Q0 = s -> GetSetting<double>("Q0");
+    md = s -> GetSetting<double>("md");
+    mu = s -> GetSetting<double>("mu");
+    ms = s -> GetSetting<double>("ms");
+    mc = s -> GetSetting<double>("mc");
+    mb = s -> GetSetting<double>("mb");
+    mw = s -> GetSetting<double>("MW");
+    mz = s -> GetSetting<double>("MZ");
+    mt = s -> GetSetting<double>("MT");
 
     double r2 = sqrt(2);
 
     gmu=1.16637E-5;
     ewAlpha=1.0/137.0359895;
 
-    mw=s->GetMW();
-    mz=s->GetMZ();
-    mt=s->GetMT();
 
     mw2=pow(mw,2);
     mz2=pow(mz,2);

@@ -34,8 +34,11 @@ void Settings::SetDefaults() {
     defaultSettings.insert(std::make_pair<std::string, double>("bMax",1.5)); 
     defaultSettings.insert(std::make_pair<std::string, double>("Q0",1.5)); 
     defaultSettings.insert(std::make_pair<std::string, double>("CFlags",1));
-    defaultSettings.insert(std::make_pair<std::string, double>("iProc",0));
     defaultSettings.insert(std::make_pair<std::string, double>("ngag",1));
-    defaultSettings.insert(std::make_pair<std::string, double>("KinCorr",0));
-    defaultSettings.insert(std::make_pair<std::string, double>("FSR",0));
+    defaultSettings.insert(std::make_pair<std::string, double>("mz",91.18));
+    defaultSettings.insert(std::make_pair<std::string, double>("mw",80.48));
+    defaultSettings.insert(std::make_pair<std::string, double>("mh",125));
+    defaultSettings.insert(std::make_pair<std::string, double>("mt",172));
+    defaultSettings.insert(std::make_pair<std::string, double>("mb",4.75));
+    defaultSettings.insert(std::make_pair<std::string, double>("mc",1.3));
 }
