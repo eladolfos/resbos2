@@ -50,7 +50,7 @@ int main(int argv, char* argc[]) {
 
     PDF* pdf3 = new PDF("CT10nnlo");
 //    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
-    Process *process2 = ProcessFactory::Get() -> CreateProcess("A0");
+    Process *process2 = ProcessFactory::Get() -> CreateProcess("Z0");
     if(process2 == NULL) throw std::runtime_error("Invalid process type");
     process2 -> SetProcessType();
 //    process -> InitConstants(settings);
@@ -85,7 +85,7 @@ int main(int argv, char* argc[]) {
     Names.push_back("ptD0z2");
     Names.push_back("ptCDFz1");
     Names.push_back("ptCDFz2");
-    int A = 2, B = 1, C = 0, H = 0;
+    int A = 3, B = 2, C = 1, H = 1;
     PDF* pdf2 = new PDF("CT10nnlo");
     std::vector<double> parms, stepSize, min, max;
     parms.push_back(0.2);

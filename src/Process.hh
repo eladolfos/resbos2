@@ -284,6 +284,7 @@ class Z0 : public ZD, public ZU{
         int GetNDim() {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q);
+        void SetFlavorCoupling();
     protected:
         double zeff[2];
 };

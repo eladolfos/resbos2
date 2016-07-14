@@ -265,7 +265,6 @@ void Experiment::CalcTheory() {
             dsigAve = smpsna(Ny, dy, dsig, err)/DelY;
             theory[i] = dsigAve*DelY*2.0;
         }
-        theory[i] *= N;
 //        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << SigY << std::endl;
     }
 }

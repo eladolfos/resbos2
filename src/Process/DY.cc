@@ -414,6 +414,7 @@ std::vector<double> ZU::PLumi2(double x1, double x2, double sh, double th, doubl
 }
 
 std::vector<double> Z0::GetAsym(double x1, double x2, double amu, double Qt){
+    SetFlavorCoupling();
     std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt);
     std::vector<double> asymZD = ZD::GetAsym(x1,x2,amu,Qt);
     std::vector<double> asym(2);
@@ -425,11 +426,26 @@ std::vector<double> Z0::GetAsym(double x1, double x2, double amu, double Qt){
 }
 
 double Z0::CxfCxf(double b, double x1, double x2, int mode) {
-    zeff[0] = 1.0; zeff[1] = 1.0;
+    SetFlavorCoupling();
     return zeff[0]*ZU::CxfCxf(b,x1,x2,mode)+zeff[1]*ZD::CxfCxf(b,x1,x2,mode);
 }
 
+void Z0::SetFlavorCoupling() {
+    sw2Eff = 0.23143;
+    double zeffA[2], zeffV[2];
+    zeffA[0] = 1.0/2.0;
+    zeffV[0] = 1.0/2.0-4.0/3.0*sw2Eff;
+    zeffA[1] = -1.0/2.0;
+    zeffV[1] = -1.0/2.0+2.0/3.0*sw2Eff;
+
+    for(int i = 0; i < 2; i++) {
+        zeff[i] = pow(zeffA[i],2)+pow(zeffV[i],2);
+    }
+}
+
+
 std::vector<double> Z0::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
+    SetFlavorCoupling();
     std::vector<double> pLumi(5);
     std::vector<double> pLumiZU = ZU::PLumi1(x1,x2,sh,th,uh,amu,Q,Qt);
     std::vector<double> pLumiZD = ZD::PLumi1(x1,x2,sh,th,uh,amu,Q,Qt);
@@ -440,6 +456,7 @@ std::vector<double> Z0::PLumi1(double x1, double x2, double sh, double th, doubl
 }
 
 std::vector<double> Z0::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
+    SetFlavorCoupling();
     std::vector<double> pLumi(5);
     std::vector<double> pLumiZU = ZU::PLumi2(x1,x2,sh,th,uh,amu,Q,Qt);
     std::vector<double> pLumiZD = ZD::PLumi2(x1,x2,sh,th,uh,amu,Q,Qt);
@@ -458,6 +475,7 @@ void Z0::SetCoupling(double Q) {
 }
 
 std::vector<double> A0::GetAsym(double x1, double x2, double amu, double Qt){
+    aeff[0] = pow(2.0/3.0,2); aeff[1] = pow(1.0/3.0,2);
     std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt);
     std::vector<double> asymZD = ZD::GetAsym(x1,x2,amu,Qt);
     std::vector<double> asym(2);
@@ -478,6 +496,7 @@ double A0::CxfCxf(double b, double x1, double x2, int mode) {
 }
 
 std::vector<double> A0::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
+    aeff[0] = pow(2.0/3.0,2); aeff[1] = pow(1.0/3.0,2);
     std::vector<double> pLumi(5);
     std::vector<double> pLumiZU = ZU::PLumi1(x1,x2,sh,th,uh,amu,Q,Qt);
     std::vector<double> pLumiZD = ZD::PLumi1(x1,x2,sh,th,uh,amu,Q,Qt);
@@ -488,6 +507,7 @@ std::vector<double> A0::PLumi1(double x1, double x2, double sh, double th, doubl
 }
 
 std::vector<double> A0::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
+    aeff[0] = pow(2.0/3.0,2); aeff[1] = pow(1.0/3.0,2);
     std::vector<double> pLumi(5);
     std::vector<double> pLumiZU = ZU::PLumi2(x1,x2,sh,th,uh,amu,Q,Qt);
     std::vector<double> pLumiZD = ZD::PLumi2(x1,x2,sh,th,uh,amu,Q,Qt);
