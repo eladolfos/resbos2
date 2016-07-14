@@ -234,7 +234,7 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,TLorentzVect
     return yJaco1*yJaco2*pow(2.0*pi,4)*dPhase2;
 }
 
-double PhaseSpace::Wresph(double *x, std::vector<double> limits, std::map<int,TLorentzVector> &p, std::vector<double> Mass, double Yg, double S) const {
+std::vector<double> PhaseSpace::Wresph(double *x, std::vector<double> limits, std::map<int,TLorentzVector> &p, std::vector<double> Mass, double Yg, double S) const {
     double qMin = limits[0];
     double qMax = limits[1];
     double qtMin = limits[2];
@@ -305,5 +305,9 @@ double PhaseSpace::Wresph(double *x, std::vector<double> limits, std::map<int,TL
 
     qt = sqrt(qt2);
 
+    double tau = Q*Q/S;
+    double yb = yMax*(2.0*x[2]-1.0);
+    double WtYb = 2.0*yMax;
+    double x1 = sqrt(tau)*exp(yb), x2 = tau/x1;
     
 }
