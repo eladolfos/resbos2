@@ -5,16 +5,32 @@ Settings::Settings(std::vector<std::string> fNames){
     cfgProcess = new ConfigParser(fNames[0]);     
     cfgCuts = new ConfigParser(fNames[1]);     
     cfgModel = new ConfigParser(fNames[2]);     
+    SetMandatory();
+    SetDefaults();
 }
 
 template<typename SettingsType> SettingsType Settings::GetSetting(std::string key) const {
     if(cfgProcess->KeyExisits(key)) return cfgProcess->GetValueOfKey<SettingsType>(key); 
     else if(cfgCuts->KeyExisits(key)) return cfgCuts->GetValueOfKey<SettingsType>(key);
     else if(cfgModel->KeyExisits(key)) return cfgModel->GetValueOfKey<SettingsType>(key);
-    else if(mandatorySettings.find(key) != mandatorySettings.end() && !mandatorySettings.find(key)->second) return defaultSettings.find(key)->second;
+    else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) != mandatorySettings.end()) return defaultSettings.find(key)->second;
     else throw std::runtime_error("Settings: Mandatory option for " + key + " does not exist. Please check your configuration files!");
 }
 
-void Settings::SetDefaults() {
+void Settings::SetMandatory() {
+    mandatorySettings.push_back("AOrder");
+    mandatorySettings.push_back("BOrder");
+    mandatorySettings.push_back("COrder");
+    mandatorySettings.push_back("HOrder");
+    mandatorySettings.push_back("Process");
+    mandatorySettings.push_back("PDF");
+    mandatorySettings.push_back("iNonPert");
+}
 
+void Settings::SetDefaults() {
+    //Default Settings (only need those that should not be defaulted to 0)
+    defaultSettings.insert(std::make_pair<std::string, double>("beam",1)); 
+    defaultSettings.insert(std::make_pair<std::string, double>("ECM",13000)); 
+    defaultSettings.insert(std::make_pair<std::string, double>("bMax",1.5)); 
+    defaultSettings.insert(std::make_pair<std::string, double>("Q0",1.5)); 
 }

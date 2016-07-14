@@ -3,9 +3,17 @@
 
 #include <iostream>
 #include <string>
+#include <cstring>
 #include <sstream>
 #include <map>
 #include <fstream>
+#include <algorithm>
+
+struct ciLess : public std::binary_function<std::string, std::string, bool> {
+    bool operator()(const std::string &lhs, const std::string &rhs) const {
+        return strcasecmp(lhs.c_str(), rhs.c_str()) < 0;
+    }
+};
 
 class Convert {
     public:
@@ -36,7 +44,7 @@ class ConfigParser {
         template <typename ValueType> ValueType GetValueOfKey(const std::string &key, ValueType const &defaultValue = ValueType()) const;
 
     private:
-        std::map<std::string, std::string> contents;
+        std::map<std::string, std::string, ciLess> contents;
         std::string fName;
         inline void RemoveComment(std::string &line) const {
             if(line.find('#') != line.npos) line.erase(line.find('#'));
