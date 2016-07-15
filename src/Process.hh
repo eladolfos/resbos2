@@ -11,11 +11,11 @@
 #include <functional>
 #include <vector>
 
-#include "Settings.hh"
 #include "Pdf.hh"
 #include "Electroweak.hh"
 #include "Particle.hh"
 #include "TLorentzVector.h"
+#include "Settings.hh"
 
 enum class PartType {
     gg,
@@ -69,6 +69,7 @@ class Process{
         inline int GetiBeam() { return beam;};
         inline TString GetProcess() { return ProcessName;};
         inline TString GetPDFInfo() { return PDFName;};
+        inline int GetPDFNum() { return PDFSet;};
         inline int GetAOrder() { return A;};
         inline int GetBOrder() { return B;};
         inline int GetCOrder() { return C;};
@@ -81,6 +82,7 @@ class Process{
         inline void SetiBeam(int iBeam) { beam = iBeam;};
         inline void SetProcess(TString name) { ProcessName = name;};
         inline void SetPDFInfo(TString name) { PDFName = name;};
+        inline void SetPDFNum(int set) { PDFSet = set;};
         inline void SetAOrder(int iA) { A = iA;};
         inline void SetBOrder(int iB) { B = iB;};
         inline void SetCOrder(int iC) { C = iC;};
@@ -187,7 +189,7 @@ class Process{
         const double gmu=1.16637E-5;
         const double ewAlpha=1.0/137.0359895;
 
-        double mw, mz, mw2, mz2, ewDelA;
+        double mw, mz, mw2, mz2, ewDelA, mh, mh2, gamh;
         double ewAMZ, ewA, mt, ewDelRho, ewRho, sw2, sw, cw2, cw, A02;
         double ewDelR, ewDelKA, sw2Eff, swEff, cwEff, twEff;
         double aem, aemEZ, alphaEmMz, gWeak2, gWeak, gFermi, QU, QD;
@@ -225,6 +227,7 @@ class Process{
         const double q01=-1.0/8.0,q03=9.0*25.0/6.0/pow(8.0,3);
 
         TString ProcessName, PDFName;
+        int PDFSet;
 };
 
 class DY : public Process{

@@ -36,80 +36,54 @@
  ********************************************************************************************************************************************************/
 
 #include "Error.hh"
-#include "Settings.hh"
 #include "Pdf.hh"
 #include "Process.hh"
 #include "ProcessFactory.hh"
 #include "Resbos.hh"
 #include "Log.hh"
 #include "Root.hh"
+#include "Settings.hh"
 
 #include "Fit.hh"
 
 int main(int argv, char* argc[]) {
 
-    PDF* pdf3 = new PDF("CT10nnlo");
-//    process = ProcessFactory::Get() -> CreateProcess(settings -> GetProcess());
-    Process *process2 = ProcessFactory::Get() -> CreateProcess("Z0");
-    if(process2 == NULL) throw std::runtime_error("Process: Invalid process type");
-    process2 -> SetProcessType();
-//    process -> InitConstants(settings);
-    process2 -> SetPDF(pdf3);
-    std::vector<double> FitPoint = {4,0.1,0.4};
-    std::vector<double> ResumFit, PertFit, AsymFit;
-    process2 -> SetAOrder(2);
-    process2 -> SetBOrder(1);
-    process2 -> SetCOrder(0);
-    process2 -> SetHOrder(0);
-    process2 -> SetiBeam(-1);
-    process2 -> SetECM(19.4);
-    process2 -> SetG(0.2,0.8,0.1);
-    process2 -> SetBMax(0.5);
-    process2 -> SetNonPert(6);
-    process2 -> SetFractN(0);
-    process2 -> SetQ0(1.55);
-    ResumFit = process2 -> Resum(FitPoint); 
-    PertFit = process2 -> Pert(FitPoint);
-    AsymFit = process2 -> Asym(FitPoint);
-
-    std::cout << ResumFit[0] << "\t" << PertFit[0] << "\t" << AsymFit[0] << std::endl;
-    
-    int nparm = 10;
-    std::vector<std::string> Names, parName;
-//    Names.push_back("ptE288200");
-//    Names.push_back("ptE288300");
-//    Names.push_back("ptE288400");
-    Names.push_back("ptE605");
-//    Names.push_back("ptR209");
-    Names.push_back("ptD0z1");
-    Names.push_back("ptD0z2");
-    Names.push_back("ptCDFz1");
-    Names.push_back("ptCDFz2");
-    int A = 3, B = 2, C = 1, H = 1;
-    PDF* pdf2 = new PDF("CT10nnlo");
-    std::vector<double> parms, stepSize, min, max;
-    parms.push_back(0.2);
-    parms.push_back(0.8);
-    parms.push_back(0.1);
-    for(int i = 3; i < nparm; i++) parms.push_back(1.0);
-    for(int i = 0; i < nparm; i++) {
-        stepSize.push_back(0.3);
-        min.push_back(0.0);
-        max.push_back(3.0);
-    }
-    parName.push_back("g1");
-    parName.push_back("g2");
-    parName.push_back("g3");
-    parName.push_back("N1");
-    parName.push_back("N2");
-    parName.push_back("N3");
-    parName.push_back("N4");
-    parName.push_back("N5");
-    parName.push_back("N6");
-    parName.push_back("N7");
-
-    
-    FitNonPert(nparm, Names, A, B, C, H, pdf2, parms, stepSize, min, max, parName);
+//    int nparm = 10;
+//    std::vector<std::string> Names, parName;
+////    Names.push_back("ptE288200");
+////    Names.push_back("ptE288300");
+////    Names.push_back("ptE288400");
+//    Names.push_back("ptE605");
+////    Names.push_back("ptR209");
+//    Names.push_back("ptD0z1");
+//    Names.push_back("ptD0z2");
+//    Names.push_back("ptCDFz1");
+//    Names.push_back("ptCDFz2");
+//    int A = 3, B = 2, C = 1, H = 1;
+//    PDF* pdf2 = new PDF("CT10nnlo");
+//    std::vector<double> parms, stepSize, min, max;
+//    parms.push_back(0.2);
+//    parms.push_back(0.8);
+//    parms.push_back(0.1);
+//    for(int i = 3; i < nparm; i++) parms.push_back(1.0);
+//    for(int i = 0; i < nparm; i++) {
+//        stepSize.push_back(0.3);
+//        min.push_back(0.0);
+//        max.push_back(3.0);
+//    }
+//    parName.push_back("g1");
+//    parName.push_back("g2");
+//    parName.push_back("g3");
+//    parName.push_back("N1");
+//    parName.push_back("N2");
+//    parName.push_back("N3");
+//    parName.push_back("N4");
+//    parName.push_back("N5");
+//    parName.push_back("N6");
+//    parName.push_back("N7");
+//
+//    
+//    FitNonPert(nparm, Names, A, B, C, H, pdf2, parms, stepSize, min, max, parName);
 
 
     // I/O Variables
@@ -149,12 +123,12 @@ int main(int argv, char* argc[]) {
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     settings = new Settings(cfgFiles);
 
-    // PDF variables
-    int initPDF = 0;
-    PDF* pdf = new PDF(settings->GetSetting<std::string>("PDF"));
-//    PDF* pdf = new PDF("CT10nnlo");
+    // PDF Initialization
+    PDF* pdf = new PDF(settings);
+    
     process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
     if(process == NULL) throw std::runtime_error("Process: Invalid process type");
+
     process -> SetProcessType();
     process -> Initialize(settings);
     process -> SetPDF(pdf);
@@ -166,57 +140,9 @@ int main(int argv, char* argc[]) {
     std::vector<double> asym1(2), asym2(2), asym3(2), asym4(2);
     std::vector<double> Point1={90.0,0.0911,0}, Point2={90.0,3.0160,0}, Point3={90.0,27.22,0}, Point4={90.0,110,0};
     ROOT::RootOutput rootOut(rootfile);
-    process -> SetECM(13000);
-    process -> SetiBeam(1);
-    process -> SetProcess("ZU");
-    process -> SetPDFInfo("CT10nnlo");
-    process -> SetAOrder(2);
-    process -> SetBOrder(1);
-    process -> SetCOrder(0);
-    process -> SetHOrder(0);
 
     rootOut.AddProcessInfo(process);
 
-//    resum1 = process -> Resum(90.0,0.0911,-5);
-//    resum2 = process -> Resum(90.0,3.0160,-5);
-//    resum3 = process -> Resum(90.0,27.2200,-5);
-//    resum4 = process -> Resum(90.0,110.000,-5);
-//    std::cout << resum1[0] << "\t" << resum1[1] << std::endl;
-//    std::cout << resum2[0] << "\t" << resum2[1] << std::endl;
-//    std::cout << resum3[0] << "\t" << resum3[1] << std::endl;
-//    std::cout << resum4[0] << "\t" << resum4[1] << std::endl;
-//    resum1 = process -> Resum(90.0,0.0911,-4);
-//    resum2 = process -> Resum(90.0,3.0160,-4);
-//    resum3 = process -> Resum(90.0,27.2200,-4);
-//    resum4 = process -> Resum(90.0,110.000,-4);
-//    std::cout << resum1[0] << "\t" << resum1[1] << std::endl;
-//    std::cout << resum2[0] << "\t" << resum2[1] << std::endl;
-//    std::cout << resum3[0] << "\t" << resum3[1] << std::endl;
-//    std::cout << resum4[0] << "\t" << resum4[1] << std::endl;
-//    resum1 = process -> Resum(90.0,0.0911,-3);
-//    resum2 = process -> Resum(90.0,3.0160,-3);
-//    resum3 = process -> Resum(90.0,27.2200,-3);
-//    resum4 = process -> Resum(90.0,110.000,-3);
-//    std::cout << resum1[0] << "\t" << resum1[1] << std::endl;
-//    std::cout << resum2[0] << "\t" << resum2[1] << std::endl;
-//    std::cout << resum3[0] << "\t" << resum3[1] << std::endl;
-//    std::cout << resum4[0] << "\t" << resum4[1] << std::endl;
-//    resum1 = process -> Resum(90.0,0.0911,-2);
-//    resum2 = process -> Resum(90.0,3.0160,-2);
-//    resum3 = process -> Resum(90.0,27.2200,-2);
-//    resum4 = process -> Resum(90.0,110.000,-2);
-//    std::cout << resum1[0] << "\t" << resum1[1] << std::endl;
-//    std::cout << resum2[0] << "\t" << resum2[1] << std::endl;
-//    std::cout << resum3[0] << "\t" << resum3[1] << std::endl;
-//    std::cout << resum4[0] << "\t" << resum4[1] << std::endl;
-//    resum1 = process -> Resum(90.0,0.0911,-1);
-//    resum2 = process -> Resum(90.0,3.0160,-1);
-//    resum3 = process -> Resum(90.0,27.2200,-1);
-//    resum4 = process -> Resum(90.0,110.000,-1);
-//    std::cout << resum1[0] << "\t" << resum1[1] << std::endl;
-//    std::cout << resum2[0] << "\t" << resum2[1] << std::endl;
-//    std::cout << resum3[0] << "\t" << resum3[1] << std::endl;
-//    std::cout << resum4[0] << "\t" << resum4[1] << std::endl;
     resum1 = process -> Resum(Point1);
     resum2 = process -> Resum(Point2);
     resum3 = process -> Resum(Point3);
@@ -233,10 +159,6 @@ int main(int argv, char* argc[]) {
     std::cout << asym2[0]  << std::endl;
     std::cout << asym3[0]  << std::endl;
     std::cout << asym4[0]  << std::endl;
-    std::vector<double> Point1Pert = {-90.0911,0,0,90,0,0,0.355155*8000,0.355155*8000};
-    std::vector<double> Point2Pert = {-93.016,0,0,90,0,0,0.355155*8000,0.355155*8000};
-    std::vector<double> Point3Pert = {-117.22,0,0,90,0,0,0.355155*8000,0.355155*8000};
-    std::vector<double> Point4Pert = {-200,0,0,90,0,0,0.355155*8000,0.355155*8000};
     pert1 = process -> Pert(Point1);
     pert2 = process -> Pert(Point2);
     pert3 = process -> Pert(Point3);
@@ -245,22 +167,7 @@ int main(int argv, char* argc[]) {
     std::cout << pert2[0] << std::endl;
     std::cout << pert3[0] << std::endl;
     std::cout << pert4[0] << std::endl;
-//    pert1 = process -> Pert(90.0,0.0911,-1);
-//    pert2 = process -> Pert(90.0,3.0160,-1);
-//    pert3 = process -> Pert(90.0,27.2200,-1);
-//    pert4 = process -> Pert(90.0,110.000,-1);
-//    std::cout << pert1[0] << "\t" << pert1[3] << "\t" << pert1[1] << "\t" << pert1[2] << "\t" << pert1[4] << std::endl;
-//    std::cout << pert2[0] << "\t" << pert2[3] << "\t" << pert2[1] << "\t" << pert2[2] << "\t" << pert2[4] << std::endl;
-//    std::cout << pert3[0] << "\t" << pert3[3] << "\t" << pert3[1] << "\t" << pert3[2] << "\t" << pert3[4]  << std::endl;
-//    std::cout << pert4[0] << "\t" << pert4[3] << "\t" << pert4[1] << "\t" << pert4[2] << "\t" << pert4[4]  << std::endl;
-//    asym1 = process -> Asym(90.0,0.0911,-1);
-//    asym2 = process -> Asym(90.0,3.0160,-1);
-//    asym3 = process -> Asym(90.0,27.2200,-1);
-//    asym4 = process -> Asym(90.0,110.000,-1);
-//    std::cout << asym1[0] << "\t" << asym1[1] << std::endl;
-//    std::cout << asym2[0] << "\t" << asym2[1] << std::endl;
-//    std::cout << asym3[0] << "\t" << asym3[1] << std::endl;
-//    std::cout << asym4[0] << "\t" << asym4[1] << std::endl;
+
     double wgt[7];
     wgt[0] = resum1[0];
     wgt[1] = resum1[1];

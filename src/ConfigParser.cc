@@ -13,12 +13,6 @@ bool ConfigParser::KeyExisits(const std::string &key) const {
     return contents.find(key) != contents.end();
 }
 
-template <typename ValueType> ValueType ConfigParser::GetValueOfKey(const std::string &key, ValueType const &defaultValue) const {
-    if(!KeyExisits(key)) return defaultValue;
-
-    return Convert::StringtoT<ValueType>(contents.find(key)->second);
-}
-
 bool ConfigParser::ValidLine(const std::string &line) const {
     std::string temp = line;
     temp.erase(0, temp.find_first_not_of("\t "));

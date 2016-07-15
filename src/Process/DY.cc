@@ -26,7 +26,6 @@ constexpr double DY::H2(const int nf) {
 double DY::ME(double *args, double *wgts) {
     // This section is for testing purposes only
     mB = 91.18; gamB = 2.5;
-    ewAlpha = 1.0/137.0;
     double mW2 = pow(80.34,2);
     double gmu = 1.16637E-5;
     double cw2 = mW2/(mB*mB);
@@ -467,9 +466,8 @@ std::vector<double> Z0::PLumi2(double x1, double x2, double sh, double th, doubl
 }
 
 void Z0::SetCoupling(double Q) {
-    gmu = 1.16637E-5;
-    ewDelRho = 3.0*gmu*172*172/8.0/sqrt(2)/M_PI/M_PI;
-    ewDelRho *= (1.0-2.0/3.0*(M_PI*M_PI/3.0+1.0)*pdf->Alpi(172));
+    ewDelRho = 3.0*gmu*mt*mt/8.0/sqrt(2)/M_PI/M_PI;
+    ewDelRho *= (1.0-2.0/3.0*(M_PI*M_PI/3.0+1.0)*pdf->Alpi(mt));
     coupl = M_PI/3.0*sqrt(2)*mB*mB*gmu*(1.0+ewDelRho);
 
 }

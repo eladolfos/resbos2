@@ -1,12 +1,12 @@
 bin_PROGRAMS = resbos
 lib_LTLIBRARIES = libParticle.la
 
-resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Settings.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
+resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
 				 Resum.cc Pert.cc Asym.cc \
 				 Process/DY.cc Process/Wpm.cc Process/H0.cc Process/HJ.cc Process/Wtb.cc Process/Diboson.cc \
 				 Particle.cc ParticleDict.cc \
 				 Fit.cc \
-				 ConfigParser.cc PhaseSpace.cc
+				 ConfigParser.cc PhaseSpace.cc Settings.cc
 
 CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
 CPPFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@

@@ -2,11 +2,7 @@
 
 double Wpm::ME(double *args, double *wgts) {
     // This section is for testing purposes only
-    mB = 80.34; gamB = 2.5;
-    ewAlpha = 1.0/137.0;
-    double mW2 = pow(80.34,2);
-    double gmu = 1.16637E-5;
-    double cw2 = mW2/(mB*mB);
+    double cw2 = mw2/(mz*mz);
     double sw2 = 1.0-cw2;
     double wcoupl = sqrt(2.0)*mB*mB*gmu/2.0;
     double fL = sqrt(wcoupl);

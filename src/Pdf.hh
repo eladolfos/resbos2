@@ -18,15 +18,13 @@ class Settings;
 class PDF{
     public:
         PDF(Settings *s);
-        PDF(std::string pdfName);
         double Alphas(double Q);
         double Alpi(double Q) {return Alphas(Q)/M_PI;};
         double Apdf(int pid, double x, double Q);
         int NFL(double Q);
         void InitPDF(Settings* settings);
     private:
-        void InitLHAPDF(int iPDF);
-        void InitLHAPDF(std::string pdfName);
+        void InitLHAPDF(std::string pdfName, int Set);
         void InitCTPDF(int iPDF, std::string file);
         void InitC2PDF(std::string file) {return;};
         int pdfType;

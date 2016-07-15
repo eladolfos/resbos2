@@ -12,6 +12,10 @@
 #define B0 2.0*exp(-EULER)
 
 void Process::Initialize(Settings *s){
+    SetProcess(s->GetSetting<std::string>("process")); 
+    SetPDFInfo(s->GetSetting<std::string>("pdf")); 
+    SetPDFNum(s->GetSetting<int>("iset"));
+
     beam = s->GetSetting<int>("beam");
     kinCorr = s->GetSetting<int>("kinCorr");
     A = s -> GetSetting<int>("AOrder");

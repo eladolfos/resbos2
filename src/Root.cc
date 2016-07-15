@@ -22,12 +22,14 @@ namespace ROOT {
         TString Process = p -> GetProcess();
         TString PDF = p -> GetPDFInfo();
         int A = p -> GetAOrder(), B = p -> GetBOrder(), C = p -> GetCOrder(), H = p -> GetHOrder();
+        int PDFNum = p -> GetPDFNum();
 
         TTree *ProcessInfo = new TTree("ProcessInfo", "ProcessInfo");
         ProcessInfo -> Branch("ECM", &ECM);
         ProcessInfo -> Branch("iBeam", &iBeam);
         ProcessInfo -> Branch("Process", &Process);
         ProcessInfo -> Branch("PDF", &PDF);
+        ProcessInfo -> Branch("PDFNum", &PDFNum);
         ProcessInfo -> Branch("AOrder", &A);
         ProcessInfo -> Branch("BOrder", &B);
         ProcessInfo -> Branch("COrder", &C);

@@ -3,66 +3,34 @@
 #include "Settings.hh"
 
 PDF::PDF(Settings *s) {
-	std::cout << s -> GetPDF() << std::endl;
 	InitPDF(s);
 }
 
-PDF::PDF(std::string pdfName) {
-    InitLHAPDF(pdfName);
-}
-
-void PDF::InitLHAPDF(std::string pdfName) {
+void PDF::InitLHAPDF(std::string pdfName, int Set) {
     LHAPDF::PDFSet PDF(pdfName);
-    pdf = PDF.mkPDF(0);
-    pdfType = 1;
-	// Set up alphas ode based on PDF to get number of active flavors
-	as.setOrderQCD(4);
-	as.setMZ(91.18);//s->GetMZ());
-	as.setAlphaSMZ(Alphas(91.18));//s->GetMZ()));
-	as.setQuarkMass(1, 0);//s -> GetM(1));
-	as.setQuarkMass(2, 0);//s -> GetM(2));
-	as.setQuarkMass(3, 0);//s -> GetM(3));
-	as.setQuarkMass(4, 1.3);//s -> GetM(4));
-	as.setQuarkMass(5, 4.1);//s -> GetM(5));
-	as.setQuarkMass(6, 172);//s -> GetMT());
+    pdf = PDF.mkPDF(Set);
 }
 
 void PDF::InitPDF(Settings *s) {
-    if(s -> GetPDFName() == "LHAPDF" ) {
-        InitLHAPDF(s->GetPDF());
+    std::string pdfName = s -> GetSetting<std::string>("PDF");
+    if(pdfName.find("pds") == pdfName.npos ) {
+        InitLHAPDF(pdfName, s->GetSetting<int>("iSet"));
         pdfType = 1;
-    } else if(s -> GetPDF() > 13000 && s -> GetPDF() < 14000) {
-        std::cout << " iFast = 2 must be used with 13000<iPDF<14000" << std::endl;
-        std::cout << " Using CxfCxf grids for calculations" << std::endl;
-        s -> SetFast(2);
-        InitC2PDF(s -> GetPDFName());
-        pdfType = 2;
     } else {
-        InitCTPDF(s->GetPDF(), s->GetPDFName());
+        InitCTPDF(s->GetSetting<int>("iSet"),pdfName);
         pdfType = 0;
     }
 
 	// Set up alphas ode based on PDF to get number of active flavors
 	as.setOrderQCD(4);
-	as.setMZ(91.18);//s->GetMZ());
-	as.setAlphaSMZ(Alphas(91.18));//s->GetMZ()));
-	as.setQuarkMass(1, 0);//s -> GetM(1));
-	as.setQuarkMass(2, 0);//s -> GetM(2));
-	as.setQuarkMass(3, 0);//s -> GetM(3));
-	as.setQuarkMass(4, 1.3);//s -> GetM(4));
-	as.setQuarkMass(5, 4.1);//s -> GetM(5));
-	as.setQuarkMass(6, 172);//s -> GetMT());
-}
-
-void PDF::InitLHAPDF(int iPDF) {
-    #if LHAPDF_MAJOR_VERSION == 6
-        pdf = LHAPDF::mkPDF(iPDF);
-    #else
-        int set = iPDF/1000;
-        set *= 1000;
-        int member = iPDF-set;
-        LHAPDF::initPDF(iPDF,member);
-    #endif
+	as.setMZ(s->GetSetting<double>("mz"));
+	as.setAlphaSMZ(Alphas(s->GetSetting<double>("mz")));
+	as.setQuarkMass(1, s -> GetSetting<double>("md"));
+	as.setQuarkMass(2, s -> GetSetting<double>("mu"));
+	as.setQuarkMass(3, s -> GetSetting<double>("ms"));
+	as.setQuarkMass(4, s -> GetSetting<double>("mc"));
+	as.setQuarkMass(5, s -> GetSetting<double>("mb"));
+	as.setQuarkMass(6, s -> GetSetting<double>("mt"));
 }
 
 void PDF::InitCTPDF(int i, std::string file){

@@ -22,7 +22,7 @@ class PhaseSpace {
         double YMaximum(double q, double qT);
         double FillMomenta3(double *r);
         TLorentzVector GetYVect(const double dQ, const TLorentzVector Q, const TLorentzVector X, const TLorentzVector Z) const;
-        void AdditionalDecays();
+        void AdditionalDecays() {return;};
 
         int iMonte, iQt, nPrimaryPart, nSecondaryPart;
         std::vector<TLorentzVector> p;

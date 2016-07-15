@@ -9,14 +9,6 @@ Settings::Settings(std::vector<std::string> fNames){
     SetDefaults();
 }
 
-template<typename SettingsType> SettingsType Settings::GetSetting(std::string key) const {
-    if(cfgProcess->KeyExisits(key)) return cfgProcess->GetValueOfKey<SettingsType>(key); 
-    else if(cfgCuts->KeyExisits(key)) return cfgCuts->GetValueOfKey<SettingsType>(key);
-    else if(cfgModel->KeyExisits(key)) return cfgModel->GetValueOfKey<SettingsType>(key);
-    else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) != mandatorySettings.end()) return defaultSettings.find(key)->second;
-    else throw std::runtime_error("Settings: Mandatory option for " + key + " does not exist. Please check your configuration files!");
-}
-
 void Settings::SetMandatory() {
     mandatorySettings.push_back("AOrder");
     mandatorySettings.push_back("BOrder");
@@ -42,3 +34,13 @@ void Settings::SetDefaults() {
     defaultSettings.insert(std::make_pair<std::string, double>("mb",4.75));
     defaultSettings.insert(std::make_pair<std::string, double>("mc",1.3));
 }
+
+template<> std::string Settings::GetSetting(std::string key) const {
+    if(cfgProcess->KeyExisits(key)) return cfgProcess->GetValueOfKey<std::string>(key); 
+    else if(cfgCuts->KeyExisits(key)) return cfgCuts->GetValueOfKey<std::string>(key);
+    else if(cfgModel->KeyExisits(key)) return cfgModel->GetValueOfKey<std::string>(key);
+    else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) != mandatorySettings.end()) 
+        return Convert::TtoString(defaultSettings.find(key)->second);
+    else throw std::runtime_error("Settings: Mandatory option for " + key + " does not exist. Please check your configuration files!");
+}
+

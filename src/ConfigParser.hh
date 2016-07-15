@@ -37,11 +37,18 @@ class Convert {
         };
 };
 
+template <> std::string Convert::StringtoT<std::string>(std::string const &val);
+
 class ConfigParser {
     public:
         ConfigParser(const std::string &fName);
         bool KeyExisits(const std::string &key) const;
-        template <typename ValueType> ValueType GetValueOfKey(const std::string &key, ValueType const &defaultValue = ValueType()) const;
+        template <typename ValueType> ValueType GetValueOfKey(const std::string &key, ValueType const &defaultValue = ValueType()) const {
+            if(!KeyExisits(key)) return defaultValue;
+        
+            return Convert::StringtoT<ValueType>(contents.find(key)->second);
+        }
+
 
     private:
         std::map<std::string, std::string, ciLess> contents;
