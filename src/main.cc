@@ -76,11 +76,11 @@ int main(int argv, char* argc[]) {
     
     int nparm = 10;
     std::vector<std::string> Names, parName;
-    Names.push_back("ptE288200");
-    Names.push_back("ptE288300");
-    Names.push_back("ptE288400");
+//    Names.push_back("ptE288200");
+//    Names.push_back("ptE288300");
+//    Names.push_back("ptE288400");
     Names.push_back("ptE605");
-    Names.push_back("ptR209");
+//    Names.push_back("ptR209");
     Names.push_back("ptD0z1");
     Names.push_back("ptD0z2");
     Names.push_back("ptCDFz1");

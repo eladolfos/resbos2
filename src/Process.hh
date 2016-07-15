@@ -229,7 +229,7 @@ class Process{
 
 class DY : public Process{
     public:
-        virtual void SetProcessType() {PType = PartType::qq;mB=mZ;gamB=gamZNLO;nModesResum=2;nModesPert=5;nModesAsym=2;HasJet=false;};
+        virtual void SetProcessType() {PType = PartType::qq;mB=mz;gamB=gamZNLO;nModesResum=2;nModesPert=5;nModesAsym=2;HasJet=false;};
         virtual double CxfCxf(double sB, double x1, double x2, int mode) =0;
         virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;

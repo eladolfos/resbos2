@@ -5,17 +5,29 @@
 #include <map>
 
 #include "TLorentzVector.h"
+#include "TRandom3.h"
 
 class PhaseSpace {
     public:
-        double PhaseGen(double *x, std::map<int,TLorentzVector> &p, double *xMass, double s, int nPrimaryPart) const;
-        double PhaseSpace3(double *x,std::map<int,TLorentzVector> &pIn,std::map<int,TLorentzVector> &pOut, double &lx1, double &lx2, double *Mass, double S) const;
-        double x2Phase(double *x,double m12,double m1,double m2,TLorentzVector &p1,TLorentzVector &p2) const;
-        std::vector<double> Wresph(double *x, std::vector<double> limits, std::map<int,TLorentzVector> &p, std::vector<double> Mass, double YG, double S) const;
+        PhaseSpace();
+        PhaseSpace(double S,int iMonte=2,int iQt=0,int nPrimaryPart=2);
+        double PhaseGen(double *x);
+        double PhaseSpace3(double *x, double &lx1, double &lx2);
+        double x2Phase(double *x, double m12, double m1, double m2, TLorentzVector &p1, TLorentzVector &p2) const;
+        double Wresph(double *x, double YG);
+        std::vector<double> GetPSPoint() { return phaseSpace; };
 
     private:
-        double FillMomenta3(double *r,TLorentzVector pLab1, TLorentzVector pLab2,double yM3,double yM4,double mt,double S, std::map<int,TLorentzVector> &pOut) const;
-        int iMonte, iQt;
+        double YMaximum(double q, double qT);
+        double FillMomenta3(double *r);
+        TLorentzVector GetYVect(const double dQ, const TLorentzVector Q, const TLorentzVector X, const TLorentzVector Z) const;
+
+        int iMonte, iQt, nPrimaryPart;
+        std::vector<TLorentzVector> p;
+        std::vector<double> Mass, phaseSpace;
+        double S, qMin, qMax, qtMin, qtMax;
+        bool phiDep;
+        TRandom3 rand;
 
 };
 

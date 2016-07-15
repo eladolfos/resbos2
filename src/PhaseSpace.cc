@@ -2,7 +2,7 @@
 
 #define pi M_PI
 
-double PhaseSpace::PhaseGen(double *x, std::map<int,TLorentzVector> &p, double *xMass, double s, int nPrimaryPart) const {
+double PhaseSpace::PhaseGen(double *x) {
     // Initialize
     static int init=0;
     static double z[200];
@@ -19,12 +19,12 @@ double PhaseSpace::PhaseGen(double *x, std::map<int,TLorentzVector> &p, double *
     double xmt=0;
     int nm = 0;
     for(int i = 0; i < nPrimaryPart; i++) {
-        if(xMass[i] > 1E-6) {
+        if(Mass[i] > 1E-6) {
             nm++;
-            xmt+=xMass[i];
+            xmt+=Mass[i];
         }
     }
-    if(xmt>sqrt(s)) return 0;
+    if(xmt>sqrt(S)) return 0;
 
     // Generate nPrimaryPart-1 Massless Momenta in infinite phase space
     double extraWeight = 1;
@@ -64,7 +64,7 @@ double PhaseSpace::PhaseGen(double *x, std::map<int,TLorentzVector> &p, double *
     r[3]+=p[nPrimaryPart-1][3];
     double rmas=r[3];
     if(rmas==0) return 0;
-    double y = sqrt(s)/rmas;
+    double y = sqrt(S)/rmas;
     
     //Scale the Q's to the P's
     for(int i = 0; i < nPrimaryPart; i++) {
@@ -74,22 +74,22 @@ double PhaseSpace::PhaseGen(double *x, std::map<int,TLorentzVector> &p, double *
     }
 
     //Return for weighted massless momenta
-    double wt=log(2*pi)*(nPrimaryPart-1)-log(sqrt(s)-p[nPrimaryPart-1][3])*2*(1-nPrimaryPart)-log(sqrt(s))-log(2)-log(p[nPrimaryPart-1][3])-z[2*nPrimaryPart-3];
+    double wt=log(2*pi)*(nPrimaryPart-1)-log(sqrt(S)-p[nPrimaryPart-1][3])*2*(1-nPrimaryPart)-log(sqrt(S))-log(2)-log(p[nPrimaryPart-1][3])-z[2*nPrimaryPart-3];
     if(nm==0) return extraWeight*exp(wt);
 
     //Massive Particles: Rescale the moemnta by a factor
-    double xmax=sqrt(1-pow(xmt/sqrt(s),2));
+    double xmax=sqrt(1-pow(xmt/sqrt(S),2));
     double xm2[nPrimaryPart], p2[nPrimaryPart];
     for(int i = 0; i < nPrimaryPart; i++) {
-       xm2[i]=pow(xMass[i],2);
+       xm2[i]=pow(Mass[i],2);
        p2[i]=pow(p[i][3],2);
     }
     int iter=0;
     y=xmax;
-    double accu=sqrt(s)*acc;
+    double accu=sqrt(S)*acc;
     double e[nPrimaryPart];
     while(iter<itmax){
-        double f0=-sqrt(s);
+        double f0=-sqrt(S);
         double g0=0;
         double y2=y*y;
         for(int i = 0; i < nPrimaryPart; i++) {
@@ -121,95 +121,89 @@ double PhaseSpace::PhaseGen(double *x, std::map<int,TLorentzVector> &p, double *
             wt3+=v[i]*v[i]/e[i];
         }
     }
-    double wtm=(2*nPrimaryPart-3)*log(y)+log(wt2/wt3*sqrt(s));
+    double wtm=(2*nPrimaryPart-3)*log(y)+log(wt2/wt3*sqrt(S));
 
     //Return for weighted massive momenta
     wt+=wtm;
     wt=exp(wt)*extraWeight;
-    if(xmt>sqrt(s)) return 0;
+    if(xmt>sqrt(S)) return 0;
     else return wt;
 }
 
-double PhaseSpace::PhaseSpace3(double *x,std::map<int,TLorentzVector> &pIn,std::map<int,TLorentzVector> &pOut, double &lx1, double &lx2, double *Mass, double S) const{
-    double x1x2min=(Mass[0]*Mass[0]+Mass[1]*Mass[1])/S;
+double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2){
+    //Mass[0] is mass of intermediate boson 
+    //Mass[1] is mass of p3 
+    //Mass[2] is mass of p4
+    //Mass[3] is mass of p5
+    if(qMin < Mass[1]+Mass[2]+Mass[3]) qMin = Mass[1]+Mass[2]+Mass[3];
+    double x1x2min=(pow(qMin,2))/S;
+    double w = sqrt(S);
     double zTemp=1.0/((1.0/x1x2min-1.0)*x[5]+1.0);
-    lx1=pow(zTemp,x[6]);
-    lx2=zTemp/lx1;
-    double ls=lx1*lx2*S;
+    x1=pow(zTemp,x[6]);
+    x2=zTemp/x1;
+    double s=x1*x2*S;
     double jacobian=-pow(zTemp,2)*log(zTemp)*(1.0/x1x2min-1.0);
 
-    pIn[1].SetPxPyPzE(0,0,0.5*sqrt(S)*lx1,0.5*sqrt(S)*lx1);
-    pIn[2].SetPxPyPzE(0,0,-0.5*sqrt(S)*lx2,0.5*sqrt(S)*lx2);
+    p[0].SetPxPyPzE(0,0,0.5*w*x1,0.5*w*x1);
+    p[1].SetPxPyPzE(0,0,-0.5*w*x2,0.5*w*x2);
 
     double r[5];
     for(int i=0; i<5; i++){
         r[i]=x[i];
     }
 
-    double yM3 = Mass[0], yM4 = Mass[1];
-    double wt=FillMomenta3(r,pIn[1],pIn[2],yM3,yM4,Mass[1],S,pOut);
+    double wt=FillMomenta3(r);
 
-    return wt*jacobian*0.5/(lx1*lx2*S);
+    return wt*jacobian*0.5/(x1*x2*S);
 }
 
-double PhaseSpace::FillMomenta3(double *r,TLorentzVector pLab1, TLorentzVector pLab2,double yM3,
-                                double yM4,double mt,double S, std::map<int,TLorentzVector> &pOut) const{
+double PhaseSpace::FillMomenta3(double *r){
     double wt=-1.0;
     TLorentzVector pLab, pCM1,pCM2;
-    pLab=pLab1+pLab2;
+    pLab=p[0]+p[1];
     double sh = pLab[3]*pLab[3]-pLab[2]*pLab[2];
     double rsh = sqrt(sh);
 
     //Default Shape
-    double yM34 =mt+(sqrt(S)-mt)*r[0];
-    double wtYM34=2.0*yM34*(sqrt(S)-mt);
+    double yM34 =qMin+(qMax-qMin)*r[0];
+    double wtYM34=2.0*yM34*(qMax-qMin);
 
-    //Breit-Wigner Shape
-    //double yMin=-mw2/sqrt(mw2*Gammaw2);
-    //double yMax=(S-mw2)/sqrt(mw2*Gammaw2);
-
-    //double yVar=atan(yMax)*r[0]+(1-r[0])*atan(yMin);
-    //double yNorm=atan(yMax)-atan(yMin);
-    //double yRes2=mw2+sqrt(mw2*Gammaw2)*atan(yVar);
-    //double yRes=sqrt(yRes2);
-    //double wtYM34=sqrt(sqrt(mw2*Gammaw2)*yNorm/(cos(yVar)*cos(yVar)));
-    //double yM34=yRes;
-
-    if(rsh<yM34 || yM34 < (yM3+yM4)){
+    if(rsh<yM34 || yM34 < (Mass[1]+Mass[2])){
         return 0;
     }
 
-    //Generate: q Q' --> g W'
+    //Generate: p1 p2 --> p34 p5
     double rrsh[2];
     for(int i = 0; i < 2; i++) {
         rrsh[i]=r[i+1]; 
     }
 
     TLorentzVector pWp;
-    double wt1 = x2Phase(rrsh,rsh,0.0,yM34,pOut[3],pWp);
+    double wt1 = x2Phase(rrsh,rsh,Mass[3],yM34,p[4],pWp);
 
-    //Generate: W' --> t b
+    //Generate: p34 --> p3 p4
     double rt[2];
     for(int i=0;i<2;i++){
         rt[i]=r[i+3];
     }
 
 
-    double wt2 = x2Phase(rt,yM34,yM3,yM4,pOut[1],pOut[2]);
+    double wt2 = x2Phase(rt,yM34,Mass[1],Mass[2],p[2],p[3]);
 
-    //boost from W' rest frame to CM frame 
-    pOut[1].Boost(pWp.BoostVector()); 
+    //boost from p34 rest frame to CM frame 
+    p[2].Boost(pWp.BoostVector()); 
     //top=pWp-bottom;
-    pOut[2].Boost(pWp.BoostVector());
+    p[3].Boost(pWp.BoostVector());
 
 
     //Fill in vectors in the lab frame
     pCM1.SetPxPyPzE(0,0,rsh/2.0,rsh/2.0);
     pCM2.SetPxPyPzE(0,0,-rsh/2.0,rsh/2.0);
 
-    pOut[1].Boost(pLab.BoostVector());
-    pOut[2].Boost(pLab.BoostVector());
-    pOut[3].Boost(pLab.BoostVector());
+    //boost outgoing momentum to the lab frame
+    p[2].Boost(pLab.BoostVector());
+    p[3].Boost(pLab.BoostVector());
+    p[4].Boost(pLab.BoostVector());
 
     return wtYM34*wt1*wt2/(2.0*pi);
 }
@@ -234,13 +228,7 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,TLorentzVect
     return yJaco1*yJaco2*pow(2.0*pi,4)*dPhase2;
 }
 
-std::vector<double> PhaseSpace::Wresph(double *x, std::vector<double> limits, std::map<int,TLorentzVector> &p, std::vector<double> Mass, double Yg, double S) const {
-    double qMin = limits[0];
-    double qMax = limits[1];
-    double qtMin = limits[2];
-    double qtMax = limits[3];
-    double yMax = limits[4];
-
+double PhaseSpace::Wresph(double *x, double Yg){
     double YM = Mass[0];
     double YM1 = Mass[1];
     double YM2 = Mass[2];
@@ -268,6 +256,7 @@ std::vector<double> PhaseSpace::Wresph(double *x, std::vector<double> limits, st
             break;
     }
     Q = sqrt(Q2);
+    if(Q < Mass[1]+Mass[2]) return 0;
 
     double bQT2 = (5.9-1.2)/(qtMax*qtMax-0.1);
     double qtMax2 = qtMax*qtMax;
@@ -305,9 +294,90 @@ std::vector<double> PhaseSpace::Wresph(double *x, std::vector<double> limits, st
 
     qt = sqrt(qt2);
 
+    double yMax = YMaximum(Q,qt);
+
     double tau = Q*Q/S;
     double yb = yMax*(2.0*x[2]-1.0);
     double WtYb = 2.0*yMax;
     double x1 = sqrt(tau)*exp(yb), x2 = tau/x1;
+   
+    double r[2];
+    r[0] = x[3];
+
+    if(phiDep) r[1] = x[4];
+    else r[1] = rand.Uniform();
+
+    double theSta = acos(2.0*r[0]-1.0);
+    double phiSta = 2.0*pi*r[1];
+    double sThe = sin(theSta), cThe = cos(theSta);
+    double sPhi = sin(phiSta), cPhi = cos(phiSta);
+
+    double wtThe = 2.0, wtPhi = 2.0*pi;
+
+    double wt = pi/2.0*WtQt2*WtQ2*WtYb*wtThe*wtPhi;
+
+    double pCMl1 = sqrt((Q2-pow(Mass[1]+Mass[2],2))*(Q2-pow(Mass[1]-Mass[2],2)))/2.0/Q;
+    double ECMl1 = (Q2+pow(Mass[1],2)-pow(Mass[2],2))/2.0/Q;
+    double ECMl2 = (Q2-pow(Mass[1],2)+pow(Mass[2],2))/2.0/Q;
+
+    double beta = 2.0*pCMl1/Q;
+
+    wt*=1.0/pow(2.0*pi,3)/8.0*beta/(pi*qt)/(2*Q2);
+
+    double r2inv = 1.0/sqrt(2.0);
+
+    TLorentzVector pNbar(0,0,r2inv,r2inv), pN(0,0,-r2inv,r2inv);
+
+    //Give a random choice of azimuthal angle in lab frame
+    double phiQ = 2.0*pi*rand.Uniform();
+    double tm2Q=Q2+qt2;
+    double tmQ = sqrt(tm2Q);
+
+    TLorentzVector pL1CS(pCMl1*sThe*cPhi,pCMl1*sThe*sPhi,pCMl1*cThe,ECMl1);
+    TLorentzVector pQ(qt*cos(phiQ),qt*sin(phiQ),tmQ*sinh(yb),tmQ*cosh(yb));
     
+    double qPlus = r2inv*(pQ.E()+pQ.Pz());
+    double qMinus = r2inv*(pQ.E()-pQ.Pz());
+
+    //X, Y, Z unit vectors in the CS frame, given in the lab frame
+    TLorentzVector pX(tmQ*cos(phiQ)/Q,tmQ*sin(phiQ)/Q,pQ.Pz()*qt/tmQ/Q,pQ.E()*qt/tmQ/Q);
+    TLorentzVector pZ(0,0,pQ.E()/tmQ,pQ.Pz()/tmQ);
+    TLorentzVector pY = GetYVect(Q,pQ,pX,pZ);
+
+    for(int i = 0; i < 4; i++) {
+
+    }
+}
+
+int LeviCevita(int i, int j, int k, int l) {
+    if(i==j||i==k||i==l||j==k||j==l||k==l) return 0;
+    else return (i-j)*(i-k)*(i-l)*(j-k)*(j-l)*(k-l)/12;
+}
+
+TLorentzVector PhaseSpace::GetYVect(const double dQ, const TLorentzVector Q, const TLorentzVector X, const TLorentzVector Z) const {
+    TLorentzVector Y(0,0,0,0);
+    for(int i = 0; i < 4; i++){
+        for(int j = 0; j < 4; j++) {
+            for(int k = 0; k < 4; k++) {
+                for(int l = 0; k < 4; k++) {
+                    int LC = LeviCevita(i,j,k,l);
+                    if(LC==0) continue;
+                    Y[l]+=Q[i]*X[j]*Y[k]/dQ;
+                }
+            }
+        }
+    }
+
+    Y[3] = -Y.E();
+
+    return Y;
+
+}
+
+double PhaseSpace::YMaximum(double q, double qT) {
+    double t1 = S;
+    double t2 = sqrt(qT*qT+q*q);
+    double t3 = 2*sqrt(S)*t2;
+
+    return acosh(t1/t3);
 }
