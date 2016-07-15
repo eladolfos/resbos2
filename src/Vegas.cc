@@ -24,7 +24,8 @@ Vegas::Vegas(int dim, int seed, int itmax, int calls) noexcept{ ///Vegas initial
     itmx = itmax;
 }
 
-void Vegas::SetRange(double* low, double* high) noexcept{ ///Set the range of the variables to integrate over
+void Vegas::SetRange(std::vector<double> low, std::vector<double> high){ ///Set the range of the variables to integrate over
+    if(low.size() != nDim || high.size() != nDim) throw std::runtime_error("Vegas: Integration dimension is inconsistent with ranges given");
     for(int i = 0; i < nDim; i++) {
         xl[i] = low[i];
         xu[i] = high[i];
@@ -34,7 +35,7 @@ void Vegas::SetRange(double* low, double* high) noexcept{ ///Set the range of th
 double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///Main function for vegas integration
     func = inFunc;
     int k;
-    nThreads = 4;
+    nThreads = 1;
 
     mds = 0;
     if(init <= 0) ///Entry point for a fresh integration

@@ -43,6 +43,7 @@
 #include "Log.hh"
 #include "Root.hh"
 #include "Settings.hh"
+#include "Vegas.hh"
 
 #include "Fit.hh"
 
@@ -125,24 +126,29 @@ int main(int argv, char* argc[]) {
 
     // PDF Initialization
     PDF* pdf = new PDF(settings);
-    
+   
+    // Process Initialization
     process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
     if(process == NULL) throw std::runtime_error("Process: Invalid process type");
 
     process -> SetProcessType();
     process -> Initialize(settings);
     process -> SetPDF(pdf);
-    std::cout << process -> METest() << std::endl;
-    std::map<std::string,double> coef = process -> ABSetup(5);
-    process -> TestAB(coef);
+
+    // ROOT Initialization
+    ROOT::RootOutput rootOut(rootfile);
+    rootOut.AddProcessInfo(process);
+
+    // VEGAS Initialization
+    Vegas v(process -> GetNDim(), settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
+    v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
+    v.VEGAS(process -> GetXSect()); 
+
+    
     std::vector<double> resum1(2), resum2(2), resum3(2), resum4(2);
     std::vector<double> pert1(5), pert2(5), pert3(5), pert4(5);
     std::vector<double> asym1(2), asym2(2), asym3(2), asym4(2);
     std::vector<double> Point1={90.0,0.0911,0}, Point2={90.0,3.0160,0}, Point3={90.0,27.22,0}, Point4={90.0,110,0};
-    ROOT::RootOutput rootOut(rootfile);
-
-    rootOut.AddProcessInfo(process);
-
     resum1 = process -> Resum(Point1);
     resum2 = process -> Resum(Point2);
     resum3 = process -> Resum(Point3);

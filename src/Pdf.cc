@@ -41,7 +41,7 @@ void PDF::InitCTPDF(int i, std::string file){
 double PDF::Alphas(double Q){
     if(pdfType == 0) return ct14alphas_(Q);
     else if(pdfType == 1) return pdf -> alphasQ(Q);
-    else error(" Grid already contains alphas and should not be called", alphasError);
+    else throw std::runtime_error("PDF: Grid already contains alphas and should not be called");
 }
 
 double PDF::Apdf(int pid, double x, double Q) {
@@ -52,7 +52,7 @@ double PDF::Apdf(int pid, double x, double Q) {
         else if(pid == -2) pid = -1;
         return partonx12_(pid, x, Q);
     } else if(pdfType == 1) return pdf->xfxQ(pid,x,Q)/x;
-    else if(pdfType == 2) error(" Grid already has preformed the pdf convolutions, and should not be called", fxError);
+    else if(pdfType == 2) throw std::runtime_error("Grid already has preformed the pdf convolutions, and should not be called");
 }
 
 int PDF::NFL(double Q) {

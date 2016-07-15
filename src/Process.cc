@@ -149,6 +149,37 @@ void Process::SetC1C4() {
     }
 }
 
+std::function<double(double*,double)> Process::GetXSect() {
+    auto func = [this](double *x, double wgt){ return XSect(x, wgt); };
+    return func;
+}
+
+double Process::XSect(double *x, double wgt) {
+    double PSwt = PS(x);
+    PSwt = 1;
+    std::vector<double> Point = {90.0,0.0911,0};
+    std::vector<double> resum(nModesResum), pert(nModesPert), asym(nModesAsym);
+    resum = Resum(Point);
+    pert = Pert(Point);
+    asym = Asym(Point);
+    double wgt2[7];
+    wgt2[0] = resum[0];
+    wgt2[1] = resum[1];
+    wgt2[2] = pert[0]-asym[0];
+    wgt2[3] = pert[2];
+    wgt2[4] = pert[3];
+    wgt2[5] = pert[1]-asym[1];
+    wgt2[6] = pert[4];
+
+    double point[3];
+    point[0] = 90.0;
+    point[1] = 0;
+    point[2] = 0;
+    double MEwt = ME(point,wgt2);
+
+    return MEwt*PSwt;
+}
+
 double Process::YMaximum(double q, double qT) {
     double t1 = ECM*ECM;
     double t2 = sqrt(qT*qT+q*q);

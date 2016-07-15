@@ -51,11 +51,7 @@ namespace ROOT {
 
         wgt = wgtIn;
 
-        std::cout << "here" << std::endl;
-        std::cout << Particles[0]->PID() << std::endl;
-        std::cout << Particles[1]->PID() << std::endl;
         tree -> Fill();
-        std::cout << "here" << std::endl;
     }
 
     void RootOutput::CloseROOT() {

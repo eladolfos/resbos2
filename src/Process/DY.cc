@@ -2,6 +2,16 @@
 
 double DY::CAA[2], DY::CZZ[2], DY::CZA[2];
 
+std::vector<double> DY::GetRangeLow(Settings *s) {
+    std::vector<double> range(nDim,0);
+    return range;
+}
+
+std::vector<double> DY::GetRangeHigh(Settings *s) {
+    std::vector<double> range(nDim,1);
+    return range;
+}
+
 double DY::METest() {
     return H(91.18);
 }
@@ -52,9 +62,6 @@ double DY::ME(double *args, double *wgts) {
     CZZ[0] = (qLZ*qLZ+qRZ*qRZ)*(eLZ*eLZ+eRZ*eRZ);
     CZZ[1] = (qLZ*qLZ-qRZ*qRZ)*(eLZ*eLZ-eRZ*eRZ);
 
-    for(int i = 0; i < 2; i++)
-    std::cout << CAA[i] << "\t" << CZA[i] << "\t" << CZZ[i] << std::endl;
-    
     //Match variables to that in the original ResBos code for convience of checking
     double Q = args[0], theSta = args[1], phiSta = args[2];
     double SigS = wgts[0], SigA = wgts[1], SigY[5];

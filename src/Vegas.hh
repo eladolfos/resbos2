@@ -26,7 +26,7 @@ class KBNSummation{
 class Vegas{
     public:
         Vegas(int,int,int,int) noexcept;
-        void SetRange(double*,double*) noexcept;
+        void SetRange(std::vector<double>,std::vector<double>);
         inline void SetNCalls(int nCalls) noexcept {ncall = nCalls;};
         double VEGAS(std::function<double(double*,double)> f) noexcept;
         int init, mds, ncall, nprn, itmx;
