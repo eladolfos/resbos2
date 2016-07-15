@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <map>
+#include <iostream>
 
 #include "TLorentzVector.h"
 #include "TRandom3.h"
@@ -21,8 +22,9 @@ class PhaseSpace {
         double YMaximum(double q, double qT);
         double FillMomenta3(double *r);
         TLorentzVector GetYVect(const double dQ, const TLorentzVector Q, const TLorentzVector X, const TLorentzVector Z) const;
+        void AdditionalDecays();
 
-        int iMonte, iQt, nPrimaryPart;
+        int iMonte, iQt, nPrimaryPart, nSecondaryPart;
         std::vector<TLorentzVector> p;
         std::vector<double> Mass, phaseSpace;
         double S, qMin, qMax, qtMin, qtMax;

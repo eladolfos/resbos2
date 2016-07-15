@@ -344,9 +344,30 @@ double PhaseSpace::Wresph(double *x, double Yg){
     TLorentzVector pZ(0,0,pQ.E()/tmQ,pQ.Pz()/tmQ);
     TLorentzVector pY = GetYVect(Q,pQ,pX,pZ);
 
+    TLorentzVector pL1, pL2;
     for(int i = 0; i < 4; i++) {
-
+        pL1[i] = ECMl1*pQ[i]/Q+pCMl1*(sThe*cPhi*pX[i]+sThe*sPhi*pY[i]+cThe*pZ[i]); 
+        pL2[i] = ECMl2*pQ[i]/Q-pCMl1*(sThe*cPhi*pX[i]+sThe*sPhi*pY[i]+cThe*pZ[i]); 
     }
+
+    //Check the masses
+    if(Mass[1] > 1E-8 || Mass[2] > 1E-8) {
+        if(std::abs(pL1.M()-Mass[1]) > pL1.M()*1E-8 ||
+           std::abs(pL2.M()-Mass[2]) > pL2.M()*1E-8) {
+            std::cerr << "PhaseSpace: Potential error in mass: pL1 or pL2" << std::endl;
+            return 0;
+        }
+    } else if(pL1.M() > 4E-8 || pL2.M() > 4E-8) {
+            std::cerr << "PhaseSpace: Potential error in mass: pL1 or pL2" << std::endl;
+            return 0;
+    }
+
+    p[2].SetPxPyPzE(pL1.Px(),pL1.Py(),pL1.Pz(),pL1.E());
+    p[3].SetPxPyPzE(pL2.Px(),pL2.Py(),pL2.Pz(),pL2.E());
+
+    if(nSecondaryPart != 0) AdditionalDecays();
+
+    return wt;
 }
 
 int LeviCevita(int i, int j, int k, int l) {
