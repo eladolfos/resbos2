@@ -2,6 +2,17 @@
 
 #define pi M_PI
 
+PhaseSpace::PhaseSpace() {
+    return;
+}
+
+PhaseSpace::PhaseSpace(double S, int iMonte, int iQt, int nPrimaryPart) {
+    this->iMonte = iMonte;
+    this->iQt = iQt;
+    this->S = S;
+    this->nPrimaryPart = nPrimaryPart;
+}
+
 double PhaseSpace::PhaseGen(double *x) {
     // Initialize
     static int init=0;
@@ -314,6 +325,11 @@ double PhaseSpace::Wresph(double *x, double Yg){
 
     double wtThe = 2.0, wtPhi = 2.0*pi;
 
+    if(phaseSpace.size() != 3) phaseSpace.resize(3);
+    phaseSpace[0] = Q;
+    phaseSpace[1] = qt;
+    phaseSpace[2] = yb;
+
     double wt = pi/2.0*WtQt2*WtQ2*WtYb*wtThe*wtPhi;
 
     double pCMl1 = sqrt((Q2-pow(Mass[1]+Mass[2],2))*(Q2-pow(Mass[1]-Mass[2],2)))/2.0/Q;
@@ -357,33 +373,34 @@ double PhaseSpace::Wresph(double *x, double Yg){
             std::cerr << "PhaseSpace: Potential error in mass: pL1 or pL2" << std::endl;
             return 0;
         }
-    } else if(pL1.M() > 4E-8 || pL2.M() > 4E-8) {
+    } else if(pL1.M() > 1E-3 || pL2.M() > 1E-3) {
             std::cerr << "PhaseSpace: Potential error in mass: pL1 or pL2" << std::endl;
             return 0;
     }
 
-    p[2].SetPxPyPzE(pL1.Px(),pL1.Py(),pL1.Pz(),pL1.E());
-    p[3].SetPxPyPzE(pL2.Px(),pL2.Py(),pL2.Pz(),pL2.E());
+    if(p.size() != 3) p.resize(3);
+    p[0].SetPxPyPzE(pQ.Px(),pQ.Py(),pQ.Pz(),pQ.E());
+    p[1].SetPxPyPzE(pL1.Px(),pL1.Py(),pL1.Pz(),pL1.E());
+    p[2].SetPxPyPzE(pL2.Px(),pL2.Py(),pL2.Pz(),pL2.E());
 
     if(nSecondaryPart != 0) AdditionalDecays();
 
     return wt;
 }
 
-int LeviCevita(int i, int j, int k, int l) {
-    if(i==j||i==k||i==l||j==k||j==l||k==l) return 0;
-    else return (i-j)*(i-k)*(i-l)*(j-k)*(j-l)*(k-l)/12;
+constexpr int LeviCevita(const int i, const int j, const int k, const int l) {
+    return (i==j||i==k||i==l||j==k||j==l||k==l) ? 0 : (i-j)*(i-k)*(i-l)*(j-k)*(j-l)*(k-l)/12;
 }
 
 TLorentzVector PhaseSpace::GetYVect(const double dQ, const TLorentzVector Q, const TLorentzVector X, const TLorentzVector Z) const {
-    TLorentzVector Y(0,0,0,0);
+    TLorentzVector Y;
     for(int i = 0; i < 4; i++){
         for(int j = 0; j < 4; j++) {
             for(int k = 0; k < 4; k++) {
-                for(int l = 0; k < 4; k++) {
+                for(int l = 0; l < 4; l++) {
                     int LC = LeviCevita(i,j,k,l);
                     if(LC==0) continue;
-                    Y[l]+=Q[i]*X[j]*Y[k]/dQ;
+                    Y[l]+=Q[i]*X[j]*Z[k]/dQ*LC;
                 }
             }
         }

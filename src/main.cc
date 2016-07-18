@@ -131,8 +131,8 @@ int main(int argv, char* argc[]) {
     process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
     if(process == NULL) throw std::runtime_error("Process: Invalid process type");
 
-    process -> SetProcessType();
     process -> Initialize(settings);
+    process -> SetProcessType();
     process -> SetPDF(pdf);
 
     // ROOT Initialization
@@ -143,61 +143,6 @@ int main(int argv, char* argc[]) {
     Vegas v(process -> GetNDim(), settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
     v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
     v.VEGAS(process -> GetXSect()); 
-
-    
-    std::vector<double> resum1(2), resum2(2), resum3(2), resum4(2);
-    std::vector<double> pert1(5), pert2(5), pert3(5), pert4(5);
-    std::vector<double> asym1(2), asym2(2), asym3(2), asym4(2);
-    std::vector<double> Point1={90.0,0.0911,0}, Point2={90.0,3.0160,0}, Point3={90.0,27.22,0}, Point4={90.0,110,0};
-    resum1 = process -> Resum(Point1);
-    resum2 = process -> Resum(Point2);
-    resum3 = process -> Resum(Point3);
-    resum4 = process -> Resum(Point4);
-    std::cout << resum1[0] << "\t" << resum1[1] << std::endl;
-    std::cout << resum2[0] << "\t" << resum2[1] << std::endl;
-    std::cout << resum3[0] << "\t" << resum3[1] << std::endl;
-    std::cout << resum4[0] << "\t" << resum4[1] << std::endl;
-    asym1 = process -> Asym(Point1);
-    asym2 = process -> Asym(Point2);
-    asym3 = process -> Asym(Point3);
-    asym4 = process -> Asym(Point4);
-    std::cout << asym1[0]  << std::endl;
-    std::cout << asym2[0]  << std::endl;
-    std::cout << asym3[0]  << std::endl;
-    std::cout << asym4[0]  << std::endl;
-    pert1 = process -> Pert(Point1);
-    pert2 = process -> Pert(Point2);
-    pert3 = process -> Pert(Point3);
-    pert4 = process -> Pert(Point4);
-    std::cout << pert1[0] << std::endl;
-    std::cout << pert2[0] << std::endl;
-    std::cout << pert3[0] << std::endl;
-    std::cout << pert4[0] << std::endl;
-
-    double wgt[7];
-    wgt[0] = resum1[0];
-    wgt[1] = resum1[1];
-    wgt[1] = pert1[0]-asym1[0];
-    wgt[3] = pert1[2];
-    wgt[4] = pert1[3];
-    wgt[5] = pert1[1]-asym1[1];
-    wgt[6] = pert1[4];
-    for(int i = 0; i < 7; i++) {
-        std::cout << wgt[i] << std::endl;
-    }
-    double point[3];
-    point[0] = 90.0;
-    point[1] = 0;
-    point[2] = 0;
-
-    std::cout << process -> ME(point,wgt) << std::endl;
-
-    std::vector<Particle*> Part(2);
-    Part[0] = new Particle(11,0,0,90,90);
-    Part[1] = new Particle(-11,0,0,-90,90);
-    double totWgt = process -> ME(point, wgt);
-
-    rootOut.AddData(Part,totWgt);
 
     rootOut.CloseROOT();
 

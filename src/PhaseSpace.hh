@@ -18,6 +18,15 @@ class PhaseSpace {
         double Wresph(double *x, double YG);
         std::vector<double> GetPSPoint() { return phaseSpace; };
 
+        //Setters
+        void SetECM(double ECM) {S = ECM*ECM;};
+        void SetNPrimaryPart(int nPrimaryPart) {this -> nPrimaryPart = nPrimaryPart;};
+        void SetIMonte(int iMonte) {this -> iMonte = iMonte;};
+        void SetIQt(int iQt) {this -> iQt = iQt;};
+        void SetMass(std::vector<double> Mass) {for(size_t i = 0; i < Mass.size(); i++) this -> Mass.push_back(Mass[i]);};
+        void SetQRange(double Qmin, double Qmax) { qMin = Qmin; qMax = Qmax;};
+        void SetQtRange(double Qtmin, double Qtmax) { qtMin = Qtmin; qtMax = Qtmax;};
+
     private:
         double YMaximum(double q, double qT);
         double FillMomenta3(double *r);

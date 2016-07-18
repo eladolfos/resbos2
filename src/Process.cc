@@ -1,6 +1,7 @@
 #include "Error.hh"
 #include "Process.hh"
 #include "Utility.hh"
+#include <future>
 
 #define pi M_PI
 #define pi2 pi*pi
@@ -50,6 +51,16 @@ void Process::Initialize(Settings *s){
     mt = s -> GetSetting<double>("MT");
 
     double r2 = sqrt(2);
+
+    SetNDim();
+    ps.SetECM(ECM);
+    ps.SetNPrimaryPart(2);
+    ps.SetIMonte(2);
+    ps.SetIQt(0);
+    std::vector<double> Mass = {mz,0,0};
+    ps.SetMass(Mass);
+    ps.SetQRange(s -> GetSetting<double>("Qmin"), s -> GetSetting<double>("Qmax"));
+    ps.SetQtRange(s -> GetSetting<double>("Qtmin"), s -> GetSetting<double>("Qtmax"));
 
     mw2=pow(mw,2);
     mz2=pow(mz,2);
@@ -110,6 +121,8 @@ void Process::Initialize(Settings *s){
 
     gamW = gFermi*pow(mw,3)/6/pi/r2*9;
     gamW2 = gamW*gamW;
+
+    gamZNLO = 2.4842748929110021;
 }
 
 void Process::SetC1C4() {
@@ -154,22 +167,26 @@ std::function<double(double*,double)> Process::GetXSect() {
     return func;
 }
 
+std::mutex PhaseSpaceLock;
+
 double Process::XSect(double *x, double wgt) {
-    double PSwt = PS(x);
-    PSwt = 1;
-    std::vector<double> Point = {90.0,0.0911,0};
+    PhaseSpaceLock.lock();
+    double PSwt = ps.Wresph(x,gamB);
+    std::vector<double> Point = ps.GetPSPoint();
+    PhaseSpaceLock.unlock();
+    if(PSwt == 0) return 0;
     std::vector<double> resum(nModesResum), pert(nModesPert), asym(nModesAsym);
     resum = Resum(Point);
     pert = Pert(Point);
     asym = Asym(Point);
     double wgt2[7];
     wgt2[0] = resum[0];
-    wgt2[1] = resum[1];
-    wgt2[2] = pert[0]-asym[0];
-    wgt2[3] = pert[2];
-    wgt2[4] = pert[3];
-    wgt2[5] = pert[1]-asym[1];
-    wgt2[6] = pert[4];
+    wgt2[1] = 0;//resum[1];
+    wgt2[2] = 0;//pert[0]-asym[0];
+    wgt2[3] = 0;//pert[2];
+    wgt2[4] = 0;//pert[3];
+    wgt2[5] = 0;//pert[1]-asym[1];
+    wgt2[6] = 0;//pert[4];
 
     double point[3];
     point[0] = 90.0;

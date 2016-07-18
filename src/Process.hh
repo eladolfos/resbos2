@@ -11,6 +11,7 @@
 #include <functional>
 #include <vector>
 
+#include "PhaseSpace.hh"
 #include "Pdf.hh"
 #include "Electroweak.hh"
 #include "Particle.hh"
@@ -64,6 +65,8 @@ typedef std::unordered_map<const key_cxf,double,CxFHash,CxFEqual> mapCxF;
 
 class Process{
     public:
+        Process() : ps() {};
+
         //Getters
         inline double GetECM() { return ECM;};
         inline int GetiBeam() { return beam;};
@@ -188,7 +191,7 @@ class Process{
         virtual double H(const double mu, const double s, const double t, const double u) {return 0;};
         virtual double HJet(const double mu, const double Pj, const double s, const double t, const double u) {return 0;};
         bool HasJet, HasTop;
-        double mB;
+        double mB, gamB;
 
         const double hbarc2 = 0.38937966E9;
         const double gmu=1.16637E-5;
@@ -215,6 +218,8 @@ class Process{
         const double nptCut = 100;
         double coupl = 0.5;
         int nModesResum, nModesPert, nModesAsym;
+
+        PhaseSpace ps;
 
         const double aerr = 1E-6;
         const double rerr = 1E-16;
@@ -250,7 +255,7 @@ class DY : public Process{
         double METest();
         double H(const double mu);
         void SetCoupling(double Q) {return;};
-        void SetNDim() {nDim = 4;};
+        void SetNDim() {nDim = 5;};
         int GetNDim() {return nDim;};
         std::vector<double> GetRangeLow(Settings* s);
         std::vector<double> GetRangeHigh(Settings* s);
@@ -258,7 +263,6 @@ class DY : public Process{
     protected:
         static double CAA[2], CZZ[2], CZA[2];
         static std::vector<double> angle, CM;
-        double mB, gamB;
         static constexpr double H1();
         static constexpr double H2(const int nf);
 };
