@@ -94,7 +94,7 @@ double DY::ME(double *args, double *wgts) {
 
     return 2.0*(M_PI/3.0)*(4.0*2.0)*(coeffEven*fEven+coeffOdd*fOdd);
 }
-
+        
 std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;

@@ -16,17 +16,18 @@
 
 class Process;
 class PDF;
+class Settings;
 
 class Experiment {
     public:
-        Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn); 
+        Experiment(std::string name, Settings *s); 
         void CalcChi2();
         void CalcTheory();
         void SetG(double g1New, double g2New, double g3New);
         inline void SetNorm(double Norm) { N = Norm; };
         inline double GetChi2() { return chi2; };
         inline int GetID() { return id; };
-        void SetupProcess();
+        void SetupProcess(Settings *s);
 
     private:
         int id;
@@ -41,7 +42,7 @@ class Experiment {
         Process *p;
 };
 
-void FitNonPert(const int nparm, std::vector<std::string> expNames, int A, int B, int C, int H, PDF *pdfIn, std::vector<double> parms, std::vector<double> step,
+void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s, std::vector<double> parms, std::vector<double> step,
         std::vector<double> min, std::vector<double> max, std::vector<std::string> parmName);
 
 #endif

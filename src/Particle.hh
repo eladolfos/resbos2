@@ -15,6 +15,7 @@ class Particle : public TObject {
         Particle();
         Particle(int pid);
         Particle(int id, double Px, double Py, double Pz, double E, double M=0);
+        Particle(int id, TLorentzVector pIn) : pid(id), p(pIn) {};
 
         // Only for final state particle decays in the cases of:
         //      - H -> ZZ

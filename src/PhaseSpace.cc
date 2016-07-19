@@ -325,10 +325,12 @@ double PhaseSpace::Wresph(double *x, double Yg){
 
     double wtThe = 2.0, wtPhi = 2.0*pi;
 
-    if(phaseSpace.size() != 3) phaseSpace.resize(3);
+    if(phaseSpace.size() != 5) phaseSpace.resize(5);
     phaseSpace[0] = Q;
     phaseSpace[1] = qt;
     phaseSpace[2] = yb;
+    phaseSpace[3] = theSta;
+    phaseSpace[4] = phiSta;
 
     double wt = pi/2.0*WtQt2*WtQ2*WtYb*wtThe*wtPhi;
 

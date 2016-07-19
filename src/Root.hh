@@ -14,7 +14,9 @@
 #include "TNtuple.h"
 
 #include "Particle.hh"
-#include "Process.hh"
+//#include "Process.hh"
+
+class Process;
 
 namespace ROOT {
     class RootOutput {

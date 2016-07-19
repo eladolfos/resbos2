@@ -173,12 +173,14 @@ double Process::XSect(double *x, double wgt) {
     PhaseSpaceLock.lock();
     double PSwt = ps.Wresph(x,gamB);
     std::vector<double> Point = ps.GetPSPoint();
+    std::vector<TLorentzVector> momenta = ps.GetMomentum(); 
     PhaseSpaceLock.unlock();
+    std::vector<double> PointCalc = {Point[0], Point[1], Point[2]};
     if(PSwt == 0) return 0;
     std::vector<double> resum(nModesResum), pert(nModesPert), asym(nModesAsym);
-    resum = Resum(Point);
-    pert = Pert(Point);
-    asym = Asym(Point);
+    resum = Resum(PointCalc);
+    pert = Pert(PointCalc);
+    asym = Asym(PointCalc);
     double wgt2[7];
     wgt2[0] = resum[0];
     wgt2[1] = 0;//resum[1];
@@ -188,11 +190,17 @@ double Process::XSect(double *x, double wgt) {
     wgt2[5] = 0;//pert[1]-asym[1];
     wgt2[6] = 0;//pert[4];
 
-    double point[3];
-    point[0] = 90.0;
-    point[1] = 0;
-    point[2] = 0;
-    double MEwt = ME(point,wgt2);
+    double PointME[3] = {Point[0],Point[3],Point[4]};
+    double MEwt = ME(PointME,wgt2);
+
+    std::vector<Particle*> particles;
+    for(size_t i = 0; i < momenta.size(); i++){
+        Particle *p = new Particle(PID[i],momenta[i]);
+        particles.push_back(p);
+    }
+
+    root -> AddData(particles, PSwt*MEwt);
+
 
     return MEwt*PSwt;
 }

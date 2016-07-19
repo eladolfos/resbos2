@@ -55,12 +55,9 @@ double smpsna(int n, double dx, std::vector<double> f, double err) {
     return smpsna;
 }
 
-Experiment::Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn) {
-    AOrder = A;
-    BOrder = B;
-    COrder = C;
-    HOrder = H;
-    pdf = pdfIn;
+Experiment::Experiment(std::string name, Settings *s) {
+    // PDF Initialization
+    pdf = new PDF(s);
 
     fstream data;
     std::cout << "Initializing data for: " << name << std::endl;
@@ -147,21 +144,16 @@ Experiment::Experiment(std::string name, int A, int B, int C, int H, PDF *pdfIn)
 
     theory.resize(dataPt.size());
 
-    SetupProcess();
+    SetupProcess(s);
 }
 
-void Experiment::SetupProcess() {
+void Experiment::SetupProcess(Settings *s) {
+    p -> Initialize(s);
     p -> SetProcessType();
-    p -> SetAOrder(AOrder);
-    p -> SetBOrder(BOrder);
-    p -> SetCOrder(COrder);
-    p -> SetHOrder(HOrder);
+    p -> SetPDF(pdf);
     p -> SetiBeam(iBeam);
     p -> SetECM(ecm);
     p -> SetPDF(pdf);
-    p -> SetBMax(1.5);
-    p -> SetNonPert(6);
-    p -> SetQ0(1.55);
     p -> SetFractN(frac_n);
 }
 
@@ -282,7 +274,7 @@ void fcn(int &npar, double *deriv, double &f, double par[], int flag) {
     }
 }
 
-void FitNonPert(const int nparm, std::vector<std::string> expNames, int A, int B, int C, int H, PDF *pdfIn, std::vector<double> parms, std::vector<double> step,
+void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s, std::vector<double> parms, std::vector<double> step,
         std::vector<double> min, std::vector<double> max, std::vector<std::string> parmName) {
     TMinuit minuit(nparm);
     minuit.SetFCN(fcn);
@@ -295,7 +287,7 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, int A, int B
 
     std::cout << "Initializing data" << std::endl;
     for(auto e : expNames) {
-        Experiment *exp = new Experiment(e, A, B, C, H, pdfIn);
+        Experiment *exp = new Experiment(e, s);
         experimentList.push_back(exp);
     }
 

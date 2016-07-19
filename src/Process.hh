@@ -17,6 +17,7 @@
 #include "Particle.hh"
 #include "TLorentzVector.h"
 #include "Settings.hh"
+#include "Root.hh"
 
 enum class PartType {
     gg,
@@ -78,6 +79,7 @@ class Process{
         inline int GetCOrder() { return C;};
         inline int GetHOrder() { return HOrder;};
         virtual int GetNDim() =0;
+        inline ROOT::RootOutput *GetROOT() { return root;};
 
         //Setters
         virtual void SetProcessType() = 0;
@@ -90,15 +92,18 @@ class Process{
         inline void SetBOrder(int iB) { B = iB;};
         inline void SetCOrder(int iC) { C = iC;};
         inline void SetHOrder(int iH) { HOrder = iH;};
-        inline void SetG(double g1, double g2, double g3) {g[0] = g1; g[1] = g2; g[2] = g3;};
+        inline void SetG(double g1, double g2, double g3) {if(g.size() != 3) g.resize(3); g[0] = g1; g[1] = g2; g[2] = g3;};
         inline void SetNonPert(int i) {iNonPert = i;};
         inline void SetBMax(double b) {bMax = b;};
         inline void SetQ0(double q) {Q0 = q;};
         inline void SetFractN(double f) {fractN = f;};
         inline void SetPDF(PDF* pdfIn){pdf = pdfIn;};
         inline void SetC1C4();
+        inline void SetMz(double mz) { this -> mz = mz;};
         virtual void SetNDim() =0;
         virtual void SetCoupling(double Q) = 0;
+        inline void SetROOT(ROOT::RootOutput *root) { this -> root = root;};
+        virtual inline void SetPID(std::vector<int> PID) { this -> PID = PID;};
 
         void Initialize(Settings* s);
         virtual std::map<std::string,double> ABSetup(int nf);
@@ -181,6 +186,7 @@ class Process{
 
     protected:
         double XSect(double *x, double wgt);
+        std::vector<int> PID;
 
         CKM VKM;
         mapSud SudMap;
@@ -220,6 +226,7 @@ class Process{
         int nModesResum, nModesPert, nModesAsym;
 
         PhaseSpace ps;
+        ROOT::RootOutput *root;
 
         const double aerr = 1E-6;
         const double rerr = 1E-16;

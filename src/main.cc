@@ -49,44 +49,6 @@
 
 int main(int argv, char* argc[]) {
 
-//    int nparm = 10;
-//    std::vector<std::string> Names, parName;
-////    Names.push_back("ptE288200");
-////    Names.push_back("ptE288300");
-////    Names.push_back("ptE288400");
-//    Names.push_back("ptE605");
-////    Names.push_back("ptR209");
-//    Names.push_back("ptD0z1");
-//    Names.push_back("ptD0z2");
-//    Names.push_back("ptCDFz1");
-//    Names.push_back("ptCDFz2");
-//    int A = 3, B = 2, C = 1, H = 1;
-//    PDF* pdf2 = new PDF("CT10nnlo");
-//    std::vector<double> parms, stepSize, min, max;
-//    parms.push_back(0.2);
-//    parms.push_back(0.8);
-//    parms.push_back(0.1);
-//    for(int i = 3; i < nparm; i++) parms.push_back(1.0);
-//    for(int i = 0; i < nparm; i++) {
-//        stepSize.push_back(0.3);
-//        min.push_back(0.0);
-//        max.push_back(3.0);
-//    }
-//    parName.push_back("g1");
-//    parName.push_back("g2");
-//    parName.push_back("g3");
-//    parName.push_back("N1");
-//    parName.push_back("N2");
-//    parName.push_back("N3");
-//    parName.push_back("N4");
-//    parName.push_back("N5");
-//    parName.push_back("N6");
-//    parName.push_back("N7");
-//
-//    
-//    FitNonPert(nparm, Names, A, B, C, H, pdf2, parms, stepSize, min, max, parName);
-
-
     // I/O Variables
     std::string cutFile, outfile, weight, rootfile, modelFile, processFile;
     std::ofstream output;
@@ -124,27 +86,89 @@ int main(int argv, char* argc[]) {
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     settings = new Settings(cfgFiles);
 
-    // PDF Initialization
-    PDF* pdf = new PDF(settings);
+    std::cout << settings -> GetSetting<std::string>("Fitting") << std::endl;
+
+    if(settings -> GetSetting<std::string>("Fitting") != "true"){
+
+        // PDF Initialization
+        PDF* pdf = new PDF(settings);
    
-    // Process Initialization
-    process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
-    if(process == NULL) throw std::runtime_error("Process: Invalid process type");
+        // Process Initialization
+        process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
+        if(process == NULL) throw std::runtime_error("Process: Invalid process type");
 
-    process -> Initialize(settings);
-    process -> SetProcessType();
-    process -> SetPDF(pdf);
+        process -> Initialize(settings);
+        process -> SetProcessType();
+        process -> SetPDF(pdf);
+        std::vector<int> PID = {11,-11};
+        process -> SetPID(PID);
 
-    // ROOT Initialization
-    ROOT::RootOutput rootOut(rootfile);
-    rootOut.AddProcessInfo(process);
+        // ROOT Initialization
+        ROOT::RootOutput *rootOut = new ROOT::RootOutput(rootfile);
+        process -> SetROOT(rootOut);
+        process -> GetROOT() -> AddProcessInfo(process);
 
-    // VEGAS Initialization
-    Vegas v(process -> GetNDim(), settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
-    v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
-    v.VEGAS(process -> GetXSect()); 
+        // VEGAS Initialization
+        Vegas v(process -> GetNDim(), settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
+        v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
+        v.VEGAS(process -> GetXSect()); 
 
-    rootOut.CloseROOT();
+        process -> GetROOT() -> CloseROOT();
+
+    } else {
+
+        int nparm = 10;
+        std::vector<std::string> Names, parName;
+        Names.push_back("ptE288200");
+        Names.push_back("ptE288300");
+        Names.push_back("ptE288400");
+        Names.push_back("ptE605");
+        Names.push_back("ptR209");
+        Names.push_back("ptD0z1");
+        Names.push_back("ptD0z2");
+        Names.push_back("ptCDFz1");
+        Names.push_back("ptCDFz2");
+        std::vector<double> parms, stepSize, min, max;
+
+        std::string gees = settings -> GetSetting<std::string>("g");
+        std::stringstream ss(gees);
+        double i;
+        while( ss >> i) {
+            parms.push_back(i);
+            if(ss.peek() == ',' || ss.peek() == ' ') ss.ignore();
+        }
+
+        std::string Norms = settings -> GetSetting<std::string>("Norms");
+        std::stringstream ss2(Norms);
+        double j;
+        while( ss2 >> j) {
+            parms.push_back(j);
+            if(ss2.peek() == ',' || ss2.peek() == ' ') ss2.ignore();
+        }
+
+        for(int i = 0; i < nparm; i++) {
+            stepSize.push_back(0.3);
+            min.push_back(0.0);
+            max.push_back(3.0);
+        }
+
+        parName.push_back("g1");
+        parName.push_back("g2");
+        parName.push_back("g3");
+        parName.push_back("N1");
+        parName.push_back("N2");
+        parName.push_back("N3");
+        parName.push_back("N4");
+        parName.push_back("N5");
+        parName.push_back("N6");
+        parName.push_back("N7");
+
+        
+        FitNonPert(nparm, Names, settings, parms, stepSize, min, max, parName);
+
+    }
+
+
 
     return 0;
 }

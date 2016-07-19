@@ -17,6 +17,7 @@ class PhaseSpace {
         double x2Phase(double *x, double m12, double m1, double m2, TLorentzVector &p1, TLorentzVector &p2) const;
         double Wresph(double *x, double YG);
         std::vector<double> GetPSPoint() { return phaseSpace; };
+        std::vector<TLorentzVector> GetMomentum() { return p;};
 
         //Setters
         void SetECM(double ECM) {S = ECM*ECM;};
