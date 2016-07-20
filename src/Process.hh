@@ -19,6 +19,8 @@
 #include "Settings.hh"
 #include "Root.hh"
 
+class CxFGrid;
+
 enum class PartType {
     gg,
     qq,
@@ -106,6 +108,7 @@ class Process{
         virtual inline void SetPID(std::vector<int> PID) { this -> PID = PID;};
 
         void Initialize(Settings* s);
+        void InitCxFGrid();
         virtual std::map<std::string,double> ABSetup(int nf);
         virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);
@@ -191,6 +194,10 @@ class Process{
         CKM VKM;
         mapSud SudMap;
         mapCxF CxFMap;
+
+        std::map<int,CxFGrid*> cxfGrid;
+        const int nX = 1000, nB = 1000;
+
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);
         virtual double H(const double mu) {return 0;};

@@ -1,6 +1,9 @@
 #include "Error.hh"
 #include "Process.hh"
 #include "Utility.hh"
+#include "CxFGrid.hh"
+
+#include <iomanip>
 #include <future>
 
 #define pi M_PI
@@ -123,6 +126,28 @@ void Process::Initialize(Settings *s){
     gamW2 = gamW*gamW;
 
     gamZNLO = 2.4842748929110021;
+
+    SetC1C4();
+}
+
+void Process::InitCxFGrid() {
+    for(int k = 1; k < 5; k++) {
+        CxFGrid *cxfPlus = new CxFGrid();
+        CxFGrid *cxfMinus = new CxFGrid();
+        for(int i = 0; i < nX; i++) {
+            double x = pow(10,-5*(double)i/(double)nX);
+            for(int j = 0; j < nB; j++) {
+                double b = 6*pow(10,-5*(double)j/(double)nB);
+                double bs = bStar(b);
+                double mu = C1/bs;
+                int nfEff = pdf -> NFL(mu); 
+                cxfPlus->AddEntry(x,b,SearchCxFMap(k,x,mu,nfEff));
+                if(k!=0)cxfMinus->AddEntry(x,b,SearchCxFMap(k,x,mu,nfEff));
+            }
+        }
+        cxfGrid[k] = cxfPlus;
+        if(k!=0) cxfGrid[-k] = cxfMinus;
+    }
 }
 
 void Process::SetC1C4() {

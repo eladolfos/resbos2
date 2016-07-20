@@ -1,30 +1,21 @@
 #include "CxFGrid.hh"
 
-inline void CxFGrid::AddEntry(double x, double b, double CxF) {
-    CxFGrid[x][b] = CxF;
-}
-
 double CxFGrid::GetPoint(double x, double b, int xOrder, int bOrder) {
     std::vector<double> _x(xOrder), _b(bOrder), CxF(xOrder), tmp(bOrder);
 
-    Grid2D::iterator lowX = CxFGrid.lower_bound(x), prevX;
-    prevX = lowX;
-    --prevX;
-    if((x-prevX->first) <= (lowX->first-x)) lowX = prevX;
-    std::advance(lowX,-xOrder/2);
+    Grid2D::iterator lowX = CxFGrid.lower_bound(x);
+    std::advance(lowX,-xOrder/2-1);
 
     for(int i = 0; i < xOrder; i++) {
         ++lowX;
-        Grid1D::iterator lowB = lowX->second.lower_bound(b), prevB;
-        prevB = lowB;
-        --prevB;
-        if((b-prevB->first) <= (lowB->first-b)) lowB = prevB;
-        std::advance(lowB,-bOrder/2);
+        Grid1D::iterator lowB = lowX->second.lower_bound(b);
+        std::advance(lowB,-bOrder/2-1);
 
         for(int j = 0; j < bOrder; j++) {
             ++lowB;
             _b[j] = lowB->first;
             tmp[j] = lowB->second;
+            std::cout << tmp[j] << std::endl;
         }
         CxF[i] = Polint(_b,tmp,bOrder,b);
         _x[i] = lowX->first;
@@ -47,7 +38,7 @@ double CxFGrid::Polint(std::vector<double> _x, std::vector<double> _y, int n, do
     }
     double y = _y[ns--];
     double ho,hp,w,den;
-    for(int m = 0; m < n-1; m++) {
+    for(int m = 1; m < n; m++) {
         for(int i = 0; i <= n-m-1; i++) {
             ho = _x[i]-x;
             hp = _x[i+m]-x;

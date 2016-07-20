@@ -100,6 +100,7 @@ int main(int argv, char* argc[]) {
         process -> Initialize(settings);
         process -> SetProcessType();
         process -> SetPDF(pdf);
+        process -> InitCxFGrid();
         std::vector<int> PID = {11,-11};
         process -> SetPID(PID);
 

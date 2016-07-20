@@ -5,13 +5,14 @@
 #include <map>
 #include <cstdlib>
 #include <cmath>
+#include <iostream>
 
 typedef std::map<double,std::map<double,double>> Grid2D;
 typedef std::map<double,double> Grid1D;
 
 class CxFGrid {
     public:
-        inline void AddEntry(double x, double b, double CxF);
+        void inline AddEntry(double x, double b, double CxF) {CxFGrid[x][b] = CxF;};
         double GetPoint(double x, double b, int xOrder, int bOrder);
     private:
         Grid2D CxFGrid;
