@@ -1,0 +1,21 @@
+#ifndef CXFGRID_HH
+#define CXFGRID_HH
+
+#include <vector>
+#include <map>
+#include <cstdlib>
+#include <cmath>
+
+typedef std::map<double,std::map<double,double>> Grid2D;
+typedef std::map<double,double> Grid1D;
+
+class CxFGrid {
+    public:
+        inline void AddEntry(double x, double b, double CxF);
+        double GetPoint(double x, double b, int xOrder, int bOrder);
+    private:
+        Grid2D CxFGrid;
+        double Polint(std::vector<double> _x, std::vector<double> _y, int n, double x);
+};
+
+#endif
