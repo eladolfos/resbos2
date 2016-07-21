@@ -154,6 +154,103 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
     return res;
 }
 
+double Integrate::Adzint2(const double a, const double b, const double aerr, const double rerr, const int iactaIn, const int iactbIn){
+    res = 0;
+    ers = 0;
+    iacta = iactaIn;
+    iactb = iactbIn;
+    double smll = 1E-20, sml = 1E-12;
+    double tmp, target;
+    int numold;
+    double  errest;
+    double ddx = b - a;
+    
+    result.resize(maxint);
+    err.resize(maxint); 
+    u.resize(maxint);
+    v.resize(maxint);
+    fu.resize(maxint);
+    fv.resize(maxint);
+    fw.resize(maxint);
+
+    result.clear();
+    err.clear(); 
+    u.clear();
+    v.clear();
+    fu.clear();
+    fv.clear();
+    fw.clear();
+
+    fa = 0; fb = 0; ib = 0; ier = 0;
+
+    if(ddx<0) {
+        throw std::runtime_error("Integration method only works for b < a");
+    }
+    if(ddx==0) {
+        return 0;
+    }
+
+    if(ddx <= sml) {
+        return GetFunctionValue(a+ddx/2.0)*ddx;
+    }
+
+    numint = 3;
+    double dx = ddx / (double)numint;
+
+    for(int i = 0; i < numint; i++) {
+        if(i==0) {
+            u[0] = a;
+            if(iacta == 0) {
+                fu[0] = GetFunctionValue(a);
+            } else {
+                fa = GetFunctionValue(a+dx/2.0);
+            }
+        } else {
+            u[i] = v[i-1];
+            fu[i] = fv[i-1];
+        }
+        if(i == numint-1) {
+            v[i]=b;
+            if(iactb == 0) {
+                fv[i]=GetFunctionValue(b);
+            } else {
+                ib = i;
+                fb=GetFunctionValue(b-dx/2.0);
+            }
+        } else {
+            v[i] = a+dx*(i+1);
+            fv[i] = GetFunctionValue(v[i]);
+        }
+        Privcal(i,result[i],err[i]);
+    }
+
+    for(int i = 0; i < numint; i++){
+        res += result[i];
+        ers += err[i];
+    }
+
+
+    double const fac0 = 2.0, facMax=fac0*maxint;
+    bool numltmax = true;
+    while(ier==0 && ers>target && numltmax) {
+        numold = numint;
+        double facnum = sqrt((double)numold*fac0);
+        do {
+            for(int i = 0; i < numold; i++) 
+                if(err[i]*facnum > target) Privspl(i);
+            if(facnum > facMax) {numltmax=false;break;}
+        }while(numold==numint && (facnum*=fac0));
+    target = std::abs(aerr) + std::abs(rerr*res);
+    }
+
+    if(ier == 1) {
+        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
+    }
+
+    errest = ers;
+    return res;
+}
+
 void Integrate::sglint(int iact, double f1, double f2, double f3, double dx, double *fint, double *ester) {
     double tem, tmp, er;
     double huge = 1E20;

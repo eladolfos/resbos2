@@ -18,6 +18,7 @@ class Integrate {
         void SetFunction(std::function<double(double)>);
         double GaussQuad(double a, double b, int count);
         double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
+        double Adzint2(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
     private:
         void sglint(int iact, double f1, double f2, double f3, double dx, double *fint, double *ester);
         void Privcal(int i, double &result, double &err);
