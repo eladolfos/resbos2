@@ -10,53 +10,76 @@
 #define ZETA3 1.2020569032
 #define B0 2.0*exp(-EULER)
 
-std::map<std::string,double> Process::ABSetup(int nf) {
+void Process::ABSetup() {
     C1 = B0; C2 = 1;
     typedef PartType PT;
     std::map<std::string,double> ABCoefficients;
-    double beta0 = (11*CA-2*nf)/12.0;
-    double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
-    double K = (67.0/18.0 - pi2/6.0)*CA-5.0/9.0*nf-4.0*beta0*log(B0/C1);
-    double gamma;
-    switch(PType){
-        case PT::gg:
-            gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
-            ABCoefficients["A1"] = CA;
-            ABCoefficients["A2"] = 0.5*CA*K;
-            ABCoefficients["A3"] = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
-                +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108-209/432);
-            ABCoefficients["A3"] = ABCoefficients["A3"]*CA/CF-2*ABCoefficients["A2"]*2*beta0*log(B0/C1)-pow(2*beta0,2)*ABCoefficients["A1"]*pow(log(B0/C1),2)
-                -ABCoefficients["A1"]/2.0*beta1*log(B0/C1);
-            ABCoefficients["B1"] = -1.0/6.0*(11*CA-2*nf);
-            ABCoefficients["B2"] = gamma/16.0+beta0*CA*pi2/6.0; 
-            break;
-        case PT::qq:
-            gamma = (-3+24*pi2/6.0-48*ZETA3)*CF*CF+(-17/3.0-88/3.0*pi2/6.0+24*ZETA3)*CF*CA+(2.0/3.0+16.0/3.0*pi2/6.0)*CF*nf;
-            ABCoefficients["A1"] = CF;
-            ABCoefficients["A2"] = 0.5*CF*K;
-            ABCoefficients["A3"] = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
-                +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
-            ABCoefficients["A3"] = ABCoefficients["A3"]-2*ABCoefficients["A2"]*2*beta0*log(B0/C1)-pow(2*beta0,2)*ABCoefficients["A1"]*pow(log(C2*B0/C1),2)
-                -ABCoefficients["A1"]/2.0*beta1*log(C2*B0/C1);
-            ABCoefficients["B1"] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
-            ABCoefficients["B2"] = gamma/16.0+beta0*CF*pi2/6.0; 
-            break;
-        case PT::qg:
-            ABCoefficients["A1"] = (CA+CF)/2.0;
-            ABCoefficients["A2"] = (CA+CF)*0.25*K;
-            ABCoefficients["B1"] = (-CA*beta0-0.75*CF);
-            break;
-    }
-    if(HasJet) {
-        NonUniversal(nf,ABCoefficients);
-    }
+    A2Coeff.resize(3);
+    A3Coeff.resize(3);
+    B1Coeff.resize(3);
+    B2Coeff.resize(3);
+    if(PType==PT::gg) 
+        A1Coeff = CA;
+    else if(PType==PT::qq)
+        A1Coeff = CF;
+    else if(PType==PT::qg)
+        A1Coeff = 0.5*(CF+CA);
 
-    return ABCoefficients;
+    for(int nf = 3; nf < 6; nf++) {
+        double beta0 = (11*CA-2*nf)/12.0;
+        double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
+        double K = (67.0/18.0 - pi2/6.0)*CA-5.0/9.0*nf-4.0*beta0*log(B0/C1);
+        double gamma;
+        switch(PType){
+            case PT::gg:
+                gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
+                A2Coeff[nf-3] = 0.5*CA*K; 
+                A3Coeff[nf-3] = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
+                    +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108-209/432);
+                A3Coeff[nf-3] = A3Coeff[nf-3]*CA/CF-2*A2Coeff[nf-3]*2*beta0*log(B0/C1)-pow(2*beta0,2)*A1Coeff*pow(log(B0/C1),2)
+                    -A1Coeff/2.0*beta1*log(B0/C1);
+                B1Coeff[nf-3] = -1.0/6.0*(11*CA-2*nf);
+                B2Coeff[nf-3] = gamma/16.0+beta0*CA*pi2/6.0; 
+                break;
+            case PT::qq:
+                gamma = (-3+24*pi2/6.0-48*ZETA3)*CF*CF+(-17/3.0-88/3.0*pi2/6.0+24*ZETA3)*CF*CA+(2.0/3.0+16.0/3.0*pi2/6.0)*CF*nf;
+                A2Coeff[nf-3] = 0.5*CF*K;
+                A3Coeff[nf-3] = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
+                    +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
+                A3Coeff[nf-3] = A3Coeff[nf-3]-2*A2Coeff[nf-3]*2*beta0*log(B0/C1)-pow(2*beta0,2)*A1Coeff*pow(log(C2*B0/C1),2)
+                    -A1Coeff/2.0*beta1*log(C2*B0/C1);
+                B1Coeff[nf-3] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
+                B2Coeff[nf-3] = gamma/16.0+beta0*CF*pi2/6.0; 
+                break;
+            case PT::qg:
+                A2Coeff[nf-3] = (CA+CF)*0.25*K;
+                B1Coeff[nf-3] = (-CA*beta0-0.75*CF);
+                break;
+        }
+//JI Comment out now while improving the speed of the code.
+//        if(HasJet) {
+//            NonUniversal(nf,ABCoefficients);
+//        }
+    }
 }
 
-void Process::TestAB(std::map<std::string,double> ABCoefficients) {
-    std::cout << "As: " << ABCoefficients["A1"] << "\t" << ABCoefficients["A2"] << "\t" << ABCoefficients["A3"] << std::endl;
-    std::cout << "Bs: " << ABCoefficients["B1"] << "\t" << ABCoefficients["B2"] << std::endl;
+double Process::GetA(int nf, double as) {
+    if(A==1) return as*A1Coeff;
+    if(A==2) return as*(A1Coeff+as*A2Coeff[nf-3]);
+    if(A==3) return as*(A1Coeff+as*(A2Coeff[nf-3]+as*A3Coeff[nf-3]));
+}
+
+double Process::GetB(int nf, double as) {
+    if(B==1) return as*B1Coeff[nf-3];
+    if(B==2) return as*(B1Coeff[nf-3]+as*B2Coeff[nf-3]);
+}
+
+double Process::GetD(int nf, double as) {
+    return as*DCoeff;
+}
+
+double Process::GetM(int nf, double as) {
+    return as*MCoeff;
 }
 
 double Process::Conv(int pid, double x, double amu, int nf) {
@@ -108,7 +131,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQ,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        c1 = CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+        c1 = CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
         if(iCFlags > 4) {
             c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
             c3 = -(log(C3/2.0)+EULER)*Split(pid,x,amu)*alpi;
@@ -116,7 +139,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
         Integrate SxFInt(boundSxF);
-        c1 += 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*SxFInt.Adzint(dnlim, uplim-1E-8,1E-16,1E-4,2,2);
+        c1 += 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*SxFInt.Adzint3(dnlim, uplim-1E-8,1E-16,1E-4,2,2);
         return c0+c1+c2+c3;
     } else {
         throw std::runtime_error("Process: Invalid C order");
@@ -132,7 +155,7 @@ double Process::QConvG(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQG,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+        return CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
@@ -145,7 +168,7 @@ double Process::QConvGG(int pid, double x, double amu,int nf) {
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG2,this,pid,x,amu,nf,std::placeholders::_1));
     Integrate CxFInt(boundCxF);
-    return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+    return CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
 }
 
 double Process::QConvQQ(int pid, double x, double amu, int nf) {
@@ -155,7 +178,7 @@ double Process::QConvQQ(int pid, double x, double amu, int nf) {
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQB,this,pid,x,amu,nf,std::placeholders::_1));
     Integrate CxFInt(boundCxF);
-    return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+    return CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
 }
 
 double Process::QConvQQP(int pid, double x, double amu,int nf) {
@@ -165,7 +188,7 @@ double Process::QConvQQP(int pid, double x, double amu,int nf) {
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQP,this,pid,x,amu,nf,std::placeholders::_1));
     Integrate CxFInt(boundCxF);
-    return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+    return CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
 }
 
 double Process::GConvQ(int pid, double x, double amu,int nf) {
@@ -177,7 +200,7 @@ double Process::GConvQ(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGQ,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+        return CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
@@ -194,11 +217,11 @@ double Process::GConvG(int pid, double x, double amu, int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        c1 = CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+        c1 = CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
         if(C == 1) return c0+c1;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
         Integrate SxFInt(boundSxF);
-        c1 += ((-101.0/27.0+3.5*ZETA3)*CA*CA+14.0/27.0*CA*nf)*SxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+        c1 += ((-101.0/27.0+3.5*ZETA3)*CA*CA+14.0/27.0*CA*nf)*SxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
         return c0+c1; 
     } else {
         throw std::runtime_error("Process: Invalid C order");
@@ -214,7 +237,7 @@ double Process::GConvG1G(int pid, double x, double amu, int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGG,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+        return CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
@@ -229,7 +252,7 @@ double Process::GConvG1Q(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGQ,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        return CxFInt.Adzint(dnlim, uplim,1E-16,1E-4,2,2);
+        return CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
@@ -440,11 +463,11 @@ double Process::Split(int pid, double x, double mu) {
     if(pid==0){
         auto boundSplitG = std::function<double(double)>(std::bind(&Process::SplitQG,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitGInt(boundSplitG);
-        return SplitGInt.Adzint(x, 1.0,1E-16,1E-4,2,2);
+        return SplitGInt.Adzint3(x, 1.0,1E-16,1E-4,2,2);
     } else {
         auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitQQ,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitQInt(boundSplitQ);
-        return SplitQInt.Adzint(x, 1.0,1E-16,1E-4,2,2)-pdf->Apdf(pid,x,mu)*SplitQQ2(x);
+        return SplitQInt.Adzint3(x, 1.0,1E-16,1E-4,2,2)-pdf->Apdf(pid,x,mu)*SplitQQ2(x);
     }
 }
 
@@ -455,12 +478,12 @@ double Process::Split2(int pid, double x, double mu) {
         Integrate SplitGInt(boundSplitG);
         auto boundSplitG2 = std::function<double(double)>(std::bind(&Process::SplitGG2,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitGInt2(boundSplitG2);
-        return 6.0*(SplitGInt.Adzint(x, 1.0,1E-16,1E-4,2,2)+pdf->Apdf(pid,x,mu)*log(1-x))+SplitGInt2.Adzint(x,1.0,1E-16,1E-4,2,2)
+        return 6.0*(SplitGInt.Adzint3(x, 1.0,1E-16,1E-4,2,2)+pdf->Apdf(pid,x,mu)*log(1-x))+SplitGInt2.Adzint3(x,1.0,1E-16,1E-4,2,2)
             +2.0*pdf->Apdf(pid,x,mu)*(33.0-2.0*nf)/12.0;
     } else {
         auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitGQ,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitQInt(boundSplitQ);
-        return SplitQInt.Adzint(x, 1.0,1E-16,1E-4,2,2);
+        return SplitQInt.Adzint3(x, 1.0,1E-16,1E-4,2,2);
     }
 }
 
@@ -506,6 +529,5 @@ double Process::SplitGQ(int pid, double x, double mu, double z) {
 
 double Process::ASud(double Q, double qt) {
     int nf = pdf -> NFL(Q);
-    std::map<std::string,double> coeff = ABSetup(nf);
-    return coeff["A1"]*log(Q*Q/(qt*qt))+coeff["B1"];
+    return A1Coeff*log(Q*Q/(qt*qt))+B1Coeff[nf-3];
 }

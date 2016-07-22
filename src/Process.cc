@@ -128,25 +128,34 @@ void Process::Initialize(Settings *s){
     gamZNLO = 2.4842748929110021;
 
     SetC1C4();
+    ABSetup();
 }
 
 void Process::InitCxFGrid() {
-    for(int k = 1; k < 5; k++) {
+    for(int k = 1; k < 6; k++) {
         CxFGrid *cxfPlus = new CxFGrid();
         CxFGrid *cxfMinus = new CxFGrid();
         for(int i = 0; i < nX; i++) {
-            double x = pow(10,-5*(double)i/(double)nX);
+            double x = pow(10,-6*(double)i/(double)nX);
             for(int j = 0; j < nB; j++) {
-                double b = 6*pow(10,-5*(double)j/(double)nB);
+                double b = 6*pow(10,-6*(double)j/(double)nB);
                 double bs = bStar(b);
                 double mu = C1/bs;
                 int nfEff = pdf -> NFL(mu); 
                 cxfPlus->AddEntry(x,b,SearchCxFMap(k,x,mu,nfEff));
-                if(k!=0)cxfMinus->AddEntry(x,b,SearchCxFMap(k,x,mu,nfEff));
+                if(k!=0)cxfMinus->AddEntry(x,b,SearchCxFMap(-k,x,mu,nfEff));
             }
         }
         cxfGrid[k] = cxfPlus;
         if(k!=0) cxfGrid[-k] = cxfMinus;
+    }
+    double x = 0.9375602399573626, b = 0.03733056573857667;
+    double bs = bStar(b);
+    double mu = C1/bs;
+    int nf = pdf -> NFL(mu);
+    for(int i = 1; i < 6; i++) {
+        std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,b,4,4) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,b,4,4) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
 }
 

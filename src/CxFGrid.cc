@@ -4,18 +4,21 @@ double CxFGrid::GetPoint(double x, double b, int xOrder, int bOrder) {
     std::vector<double> _x(xOrder), _b(bOrder), CxF(xOrder), tmp(bOrder);
 
     Grid2D::iterator lowX = CxFGrid.lower_bound(x);
+    if(lowX == CxFGrid.end()) --lowX;
+    if(lowX == --CxFGrid.end()) --lowX;
     std::advance(lowX,-xOrder/2-1);
 
     for(int i = 0; i < xOrder; i++) {
         ++lowX;
         Grid1D::iterator lowB = lowX->second.lower_bound(b);
+        if(lowB == lowX->second.end()) --lowB;
+        if(lowB == --lowX->second.end()) --lowB;
         std::advance(lowB,-bOrder/2-1);
 
         for(int j = 0; j < bOrder; j++) {
             ++lowB;
             _b[j] = lowB->first;
             tmp[j] = lowB->second;
-            std::cout << tmp[j] << std::endl;
         }
         CxF[i] = Polint(_b,tmp,bOrder,b);
         _x[i] = lowX->first;

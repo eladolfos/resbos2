@@ -80,6 +80,10 @@ class Process{
         inline int GetBOrder() { return B;};
         inline int GetCOrder() { return C;};
         inline int GetHOrder() { return HOrder;};
+        double GetA(int nf, double as);
+        double GetB(int nf, double as);
+        double GetD(int nf, double as);
+        double GetM(int nf, double as);
         virtual int GetNDim() =0;
         inline ROOT::RootOutput *GetROOT() { return root;};
 
@@ -109,7 +113,7 @@ class Process{
 
         void Initialize(Settings* s);
         void InitCxFGrid();
-        virtual std::map<std::string,double> ABSetup(int nf);
+        virtual void ABSetup();
         virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);
         double YMaximum(double q, double qT);
@@ -190,6 +194,13 @@ class Process{
     protected:
         double XSect(double *x, double wgt);
         std::vector<int> PID;
+        double A1Coeff;
+        std::vector<double> A2Coeff;
+        std::vector<double> A3Coeff;
+        std::vector<double> B1Coeff;
+        std::vector<double> B2Coeff;
+        double DCoeff;
+        double MCoeff;
 
         CKM VKM;
         mapSud SudMap;

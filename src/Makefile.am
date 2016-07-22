@@ -13,8 +13,8 @@ CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
 CPPFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
 AM_LDFLAGS = @LHAPDF_LDFLAGS@
 
-resbos_LDADD = @LHAPDF_LDFLAGS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit -L/home/isaacs21/work/program/lib -lprofiler
-resbos_LDFLAGS = @LHAPDF_LDFLAGS@ @ROOTLIBS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit -L/home/isaacs21/work/program/lib -lprofiler
+resbos_LDADD = @LHAPDF_LDFLAGS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit -L/home/isaacs21/work/program/lib -lprofiler -ltcmalloc
+resbos_LDFLAGS = @LHAPDF_LDFLAGS@ @ROOTLIBS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit -L/home/isaacs21/work/program/lib -lprofiler -ltcmalloc
 resbos_CXXFLAGS = @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
 
 libParticle_la_SOURCES = Particle.cc ParticleDict.cc

@@ -148,18 +148,15 @@ double Process::NonPert(double b, double Q, double xa, double xb){
 double Process::Sudakov(double b, double Q, double Pj, double t, double u) {
     double bStar=b/(sqrt(1+pow(b/bMax,2)));
 
-    C2 = 1;
-    C1 = 1.123;
-
     double upLim = 2*log(C2*Q);
     double dnLim = 2*log(C1/bStar);
 
     auto boundSudInt = std::function<double(double)>(std::bind(&Process::SudInt,this,std::placeholders::_1,Q,Pj,t,u));
     Integrate sudInt(boundSudInt);
     if(upLim > dnLim) {
-        return exp(-sudInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2));
+        return exp(-sudInt.Adzint2(dnLim, upLim,1E-16,1E-4,2,2));
     } else {
-        return exp(sudInt.Adzint(upLim, dnLim,1E-16,1E-4,2,2));
+        return exp(sudInt.Adzint2(upLim, dnLim,1E-16,1E-4,2,2));
     }
 }
 
@@ -168,31 +165,15 @@ double Process::SudInt(double dlmu2, double Q, double Pj, double t, double u){
     double sAlpi = pdf -> Alpi(amu);
     int nfEff = pdf -> NFL(amu);
 
-    std::map<std::string, double> coef = ABSetup(nfEff);
-
-    C2 = 1;
-    C1 = 1.123;
-
     double sQ = C2*Q;
-    double sudInt = 0;
     double dlQ = log(sQ*sQ)-dlmu2;
-    std::vector<double> AVec(A), BVec(B);
-    if(A >= 1) AVec[0] = coef["A1"];
-    if(A >= 2) AVec[1] = coef["A2"];
-    if(A >= 3) AVec[2] = coef["A3"];
-    if(B >= 1) BVec[0] = coef["B1"];
-    if(B >= 2) BVec[1] = coef["B2"];
-    for(int i=0; i<AVec.size(); i++){
-        sudInt += pow(sAlpi,i+1)*dlQ*AVec[i];
-    }
-    for(int i=0; i<BVec.size(); i++){
-        sudInt += pow(sAlpi,i+1)*BVec[i];
-    }
+    double sudInt = GetA(nf,sAlpi)*dlQ;
+    sudInt += GetB(nf,sAlpi);
     if(HasJet) {
-        sudInt -= sAlpi*coef["D1"]*log(R*R);
+        sudInt += GetD(nf,sAlpi)*log(R*R);
     }
     if(HasTop) {
-        sudInt += sAlpi*coef["M1"]*(log(pow((Q*Q-mt*mt)/R,2)/(Pj*Pj)/Q/Q)+log(Q*Q/mt/mt));
+        sudInt += GetM(nf,sAlpi)*(log(pow((Q*Q-mt*mt)/R,2)/(Pj*Pj)/Q/Q)+log(Q*Q/mt/mt));
     }
     
     return sudInt;

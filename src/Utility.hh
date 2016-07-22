@@ -19,11 +19,18 @@ class Integrate {
         double GaussQuad(double a, double b, int count);
         double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
         double Adzint2(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
+        double Adzint3(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
     private:
         void sglint(int iact, double f1, double f2, double f3, double dx, double *fint, double *ester);
         void Privcal(int i, double &result, double &err);
         void Privspl(int i);
         double GetFunctionValue(double x);
+        double GetFunctionValue2(double x);
+        void Privcal2(int i, double &result, double &err);
+        void Privspl2(int i);
+        double GetFunctionValue3(double x);
+        void Privcal3(int i, double &result, double &err);
+        void Privspl3(int i);
         double CoarseIntegrate(double a, double b);
         double FineIntegrate(double a, double b);
         int count;

@@ -1,4 +1,5 @@
 #include "../Process.hh"
+#include "../CxFGrid.hh"
 
 double DY::CAA[2], DY::CZZ[2], DY::CZA[2];
 
@@ -160,16 +161,12 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
 }
 
 double ZD::CxfCxf(double b, double x1, double x2, int mode) {
-    double bs=bStar(b);
-    double mu=C1/bs;
-    int nfEff = pdf -> NFL(mu);
-
     std::map<int,double> convPart1, convPart2;
     for(int i = 1; i < 6; i++) {
-        convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
-        convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
-        convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
-        convPart2[-i] = SearchCxFMap(-i,x2,mu,nfEff);
+        convPart1[i] = cxfGrid[i]->GetPoint(x1,b,4,4);//SearchCxFMap(i,x1,mu,nfEff);
+        convPart1[-i] = cxfGrid[-i]->GetPoint(x1,b,4,4);//SearchCxFMap(-i,x1,mu,nfEff);
+        convPart2[i] = cxfGrid[i]->GetPoint(x2,b,4,4);//SearchCxFMap(i,x2,mu,nfEff);
+        convPart2[-i] = cxfGrid[-i]->GetPoint(x2,b,4,4);//SearchCxFMap(-i,x2,mu,nfEff);
     }
 
     double d_db=0, db_d=0;
