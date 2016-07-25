@@ -1,7 +1,5 @@
-- Implement the output formats
 - Implement the QCD class
 - Implement the EW class
-- Make the PDF class thread safe
 - Write the following processes:
     - WW
     - ZZ
@@ -11,6 +9,5 @@
     - AG
     - ZG
     - ZA
-- Speed up the code
 - Implement MPI
 - Implement cuts

@@ -15,6 +15,19 @@
 #define ZETA3 1.2020569032
 #define B0 2.0*exp(-EULER)
 
+void ProgressBar(double progress) {
+    const int barWidth = 100;
+    std::cout << "[";
+    int pos = barWidth * progress;
+    for(int i = 0; i < barWidth; i++) {
+        if(i < pos) std::cout << "=";
+        else if(i==pos) std::cout << ">";
+        else std::cout << " ";
+    }
+    std::cout << "] " << int(progress*100.0) << " %\r";
+    std::cout.flush();
+}
+
 void Process::Initialize(Settings *s){
     SetProcess(s->GetSetting<std::string>("process")); 
     SetPDFInfo(s->GetSetting<std::string>("pdf")); 
@@ -143,12 +156,17 @@ void Process::InitCxFGrid() {
                 double mu = C1/bs;
                 int nfEff = pdf -> NFL(mu); 
                 cxfPlus->AddEntry(x,b,SearchCxFMap(k,x,mu,nfEff));
-                if(k!=0)cxfMinus->AddEntry(x,b,SearchCxFMap(-k,x,mu,nfEff));
+                if(k!=0){
+                    if(k==1||k==2) cxfMinus->AddEntry(x,b,SearchCxFMap(-k,x,mu,nfEff));
+                    else cxfMinus -> AddEntry(x,b,SearchCxFMap(k,x,mu,nfEff));
+                }
+            ProgressBar((double)((k-1)*nX*nB+i*nB+j)/(double)(5*nX*nB));
             }
         }
         cxfGrid[k] = cxfPlus;
         if(k!=0) cxfGrid[-k] = cxfMinus;
     }
+    std::cout << std::endl;
     double x = 0.9375602399573626, b = 0.03733056573857667;
     double bs = bStar(b);
     double mu = C1/bs;
@@ -247,13 +265,17 @@ double Process::YMaximum(double q, double qT) {
     return acosh(t1/t3);
 }
 
+std::mutex MapLock;
+
 double Process::SearchSudMap(double b,  double Q) {
     auto x = std::make_tuple(b,Q);
     auto it = SudMap.find(x);
     double fx;
     if(it == SudMap.end()) {
         fx = Sudakov(b,Q);
+        MapLock.lock();
         SudMap[x] = fx;
+        MapLock.unlock();
     } else {
         fx = it->second;
     }

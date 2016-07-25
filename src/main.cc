@@ -100,7 +100,16 @@ int main(int argv, char* argc[]) {
         process -> Initialize(settings);
         process -> SetProcessType();
         process -> SetPDF(pdf);
+
+        std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
+        std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
+        std::chrono::duration<double> elapsedTime;
+        start = std::chrono::system_clock::now();
         process -> InitCxFGrid();
+        end = std::chrono::system_clock::now();
+        elapsedTime = end-start;
+        std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+
         std::vector<int> PID = {11,-11};
         process -> SetPID(PID);
 

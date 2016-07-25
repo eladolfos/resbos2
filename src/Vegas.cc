@@ -35,7 +35,7 @@ void Vegas::SetRange(std::vector<double> low, std::vector<double> high){ ///Set 
 double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///Main function for vegas integration
     func = inFunc;
     int k;
-    nThreads = 4;
+    nThreads = 1;
 
     mds = 0;
     if(init <= 0) ///Entry point for a fresh integration

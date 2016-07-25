@@ -1,4 +1,7 @@
 #include "CxFGrid.hh"
+#include <future>
+
+std::mutex CxFGridMutex;
 
 double CxFGrid::GetPoint(double x, double b, int xOrder, int bOrder) {
     std::vector<double> _x(xOrder), _b(bOrder), CxF(xOrder), tmp(bOrder);
