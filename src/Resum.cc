@@ -1,5 +1,6 @@
 #include "Process.hh"
 #include "Utility.hh"
+#include "SudGrid.hh"
 
 #include <chrono>
 
@@ -49,23 +50,29 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
     for(int j = 0; j < nModesResum; j++) {
         double resTot = 0;
-        double suderr = 1E-4;
-        std::function<double(double)> boundZjsudnpt;
-        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
-        Integrate zjsudnptInt(boundZjsudnpt);
-        int i;
-        for(i=0; i < 22; i++){
-            double dnLim = zeroJ0[i];
-            double upLim = zeroJ0[i+1];
-            double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
-            resTot += res;
-            if(std::abs(res/resTot) < suderr && i > 0) break;
+        if(sudGrid[j] -> Interpolate()){
+            resTot = sudGrid[j] -> GetPoint(Q,Qt,y,4,4,4);
+            std::cout << "here" << std::endl;
+        } else {
+            double suderr = 1E-4;
+            std::function<double(double)> boundZjsudnpt;
+            boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
+            Integrate zjsudnptInt(boundZjsudnpt);
+            int i;
+            for(i=0; i < 22; i++){
+                double dnLim = zeroJ0[i];
+                double upLim = zeroJ0[i+1];
+                double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
+                resTot += res;
+                if(std::abs(res/resTot) < suderr && i > 0) break;
+            }
+
+            double bE = zeroJ0[i]/Qt;
+            double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
+            resTot /= (2*Qt*Qt);
+            resTot += res2;
+            sudGrid[j] -> Event(Q,Qt,y,resTot);
         }
-
-        double bE = zeroJ0[i]/Qt;
-        double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
-
-        C2 = 1.0;
 
         double HardPart;
         double mu = C2*Q;
@@ -79,8 +86,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             HardPart = H(mu);
         }
 
-        resTot /= (2*Qt*Qt);
-        resTot += res2;
         SetCoupling(Q);
         total[j] = resTot*coupl*hbarc2/ECM/ECM*2*Qt*HardPart;
     }

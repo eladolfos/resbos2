@@ -2,6 +2,7 @@
 #include "Process.hh"
 #include "Utility.hh"
 #include "CxFGrid.hh"
+#include "SudGrid.hh"
 
 #include <iomanip>
 #include <future>
@@ -142,6 +143,10 @@ void Process::Initialize(Settings *s){
 
     SetC1C4();
     ABSetup();
+    for(int i = 0; i < nModesResum; i++) {
+        SudGrid *sud = new SudGrid(10000);
+        sudGrid.push_back(sud);
+    }
 }
 
 void Process::InitCxFGrid() {
