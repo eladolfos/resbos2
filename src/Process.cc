@@ -143,7 +143,11 @@ void Process::Initialize(Settings *s){
 
     SetC1C4();
     ABSetup();
+}
+
+void Process::InitSudGrid() {
     for(int i = 0; i < nModesResum; i++) {
+        std::cout << "here!" << std::endl;
         SudGrid *sud = new SudGrid(10000);
         sudGrid.push_back(sud);
     }

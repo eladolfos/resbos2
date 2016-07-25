@@ -114,6 +114,7 @@ class Process{
 
         void Initialize(Settings* s);
         void InitCxFGrid();
+        void InitSudGrid();
         virtual void ABSetup();
         virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);

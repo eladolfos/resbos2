@@ -52,7 +52,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         double resTot = 0;
         if(sudGrid[j] -> Interpolate()){
             resTot = sudGrid[j] -> GetPoint(Q,Qt,y,4,4,4);
-            std::cout << "here" << std::endl;
         } else {
             double suderr = 1E-4;
             std::function<double(double)> boundZjsudnpt;

@@ -99,6 +99,7 @@ int main(int argv, char* argc[]) {
 
         process -> Initialize(settings);
         process -> SetProcessType();
+        process -> InitSudGrid();
         process -> SetPDF(pdf);
 
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
