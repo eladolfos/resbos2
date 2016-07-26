@@ -24,7 +24,7 @@ First you need to download most recent version of the code from the link above.
 
 #### Requirements 
 1. ROOT: Used for creating the histograms
-2. LHAPDF (Optional): Used if wanting to use the built in non-resummation calculations (AA-\>WW for example)
+2. LHAPDF: Used for allowing the user to use any desired PDF
 
 #### How To Install
 1. Run ./configure with the desired options
