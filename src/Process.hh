@@ -210,7 +210,7 @@ class Process{
         std::vector<SudGrid*> sudGrid;
 
         std::map<int,CxFGrid*> cxfGrid;
-        const int nX = 1000, nB = 1000;
+        const int nX = 100, nB = 100;
 
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);

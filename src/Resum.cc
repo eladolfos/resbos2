@@ -71,6 +71,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             resTot /= (2*Qt*Qt);
             resTot += res2;
             sudGrid[j] -> Event(Q,Qt,y,resTot);
+            sudGrid[j] -> AddEntry(Q,Qt,y,resTot);
         }
 
         double HardPart;
