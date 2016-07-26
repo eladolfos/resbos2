@@ -2,24 +2,38 @@
 
 double SudGrid::GetPoint(double Q, double qt, double y, int qOrder, int qtOrder, int yOrder) {
     std::vector<double> _Q(qOrder), _qt(qtOrder), Sud(qOrder), tmp1(qtOrder), _y(yOrder), tmp2(yOrder);
+    std::cout << "here" << std::endl;
 
     Grid3D::iterator lowQ = sudGrid.lower_bound(Q);
+    std::cout << "here0" << std::endl;
     if(lowQ == sudGrid.end()) --lowQ;
     if(lowQ == --sudGrid.end()) --lowQ;
+    if(lowQ == sudGrid.begin()) ++lowQ;
+    if(lowQ == ++sudGrid.begin()) ++lowQ;
     std::advance(lowQ,-qOrder/2-1);
 
     for(int i = 0; i < qOrder; i++) {
         ++lowQ;
         Grid2D::iterator lowQT = lowQ->second.lower_bound(qt);
+    std::cout << "here1" << std::endl;
         if(lowQT == lowQ->second.end()) --lowQT;
         if(lowQT == --lowQ->second.end()) --lowQT;
+        if(lowQT == lowQ->second.begin()) ++lowQT;
+        if(lowQT == ++lowQ->second.begin()) ++lowQT;
         std::advance(lowQT,-qtOrder/2-1);
 
         for(int j = 0; j < qtOrder; j++) {
+    std::cout << "here1" << std::endl;
             ++lowQT;
+            std::cout << lowQT->second.size() << std::endl;
+    std::cout << "here1" << std::endl;
+            std::cout << lowQT -> second.begin()->second << std::endl;
             Grid1D::iterator lowY = lowQT->second.lower_bound(y);
+    std::cout << "here2" << std::endl;
             if(lowY == lowQT->second.end()) --lowY;
             if(lowY == --lowQT->second.end()) --lowY;
+            if(lowY == lowQT->second.begin()) ++lowY;
+            if(lowY == ++lowQT->second.begin()) ++lowY;
             std::advance(lowY,-yOrder/2-1);
 
             for(int k = 0; k < yOrder; k++) {
