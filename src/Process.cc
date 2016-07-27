@@ -3,6 +3,7 @@
 #include "Utility.hh"
 #include "CxFGrid.hh"
 #include "SudGrid.hh"
+#include "TVector3.h"
 
 #include <iomanip>
 #include <future>
@@ -146,10 +147,15 @@ void Process::Initialize(Settings *s){
 }
 
 void Process::InitSudGrid() {
+    TVector3 min(66,0,-6), max(116,300,6);
+    TVector3 mid = max+min;
+    mid *= 0.5;
+    TVector3 step = max-min;
+    step *= 0.5;
     for(int i = 0; i < nModesResum; i++) {
-        std::cout << "here!" << std::endl;
-        SudGrid *sud = new SudGrid(10000);
-        sudGrid.push_back(sud);
+        OctNode root(mid,step);
+        OctTree *grid = new OctTree(root);
+        sudGrid.push_back(grid);
     }
 }
 

@@ -1,6 +1,7 @@
 #include "Process.hh"
 #include "Utility.hh"
 #include "SudGrid.hh"
+#include "TVector3.h"
 
 #include <chrono>
 
@@ -50,8 +51,32 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
     for(int j = 0; j < nModesResum; j++) {
         double resTot = 0;
-        if(sudGrid[j] -> Interpolate()){
-            resTot = sudGrid[j] -> GetPoint(Q,Qt,y,4,4,4);
+        std::vector<OctPoint*> results;
+        TVector3 max(Q+10,Qt+30,y+1), min(Q-10,Qt-30,y-1), point(Q,Qt,y);
+        sudGrid[j] -> GetPoints(min,max,results);
+        if(results.size() > 40){
+            OctPoint *data = sudGrid[j] -> Interpolate(point,max-point,point-min);
+            sudGrid[j] -> GetRoot().Insert(data);
+            resTot = data -> GetData();
+            std::cout << "Interpolated: " << resTot << std::endl;
+            double suderr = 1E-4;
+            std::function<double(double)> boundZjsudnpt;
+            boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
+            Integrate zjsudnptInt(boundZjsudnpt);
+            int i;
+            for(i=0; i < 22; i++){
+                double dnLim = zeroJ0[i];
+                double upLim = zeroJ0[i+1];
+                double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
+                resTot += res;
+                if(std::abs(res/resTot) < suderr && i > 0) break;
+            }
+
+            double bE = zeroJ0[i]/Qt;
+            double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
+            resTot /= (2*Qt*Qt);
+            resTot += res2;
+            std::cout << "Exact: " << resTot << std::endl;
         } else {
             double suderr = 1E-4;
             std::function<double(double)> boundZjsudnpt;
@@ -70,8 +95,9 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
             resTot /= (2*Qt*Qt);
             resTot += res2;
-            sudGrid[j] -> Event(Q,Qt,y,resTot);
-            sudGrid[j] -> AddEntry(Q,Qt,y,resTot);
+            TVector3 point(Q,Qt,y);
+            OctPoint *data = new OctPoint(point,resTot);
+            sudGrid[j] -> GetRoot().Insert(data);
         }
 
         double HardPart;

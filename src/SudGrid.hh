@@ -7,38 +7,75 @@
 #include <cmath>
 #include <iostream>
 
-class BoundingBox {
+#include "TMath.h"
+#include "TVector3.h"
+#include "TMatrixD.h"
+#include "TVectorD.h"
+#include "TDecompLU.h"
+#include "TDecompSVD.h"
+
+class OctPoint {
     public:
-        BoundingBox(double x[2], double y[2], double z[2]);
-        bool Check(double x, double y, double z);
-        BoundingBox *Divide(int i, int j, int k);
+        OctPoint(const TVector3 &position, double data) : position(position), data(data) {};
+        TVector3 GetPosition() const {return position;};
+        double GetData() {return data;};
+
     private:
-        double _x[2], _y[2], _z[2];
-        double GetXHalf() {return (_x[1]+_x[0])/2;};
-        double GetYHalf() {return (_y[1]+_y[0])/2;};
-        double GetZHalf() {return (_z[1]+_z[0])/2;};
-        double GetXStep() {return (_x[1]-_x[0])/2;};
-        double GetYStep() {return (_y[1]-_y[0])/2;};
-        double GetZStep() {return (_z[1]-_z[0])/2;};
+        TVector3 position;
+        double data;
 };
 
 class OctNode {
+    // Octant information is as follows:
+    // child:  0    1   2   3   4   5   6   7   
+    // x:      -    -   -   -   +   +   +   +   
+    // y:      -    -   +   +   -   -   +   +
+    // z:      -    +   -   +   -   +   -   +
+
     public:
-        OctNode(double x[2], double y[2], double z[2]);
-        OctNode(BoundingBox *box);
-        void InsertPoint(double x, double y, double z, double val);
-        void Divide();
-        int FindChild(double x, double y, double z);
+        OctNode(const TVector3 &origin, const TVector3 &halfDimension) :
+            origin(origin), halfDimension(halfDimension), data(nullptr) {
+                // Initially there are no children
+                for(int i = 0; i < 8; ++i) children[i] = nullptr;
+            }
+
+        ~OctNode() {
+            for(int i = 0; i < 8; ++i) delete children[i]; 
+        }
+
+        int GetOctant(const TVector3 &point) const {
+            int oct = 0;
+            if(point.X() >= origin.X()) oct |= 4;
+            if(point.Y() >= origin.Y()) oct |= 2;
+            if(point.Z() >= origin.Z()) oct |= 1;
+            return oct;
+        }
+
+        inline bool isLeaf() const {
+            return children[0] == nullptr;
+        }
+
+        void Insert(OctPoint *dataPt);
+        void GetPoints(const TVector3 &min, const TVector3 &max, std::vector<OctPoint*> &results) const;
+        TVector3 GetOrigin() const { return origin;};
+        TVector3 GetHalfDim() const { return halfDimension;};
     private:
-        double *data;
-        OctNode *childs[8];
-        BoundingBox *box;
+        TVector3 origin;
+        TVector3 halfDimension;
+        OctNode *children[8];
+        OctPoint *data;
 };
 
 class OctTree {
     public:
+        OctTree(OctNode root) : root(root) {};
+        void GetPoints(const TVector3 &min, const TVector3 &max, std::vector<OctPoint*> &results) const;
+        OctPoint* Interpolate(const TVector3 &point, const TVector3 &plus, const TVector3 &minus) const;
+        OctNode GetRoot() {return root;};
     private:
         OctNode root;
+        std::vector<double> GetWeights(std::vector<OctPoint*> results) const;
+        std::vector<double> Phi(std::vector<double> r) const;
 };
 
 #endif

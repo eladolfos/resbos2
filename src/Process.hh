@@ -20,7 +20,7 @@
 #include "Root.hh"
 
 class CxFGrid;
-class SudGrid;
+class OctTree;
 
 enum class PartType {
     gg,
@@ -207,7 +207,7 @@ class Process{
         CKM VKM;
         mapSud SudMap;
         mapCxF CxFMap;
-        std::vector<SudGrid*> sudGrid;
+        std::vector<OctTree*> sudGrid;
 
         std::map<int,CxFGrid*> cxfGrid;
         const int nX = 100, nB = 100;
