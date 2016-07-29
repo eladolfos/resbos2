@@ -143,7 +143,6 @@ void Process::Initialize(Settings *s){
     gamZNLO = 2.4842748929110021;
 
     SetC1C4();
-    ABSetup();
 }
 
 void Process::InitSudGrid() {

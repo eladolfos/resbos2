@@ -149,11 +149,12 @@ Experiment::Experiment(std::string name, Settings *s) {
 
 void Experiment::SetupProcess(Settings *s) {
     p -> Initialize(s);
+    p -> fitting = true;
     p -> SetProcessType();
+    p -> ABSetup();
     p -> SetPDF(pdf);
     p -> SetiBeam(iBeam);
     p -> SetECM(ecm);
-    p -> SetPDF(pdf);
     p -> SetFractN(frac_n);
 }
 
@@ -253,6 +254,7 @@ void Experiment::CalcTheory() {
                     SigY = it -> second;
                 }
                 dsig.push_back(SigW[0]+SigY*yk[i]);
+//                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
             }
             dsigAve = smpsna(Ny, dy, dsig, err)/DelY;
             theory[i] = dsigAve*DelY*2.0;

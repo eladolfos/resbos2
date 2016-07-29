@@ -193,6 +193,7 @@ class Process{
         double Rp(double Q, double var1, double var2) {return pow(Q*Q-var1,2)+pow(Q*Q-var2,2);};
         double Rm(double Q, double var1, double var2) {return pow(Q*Q-var1,2)-pow(Q*Q-var2,2);};
 
+        bool fitting = false;
     protected:
         double XSect(double *x, double wgt);
         std::vector<int> PID;
@@ -210,7 +211,7 @@ class Process{
         std::vector<OctTree*> sudGrid;
 
         std::map<int,CxFGrid*> cxfGrid;
-        const int nX = 100, nB = 100;
+        const int nX = 300, nB = 300;
 
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);

@@ -87,7 +87,6 @@ double Process::X2Int(double s, double t, double u, double tmV, double amu, doub
 
 std::vector<double> Process::X1X2Int(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi1(nModesPert), pLumi2(nModesPert), total(nModesPert);
-    beam = 1;
     if(iProc != 2) {
         pLumi1 = PLumi1(x1,x2,sh,th,uh,amu,Q,Qt);
     }

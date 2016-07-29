@@ -36,7 +36,6 @@ std::vector<double> Process::Asym(std::vector<double> Point) {
         return asym;
     }
 
-    C4 = 1;
     double amu = C4*Q;
 
     asym = GetAsym(x1,x2,amu,Qt);
