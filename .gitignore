@@ -21,6 +21,6 @@ libtool
 data12e/
 src/ParticleDict.*
 config.h
-config.h.in
+config.h.in~
 config.log
 config.status
