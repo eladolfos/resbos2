@@ -27,3 +27,4 @@ ltmain.sh
 *.la
 *.lo
 data12e/
+src/ParticleDict.*
