@@ -33,6 +33,8 @@ AC_CHECK_LIB([gfortran], [main])
 AC_LHAPDF(6.0,,AC_MSG_ERROR(Requires LHAPDF-6))
 ROOT_PATH(5.28/00, ,AC_MSG_ERROR(Requires ROOT))
 `cd src && $ROOTCINT -f ParticleDict.cc -c -p Particle.hh && cd ..`
+AC_CHECK_LIB(profiler,main)
+AC_CHECK_LIB(tcmalloc,main)
 
 # Checks for header files.
 AC_CHECK_HEADERS([stdint.h])
