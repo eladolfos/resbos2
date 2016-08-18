@@ -89,14 +89,13 @@ int main(int argv, char* argc[]) {
     std::cout << settings -> GetSetting<std::string>("Fitting") << std::endl;
 
     if(settings -> GetSetting<std::string>("Fitting") != "true"){
-        process -> fitting = false;
-
         // PDF Initialization
         PDF* pdf = new PDF(settings);
    
         // Process Initialization
         process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
         if(process == NULL) throw std::runtime_error("Process: Invalid process type");
+        process -> fitting = false;
 
         process -> Initialize(settings);
         process -> SetProcessType();
@@ -159,7 +158,7 @@ int main(int argv, char* argc[]) {
         }
 
         for(int i = 0; i < nparm; i++) {
-            stepSize.push_back(0.5*parms[i]);
+            stepSize.push_back(0.9*parms[i]);
             min.push_back(0.0);
             max.push_back(3.0);
         }

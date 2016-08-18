@@ -162,6 +162,7 @@ void Experiment::CalcChi2() {
     chi2 = 0;
     for(int i = 0; i < theory.size(); i++) {
         chi2 += pow((N*theory[i]-dataPt[i])/err[i],2);
+//        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << N*theory[i] << "\t" << err[i] << "\t" << pow((N*theory[i]-dataPt[i])/err[i],2) << std::endl;
     }
 }
 
@@ -174,18 +175,20 @@ void Experiment::CalcTheory() {
         double dsigAve, err;
         const int Ny = 20;
         const int NQQ = 10;
-        if( id == 1 || id == 2) {
+        if( id == 1 || id == 2) { //E288 and E605 Data Sets
             double DelQQ = Qmax[i]*Qmax[i] - Qmin[i]*Qmin[i];
             double dQQ = DelQQ/(NQQ-1);
             double energy;
             for(int j = 0; j < NQQ; j++) {
                 double Q = sqrt(Qmin[i]*Qmin[i]+j*dQQ);
                 if(id == 2) {
-                    Q = sqrt(pT[i]*pT[i]+Q*Q+yPz*yPz);
+                    energy = sqrt(pT[i]*pT[i]+Q*Q+yPz*yPz);
+                    Point[2] = 0.5*log((energy+yPz)/(energy-yPz));
+                } else {
+                    Point[2] = yPz;
                 }
                 Point[0] = Q;
                 Point[1] = pT[i];
-                Point[2] = yPz;
                 SigW = p -> Resum(Point);
                 std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
                 if(it == yPiece.end()) {
@@ -199,9 +202,9 @@ void Experiment::CalcTheory() {
 //                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
                 dsig.push_back(SigW[0]+SigY*yk[i]);
             }
-            dsigAve = smpsna(NQQ,dQQ,dsig,err)/DelQQ;
-            theory[i] = dsigAve*DelQQ/2.0/M_PI/pT[i];
-        } else if(id == 3) {
+            dsigAve = smpsna(NQQ,dQQ,dsig,err);
+            theory[i] = dsigAve/2.0/M_PI/pT[i];
+        } else if(id == 3) { //R209 Data Set
             double ymax = 2.5;
             double ymin = 0.0;
             double DelY = ymax - ymin;
@@ -227,11 +230,11 @@ void Experiment::CalcTheory() {
                     }
                     dsig.push_back(SigW[0]+SigY*yk[i]);
                 }
-                dsigb.push_back(smpsna(Ny,dy,dsig,err)/DelY);
+                dsigb.push_back(smpsna(Ny,dy,dsig,err));
             }
-            dsigAve = smpsna(NQQ,dQQ,dsigb,err)/DelQQ;
-            theory[i] = dsigAve*DelQQ*DelY/pT[i];
-        } else if(id > 3) {
+            dsigAve = smpsna(NQQ,dQQ,dsigb,err);
+            theory[i] = dsigAve/pT[i];
+        } else if(id > 3) { //All dsig/dpT data sets
             double Q = Qmin[i];
             double ymax = 4.0;
             double ymin = 0.0;
@@ -256,10 +259,9 @@ void Experiment::CalcTheory() {
                 dsig.push_back(SigW[0]+SigY*yk[i]);
 //                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
             }
-            dsigAve = smpsna(Ny, dy, dsig, err)/DelY;
-            theory[i] = dsigAve*DelY*2.0;
+            dsigAve = smpsna(Ny, dy, dsig, err);
+            theory[i] = dsigAve*2.0;
         }
-//        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << SigY << std::endl;
     }
 }
 
@@ -320,10 +322,10 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s,
 
     TGraph *g1g2 = (TGraph*) minuit.Contour(100,0,1);
     g1g2 -> Draw();
-    TGraph *g1g3 = (TGraph*) minuit.Contour(100,0,2);
-    g1g3 -> Draw();
-    TGraph *g2g3 = (TGraph*) minuit.Contour(100,1,2);
-    g2g3 -> Draw();
+//    TGraph *g1g3 = (TGraph*) minuit.Contour(100,0,2);
+//    g1g3 -> Draw();
+//    TGraph *g2g3 = (TGraph*) minuit.Contour(100,1,2);
+//    g2g3 -> Draw();
 
     return;
 }

@@ -69,7 +69,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 sudGrid[j] -> GetRoot().Insert(data);
                 resTot = data -> GetData();
                 std::cout << "Interpolated: " << resTot << std::endl;
-                double suderr = 1E-4;
+                double suderr = 1E-6;
                 std::function<double(double)> boundZjsudnpt;
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
                 Integrate zjsudnptInt(boundZjsudnpt);
@@ -88,7 +88,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 resTot += res2;
                 std::cout << "Exact: " << resTot << std::endl;
             } else {
-                double suderr = 1E-4;
+                double suderr = 1E-6;
                 std::function<double(double)> boundZjsudnpt;
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
                 Integrate zjsudnptInt(boundZjsudnpt);
@@ -110,7 +110,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 sudGrid[j] -> GetRoot().Insert(data);
             }
         } else {
-            double suderr = 1E-4;
+            double suderr = 1E-6;
             std::function<double(double)> boundZjsudnpt;
             boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
             Integrate zjsudnptInt(boundZjsudnpt);
@@ -214,9 +214,9 @@ double Process::Sudakov(double b, double Q, double Pj, double t, double u) {
     auto boundSudInt = std::function<double(double)>(std::bind(&Process::SudInt,this,std::placeholders::_1,Q,Pj,t,u));
     Integrate sudInt(boundSudInt);
     if(upLim > dnLim) {
-        return exp(-sudInt.Adzint2(dnLim, upLim,1E-16,1E-4,2,2));
+        return exp(-sudInt.Adzint2(dnLim, upLim,aerr,rerr,2,2));
     } else {
-        return exp(sudInt.Adzint2(upLim, dnLim,1E-16,1E-4,2,2));
+        return exp(sudInt.Adzint2(upLim, dnLim,aerr,rerr,2,2));
     }
 }
 
@@ -224,6 +224,7 @@ double Process::SudInt(double dlmu2, double Q, double Pj, double t, double u){
     double amu = sqrt(exp(dlmu2));
     double sAlpi = pdf -> Alpi(amu);
     int nfEff = pdf -> NFL(amu);
+    if(nfEff > 5) nfEff = 5;
 
     double sQ = C2*Q;
     double dlQ = log(sQ*sQ)-dlmu2;
@@ -243,16 +244,16 @@ double Process::ResumAsy(double b, double x1, double x2, double s, double qt, in
     double dbe=1.0/(b*qt*qt);
     double fic0 = FIC(b,x1,x2,s,qt,mode,Pj,t,u);
     double fic1 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode,Pj,t,u)-FIC(b-dbe/2.0,x1,x2,s,qt,mode,Pj,t,u))/dbe;
-    double fic2 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode,Pj,t,u)-2.0*FIC(b,x1,x2,s,qt,mode,Pj,t,u)+FIC(b-dbe,x1,x2,s,qt,mode,Pj,t,u))/dbe/dbe;
+    double fic2 = (FIC(b+dbe,x1,x2,s,qt,mode,Pj,t,u)-2.0*FIC(b,x1,x2,s,qt,mode,Pj,t,u)+FIC(b-dbe,x1,x2,s,qt,mode,Pj,t,u))/dbe/dbe;
     double fis0 = FIS(b,x1,x2,s,qt,mode,Pj,t,u);
     double fis1 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode,Pj,t,u)-FIS(b-dbe/2.0,x1,x2,s,qt,mode,Pj,t,u))/dbe;
-    double fis2 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode,Pj,t,u)-2.0*FIS(b,x1,x2,s,qt,mode,Pj,t,u)+FIS(b-dbe,x1,x2,s,qt,mode,Pj,t,u))/dbe/dbe;
+    double fis2 = (FIS(b+dbe,x1,x2,s,qt,mode,Pj,t,u)-2.0*FIS(b,x1,x2,s,qt,mode,Pj,t,u)+FIS(b-dbe,x1,x2,s,qt,mode,Pj,t,u))/dbe/dbe;
     double t1 = b*qt-M_PI/4.0;
     double t2 = cos(t1);
     double t3 = sin(t1);
     double t4 = 1.0/qt;
     double yic = t2*(-t4*t4*fic1)+t3*(-t4*fic0+t4*t4*t4*fic2);
-    double yis = t3*(-t4*t4*fis1)+t2*(t4*fis0-t4*t4*t4*fis2);
+    double yis = t2*(t4*fis0-t4*t4*t4*fis2)+t3*(-t4*t4*fis1);
 
     return 0.5*(yic-yis);
 }

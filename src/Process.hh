@@ -211,7 +211,7 @@ class Process{
         std::vector<OctTree*> sudGrid;
 
         std::map<int,CxFGrid*> cxfGrid;
-        const int nX = 300, nB = 300;
+        const int nX = 400, nB = 400;
 
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);
@@ -250,8 +250,8 @@ class Process{
         PhaseSpace ps;
         ROOT::RootOutput *root;
 
-        const double aerr = 1E-6;
-        const double rerr = 1E-16;
+        const double aerr = 1E-16;
+        const double rerr = 1E-4;
         const double serr = 1E-4;
         const int iacta = 2;
         const int iactb = 2;
