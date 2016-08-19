@@ -44,6 +44,7 @@
 #include "Root.hh"
 #include "Settings.hh"
 #include "Vegas.hh"
+#include "Crossing.hh"
 
 #include "Fit.hh"
 
@@ -114,6 +115,14 @@ int main(int argv, char* argc[]) {
 
         std::vector<int> PID = {11,-11};
         process -> SetPID(PID);
+
+        // Find Crossing Grid
+        Brent b(process,91.188,0,1E-3);
+        double qtCross = b.CalcRoot(30,100);
+        std::vector<double> Point = {91.188,qtCross,0};
+        std::vector<double> resum = process -> Resum(Point);
+        std::vector<double> asym = process -> Asym(Point);
+        std::cout << qtCross << "\t" << resum[0] - asym[0]  << std::endl;
 
         // ROOT Initialization
         ROOT::RootOutput *rootOut = new ROOT::RootOutput(rootfile);
