@@ -19,13 +19,13 @@ double Wpm::ME(double *args, double *wgts) {
     if(mB == 0) Prop = pow(Q,4);
     else Prop = pow(Q*Q-mB*mB,2)+pow(Q,4)*pow(gamB/mB,2);
 
-    double fEven = ( (fL*fL + fR*fR) *
-            (1.0 + pow(cos(theSta),2)) *      (SigS + SigY[0]) + // L0
+    double fEven = (fL*fL + fR*fR) *
+            ((1.0 + pow(cos(theSta),2)) *      (SigS + SigY[0]) + // L0
             (1.0 - 3.0*pow(cos(theSta),2))/2.0 *      SigY[2]  + // A0
             sin(2.0*theSta)*cos(phiSta) *             SigY[1]  + // A1
             pow(sin(theSta),2)*cos(2.0*phiSta)/2.0 *  SigY[2] ); // A2
-    double fOdd = ( (fL*fL - fR*fR) *
-            2.0*cos(theSta) *                 (SigA + SigY[3]) + // A3
+    double fOdd = (fL*fL - fR*fR) *
+            (2.0*cos(theSta) *                 (SigA + SigY[3]) + // A3
             sin(theSta)*cos(phiSta) *                 SigY[4]);  // A4
 
     return 4*pow(Q,4)*(fEven+sign*fOdd)/Prop;
