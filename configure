@@ -22998,7 +22998,7 @@ $as_echo "$as_me: error: Requires ROOT" >&2;}
    { (exit 1); exit 1; }; }
   fi
 
-`cd src && $ROOTCINT -f ParticleDict.cc -c -p Particle.hh lindef.h && cd ..`
+`cd src && $ROOTCINT -f ParticleDict.cc -c -p Particle.hh linkdef.h && cd ..`
 
 { $as_echo "$as_me:$LINENO: checking for main in -lprofiler" >&5
 $as_echo_n "checking for main in -lprofiler... " >&6; }
