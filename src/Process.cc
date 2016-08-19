@@ -259,7 +259,7 @@ double Process::XSect(double *x, double wgt) {
     double PointME[3] = {Point[0],Point[3],Point[4]};
     double MEwt = ME(PointME,wgt2);
 
-    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << resum[0] << std::endl;
+//    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << resum[0] << std::endl;
 
     std::vector<Particle*> particles;
     for(size_t i = 0; i < momenta.size(); i++){

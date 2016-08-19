@@ -5,10 +5,16 @@
 
 #include <chrono>
 
-double zeroJ0[23]={1E-5,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
+const int NBessel=50;
+
+double zeroJ0[NBessel+1]={1E-5,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
     21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,36.9170984,40.0584258,
     43.1997917,46.3411884,49.4826099,52.6240518,55.7655108,58.9069839,62.0484692,
-    65.1899648,68.3314693};
+    65.1899648,68.3314693,69.9022245,73.6145006,77.7560256,80.8975559,84.0390908,
+    87.1806298,90.3221726,93.4637188,96.6052680,99.7468199,102.888374,106.029931,
+    109.171490,112.313050,115.454613,118.596177,121.737742,124.879309,128.020877,
+    131.162446,134.304017,137.445588,140.587160,143.728734,146.870308,150.011883,
+    153.153458,156.295034};
 
 int test = 100;
 
@@ -29,6 +35,10 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         double yMax = YMaximum(Q,Qt);
         if(std::abs(y) > yMax) return total;
     }
+
+    Q = 91.1882;
+    Qt = 60.570;
+    y = -4.0;
 
     double x1, x2;
 
@@ -69,12 +79,12 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 sudGrid[j] -> GetRoot().Insert(data);
                 resTot = data -> GetData();
                 std::cout << "Interpolated: " << resTot << std::endl;
-                double suderr = 1E-6;
+                double suderr = 1E-4;
                 std::function<double(double)> boundZjsudnpt;
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
                 Integrate zjsudnptInt(boundZjsudnpt);
                 int i;
-                for(i=0; i < 22; i++){
+                for(i=0; i < NBessel; i++){
                     double dnLim = zeroJ0[i];
                     double upLim = zeroJ0[i+1];
                     double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
@@ -88,21 +98,23 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 resTot += res2;
                 std::cout << "Exact: " << resTot << std::endl;
             } else {
-                double suderr = 1E-6;
+                double suderr = 1E-4;
                 std::function<double(double)> boundZjsudnpt;
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
                 Integrate zjsudnptInt(boundZjsudnpt);
                 int i;
-                for(i=0; i < 22; i++){
+                for(i=0; i < NBessel; i++){
                     double dnLim = zeroJ0[i];
                     double upLim = zeroJ0[i+1];
                     double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
                     resTot += res;
                     if(std::abs(res/resTot) < suderr && i > 0) break;
+//                std::cout << i << "\t" << resTot << "\t" << std::abs(res/resTot) << std::endl;
                 }
 
                 double bE = zeroJ0[i]/Qt;
                 double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
+//            std::cout << res2 << std::endl;
                 resTot /= (2*Qt*Qt);
                 resTot += res2;
                 TVector3 point(Q,Qt,y);
@@ -110,12 +122,12 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 sudGrid[j] -> GetRoot().Insert(data);
             }
         } else {
-            double suderr = 1E-6;
+            double suderr = 1E-4;
             std::function<double(double)> boundZjsudnpt;
             boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
             Integrate zjsudnptInt(boundZjsudnpt);
             int i;
-            for(i=0; i < 22; i++){
+            for(i=0; i < NBessel; i++){
                 double dnLim = zeroJ0[i];
                 double upLim = zeroJ0[i+1];
                 double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);

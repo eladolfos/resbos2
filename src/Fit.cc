@@ -135,6 +135,7 @@ Experiment::Experiment(std::string name, Settings *s) {
             dataPt.push_back(atof(tokens[3].c_str()));
             statError.push_back(atof(tokens[4].c_str()));
             sysError.push_back(atof(tokens[5].c_str()));
+            Normalization.push_back(atof(tokens[7].c_str()));
             err.push_back(sqrt(pow(statError.back(),2)+pow(sysError.back(),2)));
             yk.push_back(atof(tokens[tokens.size()-1].c_str()));
         }
@@ -161,7 +162,7 @@ void Experiment::SetupProcess(Settings *s) {
 void Experiment::CalcChi2() {
     chi2 = 0;
     for(int i = 0; i < theory.size(); i++) {
-        chi2 += pow((N*theory[i]-dataPt[i])/err[i],2);
+        chi2 += pow((N*theory[i]-dataPt[i])/err[i],2);        
 //        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << N*theory[i] << "\t" << err[i] << "\t" << pow((N*theory[i]-dataPt[i])/err[i],2) << std::endl;
     }
 }

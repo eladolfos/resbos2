@@ -31,7 +31,7 @@ class Experiment {
 
     private:
         int id;
-        std::vector<double> Qmin, Qmax, pT, dataPt, statError, sysError, err, yk, theory;
+        std::vector<double> Qmin, Qmax, pT, dataPt, statError, sysError, err, yk, theory, Normalization;
         std::map<double,std::vector<double>> EvalPoints;
         std::map<double,double> CxfCxf, PertSud;
         std::map<std::vector<double>,double> yPiece;
