@@ -22,6 +22,8 @@
 class CxFGrid;
 class OctTree;
 
+void ProgressBar(double progress);
+
 enum class PartType {
     gg,
     qq,
@@ -115,6 +117,7 @@ class Process{
         void Initialize(Settings* s);
         void InitCxFGrid();
         void InitSudGrid();
+        void InitCrossingGrid(Settings *settings);
         virtual void ABSetup();
         virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);
@@ -212,6 +215,8 @@ class Process{
 
         std::map<int,CxFGrid*> cxfGrid;
         const int nX = 400, nB = 400;
+        CxFGrid *crossingGrid;
+        const int nQ = 30, nY = 30;
 
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);

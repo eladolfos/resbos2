@@ -49,7 +49,7 @@ double CxFGrid::Polint(std::vector<double> _x, std::vector<double> _y, int n, do
             ho = _x[i]-x;
             hp = _x[i+m]-x;
             w = c[i+1]-d[i];
-            if((den=ho-hp) == 0) throw std::runtime_error("CxFGrid: Error in interpolation routine");
+            if((den=ho-hp) == 0) throw std::runtime_error("Polint: Error in interpolation routine");
             den = w/den;
             d[i] = hp*den;
             c[i] = ho*den;

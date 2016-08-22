@@ -11,8 +11,6 @@ double Brent::CalcRoot(double a, double b) {
     int i = 0;
     while(fb != 0 && std::abs(b-a) > tol) {
         fc = GetFunctionValue(c);
-        std::cout << "a, fa: " << a << "\t" << fa << std::endl;
-        std::cout << "b, fb: " << b << "\t" << fb << std::endl;
         if(fa != fc && fb != fc) {
             s = (a*fb*fc)/((fa-fb)*(fa-fc))+(b*fa*fc)/((fb-fa)*(fb-fc))+(c*fa*fb)/((fc-fa)*(fc-fb));
         } else {
@@ -29,9 +27,6 @@ double Brent::CalcRoot(double a, double b) {
             mflag = false;
         }
         double fs = GetFunctionValue(s);
-        std::cout << "s, fs: " << s << "\t" << fs << std::endl;
-        std::cout << "b_(i-1), b_(i-2): " << c <<"\t" << d << std::endl;
-        std::cout << "b-b_(i-1), mflag: " << b-c << "\t" << mflag << std::endl << std::endl;
         d = c;
         c = b;
         if(fa*fs < 0) {
