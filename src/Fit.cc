@@ -312,6 +312,7 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s,
 
     std::cout << "Fitting..." << std::endl;
     minuit.Migrad();
+    minuit.Migrad();
 
     std::cout << "Fitting complete" << std::endl;
     double output[nparm], err[nparm];

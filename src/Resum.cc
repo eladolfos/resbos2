@@ -36,10 +36,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         if(std::abs(y) > yMax) return total;
     }
 
-    Q = 91.1882;
-    Qt = 60.570;
-    y = -4.0;
-
     double x1, x2;
 
     kinCorr = 0;
