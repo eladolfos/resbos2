@@ -64,15 +64,20 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             std::vector<OctPoint*> results, resultsTot;
             TVector3 max(Q+10,Qt+30,y+1), min(Q-10,Qt-30,y-1), point(Q,Qt,y);
             TVector3 min2(66,0,-6), max2(116,300,6);
-            sudGrid[j] -> GetPoints(min,max,results);
-            sudGrid[j] -> GetPoints(min2,max2,resultsTot);
+//            sudGrid[j] -> GetPoints(min,max,results);
+//            sudGrid[j] -> GetPoints(min2,max2,resultsTot);
+//            sudGrid[j] -> GetRoot().GetPoints(min2,max2,resultsTot);
+//            std::cout << resultsTot.size() << std::endl;
+            testGrid[j] -> GetPoints(min2,max2,resultsTot);
+            testGrid[j] -> GetPoints(min,max,results);
+//            std::cout << resultsTot.size() << std::endl;
             if(resultsTot.size() > test) {
+                std::cout << test << "\t" << results.size() << std::endl;
                 test += 100;
-                std::cout << results.size() << std::endl;
             }
-            if(results.size() > 40){
-                OctPoint *data = sudGrid[j] -> Interpolate(point,max-point,point-min);
-                sudGrid[j] -> GetRoot().Insert(data);
+            if(results.size() > 200){
+                OctPoint *data = testGrid[j] -> Interpolate(point,max-point,point-min);
+                testGrid[j] -> Insert(data);
                 resTot = data -> GetData();
                 std::cout << "Interpolated: " << resTot << std::endl;
                 double suderr = 1E-4;
@@ -116,6 +121,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 TVector3 point(Q,Qt,y);
                 OctPoint *data = new OctPoint(point,resTot);
                 sudGrid[j] -> GetRoot().Insert(data);
+                testGrid[j] -> Insert(data);
             }
         } else {
             double suderr = 1E-4;

@@ -128,7 +128,7 @@ int main(int argv, char* argc[]) {
         process -> GetROOT() -> CloseROOT();
 
     } else {
-        int nparm = 10;
+        int nparm = 12;
         std::vector<std::string> Names, parName;
         Names.push_back("ptE288200");
         Names.push_back("ptE288300");
@@ -139,6 +139,10 @@ int main(int argv, char* argc[]) {
         Names.push_back("ptD0z2");
         Names.push_back("ptCDFz1");
         Names.push_back("ptCDFz2");
+//        Names.push_back("ptATLAS");
+        Names.push_back("ptATLAS8");
+//        Names.push_back("ptCMS");
+        Names.push_back("ptCMS8");
         std::vector<double> parms, stepSize, min, max;
 
         std::string gees = settings -> GetSetting<std::string>("g");
@@ -158,7 +162,7 @@ int main(int argv, char* argc[]) {
         }
 
         for(int i = 0; i < nparm; i++) {
-            stepSize.push_back(0.9*parms[i]);
+            stepSize.push_back(0.999*parms[i]);
             min.push_back(0.0);
             max.push_back(3.0);
         }
@@ -173,6 +177,8 @@ int main(int argv, char* argc[]) {
         parName.push_back("N5");
         parName.push_back("N6");
         parName.push_back("N7");
+        parName.push_back("N8");
+        parName.push_back("N9");
 
         
         FitNonPert(nparm, Names, settings, parms, stepSize, min, max, parName);

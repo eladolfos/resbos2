@@ -100,6 +100,16 @@ Experiment::Experiment(std::string name, Settings *s) {
         frac_n = 0;
         p = ProcessFactory::Get() -> CreateProcess("Z0");
         iBeam = -1;
+    } else if (name.find("ATLAS") != std::string::npos) {
+        id = 8;
+        frac_n = 0;
+        p = ProcessFactory::Get() -> CreateProcess("Z0");
+        iBeam = 1;
+    } else if (name.find("CMS") != std::string::npos) {
+        id = 8;
+        frac_n = 0;
+        p = ProcessFactory::Get() -> CreateProcess("Z0");
+        iBeam = 1;
     }
 
     int nPoint;
@@ -114,6 +124,14 @@ Experiment::Experiment(std::string name, Settings *s) {
                     back_inserter(tokens));
             ecm = atof(tokens[2].c_str());
             yPz = atof(tokens[3].c_str());
+        } else if(id == 8) {
+            std::vector<std::string> tokens;
+            std::istringstream iss(dummy);
+            copy(std::istream_iterator<std::string>(iss),
+                    std::istream_iterator<std::string>(),
+                    back_inserter(tokens));
+            ecm = atof(tokens[2].c_str());
+            xsec = atof(tokens[3].c_str());
         } else {
             std::vector<std::string> tokens;
             std::istringstream iss(dummy);
@@ -262,6 +280,10 @@ void Experiment::CalcTheory() {
             }
             dsigAve = smpsna(Ny, dy, dsig, err);
             theory[i] = dsigAve*2.0;
+            if(id == 8) {
+                theory[i] /= xsec;
+                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << theory[i]  << "\t" << xsec<< std::endl;
+            }
         }
     }
 }
@@ -311,8 +333,9 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s,
     }
 
     std::cout << "Fitting..." << std::endl;
-    minuit.Migrad();
-    minuit.Migrad();
+    do {
+        minuit.Migrad();
+    } while(minuit.GetStatus() == 4); 
 
     std::cout << "Fitting complete" << std::endl;
     double output[nparm], err[nparm];
@@ -322,8 +345,8 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s,
         std::cout << parName[i] << "\t" << output[i] << " +/- " << err[i] << std::endl;
     }
 
-    TGraph *g1g2 = (TGraph*) minuit.Contour(100,0,1);
-    g1g2 -> Draw();
+//    TGraph *g1g2 = (TGraph*) minuit.Contour(100,0,1);
+//    g1g2 -> Draw();
 //    TGraph *g1g3 = (TGraph*) minuit.Contour(100,0,2);
 //    g1g3 -> Draw();
 //    TGraph *g2g3 = (TGraph*) minuit.Contour(100,1,2);

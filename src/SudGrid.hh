@@ -59,23 +59,23 @@ class OctNode {
         void GetPoints(const TVector3 &min, const TVector3 &max, std::vector<OctPoint*> &results) const;
         TVector3 GetOrigin() const { return origin;};
         TVector3 GetHalfDim() const { return halfDimension;};
+        OctPoint* Interpolate(const TVector3 &point, const TVector3 &plus, const TVector3 &minus) const;
     private:
         TVector3 origin;
         TVector3 halfDimension;
         OctNode *children[8];
         OctPoint *data;
+        std::vector<double> GetWeights(std::vector<OctPoint*> results) const;
+        std::vector<double> Phi(std::vector<double> r) const;
 };
 
 class OctTree {
     public:
         OctTree(OctNode root) : root(root) {};
         void GetPoints(const TVector3 &min, const TVector3 &max, std::vector<OctPoint*> &results) const;
-        OctPoint* Interpolate(const TVector3 &point, const TVector3 &plus, const TVector3 &minus) const;
         OctNode GetRoot() {return root;};
     private:
         OctNode root;
-        std::vector<double> GetWeights(std::vector<OctPoint*> results) const;
-        std::vector<double> Phi(std::vector<double> r) const;
 };
 
 #endif

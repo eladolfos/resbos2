@@ -35,7 +35,7 @@ class Experiment {
         std::map<double,std::vector<double>> EvalPoints;
         std::map<double,double> CxfCxf, PertSud;
         std::map<std::vector<double>,double> yPiece;
-        double frac_n, ecm, yPz;
+        double frac_n, ecm, yPz, xsec;
         double chi2, g1, g2, g3, N, Q0;
         int iBeam, AOrder, BOrder, COrder, HOrder;
         PDF *pdf;
