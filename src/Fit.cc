@@ -106,7 +106,7 @@ Experiment::Experiment(std::string name, Settings *s) {
         p = ProcessFactory::Get() -> CreateProcess("Z0");
         iBeam = 1;
     } else if (name.find("CMS") != std::string::npos) {
-        id = 8;
+        id = 9;
         frac_n = 0;
         p = ProcessFactory::Get() -> CreateProcess("Z0");
         iBeam = 1;
@@ -124,7 +124,7 @@ Experiment::Experiment(std::string name, Settings *s) {
                     back_inserter(tokens));
             ecm = atof(tokens[2].c_str());
             yPz = atof(tokens[3].c_str());
-        } else if(id == 8) {
+        } else if(id >= 8) {
             std::vector<std::string> tokens;
             std::istringstream iss(dummy);
             copy(std::istream_iterator<std::string>(iss),
@@ -260,29 +260,42 @@ void Experiment::CalcTheory() {
             double DelY = ymax - ymin;
             double dy = DelY/(Ny-1);
             double yrange = Ny;
-            if(pT[i] < 1.5) yk[i] = 0.0;
-            for(int k = 0; k < Ny; k++) {
-                Point[0] = Q;
-                Point[1] = pT[i];
-                Point[2] = ymin + k*dy;
-                SigW = p -> Resum(Point);
-                std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
-                if(it == yPiece.end()) {
-                    SigA = p -> Asym(Point);
-                    SigP = p -> Pert(Point);
-                    SigY = SigP[0] - SigA[0];
-                    yPiece[Point] = SigY;
-                } else {
-                    SigY = it -> second;
-                }
-                dsig.push_back(SigW[0]+SigY*yk[i]);
-//                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
+            double DelPt;
+            if(i!=0) {
+                DelPt = pT[i]-pT[i-1];
+            } else {
+                DelPt = pT[1]-pT[0];
             }
-            dsigAve = smpsna(Ny, dy, dsig, err);
+            int Nqt = 20;
+            double dPt = DelPt/(Nqt-1);
+            if(pT[i] < 1.5) yk[i] = 0.0;
+            for(int j = 0; j < Nqt; j++) {
+                for(int k = 0; k < Ny; k++) {
+                    Point[0] = Q;
+                    Point[1] = pT[i]-DelPt/2.0+j*dPt;
+                    if(Point[1] == 0) Point[1] = 1E-3;
+                    Point[2] = ymin + k*dy;
+                    SigW = p -> Resum(Point);
+                    std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
+                    if(it == yPiece.end()) {
+                        SigA = p -> Asym(Point);
+                        SigP = p -> Pert(Point);
+                        SigY = SigP[0] - SigA[0];
+                        yPiece[Point] = SigY;
+                    } else {
+                        SigY = it -> second;
+                    }
+                    dsig.push_back(SigW[0]+SigY*yk[i]);
+//                    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
+                }
+                std::cout << pT[i] << "\t" << DelPt << "\t" << j << "\t" << dPt << "\t" << Point[1] << std::endl;
+                dsigb.push_back(smpsna(Nqt,dPt,dsig,err));
+            }
+            dsigAve = smpsna(Ny, dy, dsigb, err);
             theory[i] = dsigAve*2.0;
-            if(id == 8) {
+            if(id >= 8) {
                 theory[i] /= xsec;
-                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << theory[i]  << "\t" << xsec<< std::endl;
+//                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << theory[i]  << "\t" << xsec<< std::endl;
             }
         }
     }
@@ -335,6 +348,7 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s,
     std::cout << "Fitting..." << std::endl;
     do {
         minuit.Migrad();
+        std::cout << minuit.GetStatus() << std::endl;
     } while(minuit.GetStatus() == 4); 
 
     std::cout << "Fitting complete" << std::endl;
