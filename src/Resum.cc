@@ -68,14 +68,14 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 //            sudGrid[j] -> GetPoints(min2,max2,resultsTot);
 //            sudGrid[j] -> GetRoot().GetPoints(min2,max2,resultsTot);
 //            std::cout << resultsTot.size() << std::endl;
-            testGrid[j] -> GetPoints(min2,max2,resultsTot);
-            testGrid[j] -> GetPoints(min,max,results);
+//            testGrid[j] -> GetPoints(min2,max2,resultsTot);
+//            testGrid[j] -> GetPoints(min,max,results);
 //            std::cout << resultsTot.size() << std::endl;
-            if(resultsTot.size() > test) {
-                std::cout << test << "\t" << results.size() << std::endl;
-                test += 100;
-            }
-            if(results.size() > 200){
+//            if(resultsTot.size() > test) {
+//                std::cout << test << "\t" << results.size() << std::endl;
+//                test += 100;
+//            }
+            if(results.size() > 1000000){
                 OctPoint *data = testGrid[j] -> Interpolate(point,max-point,point-min);
                 testGrid[j] -> Insert(data);
                 resTot = data -> GetData();
@@ -118,10 +118,10 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 //            std::cout << res2 << std::endl;
                 resTot /= (2*Qt*Qt);
                 resTot += res2;
-                TVector3 point(Q,Qt,y);
-                OctPoint *data = new OctPoint(point,resTot);
-                sudGrid[j] -> GetRoot().Insert(data);
-                testGrid[j] -> Insert(data);
+//                TVector3 point(Q,Qt,y);
+//                OctPoint *data = new OctPoint(point,resTot);
+//                sudGrid[j] -> GetRoot().Insert(data);
+//                testGrid[j] -> Insert(data);
             }
         } else {
             double suderr = 1E-4;
@@ -172,7 +172,7 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     if(HasJet) {
         sud = Sudakov(sB,Q,Pj,t,u);
     } else {
-        sud = SearchSudMap(sB,Q);
+        sud = Sudakov(sB,Q); //SearchSudMap(sB,Q);
     }
     double cfcf = CxfCxf(sB,x1,x2,mode);
 
