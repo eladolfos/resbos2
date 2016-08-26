@@ -129,7 +129,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
             Integrate zjsudnptInt(boundZjsudnpt);
             int i;
-            for(i=0; i < NBessel; i++){
+            for(i=0; i < 20; i++){
                 double dnLim = zeroJ0[i];
                 double upLim = zeroJ0[i+1];
                 double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
