@@ -9,8 +9,8 @@ resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Univ
 				 ConfigParser.cc PhaseSpace.cc Settings.cc \
 				 CxFGrid.cc SudGrid.cc
 
-CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
-CPPFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
+resbos_CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
+resbos_CPPFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
 AM_LDFLAGS = @LHAPDF_LDFLAGS@
 
 resbos_LDADD = @LHAPDF_LDFLAGS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit -L/home/isaacs21/work/program/lib
