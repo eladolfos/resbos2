@@ -25,7 +25,7 @@ double smpsna(int n, double dx, std::vector<double> f, double err) {
             add = 0;
             nz = n;
         }
-        
+
         if(nz == 3) {
             simp = (f[0] + 4.0*f[1] + f[2])/3.0;
             tprz = (f[0] + 2.0*f[1] + f[2])/2.0;
@@ -181,7 +181,7 @@ void Experiment::CalcChi2() {
     chi2 = 0;
     for(int i = 0; i < theory.size(); i++) {
         chi2 += pow((N*theory[i]-dataPt[i])/err[i],2);        
-//        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << N*theory[i] << "\t" << err[i] << "\t" << pow((N*theory[i]-dataPt[i])/err[i],2) << std::endl;
+        //        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << N*theory[i] << "\t" << err[i] << "\t" << pow((N*theory[i]-dataPt[i])/err[i],2) << std::endl;
     }
 }
 
@@ -218,7 +218,7 @@ void Experiment::CalcTheory() {
                 } else {
                     SigY = it -> second;
                 }
-//                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
+                //                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
                 dsig.push_back(SigW[0]+SigY*yk[i]);
             }
             dsigAve = smpsna(NQQ,dQQ,dsig,err);
@@ -233,6 +233,7 @@ void Experiment::CalcTheory() {
             double dQQ = DelQQ/(NQQ-1);
             for(int j = 0; j < NQQ; j++) {
                 double Q = sqrt(Qmin[i]*Qmin[i]+j*dQQ);
+                dsig.resize(0);
                 for(int k = 0; k < Ny; k++) {
                     Point[0] = Q;
                     Point[1] = pT[i];
@@ -253,7 +254,34 @@ void Experiment::CalcTheory() {
             }
             dsigAve = smpsna(NQQ,dQQ,dsigb,err);
             theory[i] = dsigAve/pT[i];
-        } else if(id > 3) { //All dsig/dpT data sets
+        } else if(id > 3 && id < 8) { //All dsig/dpT data sets
+            double Q = Qmin[i];
+            double ymax = 4.0;
+            double ymin = 0.0;
+            double DelY = ymax - ymin;
+            double dy = DelY/(Ny-1);
+            double yrange = Ny;
+            if(pT[i] < 1.5) yk[i] = 0.0;
+            for(int k = 0; k < Ny; k++) {
+                Point[0] = Q;
+                Point[1] = pT[i];
+                Point[2] = ymin + k*dy;
+                SigW = p -> Resum(Point);
+                std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
+                if(it == yPiece.end()) {
+                    SigA = p -> Asym(Point);
+                    SigP = p -> Pert(Point);
+                    SigY = SigP[0] - SigA[0];
+                    yPiece[Point] = SigY;
+                } else {
+                    SigY = it -> second;
+                }
+                dsig.push_back(SigW[0]+SigY*yk[i]);
+                //                    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
+            }
+            dsigAve = smpsna(Ny, dy, dsig, err);
+            theory[i] = dsigAve*2.0;
+        } else if(id > 7) { //All 1/sig dsig/dpT data sets
             double Q = Qmin[i];
             double ymax = 4.0;
             double ymin = 0.0;
@@ -266,14 +294,16 @@ void Experiment::CalcTheory() {
             } else {
                 DelPt = pT[1]-pT[0];
             }
-            int Nqt = 20;
+            int Nqt = 10;
             double dPt = DelPt/(Nqt-1);
             if(pT[i] < 1.5) yk[i] = 0.0;
             for(int j = 0; j < Nqt; j++) {
+                dsig.resize(0);
                 for(int k = 0; k < Ny; k++) {
                     Point[0] = Q;
                     Point[1] = pT[i]-DelPt/2.0+j*dPt;
                     if(Point[1] == 0) Point[1] = 1E-3;
+//                    std::cout << Point[1] << "\t" << pT[i] << "\t" << DelPt/2.0 << std::endl;
                     Point[2] = ymin + k*dy;
                     SigW = p -> Resum(Point);
                     std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
@@ -286,17 +316,14 @@ void Experiment::CalcTheory() {
                         SigY = it -> second;
                     }
                     dsig.push_back(SigW[0]+SigY*yk[i]);
-//                    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
+                    //                    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
                 }
-                std::cout << pT[i] << "\t" << DelPt << "\t" << j << "\t" << dPt << "\t" << Point[1] << std::endl;
-                dsigb.push_back(smpsna(Nqt,dPt,dsig,err));
+                dsigb.push_back(smpsna(Ny,dy,dsig,err));
             }
-            dsigAve = smpsna(Ny, dy, dsigb, err);
+            dsigAve = smpsna(Nqt, dPt, dsigb, err)/DelPt;
             theory[i] = dsigAve*2.0;
-            if(id >= 8) {
-                theory[i] /= xsec;
-//                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << theory[i]  << "\t" << xsec<< std::endl;
-            }
+            if(id>7) theory[i] /= xsec;
+//            std::cout << pT[i] << "\t" << theory[i] << std::endl;
         }
     }
 }
@@ -359,12 +386,12 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s,
         std::cout << parName[i] << "\t" << output[i] << " +/- " << err[i] << std::endl;
     }
 
-//    TGraph *g1g2 = (TGraph*) minuit.Contour(100,0,1);
-//    g1g2 -> Draw();
-//    TGraph *g1g3 = (TGraph*) minuit.Contour(100,0,2);
-//    g1g3 -> Draw();
-//    TGraph *g2g3 = (TGraph*) minuit.Contour(100,1,2);
-//    g2g3 -> Draw();
+    //    TGraph *g1g2 = (TGraph*) minuit.Contour(100,0,1);
+    //    g1g2 -> Draw();
+    //    TGraph *g1g3 = (TGraph*) minuit.Contour(100,0,2);
+    //    g1g3 -> Draw();
+    //    TGraph *g2g3 = (TGraph*) minuit.Contour(100,1,2);
+    //    g2g3 -> Draw();
 
     return;
 }

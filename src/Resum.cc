@@ -171,6 +171,8 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     double sud;
     if(HasJet) {
         sud = Sudakov(sB,Q,Pj,t,u);
+    } else if(fitting) {
+        sud = SearchSudMap(sB,Q);
     } else {
         sud = Sudakov(sB,Q); //SearchSudMap(sB,Q);
     }
