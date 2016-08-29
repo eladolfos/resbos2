@@ -83,6 +83,7 @@ double Process::GetM(int nf, double as) {
 }
 
 double Process::Conv(int pid, double x, double amu, int nf) {
+    if(x == 1) return 0;
     switch(PType){
         case PartType::qq:
             if(pid == 0) throw std::runtime_error("Process: Invalid pid in convolution");
@@ -139,7 +140,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
         Integrate SxFInt(boundSxF);
-        c1 += 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*SxFInt.Adzint3(dnlim, uplim-1E-8,1E-16,1E-4,2,2);
+        c1 += 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2)+log(1-x)*fpdf*alpi*alpi);
         return c0+c1+c2+c3;
     } else {
         throw std::runtime_error("Process: Invalid C order");
@@ -260,14 +261,15 @@ double Process::GConvG1Q(int pid, double x, double amu,int nf) {
 
 double Process::SxF(int pid, double x, double mu, double z){
     double alpi = pdf -> Alphas(mu)/pi;
-    double fpdf1 = pdf -> Apdf(pid,z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
+    double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
     double t1 = fpdf1/z-fpdf2;
-    double t2 = 1/(1-z);
+    double t2 = 1.0/(1.0-z);
 
     return t1*t2*pow(alpi,2);
 }
 
 double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
+    if(x == z) return 0;
     double fpdf = pdf -> Apdf(pid,z,mu);
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -276,7 +278,6 @@ double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
     double t2=0.5*CF*(1-y);
     double t3=0;
     if(C > 1) {
-        if(y==1) y -= 1E-8;
         t3 = CA*CF*((1+y*y)/(1-y)*(-xLi(3,1-y)/2+xLi(3,y)-xLi(2,y)*log(y)/2-0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
            +1.0/12.0*pi2*log(1-y)-pi2/8)+1/(1-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83*y*y-36*y+29)*log(y)+pi2*y/4)
            +(1-y)*(xLi(2,y)/2+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
@@ -285,7 +286,7 @@ double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
            +1/(1-z)*(1.0/8.0*(-2*y*y+2*y+3)*pow(log(y),2)+0.25*(17*y*y-13*y+4)*log(y))-y/4*log(1-y));
         t3 += CF*(1/y*(1-y)*(2*y*y-y+2)*(xLi(2,y)/6+1.0/6.0*log(1-y)*log(y)-pi2/36)+1/(216*y)*(1-y)*(136*y*y-143*y+172)-1.0/48.0*(8*y*y+3*y+3)*pow(log(y),2)
            +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
-        t3 -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
+        t3 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
         t3 /= 2;
     }
     t2 += t3*alpi;
