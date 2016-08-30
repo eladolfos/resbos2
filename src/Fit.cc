@@ -25,7 +25,7 @@ double smpsna(int n, double dx, std::vector<double> f, double err) {
             add = 0;
             nz = n;
         }
-        
+
         if(nz == 3) {
             simp = (f[0] + 4.0*f[1] + f[2])/3.0;
             tprz = (f[0] + 2.0*f[1] + f[2])/2.0;
@@ -100,6 +100,16 @@ Experiment::Experiment(std::string name, Settings *s) {
         frac_n = 0;
         p = ProcessFactory::Get() -> CreateProcess("Z0");
         iBeam = -1;
+    } else if (name.find("ATLAS") != std::string::npos) {
+        id = 8;
+        frac_n = 0;
+        p = ProcessFactory::Get() -> CreateProcess("Z0");
+        iBeam = 1;
+    } else if (name.find("CMS") != std::string::npos) {
+        id = 9;
+        frac_n = 0;
+        p = ProcessFactory::Get() -> CreateProcess("Z0");
+        iBeam = 1;
     }
 
     int nPoint;
@@ -114,6 +124,14 @@ Experiment::Experiment(std::string name, Settings *s) {
                     back_inserter(tokens));
             ecm = atof(tokens[2].c_str());
             yPz = atof(tokens[3].c_str());
+        } else if(id >= 8) {
+            std::vector<std::string> tokens;
+            std::istringstream iss(dummy);
+            copy(std::istream_iterator<std::string>(iss),
+                    std::istream_iterator<std::string>(),
+                    back_inserter(tokens));
+            ecm = atof(tokens[2].c_str());
+            xsec = atof(tokens[3].c_str());
         } else {
             std::vector<std::string> tokens;
             std::istringstream iss(dummy);
@@ -135,7 +153,7 @@ Experiment::Experiment(std::string name, Settings *s) {
             dataPt.push_back(atof(tokens[3].c_str()));
             statError.push_back(atof(tokens[4].c_str()));
             sysError.push_back(atof(tokens[5].c_str()));
-            Normalization.push_back(atof(tokens[7].c_str()));
+            corrErr.push_back(atof(tokens[7].c_str())/100.0);
             err.push_back(sqrt(pow(statError.back(),2)+pow(sysError.back(),2)));
             yk.push_back(atof(tokens[tokens.size()-1].c_str()));
         }
@@ -161,10 +179,20 @@ void Experiment::SetupProcess(Settings *s) {
 
 void Experiment::CalcChi2() {
     chi2 = 0;
+    CalcShift();
     for(int i = 0; i < theory.size(); i++) {
-        chi2 += pow((N*theory[i]-dataPt[i])/err[i],2);        
-//        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << N*theory[i] << "\t" << err[i] << "\t" << pow((N*theory[i]-dataPt[i])/err[i],2) << std::endl;
+        chi2 += pow((theory[i]-dataPt[i]+rk*corrErr[i]*dataPt[i])/err[i],2)+rk*rk;        
+        //        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << N*theory[i] << "\t" << err[i] << "\t" << pow((N*theory[i]-dataPt[i])/err[i],2) << std::endl;
     }
+}
+
+void Experiment::CalcShift() {
+    A = 1; B = 0;
+    for(int i = 0; i < theory.size(); i++) {
+        A += corrErr[i]*corrErr[i]*dataPt[i]*dataPt[i]/pow(err[i],2);
+        B += corrErr[i]*dataPt[i]*(dataPt[i]-theory[i])/pow(err[i],2);
+    }
+    rk = B/A;
 }
 
 void Experiment::CalcTheory() {
@@ -174,7 +202,7 @@ void Experiment::CalcTheory() {
         double SigY;
         std::vector<double> Point(3);
         double dsigAve, err;
-        const int Ny = 20;
+        const int Ny = 10;
         const int NQQ = 10;
         if( id == 1 || id == 2) { //E288 and E605 Data Sets
             double DelQQ = Qmax[i]*Qmax[i] - Qmin[i]*Qmin[i];
@@ -200,7 +228,7 @@ void Experiment::CalcTheory() {
                 } else {
                     SigY = it -> second;
                 }
-//                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
+                //                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
                 dsig.push_back(SigW[0]+SigY*yk[i]);
             }
             dsigAve = smpsna(NQQ,dQQ,dsig,err);
@@ -215,6 +243,7 @@ void Experiment::CalcTheory() {
             double dQQ = DelQQ/(NQQ-1);
             for(int j = 0; j < NQQ; j++) {
                 double Q = sqrt(Qmin[i]*Qmin[i]+j*dQQ);
+                dsig.resize(0);
                 for(int k = 0; k < Ny; k++) {
                     Point[0] = Q;
                     Point[1] = pT[i];
@@ -235,7 +264,7 @@ void Experiment::CalcTheory() {
             }
             dsigAve = smpsna(NQQ,dQQ,dsigb,err);
             theory[i] = dsigAve/pT[i];
-        } else if(id > 3) { //All dsig/dpT data sets
+        } else if(id > 3 && id < 8) { //All dsig/dpT data sets
             double Q = Qmin[i];
             double ymax = 4.0;
             double ymin = 0.0;
@@ -258,10 +287,53 @@ void Experiment::CalcTheory() {
                     SigY = it -> second;
                 }
                 dsig.push_back(SigW[0]+SigY*yk[i]);
-//                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
+                //                    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
             }
             dsigAve = smpsna(Ny, dy, dsig, err);
             theory[i] = dsigAve*2.0;
+        } else if(id > 7) { //All 1/sig dsig/dpT data sets
+            double Q = Qmin[i];
+            double ymax = 4.0;
+            if(id==8) ymax = 2.4;
+            double ymin = 0.0;
+            double DelY = ymax - ymin;
+            double dy = DelY/(Ny-1);
+            double yrange = Ny;
+            double DelPt;
+            if(i!=0) {
+                DelPt = pT[i]-pT[i-1];
+            } else {
+                DelPt = pT[1]-pT[0];
+            }
+            int Nqt = 10;
+            double dPt = DelPt/(Nqt-1);
+            //if(pT[i] < 1.5) yk[i] = 0.0;
+            for(int j = 0; j < Nqt; j++) {
+                dsig.resize(0);
+                for(int k = 0; k < Ny; k++) {
+                    Point[0] = Q;
+                    Point[1] = pT[i]-DelPt/2.0+j*dPt;
+                    if(Point[1] == 0) Point[1] = 1E-3;
+//                    std::cout << Point[1] << "\t" << pT[i] << "\t" << DelPt/2.0 << std::endl;
+                    Point[2] = ymin + k*dy;
+                    SigW = p -> Resum(Point);
+                    std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
+                    if(it == yPiece.end()) {
+                        SigA = p -> Asym(Point);
+                        SigP = p -> Pert(Point);
+                        SigY = SigP[0] - SigA[0];
+                        yPiece[Point] = SigY;
+                    } else {
+                        SigY = it -> second;
+                    }
+                    dsig.push_back((SigW[0]+SigY)*yk[i]);
+                    //                    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
+                }
+                dsigb.push_back(smpsna(Ny,dy,dsig,err));
+            }
+            dsigAve = smpsna(Nqt, dPt, dsigb, err)/DelPt;
+            theory[i] = dsigAve*2.0;
+            if(id>7) theory[i] /= xsec*N;
         }
     }
 }
@@ -311,7 +383,10 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s,
     }
 
     std::cout << "Fitting..." << std::endl;
-    minuit.Migrad();
+    do {
+        minuit.Migrad();
+        std::cout << minuit.GetStatus() << std::endl;
+    } while(minuit.GetStatus() == 4); 
 
     std::cout << "Fitting complete" << std::endl;
     double output[nparm], err[nparm];
@@ -321,12 +396,12 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s,
         std::cout << parName[i] << "\t" << output[i] << " +/- " << err[i] << std::endl;
     }
 
-    TGraph *g1g2 = (TGraph*) minuit.Contour(100,0,1);
-    g1g2 -> Draw();
-//    TGraph *g1g3 = (TGraph*) minuit.Contour(100,0,2);
-//    g1g3 -> Draw();
-//    TGraph *g2g3 = (TGraph*) minuit.Contour(100,1,2);
-//    g2g3 -> Draw();
+    //    TGraph *g1g2 = (TGraph*) minuit.Contour(100,0,1);
+    //    g1g2 -> Draw();
+    //    TGraph *g1g3 = (TGraph*) minuit.Contour(100,0,2);
+    //    g1g3 -> Draw();
+    //    TGraph *g2g3 = (TGraph*) minuit.Contour(100,1,2);
+    //    g2g3 -> Draw();
 
     return;
 }

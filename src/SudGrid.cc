@@ -1,28 +1,28 @@
 #include "SudGrid.hh"
 
 void OctNode::Insert(OctPoint *dataPt){
-            if(isLeaf()) {
-                if(data == nullptr) {
-                    data = dataPt;
-                    return;
-                } else {
-                    OctPoint *dataOld = data;
-                    data = nullptr;
-                    for(int i = 0; i < 8; ++i) {
-                        TVector3 newOrigin;
-                        newOrigin.SetX(origin.X() + halfDimension.X() * (i&4 ? 0.5 : -0.5));
-                        newOrigin.SetY(origin.Y() + halfDimension.Y() * (i&2 ? 0.5 : -0.5));
-                        newOrigin.SetZ(origin.Z() + halfDimension.Z() * (i&1 ? 0.5 : -0.5));
-                        TVector3 newHalf = halfDimension;
-                        newHalf *= 0.5;
-                        children[i] = new OctNode(newOrigin, newHalf);
-                    }
-                    children[GetOctant(dataOld->GetPosition())] -> Insert(dataOld);
-                    children[GetOctant(dataPt->GetPosition())] -> Insert(dataPt);
-                }
-            } else {
-                children[GetOctant(dataPt->GetPosition())] -> Insert(dataPt);
+    if(isLeaf()) {
+        if(data == nullptr) {
+            data = dataPt;
+            return;
+        } else {
+            OctPoint *dataOld = data;
+            data = nullptr;
+            for(int i = 0; i < 8; ++i) {
+                TVector3 newOrigin;
+                newOrigin.SetX(origin.X() + halfDimension.X() * (i&4 ? 0.5 : -0.5));
+                newOrigin.SetY(origin.Y() + halfDimension.Y() * (i&2 ? 0.5 : -0.5));
+                newOrigin.SetZ(origin.Z() + halfDimension.Z() * (i&1 ? 0.5 : -0.5));
+                TVector3 newHalf = halfDimension;
+                newHalf *= 0.5;
+                children[i] = new OctNode(newOrigin, newHalf);
             }
+            children[GetOctant(dataOld->GetPosition())] -> Insert(dataOld);
+            children[GetOctant(dataPt->GetPosition())] -> Insert(dataPt);
+        }
+    } else {
+        children[GetOctant(dataPt->GetPosition())] -> Insert(dataPt);
+    }
 }
 
 void OctNode::GetPoints(const TVector3 &min, const TVector3 &max, std::vector<OctPoint*> &results) const {
@@ -50,7 +50,7 @@ void OctTree::GetPoints(const TVector3 &min, const TVector3 &max, std::vector<Oc
     root.GetPoints(min,max,results);
 }
 
-std::vector<double> OctTree::Phi(std::vector<double> r) const {
+std::vector<double> OctNode::Phi(std::vector<double> r) const {
     double r0 = 5.0;
     std::vector<double> results(r.size());
     for(int i = 0; i < r.size(); i++) {
@@ -60,7 +60,7 @@ std::vector<double> OctTree::Phi(std::vector<double> r) const {
     return results;
 }
 
-std::vector<double> OctTree::GetWeights(std::vector<OctPoint*> results) const {
+std::vector<double> OctNode::GetWeights(std::vector<OctPoint*> results) const {
     std::vector<double> wgt(results.size());
     std::vector<double> r(results.size());
     TMatrixD A(results.size(),results.size());
@@ -72,6 +72,9 @@ std::vector<double> OctTree::GetWeights(std::vector<OctPoint*> results) const {
         std::vector<double> v = Phi(r);
         for(int j = 0; j < results.size(); j++) {
             A[i][j] = v[j];
+            if(i==j) A[i][j] = 0;
+            if(v[j]!=v[j] && i!=j) std::cout << r[j] << std::endl;
+//            std::cout << A[i][j] << std::endl;
         }
     }
 
@@ -82,11 +85,13 @@ std::vector<double> OctTree::GetWeights(std::vector<OctPoint*> results) const {
             wgt[i] = A[i][j]*results[j]->GetData();
         }
     }
+
+    return wgt;
 }
 
-OctPoint* OctTree::Interpolate(const TVector3 &point, const TVector3 &plus, const TVector3 &minus) const {
+OctPoint* OctNode::Interpolate(const TVector3 &point, const TVector3 &plus, const TVector3 &minus) const {
     std::vector<OctPoint*> results;
-    GetPoints(point+plus,point-minus,results);
+    GetPoints(point-minus,point+plus,results);
     std::vector<double> wgts = GetWeights(results);
     std::vector<double> r(results.size());
     for(int j = 0; j < results.size(); j++) {

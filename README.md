@@ -23,8 +23,9 @@ is noted after each process.
 First you need to download most recent version of the code from the link above.
 
 #### Requirements 
-1. ROOT: Used for creating the histograms
-2. LHAPDF: Used for allowing the user to use any desired PDF
+1. C++11: Used for the functionality that was added, and to not require BOOST libraries
+2. ROOT: Used for creating the histograms
+3. LHAPDF: Used for allowing the user to use any desired PDF
 
 #### How To Install
 1. Run ./configure with the desired options

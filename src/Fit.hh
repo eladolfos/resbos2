@@ -30,13 +30,15 @@ class Experiment {
         void SetupProcess(Settings *s);
 
     private:
+        void CalcShift();
         int id;
-        std::vector<double> Qmin, Qmax, pT, dataPt, statError, sysError, err, yk, theory, Normalization;
+        std::vector<double> Qmin, Qmax, pT, dataPt, statError, sysError, err, yk, theory, corrErr;
         std::map<double,std::vector<double>> EvalPoints;
         std::map<double,double> CxfCxf, PertSud;
         std::map<std::vector<double>,double> yPiece;
-        double frac_n, ecm, yPz;
+        double frac_n, ecm, yPz, xsec;
         double chi2, g1, g2, g3, N, Q0;
+        double A, B, rk;
         int iBeam, AOrder, BOrder, COrder, HOrder;
         PDF *pdf;
         Process *p;

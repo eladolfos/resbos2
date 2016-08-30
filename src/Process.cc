@@ -159,8 +159,10 @@ void Process::InitSudGrid() {
     step *= 0.5;
     for(int i = 0; i < nModesResum; i++) {
         OctNode root(mid,step);
+        OctNode *r = new OctNode(mid,step);
         OctTree *grid = new OctTree(root);
         sudGrid.push_back(grid);
+        testGrid.push_back(r);
     }
 }
 

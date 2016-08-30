@@ -36,10 +36,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         if(std::abs(y) > yMax) return total;
     }
 
-    Q = 91.1882;
-    Qt = 60.570;
-    y = -4.0;
-
     double x1, x2;
 
     kinCorr = 0;
@@ -68,15 +64,20 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             std::vector<OctPoint*> results, resultsTot;
             TVector3 max(Q+10,Qt+30,y+1), min(Q-10,Qt-30,y-1), point(Q,Qt,y);
             TVector3 min2(66,0,-6), max2(116,300,6);
-            sudGrid[j] -> GetPoints(min,max,results);
-            sudGrid[j] -> GetPoints(min2,max2,resultsTot);
-            if(resultsTot.size() > test) {
-                test += 100;
-                std::cout << results.size() << std::endl;
-            }
-            if(results.size() > 40){
-                OctPoint *data = sudGrid[j] -> Interpolate(point,max-point,point-min);
-                sudGrid[j] -> GetRoot().Insert(data);
+//            sudGrid[j] -> GetPoints(min,max,results);
+//            sudGrid[j] -> GetPoints(min2,max2,resultsTot);
+//            sudGrid[j] -> GetRoot().GetPoints(min2,max2,resultsTot);
+//            std::cout << resultsTot.size() << std::endl;
+//            testGrid[j] -> GetPoints(min2,max2,resultsTot);
+//            testGrid[j] -> GetPoints(min,max,results);
+//            std::cout << resultsTot.size() << std::endl;
+//            if(resultsTot.size() > test) {
+//                std::cout << test << "\t" << results.size() << std::endl;
+//                test += 100;
+//            }
+            if(results.size() > 1000000){
+                OctPoint *data = testGrid[j] -> Interpolate(point,max-point,point-min);
+                testGrid[j] -> Insert(data);
                 resTot = data -> GetData();
                 std::cout << "Interpolated: " << resTot << std::endl;
                 double suderr = 1E-4;
@@ -117,9 +118,10 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 //            std::cout << res2 << std::endl;
                 resTot /= (2*Qt*Qt);
                 resTot += res2;
-                TVector3 point(Q,Qt,y);
-                OctPoint *data = new OctPoint(point,resTot);
-                sudGrid[j] -> GetRoot().Insert(data);
+//                TVector3 point(Q,Qt,y);
+//                OctPoint *data = new OctPoint(point,resTot);
+//                sudGrid[j] -> GetRoot().Insert(data);
+//                testGrid[j] -> Insert(data);
             }
         } else {
             double suderr = 1E-4;
@@ -127,7 +129,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
             Integrate zjsudnptInt(boundZjsudnpt);
             int i;
-            for(i=0; i < NBessel; i++){
+            for(i=0; i < 20; i++){
                 double dnLim = zeroJ0[i];
                 double upLim = zeroJ0[i+1];
                 double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
@@ -169,8 +171,10 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     double sud;
     if(HasJet) {
         sud = Sudakov(sB,Q,Pj,t,u);
-    } else {
+    } else if(fitting) {
         sud = SearchSudMap(sB,Q);
+    } else {
+        sud = Sudakov(sB,Q); //SearchSudMap(sB,Q);
     }
     double cfcf = CxfCxf(sB,x1,x2,mode);
 

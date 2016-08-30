@@ -21,6 +21,7 @@
 
 class CxFGrid;
 class OctTree;
+class OctNode;
 
 void ProgressBar(double progress);
 
@@ -212,6 +213,7 @@ class Process{
         mapSud SudMap;
         mapCxF CxFMap;
         std::vector<OctTree*> sudGrid;
+        std::vector<OctNode*> testGrid;
 
         std::map<int,CxFGrid*> cxfGrid;
         const int nX = 400, nB = 400;
