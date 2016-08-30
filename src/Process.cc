@@ -206,14 +206,14 @@ void Process::InitCrossingGrid(Settings *settings) {
         for(int j = 0; j < nY; j++) {
             double y = settings -> GetSetting<double>("yMin")-1+(settings->GetSetting<double>("yMax")-settings->GetSetting<double>("yMin")+2)/nY*j;
             double guess = guessFunc(Q,y);
-            if(y > YMaximum(Q,guess+20)) {
-                crossingGrid -> AddEntry(Q,y,settings->GetSetting<double>("qtMax"));
-                continue;
-            }
             Brent b(this,Q,y,1E-2);
             double qtCross;
             try{
-                qtCross = b.CalcRoot(guess-20,guess+20);
+                qtCross = b.CalcRoot(5,guess+50);
+                if(y > YMaximum(Q,qtCross)) {
+                    crossingGrid -> AddEntry(Q,y,settings->GetSetting<double>("qtMax"));
+                    continue;
+                }
             } catch(const std::runtime_error& error) {
                 qtCross = settings -> GetSetting<double>("qtMax");
             }
@@ -273,27 +273,35 @@ double Process::XSect(double *x, double wgt) {
     std::vector<double> Point = ps.GetPSPoint();
     std::vector<TLorentzVector> momenta = ps.GetMomentum(); 
     PhaseSpaceLock.unlock();
+    if(YMaximum(Point[0],Point[1]) > Point[2]) return 0;
     std::vector<double> PointCalc = {Point[0], Point[1], Point[2]};
     if(PSwt == 0) return 0;
     std::vector<double> resum(nModesResum), pert(nModesPert), asym(nModesAsym);
-    resum = Resum(PointCalc);
     pert = Pert(PointCalc);
-    asym = Asym(PointCalc);
     double wgt2[7];
-    wgt2[0] = resum[0];
-    wgt2[1] = resum[1];
-    wgt2[2] = pert[0]-asym[0];
-    wgt2[3] = pert[2];
-    wgt2[4] = pert[3];
-    wgt2[5] = pert[1]-asym[1];
-    wgt2[6] = pert[4];
 
+    Brent b(this,Point[0],Point[2],1E-2);
+    double guess = guessFunc(Point[0],Point[2]);
+    std::cout << "here " << Point[0] << "\t" << Point[2] << "\t" << Point[1] << "\t" << YMaximum(Point[0],Point[1]) << std::endl;
+    double qtCross = b.CalcRoot(5,guess+50);
+    std::cout << qtCross << std::endl;
     if(crossingGrid -> GetPoint(Point[0],Point[2],4,4) < Point[1]) {
         wgt2[0] = 0;
         wgt2[1] = 0;
         wgt2[2] = pert[0];
         wgt2[5] = pert[1];
+    } else {
+        resum = Resum(PointCalc);
+        asym = Asym(PointCalc);
+        wgt2[0] = resum[0];
+        wgt2[1] = resum[1];
+        wgt2[2] = pert[0]-asym[0];
+        wgt2[3] = pert[2];
+        wgt2[4] = pert[3];
+        wgt2[5] = pert[1]-asym[1];
+        wgt2[6] = pert[4];
     }
+
 
     double PointME[3] = {Point[0],Point[3],Point[4]};
     double MEwt = ME(PointME,wgt2);
