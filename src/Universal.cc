@@ -269,18 +269,19 @@ double Process::SxF(int pid, double x, double mu, double z){
 }
 
 double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
-    if(x == z) return 0;
     double fpdf = pdf -> Apdf(pid,z,mu);
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
+    int nfEff = pdf -> NFL(mu);
 
     double t1=1.0/z;
     double t2=0.5*CF*(1-y);
     double t3=0;
-    if(C > 1) {
+    if(C > 1 && y != 1) {
         t3 = CA*CF*((1+y*y)/(1-y)*(-xLi(3,1-y)/2+xLi(3,y)-xLi(2,y)*log(y)/2-0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
            +1.0/12.0*pi2*log(1-y)-pi2/8)+1/(1-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83*y*y-36*y+29)*log(y)+pi2*y/4)
            +(1-y)*(xLi(2,y)/2+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
+        t3 += CF*nfEff*((1+y*y)/(72*(1-y))*log(y)*(3*log(y)+10)+(1-9*z-37)/108.0);
         t3 += CF*CF*((1+y*y)/(1-y)*(xLi(3,1-y)/2.0-5*xLi(3,y)/2.0+0.5*xLi(2,y)*log(1-y)+3*xLi(2,y)*log(y)/2+0.75*log(y)*pow(log(1-y),2)+0.25*pow(log(y),2)*log(1-y)
            -1.0/12.0*pi2*log(1-y)+5*ZETA3/2.0)+(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2*pi2/3-29.0/4.0)+1/24.0*(1+y)*pow(log(y),3)
            +1/(1-z)*(1.0/8.0*(-2*y*y+2*y+3)*pow(log(y),2)+0.25*(17*y*y-13*y+4)*log(y))-y/4*log(1-y));
@@ -288,6 +289,9 @@ double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
            +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
         t3 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
         t3 /= 2;
+    } else {
+        t3 = CA*CF*(-7*ZETA3/2.0-pi2/6.0+131.0/27.0)-43.0/54.0*CF*nfEff+CF*CF/3.0*(pi2-3);
+        t3 += CA*CF*5.0/4.0*log(1E-16)-CF*CF/4.0*log(1E-16)*(2*log(1E-16)+5);
     }
     t2 += t3*alpi;
     return t1*t2*alpi*fpdf;

@@ -182,13 +182,9 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     try{
         cfcf = CxfCxf(sB,x1,x2,mode);
     } catch(const std::runtime_error &error) {
-        for(int i = 1; i < 5; i++) {
-            std::string file = "qqCxfCxf_" + i;
-            cxfGrid[i] -> WriteGrid(file);
-            int j = -i;
-            file = "qqCxfCxf_" + j;
-            cxfGrid[j] -> WriteGrid(file);
-        }
+        std::string file = "qqCxfCxf";
+        cxfGrid[1] -> WriteGrid(file);
+        exit(-1);
     }
 
     return z*BesJ0(z)*sud*cfcf*nonPert;

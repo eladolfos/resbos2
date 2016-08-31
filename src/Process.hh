@@ -11,6 +11,9 @@
 #include <functional>
 #include <vector>
 
+//For testing the C coefficients
+#include <fstream>
+
 #include "PhaseSpace.hh"
 #include "Pdf.hh"
 #include "Electroweak.hh"
@@ -196,6 +199,9 @@ class Process{
 
         bool fitting = false;
     protected:
+        //For testing the C coefficients
+        std::ofstream CxFValues;
+
         double XSect(double *x, double wgt);
         std::vector<int> PID;
         double A1Coeff;

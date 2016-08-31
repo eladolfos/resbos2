@@ -161,6 +161,7 @@ void Process::InitSudGrid() {
 }
 
 void Process::InitCxFGrid() {
+    CxFValues.open("CxF.out");
     for(int k = 1; k < 6; k++) {
         CxFGrid *cxfPlus = new CxFGrid();
         CxFGrid *cxfMinus = new CxFGrid();
@@ -182,6 +183,7 @@ void Process::InitCxFGrid() {
         cxfGrid[k] = cxfPlus;
         if(k!=0) cxfGrid[-k] = cxfMinus;
     }
+    CxFValues.close();
     std::cout << "\r" << std::endl;
     double x = 0.9375602399573626, b = 0.03733056573857667;
     double bs = bStar(b);
