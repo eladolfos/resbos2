@@ -37,6 +37,7 @@ class Integrate {
         std::function<double(double)> f;
         std::map<double, double> functionGrid;
         static const int maxint = 1000;
+        static const int maxintC2 = 1000;
         std::vector<double> err, u, v, result, fu, fv, fw;
         double fa, fb;
         int ib, iacta, iactb, ier;

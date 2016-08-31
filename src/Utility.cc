@@ -110,11 +110,11 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
 
     fa = 0; fb = 0; ib = 0; ier = 0;
 
-    if(ddx<0) {
-        throw std::runtime_error("Integration method only works for b < a");
-    }
     if(ddx==0) {
         return 0;
+    }
+    if(ddx<0) {
+        throw std::runtime_error("Integration method only works for b < a");
     }
 
     if(ddx <= sml) {
@@ -286,13 +286,13 @@ double Integrate::Adzint3(const double a, const double b, const double aerr, con
     double  errest;
     double ddx = b - a;
     
-    result.resize(maxint);
-    err.resize(maxint); 
-    u.resize(maxint);
-    v.resize(maxint);
-    fu.resize(maxint);
-    fv.resize(maxint);
-    fw.resize(maxint);
+    result.resize(maxintC2);
+    err.resize(maxintC2); 
+    u.resize(maxintC2);
+    v.resize(maxintC2);
+    fu.resize(maxintC2);
+    fv.resize(maxintC2);
+    fw.resize(maxintC2);
 
     result.clear();
     err.clear(); 
@@ -304,11 +304,11 @@ double Integrate::Adzint3(const double a, const double b, const double aerr, con
 
     fa = 0; fb = 0; ib = 0; ier = 0;
 
-    if(ddx<0) {
-        throw std::runtime_error("Integration method only works for b < a");
-    }
     if(ddx==0) {
         return 0;
+    }
+    if(ddx<0) {
+        throw std::runtime_error("Integration method only works for b < a");
     }
 
     if(ddx <= sml) {
@@ -364,9 +364,9 @@ double Integrate::Adzint3(const double a, const double b, const double aerr, con
     target = std::abs(aerr) + std::abs(rerr*res);
     }
 
-    if(ier == 1) {
-        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
-    }
+//    if(ier == 1) {
+//        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
+//    }
 
     errest = ers;
     return res;

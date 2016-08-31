@@ -58,3 +58,12 @@ double CxFGrid::Polint(std::vector<double> _x, std::vector<double> _y, int n, do
     }
     return y;
 }
+
+void CxFGrid::WriteGrid(std::string filename) {
+    std::ofstream out(filename);
+    for(auto &x : CxFGrid) {
+        for(auto &b : x.second) {
+            out << x.first << "\t" << b.first << "\t" << b.second << std::endl; 
+        }
+    }
+}

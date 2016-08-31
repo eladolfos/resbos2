@@ -2,6 +2,7 @@
 #include "Utility.hh"
 #include "SudGrid.hh"
 #include "TVector3.h"
+#include "CxFGrid.hh"
 
 #include <chrono>
 
@@ -176,7 +177,19 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     } else {
         sud = Sudakov(sB,Q); //SearchSudMap(sB,Q);
     }
-    double cfcf = CxfCxf(sB,x1,x2,mode);
+    std::cout << sB << "\t" << x1 << "\t" << x2 << std::endl;
+    double cfcf;
+    try{
+        cfcf = CxfCxf(sB,x1,x2,mode);
+    } catch(const std::runtime_error &error) {
+        for(int i = 1; i < 5; i++) {
+            std::string file = "qqCxfCxf_" + i;
+            cxfGrid[i] -> WriteGrid(file);
+            int j = -i;
+            file = "qqCxfCxf_" + j;
+            cxfGrid[j] -> WriteGrid(file);
+        }
+    }
 
     return z*BesJ0(z)*sud*cfcf*nonPert;
 }
