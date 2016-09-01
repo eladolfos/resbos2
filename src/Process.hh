@@ -201,6 +201,7 @@ class Process{
     protected:
         //For testing the C coefficients
         std::ofstream CxFValues;
+        double bPt;
 
         double XSect(double *x, double wgt);
         std::vector<int> PID;

@@ -1,5 +1,6 @@
 #include "Process.hh"
 #include "Utility.hh"
+#include <iomanip>
 
 #define pi M_PI
 #define pi2 pi*pi
@@ -88,6 +89,16 @@ double Process::Conv(int pid, double x, double amu, int nf) {
         case PartType::qq:
             if(pid == 0) throw std::runtime_error("Process: Invalid pid in convolution");
             if(iProc == 0) {
+                if(pid == 1) {
+                    C = 0;
+                    double Coeff0 = QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
+                    C = 1;
+                    double Coeff1 = QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
+                    C = 2;
+                    double Coeff2 = QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
+                    std::cout << std::setprecision(5);
+                    CxFValues << x << "\t\t" << bPt << "\t\t" << Coeff0 << "\t\t" << Coeff1 << "\t\t" << Coeff2 << std::endl;
+                }
                 return QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
             } else if(iProc == 1) {
                 return QConvQ(pid, x, amu,nf);
