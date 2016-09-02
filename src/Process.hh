@@ -91,6 +91,8 @@ class Process{
         double GetM(int nf, double as);
         virtual int GetNDim() =0;
         inline ROOT::RootOutput *GetROOT() { return root;};
+        inline bool GetWriteGridCxF() { return bWriteOutCxF; };
+        inline bool GetReadGridCxF() { return bReadInCxF; };
 
         //Setters
         virtual void SetProcessType() = 0;
@@ -115,6 +117,8 @@ class Process{
         virtual void SetCoupling(double Q) = 0;
         inline void SetROOT(ROOT::RootOutput *root) { this -> root = root;};
         virtual inline void SetPID(std::vector<int> PID) { this -> PID = PID;};
+        inline void SetWriteGridCxF(bool b) { bWriteOutCxF = b; };
+        inline void SetReadGridCxF(bool b) { bReadInCxF = b; };
 
         void Initialize(Settings* s);
         void InitCxFGrid();
@@ -202,6 +206,11 @@ class Process{
         //For testing the C coefficients
         std::ofstream CxFValues;
         double bPt;
+
+        //For writing out / reading in the C coefficients for future runs
+        bool bWriteOutCxF = false, bReadInCxF = false;
+        std::map<int,std::ofstream> CxFGridOut;
+        std::map<int,std::ifstream> CxFGridIn;
 
         double XSect(double *x, double wgt);
         std::vector<int> PID;

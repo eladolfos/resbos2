@@ -14,6 +14,7 @@ typedef std::map<double,double> Grid1D;
 class CxFGrid {
     public:
         void inline AddEntry(double x, double b, double CxF) {CxFGrid[x][b] = CxF;};
+        double GetEntry(double x, double b) {return CxFGrid[x][b];};
         double GetPoint(double x, double b, int xOrder, int bOrder);
         void WriteGrid(std::string filename);
         void ReadGrid(std::string filename);

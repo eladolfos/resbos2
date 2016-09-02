@@ -96,8 +96,8 @@ double Process::Conv(int pid, double x, double amu, int nf) {
                     double Coeff1 = QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
                     C = 2;
                     double Coeff2 = QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
-                    std::cout << std::setprecision(5);
-                    CxFValues << x << "\t\t" << bPt << "\t\t" << Coeff0 << "\t\t" << Coeff1 << "\t\t" << Coeff2 << std::endl;
+                    CxFValues << std::setprecision(5);
+                    CxFValues << x << "\t\t" << bPt << "\t\t" << Coeff0 << "\t\t" << (Coeff1-Coeff0)/pdf->Alpi(amu) << "\t\t" << (Coeff2-Coeff1)/pow(pdf->Alpi(amu),2) << std::endl;
                 }
                 return QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
             } else if(iProc == 1) {

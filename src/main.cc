@@ -102,6 +102,7 @@ int main(int argv, char* argc[]) {
         process -> ABSetup();
         process -> InitSudGrid();
         process -> SetPDF(pdf);
+        process -> SetWriteGridCxF(true);
 
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
         std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
