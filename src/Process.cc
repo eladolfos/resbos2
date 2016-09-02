@@ -202,17 +202,15 @@ void Process::InitCxFGrid() {
 void Process::InitCrossingGrid(Settings *settings) {
     crossingGrid = new CxFGrid();
     for(int i = 0; i < nQ; i++) {
-        double Q = settings -> GetSetting<double>("Qmin")+(settings->GetSetting<double>("Qmax")-settings->GetSetting<double>("Qmin"))/nQ*i;
+        double Q = settings -> GetSetting<double>("Qmin")-10+(settings->GetSetting<double>("Qmax")-settings->GetSetting<double>("Qmin")+20)/nQ*i;
         for(int j = 0; j < nY; j++) {
             double y = settings -> GetSetting<double>("yMin")-1+(settings->GetSetting<double>("yMax")-settings->GetSetting<double>("yMin")+2)/nY*j;
-            double guess = guessFunc(Q,y);
-            Brent b(this,Q,y,1E-2);
+            Brent b(this,Q,y,1E-3);
             double qtCross;
             try{
-                qtCross = b.CalcRoot(5,guess+50);
-                if(y > YMaximum(Q,qtCross)) {
-                    crossingGrid -> AddEntry(Q,y,settings->GetSetting<double>("qtMax"));
-                    continue;
+                qtCross = b.CalcRoot(10,settings->GetSetting<double>("qtMax"));
+                if(std::abs(y) > YMaximum(Q,qtCross)) {
+                    qtCross = settings->GetSetting<double>("qtMax");
                 }
             } catch(const std::runtime_error& error) {
                 qtCross = settings -> GetSetting<double>("qtMax");
@@ -273,18 +271,13 @@ double Process::XSect(double *x, double wgt) {
     std::vector<double> Point = ps.GetPSPoint();
     std::vector<TLorentzVector> momenta = ps.GetMomentum(); 
     PhaseSpaceLock.unlock();
-    if(YMaximum(Point[0],Point[1]) > Point[2]) return 0;
+    if(YMaximum(Point[0],Point[1]) < std::abs(Point[2])) return 0;
     std::vector<double> PointCalc = {Point[0], Point[1], Point[2]};
     if(PSwt == 0) return 0;
     std::vector<double> resum(nModesResum), pert(nModesPert), asym(nModesAsym);
     pert = Pert(PointCalc);
     double wgt2[7];
 
-    Brent b(this,Point[0],Point[2],1E-2);
-    double guess = guessFunc(Point[0],Point[2]);
-    std::cout << "here " << Point[0] << "\t" << Point[2] << "\t" << Point[1] << "\t" << YMaximum(Point[0],Point[1]) << std::endl;
-    double qtCross = b.CalcRoot(5,guess+50);
-    std::cout << qtCross << std::endl;
     if(crossingGrid -> GetPoint(Point[0],Point[2],4,4) < Point[1]) {
         wgt2[0] = 0;
         wgt2[1] = 0;

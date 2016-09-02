@@ -9,14 +9,25 @@ double CxFGrid::GetPoint(double x, double b, int xOrder, int bOrder) {
     Grid2D::iterator lowX = CxFGrid.lower_bound(x);
     if(lowX == CxFGrid.end()) --lowX;
     if(lowX == --CxFGrid.end()) --lowX;
+    if(lowX == CxFGrid.begin()) ++lowX;
+    if(lowX == ++CxFGrid.begin()) ++lowX;
     std::advance(lowX,-xOrder/2-1);
+    if(lowX == CxFGrid.end()) {
+        --lowX;
+        double x = lowX->first;
+        bool end = (lowX==CxFGrid.end());
+        std::cout << "here x " << CxFGrid.size() << "\t" << x << "\t" << end << std::endl;
+    }
 
     for(int i = 0; i < xOrder; i++) {
         ++lowX;
         Grid1D::iterator lowB = lowX->second.lower_bound(b);
         if(lowB == lowX->second.end()) --lowB;
         if(lowB == --lowX->second.end()) --lowB;
+        if(lowB == lowX->second.begin()) ++lowB;
+        if(lowB == ++lowX->second.begin()) ++lowB;
         std::advance(lowB,-bOrder/2-1);
+        if(lowB == lowX->second.end()) std::cout << "here b" << std::endl;
 
         for(int j = 0; j < bOrder; j++) {
             ++lowB;
