@@ -142,7 +142,7 @@ int main(int argv, char* argc[]) {
 //        Names.push_back("ptATLAS");
         Names.push_back("ptATLAS8");
 //        Names.push_back("ptCMS");
-        Names.push_back("ptCMS8");
+//        Names.push_back("ptCMS8");
         std::vector<double> parms, stepSize, min, max;
 
         std::string gees = settings -> GetSetting<std::string>("g");

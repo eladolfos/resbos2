@@ -381,6 +381,14 @@ void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s,
         minuit.DefineParameter(i, parName[i].c_str(),
                 par[i], stepSize[i], minVal[i], maxVal[i]);
     }
+    minuit.FixParameter(3);
+    minuit.FixParameter(4);
+    minuit.FixParameter(5);
+    minuit.FixParameter(6);
+    minuit.FixParameter(7);
+    minuit.FixParameter(8);
+    minuit.FixParameter(9);
+    minuit.FixParameter(11);
 
     std::cout << "Fitting..." << std::endl;
     do {
