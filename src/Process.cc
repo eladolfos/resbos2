@@ -163,45 +163,45 @@ void Process::InitSudGrid() {
 void Process::InitCxFGrid() {
     CxFValues.open("CxF.out");
     for(int k = 1; k < 6; k++) {
-        if(bReadInCxF) {
-            std::string filename = "CxF_" + std::to_string(k) + ".out";
-            std::string filename2 = "CxF_" + std::to_string(-k) + ".out";
-            CxFGridIn[k].open(filename);
-            CxFGridIn[-k].open(filename2);
-            CxFGrid *cxfPlus = new CxFGrid();
-            CxFGrid *cxfMinus = new CxFGrid();
-
-            std::string line;
-            while(std::getline(CxFGridIn[k],line)) {
-                std::vector<std::string> tokens;
-                std::istringstream iss(line);
-                copy(std::istream_iterator<std::string>(iss),
-                        std::istream_iterator<std::string(),
-                        back_inserter(tokens));
-                double x = atof(tokens[0].c_str());
-                double b = atof(tokens[1].c_str());
-                double cxf = atof(tokens[2].c_str());
-                cxfPlus -> AddEntry(x,b,cxf);
-            }
-
-            while(std::getline(CxFGridIn[-k],line)) {
-                std::vector<std::string> tokens;
-                std::istringstream iss(line);
-                copy(std::istream_iterator<std::string>(iss),
-                        std::istream_iterator<std::string(),
-                        back_inserter(tokens));
-                double x = atof(tokens[0].c_str());
-                double b = atof(tokens[1].c_str());
-                double cxf = atof(tokens[2].c_str());
-                cxfMinus -> AddEntry(x,b,cxf);
-            }
-
-            cxfGrid[k] = cxfPlus;
-            if(k!=0) cxfGrid[-k] = cxfMinus;
-
-            CxFGridIn[k].close();
-            CxFGridIn[-k].close();
-        } else {
+//        if(bReadInCxF) {
+//            std::string filename = "CxF_" + std::to_string(k) + ".out";
+//            std::string filename2 = "CxF_" + std::to_string(-k) + ".out";
+//            CxFGridIn[k].open(filename);
+//            CxFGridIn[-k].open(filename2);
+//            CxFGrid *cxfPlus = new CxFGrid();
+//            CxFGrid *cxfMinus = new CxFGrid();
+//
+//            std::string line;
+//            while(std::getline(CxFGridIn[k],line)) {
+//                std::vector<std::string> tokens;
+//                std::istringstream iss(line);
+//                copy(std::istream_iterator<std::string>(iss),
+//                        std::istream_iterator<std::string(),
+//                        back_inserter(tokens));
+//                double x = atof(tokens[0].c_str());
+//                double b = atof(tokens[1].c_str());
+//                double cxf = atof(tokens[2].c_str());
+//                cxfPlus -> AddEntry(x,b,cxf);
+//            }
+//
+//            while(std::getline(CxFGridIn[-k],line)) {
+//                std::vector<std::string> tokens;
+//                std::istringstream iss(line);
+//                copy(std::istream_iterator<std::string>(iss),
+//                        std::istream_iterator<std::string(),
+//                        back_inserter(tokens));
+//                double x = atof(tokens[0].c_str());
+//                double b = atof(tokens[1].c_str());
+//                double cxf = atof(tokens[2].c_str());
+//                cxfMinus -> AddEntry(x,b,cxf);
+//            }
+//
+//            cxfGrid[k] = cxfPlus;
+//            if(k!=0) cxfGrid[-k] = cxfMinus;
+//
+//            CxFGridIn[k].close();
+//            CxFGridIn[-k].close();
+//        } else {
             if(bWriteOutCxF) {
                 std::string filename = "CxF_" + std::to_string(k) + ".out";
                 std::string filename2 = "CxF_" + std::to_string(-k) + ".out";
@@ -214,6 +214,8 @@ void Process::InitCxFGrid() {
                 double x = pow(10,-6*(double)i/(double)nX);
                 for(int j = 0; j < nB; j++) {
                     double b = 6*pow(10,-6*(double)(j+1E-16)/(double)nB);
+                    x=0.01;
+                    b=0.05;
                     bPt = b;
                     double bs = bStar(b);
                     double mu = C1/bs;
@@ -236,7 +238,7 @@ void Process::InitCxFGrid() {
                 CxFGridOut[k].close();
                 CxFGridOut[-k].close();
             }
-        }
+//        }
     }
     CxFValues.close();
     std::cout << "\r" << std::endl;

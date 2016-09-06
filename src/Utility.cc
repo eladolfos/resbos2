@@ -364,9 +364,9 @@ double Integrate::Adzint3(const double a, const double b, const double aerr, con
     target = std::abs(aerr) + std::abs(rerr*res);
     }
 
-//    if(ier == 1) {
-//        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
-//    }
+    if(ier == 1) {
+        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
+    }
 
     errest = ers;
     return res;
