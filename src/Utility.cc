@@ -66,19 +66,93 @@ double Integrate::Integral(double a, double b, double tolerance) {
     }
 }
 
-double Integrate::GaussQuad(double a, double b, int count) {
-    double dx = (b-a)/(double)count;
-    double dxl = dx*(0.5-sqrt(3.0)/6.0);
-    double dxr = dx*(0.5+sqrt(3.0)/6.0);
-    double sum;
-    for(int i = 0; i < count; i++) {
-        double xa = a + i*dx+dxl;
-        double xb = a + i*dx+dxr;
-        double fa = GetFunctionValue(xa);
-        double fb = GetFunctionValue(xb);
-        sum += fa+fb;
+double Integrate::GaussKronrodQuad(double a, double b, double aerr, double rerr) {
+    double err;
+    double integral = GaussKronrodInt(a, b, err);
+
+    error.push_back(err);
+    lowerList.push_back(a);
+    upperList.push_back(b);
+    integralList.push_back(integral);
+
+    double errorBound = std::max(aerr, rerr*std::abs(integral)); 
+
+    if(err < errorBound) return integral;
+
+    double area = integral;
+    double errorSum = err;
+    double errorMax = err;
+    
+    int maxError = 0;
+
+    for(int nSubintervals = 2; nSubintervals <= maxSubintervals; ++nSubintervals) {
+        double lower1 = lowerList[maxError];
+        double upper2 = upperList[maxError];
+
+        double upper1 = (lower1+upper2)*0.5;
+        double lower2 = upper1;
+
+        double error1, error2;
+
+        double area1 = GaussKronrodInt(lower1, upper1, error1);
+        double area2 = GaussKronrodInt(lower2, upper2, error2);
+
+        double area12 = area1+area2;
+        double error12 = error1 +error2;
+        errorSum += error12 - errorMax;
+        area += area12 - integralList[maxError];
+
+        integralList[maxError] = area1;
+        integralList[nSubintervals] = area2;
     }
-    return sum*dx/2.0;
+
+    return integral;
+}
+
+double Integrate::GaussKronrodInt(double a, double b, double &err) {
+    double halfLength = (b-a)*0.5;
+    double center = (a+b)*0.5;
+    double fCenter = GetFunctionValue(center);
+
+    double resultGauss = GaussWgts[3]*fCenter;
+    double resultKronrod = KonrodWgts[7]*fCenter;
+
+    for(int j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
+        int jj = 2*j-1;
+        double abscissa = halfLength * absc[jj];
+
+        double f1 = GetFunctionValue(center - abscissa);
+        double f2 = GetFunctionValue(center + abscissa);
+        double fSum = f1+f2;
+
+        resultGauss += GaussWgts[j-1]*fSum;
+        resultKronrod += KonrodWgts[jj]*fSum;
+    }
+
+    for(int j = 0; j < GaussWgts.size(); j++) {
+        int jj = 2*j;
+        double abscissa = halfLength * absc[jj];
+
+        double f1 = GetFunctionValue(center - abscissa);
+        double f2 = GetFunctionValue(center + abscissa);
+        double fSum = f1+f2;
+
+        resultKronrod += KonrodWgts[jj]*fSum;
+    }
+
+    double resultMeanKronrod = resultKronrod * 0.5;
+    double absDiffIntegral = KonrodWgts[7]*(std::abs(fCenter - resultMeanKronrod));
+    for(int j = 0; j < 7; ++j) {
+        double abscissa = halfLength * absc[j];
+        absDiffIntegral += std::abs(GetFunctionValue(center-abscissa)-resultMeanKronrod)*KonrodWgts[j];
+        absDiffIntegral += std::abs(GetFunctionValue(center+abscissa)-resultMeanKronrod)*KonrodWgts[j];
+    }
+
+    absDiffIntegral *= halfLength;
+
+    err = pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5);
+    std::cout << "Error: " << pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5) << std::endl;
+    return resultKronrod*halfLength;
 }
 
 double Integrate::Adzint(const double a, const double b, const double aerr, const double rerr, const int iactaIn, const int iactbIn){

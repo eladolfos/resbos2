@@ -16,7 +16,8 @@ class Integrate {
         Integrate(std::function<double(double)>);
         double Integral(double a, double b, double t);
         void SetFunction(std::function<double(double)>);
-        double GaussQuad(double a, double b, int count);
+        double GaussKronrodQuad(double a, double b, double aerr, double rerr);
+        double GaussKronrodInt(double a, double b, double &err);
         double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
         double Adzint2(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
         double Adzint3(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
@@ -43,6 +44,13 @@ class Integrate {
         int ib, iacta, iactb, ier;
         int numint;
         double res, ers;
+
+        // Variables for Gauss-Kronrod Integration
+        const int n = 7, maxSubintervals = 100;
+        const std::vector<double> KonrodWgts = {0.022935322010529,0.063092092629979,0.104790010322250,0.140653259715525,0.169004726639267,0.190350578064785,0.204432940075298,0.209482141084728};
+        const std::vector<double> GaussWgts = {0.129484966168870,0.279705391489277,0.381830050505119,0.417959183673469};
+        const std::vector<double> absc = {0.991455371120813,0.949107912342759,0.864864423359769,0.741531185599394,0.586087235467691,0.405845151377397,0.207784955007898};
+        std::vector<double> error,lowerList,upperList,integralList;
 };
 
 inline double BesJ0(double x){return j0(x);};

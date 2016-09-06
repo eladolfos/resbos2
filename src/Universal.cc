@@ -96,10 +96,10 @@ double Process::Conv(int pid, double x, double amu, int nf) {
                     double Coeff1 = QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
                     C = 2;
                     double Coeff2 = QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
-                    std::cout << QConvQ(pid, x, amu,nf) << "\t" <<  QConvG(0, x, amu,nf) << "\t" <<  QConvGG(0, x, amu,nf) << "\t" <<  QConvQQ(-pid, x, amu,nf) << "\t" <<  QConvQQP(pid, x, amu,nf) << std::endl;
                     CxFValues << std::setprecision(5);
                     CxFValues << x << "\t\t" << bPt << "\t\t" << Coeff0 << "\t\t" << (Coeff1-Coeff0)/pdf->Alpi(amu) << "\t\t" << (Coeff2-Coeff1)/pow(pdf->Alpi(amu),2) << std::endl;
                     std::cout << x << "\t\t" << bPt << "\t\t" << Coeff0 << "\t\t" << (Coeff1-Coeff0)/pdf->Alpi(amu) << "\t\t" << (Coeff2-Coeff0)/pow(pdf->Alpi(amu),2)<< std::endl;
+                    exit(-1);
                 }
                 return QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
             } else if(iProc == 1) {
@@ -146,7 +146,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQ,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
 //        c1 = CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
-        c1 = CxFInt.Integral(dnlim, uplim,1E-4);
+        c1 = CxFInt.GaussKronrodQuad(dnlim, uplim,1E-16,1E-4);
         if(iCFlags > 4) {
             c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
             c3 = -(log(C3/2.0)+EULER)*Split(pid,x,amu)*alpi;
@@ -303,7 +303,6 @@ double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
            +1/(1-z)*(1.0/8.0*(-2*y*y+2*y+3)*pow(log(y),2)+0.25*(17*y*y-13*y+4)*log(y))-y/4*log(1-y));
         t3 += CF*(1/y*(1-y)*(2*y*y-y+2)*(xLi(2,y)/6+1.0/6.0*log(1-y)*log(y)-pi2/36)+1/(216*y)*(1-y)*(136*y*y-143*y+172)-1.0/48.0*(8*y*y+3*y+3)*pow(log(y),2)
            +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
-        return t3;
         t3 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
         t3 /= 2.0;
         t2 += t3*alpi;
