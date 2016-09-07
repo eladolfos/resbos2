@@ -69,11 +69,15 @@ double Integrate::Integral(double a, double b, double tolerance) {
 double Integrate::GaussKronrodQuad(double a, double b, double aerr, double rerr) {
     double err;
     double integral = GaussKronrodInt(a, b, err);
+    error.resize(maxSubintervals);
+    lowerList.resize(maxSubintervals);
+    upperList.resize(maxSubintervals);
+    integralList.resize(maxSubintervals);
 
-    error.push_back(err);
-    lowerList.push_back(a);
-    upperList.push_back(b);
-    integralList.push_back(integral);
+    error[0] = err;
+    lowerList[0] = a;
+    upperList[0] = b;
+    integralList[0] = integral;
 
     double errorBound = std::max(aerr, rerr*std::abs(integral)); 
 
@@ -84,8 +88,9 @@ double Integrate::GaussKronrodQuad(double a, double b, double aerr, double rerr)
     double errorMax = err;
     
     int maxError = 0;
+    int nSubintervals;
 
-    for(int nSubintervals = 2; nSubintervals <= maxSubintervals; ++nSubintervals) {
+    for(nSubintervals = 2; nSubintervals <= maxSubintervals; ++nSubintervals) {
         double lower1 = lowerList[maxError];
         double upper2 = upperList[maxError];
 
@@ -103,7 +108,35 @@ double Integrate::GaussKronrodQuad(double a, double b, double aerr, double rerr)
         area += area12 - integralList[maxError];
 
         integralList[maxError] = area1;
-        integralList[nSubintervals] = area2;
+        integralList[nSubintervals-1] = area2;
+
+        if(error2 > error1) {
+            lowerList[nSubintervals-1] = lower1;
+            lowerList[maxError] = lower2;
+            upperList[nSubintervals-1] = upper1;
+            integralList[maxError] = area2;
+            integralList[nSubintervals-1] = area1;
+            error[maxError] = error2;
+            error[nSubintervals-1] = error1;
+        } else {
+            lowerList[nSubintervals-1] = lower2;
+            upperList[maxError] = upper1;
+            upperList[nSubintervals-1] = upper2;
+            error[maxError] = error1;
+            error[nSubintervals-1] = error2;
+        }
+
+        maxError = std::distance(error.begin(), std::max_element(error.begin(),error.end())); 
+
+        errorBound = std::max(aerr, rerr*std::abs(area));
+
+        if(errorSum <= errorBound) break;
+    }
+
+    integral = 0;
+
+    for(int k = 0; k < nSubintervals; ++k) {
+        integral += integralList[k];
     }
 
     return integral;
@@ -114,8 +147,8 @@ double Integrate::GaussKronrodInt(double a, double b, double &err) {
     double center = (a+b)*0.5;
     double fCenter = GetFunctionValue(center);
 
-    double resultGauss = GaussWgts[3]*fCenter;
-    double resultKronrod = KonrodWgts[7]*fCenter;
+    double resultGauss = GaussWgts[GaussWgts.size()-1]*fCenter;
+    double resultKronrod = KonrodWgts[KonrodWgts.size()-1]*fCenter;
 
     for(int j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
         int jj = 2*j-1;
@@ -141,8 +174,8 @@ double Integrate::GaussKronrodInt(double a, double b, double &err) {
     }
 
     double resultMeanKronrod = resultKronrod * 0.5;
-    double absDiffIntegral = KonrodWgts[7]*(std::abs(fCenter - resultMeanKronrod));
-    for(int j = 0; j < 7; ++j) {
+    double absDiffIntegral = KonrodWgts[KonrodWgts.size()-1]*(std::abs(fCenter - resultMeanKronrod));
+    for(int j = 0; j < KonrodWgts.size()-2; ++j) {
         double abscissa = halfLength * absc[j];
         absDiffIntegral += std::abs(GetFunctionValue(center-abscissa)-resultMeanKronrod)*KonrodWgts[j];
         absDiffIntegral += std::abs(GetFunctionValue(center+abscissa)-resultMeanKronrod)*KonrodWgts[j];
@@ -150,8 +183,13 @@ double Integrate::GaussKronrodInt(double a, double b, double &err) {
 
     absDiffIntegral *= halfLength;
 
-    err = pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5);
-    std::cout << "Error: " << pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5) << std::endl;
+    err = absDiffIntegral*
+        std::min(1.0,pow(200*std::abs(resultKronrod-resultGauss)*halfLength/absDiffIntegral,1.5));
+    if(err != err) {
+        return 0;
+    }
+//    err = pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5);
+//    std::cout << "Error: " << pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5) << std::endl;
     return resultKronrod*halfLength;
 }
 

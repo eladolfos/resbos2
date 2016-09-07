@@ -6,6 +6,8 @@
 #include <functional>
 #include <map>
 #include <vector>
+#include <algorithm>
+#include <iterator>
 
 #define minLevel 10
 #define maxLevel 100
@@ -46,7 +48,7 @@ class Integrate {
         double res, ers;
 
         // Variables for Gauss-Kronrod Integration
-        const int n = 7, maxSubintervals = 100;
+        const int n = 7, maxSubintervals = 1000;
         const std::vector<double> KonrodWgts = {0.022935322010529,0.063092092629979,0.104790010322250,0.140653259715525,0.169004726639267,0.190350578064785,0.204432940075298,0.209482141084728};
         const std::vector<double> GaussWgts = {0.129484966168870,0.279705391489277,0.381830050505119,0.417959183673469};
         const std::vector<double> absc = {0.991455371120813,0.949107912342759,0.864864423359769,0.741531185599394,0.586087235467691,0.405845151377397,0.207784955007898};
