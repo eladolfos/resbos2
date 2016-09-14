@@ -56,5 +56,7 @@ double PDF::Apdf(int pid, double x, double Q) {
 }
 
 int PDF::NFL(double Q) {
-	return as.numFlavorsQ(Q);
+	int nf = as.numFlavorsQ(Q);
+    if(nf > 5) nf = 5;
+    return nf;
 }
