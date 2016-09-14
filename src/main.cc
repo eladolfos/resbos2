@@ -83,11 +83,11 @@ int main(int argv, char* argc[]) {
         throw std::runtime_error("ResBos: Too many arguments");
     }
 
+    // Initialize the settings class based on the user input files
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     settings = new Settings(cfgFiles);
 
-    std::cout << settings -> GetSetting<std::string>("Fitting") << std::endl;
-
+    // Determine if we are preforming the non-perturbative fit or not
     if(settings -> GetSetting<std::string>("Fitting") != "true"){
         // PDF Initialization
         PDF* pdf = new PDF(settings);
@@ -103,6 +103,7 @@ int main(int argv, char* argc[]) {
         process -> InitSudGrid();
         process -> SetPDF(pdf);
 
+        // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
         std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
         std::chrono::duration<double> elapsedTime;
@@ -112,6 +113,7 @@ int main(int argv, char* argc[]) {
         elapsedTime = end-start;
         std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
 
+        // Initialize particles for storage of output (WILL BE CHANGED!!)
         std::vector<int> PID = {11,-11};
         process -> SetPID(PID);
 
@@ -125,9 +127,11 @@ int main(int argv, char* argc[]) {
         v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
         v.VEGAS(process -> GetXSect()); 
 
+        // Save and close root files
         process -> GetROOT() -> CloseROOT();
 
     } else {
+        // Preforming non-perturbative fit
         int nparm = 12;
         std::vector<std::string> Names, parName;
         Names.push_back("ptE288200");

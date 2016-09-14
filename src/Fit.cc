@@ -3,9 +3,12 @@
 #include "Process.hh"
 #include "Pdf.hh"
 
+// Vector to store the experiments to be fitted
 std::vector<Experiment*> experimentList;
 
 double smpsna(int n, double dx, std::vector<double> f, double err) {
+    // Function preforming a fixed Simpson integration
+    // The reason we use Simpson here is to ensure that the choice of points to evaluate at does not effect the fitting procedure
     double simp, errd, add, tprz;
     double se, so, smpsna;
     int ms, nz, nm1, im1;
@@ -113,8 +116,11 @@ Experiment::Experiment(std::string name, Settings *s) {
     }
 
     int nPoint;
+    // Read in the data for each experiment
     if(data.is_open()) {
+        // First four lines are not needed
         for(int i = 0; i < 4; i++) getline(data,dummy);
+        // Read in the fifth line and parse it based on which experiment we are reading in for
         getline(data,dummy);
         if(id < 3) {
             std::vector<std::string> tokens;
@@ -140,7 +146,10 @@ Experiment::Experiment(std::string name, Settings *s) {
                     back_inserter(tokens));
             ecm = atof(tokens[2].c_str());
         }
+        // Next line is just a line to label the table, and is not needed here
         getline(data,dummy);
+        // Read in each experimental data point until the end of the file is reached
+        // The data is parsed, and stored into the proper location for the class
         while(getline(data,dummy)) {
             std::vector<std::string> tokens;
             std::istringstream iss(dummy);
@@ -161,6 +170,7 @@ Experiment::Experiment(std::string name, Settings *s) {
         throw std::runtime_error("Fitting: Invalid experiment: " + name);
     }
 
+    // Ensure that the vector for the theory predicitons is the same size as the number of data points
     theory.resize(dataPt.size());
 
     SetupProcess(s);
@@ -178,6 +188,7 @@ void Experiment::SetupProcess(Settings *s) {
 }
 
 void Experiment::CalcChi2() {
+    // Function to calculate the Chi^2 of an experiment, including the shifted data from correlated systematic errors
     chi2 = 0;
     CalcShift();
     for(int i = 0; i < theory.size(); i++) {
@@ -187,6 +198,7 @@ void Experiment::CalcChi2() {
 }
 
 void Experiment::CalcShift() {
+    // Funciton to calculate the shift in the data due to systematic errors, from the CTEQ paper (NEEDS TO BE EXTENDED TO MORE THAN ONE VARIABLE!!!)
     A = 1; B = 0;
     for(int i = 0; i < theory.size(); i++) {
         A += corrErr[i]*corrErr[i]*dataPt[i]*dataPt[i]/pow(err[i],2);
@@ -196,6 +208,7 @@ void Experiment::CalcShift() {
 }
 
 void Experiment::CalcTheory() {
+    // Function to calculate the theory prediction for each experiment, based off the type of experiment
     for(int i = 0; i < dataPt.size(); i++) {
         std::vector<double> dsig, dsigb;
         std::vector<double> SigW, SigA, SigP;
