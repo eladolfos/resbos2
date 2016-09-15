@@ -18,8 +18,11 @@ class Integrate {
         Integrate(std::function<double(double)>);
         double Integral(double a, double b, double t);
         void SetFunction(std::function<double(double)>);
-        double GaussKronrodQuad(double a, double b, double aerr, double rerr);
+        double AdaptiveIntegrate(double a, double b, double aerr, double rerr,int mode);
         double GaussKronrodInt(double a, double b, double &err);
+        double NewtonCotesEPInt(double a, double b, double &err);
+        double TrapezoidNEInt(double a, double b, double &err);
+        double NewtonCotesInt(double a, double b, double &err);
         double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
         double Adzint2(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
         double Adzint3(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
@@ -46,6 +49,9 @@ class Integrate {
         int ib, iacta, iactb, ier;
         int numint;
         double res, ers;
+
+        // Variables to determine which adaptive routine to use
+        std::vector<std::function<double(double,double,double&)>> Integrators;
 
         // Variables for Gauss-Kronrod Integration
         const int n = 7, maxSubintervals = 1000;

@@ -1,7 +1,13 @@
 #include "Utility.hh"
 
+typedef std::function<double(double,double,double&)> Integrator;
+
 Integrate::Integrate(std::function<double(double)> func) {
     f = func;
+    Integrators.push_back(Integrator(std::bind(&Integrate::GaussKronrodInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+    Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesEPInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+    Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+    Integrators.push_back(Integrator(std::bind(&Integrate::TrapezoidNEInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
     count = 0;
 }
 
@@ -66,9 +72,9 @@ double Integrate::Integral(double a, double b, double tolerance) {
     }
 }
 
-double Integrate::GaussKronrodQuad(double a, double b, double aerr, double rerr) {
+double Integrate::AdaptiveIntegrate(double a, double b, double aerr, double rerr,int mode) {
     double err;
-    double integral = GaussKronrodInt(a, b, err);
+    double integral = Integrators[mode](a, b, err);
     error.resize(maxSubintervals);
     lowerList.resize(maxSubintervals);
     upperList.resize(maxSubintervals);
@@ -99,8 +105,8 @@ double Integrate::GaussKronrodQuad(double a, double b, double aerr, double rerr)
 
         double error1, error2;
 
-        double area1 = GaussKronrodInt(lower1, upper1, error1);
-        double area2 = GaussKronrodInt(lower2, upper2, error2);
+        double area1 = Integrators[mode](lower1, upper1, error1);
+        double area2 = Integrators[mode](lower2, upper2, error2);
 
         double area12 = area1+area2;
         double error12 = error1 +error2;
@@ -141,6 +147,62 @@ double Integrate::GaussKronrodQuad(double a, double b, double aerr, double rerr)
 
     return integral;
 }
+
+
+
+/*
+        Newton Cotes integration (3 point rule with end points)
+*/
+
+double Integrate::NewtonCotesEPInt(double a, double b, double &err) {
+    double halfLength = (b-a)*0.5;
+    double center = (a+b)*0.5;
+    //double fCenter = GetFunctionValue(center);
+
+    double resultNC3point = GetFunctionValue(a) + 4*GetFunctionValue(center) + GetFunctionValue(b) ;
+    resultNC3point *= (b-a)/6 ;
+    double resultNC5point = GetFunctionValue(a) + 4*GetFunctionValue(a/2+center/2) + 2*GetFunctionValue(center) + 4*GetFunctionValue(center/2+b/2) + GetFunctionValue(b) ;    
+    resultNC5point *= (b-a)/12 ;
+
+    err = (resultNC5point - resultNC3point)/15 ;
+
+    return resultNC5point ;
+}
+
+/*
+        Newton COtes integration (2 point rule without end points)
+*/
+
+double Integrate::TrapezoidNEInt(double a, double b, double &err) {
+    double step = (b-a)/3 ;
+    
+    double resultTrap2point = (b-a)/2 * ( GetFunctionValue(a+step) + GetFunctionValue(a+2*step) ) ; 
+    double resultTrap4point = (b-a)/4 * ( GetFunctionValue(a+step/2) + GetFunctionValue(a+step) + GetFunctionValue(a+2*step) + GetFunctionValue(b-step/2) ) ;
+
+    err = ( resultTrap4point - resultTrap2point )/3 ;
+
+    return resultTrap4point ;
+  
+}
+
+/*
+        Newton Cotes 4 point rule without end points
+*/
+
+double Integrate::NewtonCotesInt(double a, double b, double &err) {
+    double step = (b-a)/5 ;
+
+    double resultNC4point = (b-a)/24 * ( 11*GetFunctionValue(a+step) + GetFunctionValue(a+2*step) + GetFunctionValue(a+3*step) + 11*GetFunctionValue(a+4*step) ) ;
+    double resultNC8point = (b-a)/48 * ( 11*GetFunctionValue(a+step/2) + GetFunctionValue(a+step) + GetFunctionValue(a+3*step/2) + 11*GetFunctionValue(a+2*step) + 11*GetFunctionValue(a+3*step) + GetFunctionValue(a+7*step/2) + GetFunctionValue(a+4*step) + 11*GetFunctionValue(b-step/2) ) ;
+
+    
+    err = ( resultNC8point - resultNC4point )/15 ;
+ 
+    return resultNC8point ;
+
+}
+   
+
 
 double Integrate::GaussKronrodInt(double a, double b, double &err) {
     double halfLength = (b-a)*0.5;

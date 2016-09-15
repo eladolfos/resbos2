@@ -217,7 +217,7 @@ void Process::InitCxFGrid() {
                     x = 0.01;
                     bPt = b;
                     double bs = bStar(b);
-                    double mu = C1/bs;
+                    double mu = C3/bs;
                     int nfEff = pdf -> NFL(mu); 
                     cxfPlus->AddEntry(x,b,SearchCxFMap(k,x,mu,nfEff));
                     if(k!=0){
