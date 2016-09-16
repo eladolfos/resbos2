@@ -1,5 +1,7 @@
 #include "Utility.hh"
 
+#include <iomanip>
+
 typedef std::function<double(double,double,double&)> Integrator;
 
 Integrate::Integrate(std::function<double(double)> func) {
@@ -8,6 +10,7 @@ Integrate::Integrate(std::function<double(double)> func) {
     Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesEPInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
     Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
     Integrators.push_back(Integrator(std::bind(&Integrate::TrapezoidNEInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+    Integrators.push_back(Integrator(std::bind(&Integrate::DEQuad,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
     count = 0;
 }
 
@@ -200,6 +203,32 @@ double Integrate::NewtonCotesInt(double a, double b, double &err) {
  
     return resultNC8point ;
 
+}
+
+
+// Double exponential transform quadurature
+double Integrate::DEQuad(double a, double b, double &err) {
+    double h, ss, z, exz, hcos, hsin, s, dxdz, x1, x2, w;
+    const int n = 1000;
+    h = 1.0/n;
+    ss = 0.5*GetFunctionValue((a+b)/2.0);
+    for(int k = -n; k < 0; ++k) {
+        z = h*k;
+        exz = exp(z);
+        hcos = exz+1.0/exz;
+        hsin = exz-1.0/exz;
+        s = exp(M_PI_4*hsin);
+        w = s + 1.0/s;
+        dxdz = hcos/(w*w);
+        x1 = (b*s+a/s)/w;
+        x2 = (a*s+b/s)/w;
+//        std::cout << std::setprecision(16) << x1 << "\t" << x2 << "\t" << a << "\t" << b << "\t" << z << "\t" << GetFunctionValue(x1) << "\t" << GetFunctionValue(x2) << "\t" << dxdz << std::endl;
+        if(x1 != a && x1 != b) ss += GetFunctionValue(x1)*dxdz;
+        if(x2 != a && x2 != b) ss += GetFunctionValue(x2)*dxdz;
+    }
+
+    return 2.0*(b-a)*M_PI_4*h*ss;
+    
 }
    
 
@@ -603,7 +632,6 @@ void Integrate::Privcal(int i, double &result, double &err) {
         tem = dx*(fu[i] + 4.0 * fw[i] + fv[i])/6.0;
         er = dx*(fu[i] - 2.0*fw[i]+fv[i])/12.0;
     }
-
     result = tem;
     err = std::abs(er);
 }
@@ -846,6 +874,19 @@ double DivDif(double* f, double* a, int nn, double x, int mm){
     } else return 0;
 }
 
+double zeta(int n) {
+    const double precision = 1E-16;
+    double output = 0.0;
+    double result = 1.0;
+
+    for(int denom = 2; std::abs(output-result) > precision; ++denom) {
+        output += result;
+        result = 1.0/pow(denom,n);
+    }
+
+    return output;
+}
+
 double xLi(int n, double x){
     int i = 0, NCUT=27;
     double L=0.0, r=1.0, xt, xln1m;
@@ -854,7 +895,13 @@ double xLi(int n, double x){
     double zeta3 = 1.20205690315959;
     double pi2by6 = 1.64493406684823;
 
-    if(fabs(x) > r) {
+    if(x == 1) {
+        return zeta(n);
+    } else if(x==-1) {
+        return -(1-pow(2,1-n))*zeta(n);
+    }
+
+    if(std::abs(x) - 1 > 1E-16) {
         std::cout << "Li: x out of range (-1,1) , x=" << x << std::endl;
         exit(-1);
     }
@@ -884,6 +931,7 @@ double xLi(int n, double x){
                 r*=xt;
                 L-=r/i/i;
             }
+            return L;
         } else if(x<-0.5) {
             xt=-x/(1-x);
             L=-0.5*log(1-x)*log(1-x);
