@@ -218,7 +218,7 @@ class Process{
         std::map<int,CxFGrid*> cxfGrid;
         const int nX = 400, nB = 400;
         CxFGrid *crossingGrid;
-        const int nQ = 30, nY = 30;
+        const int nQ = 30, nY = 50;
 
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);

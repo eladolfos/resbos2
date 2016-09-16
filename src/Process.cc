@@ -204,7 +204,7 @@ void Process::InitCrossingGrid(Settings *settings) {
     for(int i = 0; i < nQ; i++) {
         double Q = settings -> GetSetting<double>("Qmin")-10+(settings->GetSetting<double>("Qmax")-settings->GetSetting<double>("Qmin")+20)/nQ*i;
         for(int j = 0; j < nY; j++) {
-            double y = settings -> GetSetting<double>("yMin")-1+(settings->GetSetting<double>("yMax")-settings->GetSetting<double>("yMin")+2)/nY*j;
+            double y = settings -> GetSetting<double>("yMin")-2+(settings->GetSetting<double>("yMax")-settings->GetSetting<double>("yMin")+4)/nY*j;
             Brent b(this,Q,y,1E-3);
             double qtCross;
             try{
