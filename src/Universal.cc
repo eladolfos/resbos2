@@ -99,7 +99,6 @@ double Process::Conv(int pid, double x, double amu, int nf) {
                     C = 2;
                     double Coeff2 = QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
                     double Coeff21 = QConvQ(-pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(pid, x, amu,nf) + QConvQQP(-pid, x, amu,nf);
-                    std::cout << "here: " << QConvQ(pid, x, amu,nf) << "\t" << QConvG(0, x, amu,nf) << "\t" <<  QConvGG(0, x, amu,nf) << "\t" << QConvQQ(-pid, x, amu,nf) << "\t" << QConvQQP(pid, x, amu,nf) << std::endl;
                     CxFValues << std::setprecision(5);
                     CxFValues << x << "\t\t" << bPt << "\t\t" << Coeff0 << "\t\t" << (Coeff1-Coeff0)/pdf->Alpi(amu) << "\t\t" << (Coeff2-Coeff1)/pow(pdf->Alpi(amu),2) <<  "\t\t" << Coeff01 << "\t\t" << (Coeff11-Coeff01)/pdf->Alpi(amu) << "\t\t" << (Coeff21-Coeff11)/pow(pdf->Alpi(amu),2) << std::endl;
                 }
@@ -148,9 +147,8 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQ,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
 //        c1 = CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
-        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
+        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0);
         double err;
-        double c4 = CxFInt.GaussKronrodInt(dnlim,dnlim+1E-8,err);
         if(iCFlags > 4) {
             c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
             c3 = -(log(C3/2.0)+EULER)*Split(pid,x,amu)*alpi;
@@ -158,9 +156,8 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
         Integrate SxFInt(boundSxF);
-        if(pid == 1)        std::cout << amu << "\t" << nf << "\t" << c0 << "\t" << c1 << "\t" << 0.5*((7*ZETA3/2-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2)+log(1-x)*fpdf*alpi*alpi) << "\t" << c4 << std::endl;
         c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2)+log(1-x)*fpdf*alpi*alpi);
-        return c0+c1+c2+c3+c4;
+        return c0+c1+c2+c3;
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
@@ -308,8 +305,6 @@ double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
            +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
         t3 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
         t3 /= 2.0;
-        return t3*t1*fpdf;
-//        std::cout << std::setprecision(16) << mu << "\t" << y << "\t" << t3 << std::endl;
         t2 += t3*alpi;
     } 
    

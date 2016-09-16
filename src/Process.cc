@@ -213,8 +213,7 @@ void Process::InitCxFGrid() {
             for(int i = 0; i < nX; i++) {
                 double x = pow(10,-6*(double)i/(double)nX);
                 for(int j = 0; j < nB; j++) {
-                    double b = 6*pow(10,-6*(double)(j+1E-16)/(double)nB);
-                    x = 0.01;
+                    double b = 6*pow(10,-6*(double)(j)/(double)nB);
                     bPt = b;
                     double bs = bStar(b);
                     double mu = C3/bs;
@@ -230,7 +229,6 @@ void Process::InitCxFGrid() {
                     }
                     ProgressBar((double)((k-1)*nX*nB+i*nB+j)/(double)(5*nX*nB));
                 }
-                exit(-1);
             }
             cxfGrid[k] = cxfPlus;
             if(k!=0) cxfGrid[-k] = cxfMinus;
