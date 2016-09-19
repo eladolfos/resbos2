@@ -95,6 +95,7 @@ int main(int argv, char* argc[]) {
         // Process Initialization
         process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
         if(process == NULL) throw std::runtime_error("Process: Invalid process type");
+        process -> SetScheme(settings -> GetSetting<std::string>("Scheme"));
         process -> fitting = false;
 
         process -> Initialize(settings);

@@ -29,6 +29,15 @@ void ProgressBar(double progress) {
     std::cout << "] " << int(progress*100.0) << " %\r";
     std::cout.flush();
 }
+        
+void Process::CheckScheme() {
+    // Function to test if the user requested scheme is given or not.
+    // Currently, just throws an error if this function is not overloaded in the given subclass noting that
+    // the CSS formalism has been implemented for the requested process.
+    if(scheme == "CSS") {
+        throw std::runtime_error("ERROR: CSS scheme not implemented for this process!");
+    }
+}
 
 void Process::Initialize(Settings *s){
     SetProcess(s->GetSetting<std::string>("process")); 
