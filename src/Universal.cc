@@ -61,6 +61,17 @@ void Process::ABSetup() {
 //        if(HasJet) {
 //            NonUniversal(nf,ABCoefficients);
 //        }
+        
+        if(scheme == "CSS") {
+            switch(PType) {
+                case PT::gg:
+                    B2Coeff[nf-3] += beta0*H1()*CA;
+                    break;
+                case PT::qq:
+                    B2Coeff[nf-3] += beta0*H1()*CF;
+                    break;
+            }
+        }
     }
 }
 
@@ -148,6 +159,15 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         Integrate CxFInt(boundCxF);
 //        c1 = CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
         c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0);
+        if(scheme == "CSS") {
+            if(C == 1) {
+                c1 += 0.5*fpdf*H1()*alpi;
+            } else if (C == 2) {
+                C == 1;
+                c1 += (CxFInt.AdaptiveIntegrate(dnlim, uplim, 1E-16,1E-8,0)*0.5*H1()*alpi+0.5*(H2(amu)-0.25*pow(H1(),2))*pow(alpi,2)); 
+                C == 2;
+            }
+        }
         double err;
         if(iCFlags > 4) {
             c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;

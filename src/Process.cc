@@ -31,11 +31,10 @@ void ProgressBar(double progress) {
 }
         
 void Process::CheckScheme() {
-    // Function to test if the user requested scheme is given or not.
-    // Currently, just throws an error if this function is not overloaded in the given subclass noting that
-    // the CSS formalism has been implemented for the requested process.
-    if(scheme == "CSS") {
-        throw std::runtime_error("ERROR: CSS scheme not implemented for this process!");
+    if(HasJet) {
+        throw std::runtime_error("ERROR: CSS not implemented for jet processes!");
+    } else if(HasTop) {
+        throw std::runtime_error("ERROR: CSS not implemented for top processes!");
     }
 }
 
