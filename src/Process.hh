@@ -140,6 +140,8 @@ class Process{
 
         // Scheme based functions
         virtual void CheckScheme();  // Function to check if the scheme is implemented for a given process
+        virtual double H1() {return 0;}; // Add here to be called in the CSS scheme pieces
+        virtual double H2(const int nf) {return 0;}; // Add here to be called in the CSS scheme pieces
 
         // Resummation Functions
         std::vector<double> Resum(std::vector<double> Point);
@@ -317,8 +319,8 @@ class DY : public Process{
     protected:
         static double CAA[2], CZZ[2], CZA[2];
         static std::vector<double> angle, CM;
-        static constexpr double H1();
-        static constexpr double H2(const int nf);
+        double H1();
+        double H2(const int nf);
 };
 
 class ZU : virtual public DY{

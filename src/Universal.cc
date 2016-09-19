@@ -164,7 +164,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
                 c1 += 0.5*fpdf*H1()*alpi;
             } else if (C == 2) {
                 C == 1;
-                c1 += (CxFInt.AdaptiveIntegrate(dnlim, uplim, 1E-16,1E-8,0)*0.5*H1()*alpi+0.5*(H2(amu)-0.25*pow(H1(),2))*pow(alpi,2)); 
+                c1 += (CxFInt.AdaptiveIntegrate(dnlim, uplim, 1E-16,1E-8,0)*0.5*H1()*alpi+0.5*(H2(nf)-0.25*pow(H1(),2))*pow(alpi,2)); 
                 C == 2;
             }
         }
