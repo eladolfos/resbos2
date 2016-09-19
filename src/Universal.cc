@@ -192,7 +192,13 @@ double Process::QConvG(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQG,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        return CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2);
+        double C2CSS = 0;
+        if(scheme == "CSS" && C == 2) {
+            C = 1;
+            C2CSS = 0.5*H1()*CxFInt.AdaptiveIntegrate(dnlim,uplim,1E-16,1E-4,0)*alpi;
+            C = 2;
+        }
+        return CxFInt.Adzint3(dnlim, uplim,1E-16,1E-4,2,2)-C2CSS;
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
