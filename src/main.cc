@@ -165,9 +165,23 @@ int main(int argv, char* argc[]) {
             if(ss2.peek() == ',' || ss2.peek() == ' ') ss2.ignore();
         }
 
-        for(int i = 0; i < nparm; i++) {
-            stepSize.push_back(0.999*parms[i]);
-            min.push_back(0.0);
+        std::string gerrors = settings -> GetSetting<std::string>("gerror");
+        std::cout << gerrors << std::endl;
+        std::stringstream sserror(gerrors);
+        double k;
+        while( sserror >> k) {
+            stepSize.push_back(k);
+            if(sserror.peek() == ',' || sserror.peek() == ' ') sserror.ignore();
+        }
+
+        for(int iParm = 0; iParm < 3; iParm++) {
+            min.push_back(-2.0);
+            max.push_back(3.0);
+        }
+
+        for(int iParm = 3; iParm < nparm; iParm++) {
+            stepSize.push_back(0.999*parms[iParm]);
+            min.push_back(-2.0);
             max.push_back(3.0);
         }
 

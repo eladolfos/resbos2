@@ -3,6 +3,8 @@
 #include "Process.hh"
 #include "Pdf.hh"
 
+#include <future>
+
 // Vector to store the experiments to be fitted
 std::vector<Experiment*> experimentList;
 
@@ -340,13 +342,13 @@ void Experiment::CalcTheory() {
                         SigY = it -> second;
                     }
                     dsig.push_back((SigW[0]+SigY)*yk[i]);
-                    //                    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
                 }
                 dsigb.push_back(smpsna(Ny,dy,dsig,err));
             }
             dsigAve = smpsna(Nqt, dPt, dsigb, err)/DelPt;
             theory[i] = dsigAve*2.0;
             if(id>7) theory[i] /= xsec*N;
+            std::cout << theory[i] << "\t" << dataPt[i] << std::endl;
         }
     }
 }
@@ -357,7 +359,18 @@ void fcn(int &npar, double *deriv, double &f, double par[], int flag) {
     for(auto e : experimentList) {
         e -> SetG(par[0],par[1],par[2]);
         e -> SetNorm(par[e -> GetID() + 2]);
-        e -> CalcTheory();
+    }
+
+    std::vector<std::future<void>> futures;
+    for(auto e : experimentList) {
+        futures.push_back(std::async(std::launch::async,&Experiment::CalcTheory,e));
+    }
+
+    for(int i = 0; i < futures.size(); ++i) {
+        futures[i].wait();
+    }
+
+    for(auto e: experimentList) {
         e -> CalcChi2();
         f += e -> GetChi2();
         std::cout << e -> GetID() << "\t" << e -> GetChi2() << std::endl;
