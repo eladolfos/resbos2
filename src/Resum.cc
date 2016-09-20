@@ -166,13 +166,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
 double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
     double sB = z/Qt;
-
-    sB = 1.80366;
-    Q = 91.187;
-    x1 = 0.0113984;
-    x2 = 0.0113984;
-
-
     double nonPert = NonPert(sB,Q,x1,x2);
     if(iNptCut == 1) return 0;
 
@@ -184,7 +177,7 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     } else {
         sud = Sudakov(sB,Q); //SearchSudMap(sB,Q);
     }
-//    std::cout << sB << "\t" << x1 << "\t" << x2 << std::endl;
+
     double cfcf;
     try{
         cfcf = CxfCxf(sB,x1,x2,mode);
@@ -193,8 +186,6 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
         cxfGrid[1] -> WriteGrid(file);
         exit(-1);
     }
-    std::cout << x1 << "\t" << x2 << "\t" << C << std::endl;
-    std::cout << sB << "\t" << Q << "\t" << nonPert << "\t" << sud << "\t" << cfcf << std::endl;
 
     return z*BesJ0(z)*sud*cfcf*nonPert;
 }

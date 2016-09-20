@@ -177,7 +177,6 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
             convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
             convPart2[-i] = SearchCxFMap(-i,x2,mu,nfEff);
         }
-
     }
 
     double d_db=0, db_d=0;
