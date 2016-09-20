@@ -147,13 +147,17 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         double HardPart;
         double mu = C2*Q;
 
-        if(HasJet) {
-            double s = Q*Q;
-            double t = -x1*ECM*Pj*exp(-y);
-            double u = -x2*ECM*Pj*exp(y);
-            HardPart = HJet(mu,Pj,s,t,u);
-        } else {
-            HardPart = H(mu);
+        if(scheme == "CFG") {
+            if(HasJet) {
+                double s = Q*Q;
+                double t = -x1*ECM*Pj*exp(-y);
+                double u = -x2*ECM*Pj*exp(y);
+                HardPart = HJet(mu,Pj,s,t,u);
+            } else {
+                HardPart = H(mu);
+            }
+        } else if(scheme == "CSS") {
+            HardPart = 1.0;
         }
 
         SetCoupling(Q);
