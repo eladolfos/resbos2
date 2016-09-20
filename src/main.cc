@@ -83,11 +83,11 @@ int main(int argv, char* argc[]) {
         throw std::runtime_error("ResBos: Too many arguments");
     }
 
+    // Initialize the settings class based on the user input files
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     settings = new Settings(cfgFiles);
 
-    std::cout << settings -> GetSetting<std::string>("Fitting") << std::endl;
-
+    // Determine if we are preforming the non-perturbative fit or not
     if(settings -> GetSetting<std::string>("Fitting") != "true"){
         // PDF Initialization
         PDF* pdf = new PDF(settings);
@@ -105,6 +105,7 @@ int main(int argv, char* argc[]) {
         process -> SetPDF(pdf);
         process -> SetWriteGridCxF(false);
 
+        // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
         std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
         std::chrono::duration<double> elapsedTime;
@@ -114,6 +115,7 @@ int main(int argv, char* argc[]) {
         elapsedTime = end-start;
         std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
 
+        // Initialize particles for storage of output (WILL BE CHANGED!!)
         std::vector<int> PID = {11,-11};
         process -> SetPID(PID);
 
@@ -127,9 +129,11 @@ int main(int argv, char* argc[]) {
         v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
         v.VEGAS(process -> GetXSect()); 
 
+        // Save and close root files
         process -> GetROOT() -> CloseROOT();
 
     } else {
+        // Preforming non-perturbative fit
         int nparm = 12;
         std::vector<std::string> Names, parName;
         Names.push_back("ptE288200");
@@ -144,7 +148,7 @@ int main(int argv, char* argc[]) {
 //        Names.push_back("ptATLAS");
         Names.push_back("ptATLAS8");
 //        Names.push_back("ptCMS");
-        Names.push_back("ptCMS8");
+//        Names.push_back("ptCMS8");
         std::vector<double> parms, stepSize, min, max;
 
         std::string gees = settings -> GetSetting<std::string>("g");
@@ -163,9 +167,23 @@ int main(int argv, char* argc[]) {
             if(ss2.peek() == ',' || ss2.peek() == ' ') ss2.ignore();
         }
 
-        for(int i = 0; i < nparm; i++) {
-            stepSize.push_back(0.999*parms[i]);
-            min.push_back(0.0);
+        std::string gerrors = settings -> GetSetting<std::string>("gerror");
+        std::cout << gerrors << std::endl;
+        std::stringstream sserror(gerrors);
+        double k;
+        while( sserror >> k) {
+            stepSize.push_back(k);
+            if(sserror.peek() == ',' || sserror.peek() == ' ') sserror.ignore();
+        }
+
+        for(int iParm = 0; iParm < 3; iParm++) {
+            min.push_back(-2.0);
+            max.push_back(3.0);
+        }
+
+        for(int iParm = 3; iParm < nparm; iParm++) {
+            stepSize.push_back(0.999*parms[iParm]);
+            min.push_back(-2.0);
             max.push_back(3.0);
         }
 

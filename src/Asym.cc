@@ -1,6 +1,7 @@
 #include "Process.hh"
 #include "Utility.hh"
 
+// Driver code for preforming the asymptotic calculation piece
 std::vector<double> Process::Asym(std::vector<double> Point) {
     std::vector<double> asym(nModesAsym);
     double Q, Qt, y, y2, Pj;
@@ -41,7 +42,7 @@ std::vector<double> Process::Asym(std::vector<double> Point) {
     asym = GetAsym(x1,x2,amu,Qt);
     SetCoupling(Q);
     for(int i = 0; i < nModesAsym; i++) asym[i] *= hbarc2*pdf->Alpi(amu)/Qt/ECM/ECM*coupl;
-    if(nModesAsym > 1 && std::abs(asym[1]/asym[0]) < 1E-16) asym[1] = 0;
+    if(nModesAsym > 1 && std::abs(asym[1]/asym[0]) < 1E-16) asym[1] = 0; // Set asym[1] to 0 if numerical calculation results in a very small non-zero result
     return asym;
 }
 

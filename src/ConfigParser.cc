@@ -1,19 +1,23 @@
 #include "ConfigParser.hh"
 
+// Templated function to convert a string to another format
 template <> std::string Convert::StringtoT<std::string>(std::string const &val) {
     return val;
 };
 
 ConfigParser::ConfigParser(const std::string &fName) {
+    // Class initializer for configuration file parser
     this -> fName = fName;
     ExtractKeys();
 }
 
 bool ConfigParser::KeyExisits(const std::string &key) const {
+    // Function to test to see if a given setting exists in the parser
     return contents.find(key) != contents.end();
 }
 
 bool ConfigParser::ValidLine(const std::string &line) const {
+    // Function to test to see if the current line being read is a valid configuration line
     std::string temp = line;
     temp.erase(0, temp.find_first_not_of("\t "));
     if(temp[0] == '=') return false;
@@ -26,17 +30,20 @@ bool ConfigParser::ValidLine(const std::string &line) const {
 }
 
 void ConfigParser::ExtractKey(std::string &key, size_t const &sepPos, const std::string &line) const {
+    // Extract the name of the setting to be stored in the map
     key = line.substr(0, sepPos);
     if(key.find('\t') != line.npos || key.find(' ') != line.npos) key.erase(key.find_first_of("\t "));
 }
 
 void ConfigParser::ExtractValue(std::string &value, size_t const &sepPos, const std::string &line) const {
+    // Extract the value for a given setting to be stored in the map
     value = line.substr(sepPos +1);
     value.erase(0,value.find_first_not_of("\t "));
     value.erase(value.find_last_not_of("\t ") + 1);
 }
 
 void ConfigParser::ExtractContents(const std::string &line) {
+    // Extract the settings from a given configuration file
     std::string temp = line;
     temp.erase(0, temp.find_first_not_of("\t "));
     size_t sepPos = temp.find('=');
@@ -52,6 +59,7 @@ void ConfigParser::ExtractContents(const std::string &line) {
 }
 
 void ConfigParser::ParseLine(const std::string &line, size_t const lineNo) {
+    // Function to parse each line in the configuration file and ensure proper formatting
     if(line.find('=') == line.npos)
         throw std::runtime_error("ConfigParser: Couldn't find separator on line: " + Convert::TtoString(lineNo));
 
@@ -62,6 +70,7 @@ void ConfigParser::ParseLine(const std::string &line, size_t const lineNo) {
 }
 
 void ConfigParser::ExtractKeys() {
+    // Extracts all keys from the configuration file
     std::ifstream file;
     file.open(fName.c_str());
     if(!file) throw std::runtime_error("ConfigParser: File " + fName + " couldn't be opened. Check to make sure it exists");

@@ -1,16 +1,21 @@
 #include "CxFGrid.hh"
 #include <future>
 
+// Mutex lock for prefroming parallel computation
 std::mutex CxFGridMutex;
 
 double CxFGrid::GetPoint(double x, double b, int xOrder, int bOrder) {
+    // Interpolate the grid to find the value at the point (x,b) given the interpolation orders (xOrder, bOrder)
     std::vector<double> _x(xOrder), _b(bOrder), CxF(xOrder), tmp(bOrder);
 
+    // Find the lowest point in the map by x, and ensure that it is not an end point
     Grid2D::iterator lowX = CxFGrid.lower_bound(x);
     if(lowX == CxFGrid.end()) --lowX;
     if(lowX == --CxFGrid.end()) --lowX;
+    // Move the iterator to match to the beginning of the points used for interpolation
     std::advance(lowX,-xOrder/2-1);
 
+    // Same as done for x, but done in b space, for each x value to be used in interpolation
     for(int i = 0; i < xOrder; i++) {
         ++lowX;
         Grid1D::iterator lowB = lowX->second.lower_bound(b);
@@ -23,13 +28,16 @@ double CxFGrid::GetPoint(double x, double b, int xOrder, int bOrder) {
             _b[j] = lowB->first;
             tmp[j] = lowB->second;
         }
+        // Interpolate in b values first
         CxF[i] = Polint(_b,tmp,bOrder,b);
         _x[i] = lowX->first;
     }
+    // Interpolate the x values, and return the function value
     return Polint(_x,CxF,xOrder,x);
 }
 
 double CxFGrid::Polint(std::vector<double> _x, std::vector<double> _y, int n, double x) {
+    // Function to preform a polynomial interpolation of order n
     int ns=0;
     double diff, dift, dif;
     diff = fabs(x-_x[0]);
