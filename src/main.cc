@@ -95,6 +95,7 @@ int main(int argv, char* argc[]) {
         // Process Initialization
         process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
         if(process == NULL) throw std::runtime_error("Process: Invalid process type");
+        process -> SetScheme(settings -> GetSetting<std::string>("Scheme"));
         process -> fitting = false;
 
         process -> Initialize(settings);
@@ -102,6 +103,7 @@ int main(int argv, char* argc[]) {
         process -> ABSetup();
         process -> InitSudGrid();
         process -> SetPDF(pdf);
+        process -> SetWriteGridCxF(false);
 
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
         std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration

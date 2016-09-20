@@ -2,6 +2,7 @@
 #include "Utility.hh"
 #include "SudGrid.hh"
 #include "TVector3.h"
+#include "CxFGrid.hh"
 
 #include <chrono>
 
@@ -146,13 +147,17 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         double HardPart;
         double mu = C2*Q;
 
-        if(HasJet) {
-            double s = Q*Q;
-            double t = -x1*ECM*Pj*exp(-y);
-            double u = -x2*ECM*Pj*exp(y);
-            HardPart = HJet(mu,Pj,s,t,u);
-        } else {
-            HardPart = H(mu);
+        if(scheme == "CFG") {
+            if(HasJet) {
+                double s = Q*Q;
+                double t = -x1*ECM*Pj*exp(-y);
+                double u = -x2*ECM*Pj*exp(y);
+                HardPart = HJet(mu,Pj,s,t,u);
+            } else {
+                HardPart = H(mu);
+            }
+        } else if(scheme == "CSS") {
+            HardPart = 1.0;
         }
 
         SetCoupling(Q);
@@ -176,7 +181,15 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     } else {
         sud = Sudakov(sB,Q); //SearchSudMap(sB,Q);
     }
-    double cfcf = CxfCxf(sB,x1,x2,mode);
+
+    double cfcf;
+    try{
+        cfcf = CxfCxf(sB,x1,x2,mode);
+    } catch(const std::runtime_error &error) {
+        std::string file = "qqCxfCxf";
+        cxfGrid[1] -> WriteGrid(file);
+        exit(-1);
+    }
 
     return z*BesJ0(z)*sud*cfcf*nonPert;
 }

@@ -6,6 +6,8 @@
 #include <functional>
 #include <map>
 #include <vector>
+#include <algorithm>
+#include <iterator>
 
 #define minLevel 10
 #define maxLevel 100
@@ -16,7 +18,12 @@ class Integrate {
         Integrate(std::function<double(double)>);
         double Integral(double a, double b, double t);
         void SetFunction(std::function<double(double)>);
-        double GaussQuad(double a, double b, int count);
+        double AdaptiveIntegrate(double a, double b, double aerr, double rerr,int mode);
+        double GaussKronrodInt(double a, double b, double &err);
+        double NewtonCotesEPInt(double a, double b, double &err);
+        double TrapezoidNEInt(double a, double b, double &err);
+        double NewtonCotesInt(double a, double b, double &err);
+        double DEQuad(double a, double b, double &err);
         double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
         double Adzint2(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
         double Adzint3(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
@@ -37,11 +44,22 @@ class Integrate {
         std::function<double(double)> f;
         std::map<double, double> functionGrid;
         static const int maxint = 1000;
+        static const int maxintC2 = 1000;
         std::vector<double> err, u, v, result, fu, fv, fw;
         double fa, fb;
         int ib, iacta, iactb, ier;
         int numint;
         double res, ers;
+
+        // Variables to determine which adaptive routine to use
+        std::vector<std::function<double(double,double,double&)>> Integrators;
+
+        // Variables for Gauss-Kronrod Integration
+        const int n = 7, maxSubintervals = 100;
+        const std::vector<double> KonrodWgts = {0.022935322010529,0.063092092629979,0.104790010322250,0.140653259715525,0.169004726639267,0.190350578064785,0.204432940075298,0.209482141084728};
+        const std::vector<double> GaussWgts = {0.129484966168870,0.279705391489277,0.381830050505119,0.417959183673469};
+        const std::vector<double> absc = {0.991455371120813,0.949107912342759,0.864864423359769,0.741531185599394,0.586087235467691,0.405845151377397,0.207784955007898};
+        std::vector<double> error,lowerList,upperList,integralList;
 };
 
 inline double BesJ0(double x){return j0(x);};

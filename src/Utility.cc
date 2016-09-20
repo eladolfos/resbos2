@@ -1,7 +1,16 @@
 #include "Utility.hh"
 
+#include <iomanip>
+
+typedef std::function<double(double,double,double&)> Integrator;
+
 Integrate::Integrate(std::function<double(double)> func) {
     f = func;
+    Integrators.push_back(Integrator(std::bind(&Integrate::GaussKronrodInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+    Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesEPInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+    Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+    Integrators.push_back(Integrator(std::bind(&Integrate::TrapezoidNEInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+    Integrators.push_back(Integrator(std::bind(&Integrate::DEQuad,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
     count = 0;
 }
 
@@ -66,19 +75,213 @@ double Integrate::Integral(double a, double b, double tolerance) {
     }
 }
 
-double Integrate::GaussQuad(double a, double b, int count) {
-    double dx = (b-a)/(double)count;
-    double dxl = dx*(0.5-sqrt(3.0)/6.0);
-    double dxr = dx*(0.5+sqrt(3.0)/6.0);
-    double sum;
-    for(int i = 0; i < count; i++) {
-        double xa = a + i*dx+dxl;
-        double xb = a + i*dx+dxr;
-        double fa = GetFunctionValue(xa);
-        double fb = GetFunctionValue(xb);
-        sum += fa+fb;
+double Integrate::AdaptiveIntegrate(double a, double b, double aerr, double rerr,int mode) {
+    double err;
+    double integral = Integrators[mode](a, b, err);
+    error.resize(maxSubintervals);
+    lowerList.resize(maxSubintervals);
+    upperList.resize(maxSubintervals);
+    integralList.resize(maxSubintervals);
+
+    error[0] = err;
+    lowerList[0] = a;
+    upperList[0] = b;
+    integralList[0] = integral;
+
+    double errorBound = std::max(aerr, rerr*std::abs(integral)); 
+
+    if(err < errorBound) return integral;
+
+    double area = integral;
+    double errorSum = err;
+    double errorMax = err;
+    
+    int maxError = 0;
+    int nSubintervals;
+
+    for(nSubintervals = 2; nSubintervals <= maxSubintervals; ++nSubintervals) {
+        double lower1 = lowerList[maxError];
+        double upper2 = upperList[maxError];
+
+        double upper1 = (lower1+upper2)*0.5;
+        double lower2 = upper1;
+
+        double error1, error2;
+
+        double area1 = Integrators[mode](lower1, upper1, error1);
+        double area2 = Integrators[mode](lower2, upper2, error2);
+
+        double area12 = area1+area2;
+        double error12 = error1 +error2;
+        errorSum += error12 - errorMax;
+        area += area12 - integralList[maxError];
+
+        integralList[maxError] = area1;
+        integralList[nSubintervals-1] = area2;
+
+        if(error2 > error1) {
+            lowerList[nSubintervals-1] = lower1;
+            lowerList[maxError] = lower2;
+            upperList[nSubintervals-1] = upper1;
+            integralList[maxError] = area2;
+            integralList[nSubintervals-1] = area1;
+            error[maxError] = error2;
+            error[nSubintervals-1] = error1;
+        } else {
+            lowerList[nSubintervals-1] = lower2;
+            upperList[maxError] = upper1;
+            upperList[nSubintervals-1] = upper2;
+            error[maxError] = error1;
+            error[nSubintervals-1] = error2;
+        }
+
+        maxError = std::distance(error.begin(), std::max_element(error.begin(),error.end())); 
+
+        errorBound = std::max(aerr, rerr*std::abs(area));
+
+        if(errorSum <= errorBound) break;
     }
-    return sum*dx/2.0;
+
+    integral = 0;
+
+    for(int k = 0; k < nSubintervals; ++k) {
+        integral += integralList[k];
+    }
+
+    return integral;
+}
+
+
+
+/*
+        Newton Cotes integration (3 point rule with end points)
+*/
+
+double Integrate::NewtonCotesEPInt(double a, double b, double &err) {
+    double halfLength = (b-a)*0.5;
+    double center = (a+b)*0.5;
+    //double fCenter = GetFunctionValue(center);
+
+    double resultNC3point = GetFunctionValue(a) + 4*GetFunctionValue(center) + GetFunctionValue(b) ;
+    resultNC3point *= (b-a)/6 ;
+    double resultNC5point = GetFunctionValue(a) + 4*GetFunctionValue(a/2+center/2) + 2*GetFunctionValue(center) + 4*GetFunctionValue(center/2+b/2) + GetFunctionValue(b) ;    
+    resultNC5point *= (b-a)/12 ;
+
+    err = (resultNC5point - resultNC3point)/15 ;
+
+    return resultNC5point ;
+}
+
+/*
+        Newton COtes integration (2 point rule without end points)
+*/
+
+double Integrate::TrapezoidNEInt(double a, double b, double &err) {
+    double step = (b-a)/3 ;
+    
+    double resultTrap2point = (b-a)/2 * ( GetFunctionValue(a+step) + GetFunctionValue(a+2*step) ) ; 
+    double resultTrap4point = (b-a)/4 * ( GetFunctionValue(a+step/2) + GetFunctionValue(a+step) + GetFunctionValue(a+2*step) + GetFunctionValue(b-step/2) ) ;
+
+    err = ( resultTrap4point - resultTrap2point )/3 ;
+
+    return resultTrap4point ;
+  
+}
+
+/*
+        Newton Cotes 4 point rule without end points
+*/
+
+double Integrate::NewtonCotesInt(double a, double b, double &err) {
+    double step = (b-a)/5 ;
+
+    double resultNC4point = (b-a)/24 * ( 11*GetFunctionValue(a+step) + GetFunctionValue(a+2*step) + GetFunctionValue(a+3*step) + 11*GetFunctionValue(a+4*step) ) ;
+    double resultNC8point = (b-a)/48 * ( 11*GetFunctionValue(a+step/2) + GetFunctionValue(a+step) + GetFunctionValue(a+3*step/2) + 11*GetFunctionValue(a+2*step) + 11*GetFunctionValue(a+3*step) + GetFunctionValue(a+7*step/2) + GetFunctionValue(a+4*step) + 11*GetFunctionValue(b-step/2) ) ;
+
+    
+    err = ( resultNC8point - resultNC4point )/15 ;
+ 
+    return resultNC8point ;
+
+}
+
+
+// Double exponential transform quadurature
+double Integrate::DEQuad(double a, double b, double &err) {
+    double h, ss, z, exz, hcos, hsin, s, dxdz, x1, x2, w;
+    const int n = 1000;
+    h = 1.0/n;
+    ss = 0.5*GetFunctionValue((a+b)/2.0);
+    for(int k = -n; k < 0; ++k) {
+        z = h*k;
+        exz = exp(z);
+        hcos = exz+1.0/exz;
+        hsin = exz-1.0/exz;
+        s = exp(M_PI_4*hsin);
+        w = s + 1.0/s;
+        dxdz = hcos/(w*w);
+        x1 = (b*s+a/s)/w;
+        x2 = (a*s+b/s)/w;
+//        std::cout << std::setprecision(16) << x1 << "\t" << x2 << "\t" << a << "\t" << b << "\t" << z << "\t" << GetFunctionValue(x1) << "\t" << GetFunctionValue(x2) << "\t" << dxdz << std::endl;
+        if(x1 != a && x1 != b) ss += GetFunctionValue(x1)*dxdz;
+        if(x2 != a && x2 != b) ss += GetFunctionValue(x2)*dxdz;
+    }
+
+    return 2.0*(b-a)*M_PI_4*h*ss;
+    
+}
+   
+
+
+double Integrate::GaussKronrodInt(double a, double b, double &err) {
+    double halfLength = (b-a)*0.5;
+    double center = (a+b)*0.5;
+    double fCenter = GetFunctionValue(center);
+
+    double resultGauss = GaussWgts[GaussWgts.size()-1]*fCenter;
+    double resultKronrod = KonrodWgts[KonrodWgts.size()-1]*fCenter;
+
+    for(int j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
+        int jj = 2*j-1;
+        double abscissa = halfLength * absc[jj];
+
+        double f1 = GetFunctionValue(center - abscissa);
+        double f2 = GetFunctionValue(center + abscissa);
+        double fSum = f1+f2;
+
+        resultGauss += GaussWgts[j-1]*fSum;
+        resultKronrod += KonrodWgts[jj]*fSum;
+    }
+
+    for(int j = 0; j < GaussWgts.size(); j++) {
+        int jj = 2*j;
+        double abscissa = halfLength * absc[jj];
+
+        double f1 = GetFunctionValue(center - abscissa);
+        double f2 = GetFunctionValue(center + abscissa);
+        double fSum = f1+f2;
+
+        resultKronrod += KonrodWgts[jj]*fSum;
+    }
+
+    double resultMeanKronrod = resultKronrod * 0.5;
+    double absDiffIntegral = KonrodWgts[KonrodWgts.size()-1]*(std::abs(fCenter - resultMeanKronrod));
+    for(int j = 0; j < KonrodWgts.size()-2; ++j) {
+        double abscissa = halfLength * absc[j];
+        absDiffIntegral += std::abs(GetFunctionValue(center-abscissa)-resultMeanKronrod)*KonrodWgts[j];
+        absDiffIntegral += std::abs(GetFunctionValue(center+abscissa)-resultMeanKronrod)*KonrodWgts[j];
+    }
+
+    absDiffIntegral *= halfLength;
+
+    err = absDiffIntegral*
+        std::min(1.0,pow(200*std::abs(resultKronrod-resultGauss)*halfLength/absDiffIntegral,1.5));
+    if(err != err) {
+        return 0;
+    }
+//    err = pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5);
+//    std::cout << "Error: " << pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5) << std::endl;
+    return resultKronrod*halfLength;
 }
 
 double Integrate::Adzint(const double a, const double b, const double aerr, const double rerr, const int iactaIn, const int iactbIn){
@@ -110,11 +313,11 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
 
     fa = 0; fb = 0; ib = 0; ier = 0;
 
-    if(ddx<0) {
-        throw std::runtime_error("Integration method only works for b < a");
-    }
     if(ddx==0) {
         return 0;
+    }
+    if(ddx<0) {
+        throw std::runtime_error("Integration method only works for b < a");
     }
 
     if(ddx <= sml) {
@@ -286,13 +489,13 @@ double Integrate::Adzint3(const double a, const double b, const double aerr, con
     double  errest;
     double ddx = b - a;
     
-    result.resize(maxint);
-    err.resize(maxint); 
-    u.resize(maxint);
-    v.resize(maxint);
-    fu.resize(maxint);
-    fv.resize(maxint);
-    fw.resize(maxint);
+    result.resize(maxintC2);
+    err.resize(maxintC2); 
+    u.resize(maxintC2);
+    v.resize(maxintC2);
+    fu.resize(maxintC2);
+    fv.resize(maxintC2);
+    fw.resize(maxintC2);
 
     result.clear();
     err.clear(); 
@@ -304,11 +507,11 @@ double Integrate::Adzint3(const double a, const double b, const double aerr, con
 
     fa = 0; fb = 0; ib = 0; ier = 0;
 
-    if(ddx<0) {
-        throw std::runtime_error("Integration method only works for b < a");
-    }
     if(ddx==0) {
         return 0;
+    }
+    if(ddx<0) {
+        throw std::runtime_error("Integration method only works for b < a");
     }
 
     if(ddx <= sml) {
@@ -429,7 +632,6 @@ void Integrate::Privcal(int i, double &result, double &err) {
         tem = dx*(fu[i] + 4.0 * fw[i] + fv[i])/6.0;
         er = dx*(fu[i] - 2.0*fw[i]+fv[i])/12.0;
     }
-
     result = tem;
     err = std::abs(er);
 }
@@ -672,6 +874,19 @@ double DivDif(double* f, double* a, int nn, double x, int mm){
     } else return 0;
 }
 
+double zeta(int n) {
+    const double precision = 1E-16;
+    double output = 0.0;
+    double result = 1.0;
+
+    for(int denom = 2; std::abs(output-result) > precision; ++denom) {
+        output += result;
+        result = 1.0/pow(denom,n);
+    }
+
+    return output;
+}
+
 double xLi(int n, double x){
     int i = 0, NCUT=27;
     double L=0.0, r=1.0, xt, xln1m;
@@ -680,7 +895,13 @@ double xLi(int n, double x){
     double zeta3 = 1.20205690315959;
     double pi2by6 = 1.64493406684823;
 
-    if(fabs(x) > r) {
+    if(x == 1) {
+        return zeta(n);
+    } else if(x==-1) {
+        return -(1-pow(2,1-n))*zeta(n);
+    }
+
+    if(std::abs(x) - 1 > 1E-16) {
         std::cout << "Li: x out of range (-1,1) , x=" << x << std::endl;
         exit(-1);
     }
@@ -710,6 +931,7 @@ double xLi(int n, double x){
                 r*=xt;
                 L-=r/i/i;
             }
+            return L;
         } else if(x<-0.5) {
             xt=-x/(1-x);
             L=-0.5*log(1-x)*log(1-x);

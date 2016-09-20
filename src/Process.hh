@@ -11,6 +11,9 @@
 #include <functional>
 #include <vector>
 
+//For testing the C coefficients
+#include <fstream>
+
 #include "PhaseSpace.hh"
 #include "Pdf.hh"
 #include "Electroweak.hh"
@@ -88,6 +91,8 @@ class Process{
         double GetM(int nf, double as);
         virtual int GetNDim() =0;
         inline ROOT::RootOutput *GetROOT() { return root;};
+        inline bool GetWriteGridCxF() { return bWriteOutCxF; };
+        inline bool GetReadGridCxF() { return bReadInCxF; };
 
         //Setters
         virtual void SetProcessType() = 0;
@@ -96,6 +101,7 @@ class Process{
         inline void SetProcess(TString name) { ProcessName = name;};
         inline void SetPDFInfo(TString name) { PDFName = name;};
         inline void SetPDFNum(int set) { PDFSet = set;};
+        inline void SetScheme(std::string scheme) { this -> scheme = scheme; };
         inline void SetAOrder(int iA) { A = iA;};
         inline void SetBOrder(int iB) { B = iB;};
         inline void SetCOrder(int iC) { C = iC;};
@@ -112,6 +118,8 @@ class Process{
         virtual void SetCoupling(double Q) = 0;
         inline void SetROOT(ROOT::RootOutput *root) { this -> root = root;};
         virtual inline void SetPID(std::vector<int> PID) { this -> PID = PID;};
+        inline void SetWriteGridCxF(bool b) { bWriteOutCxF = b; };
+        inline void SetReadGridCxF(bool b) { bReadInCxF = b; };
 
         void Initialize(Settings* s);
         void InitCxFGrid();
@@ -130,6 +138,11 @@ class Process{
         virtual double METest() =0;
         bool cuts();
 
+        // Scheme based functions
+        virtual void CheckScheme();  // Function to check if the scheme is implemented for a given process
+        virtual double H1() {return 0;}; // Add here to be called in the CSS scheme pieces
+        virtual double H2(const int nf) {return 0;}; // Add here to be called in the CSS scheme pieces
+
         // Resummation Functions
         std::vector<double> Resum(std::vector<double> Point);
         double Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj=0, double t=0, double u=0);
@@ -141,7 +154,7 @@ class Process{
         std::vector<double> FICIS(double b,double x1, double x2, double s, double qt, int mode, double Pj=0, double t=0, double u=0);
         double FIC(double b,double x1, double x2,double s, double qt, int mode, double Pj=0, double t=0, double u=0);
         double FIS(double b,double x1, double x2,double s, double qt, int mode, double Pj=0, double t=0, double u=0);
-
+        
         // Convolution Functions
         double Conv(int pid, double x, double amu, int nf);
         double QConvQ(int pid, double x, double amu, int nf);
@@ -196,6 +209,18 @@ class Process{
 
         bool fitting = false;
     protected:
+        // Scheme Dependent parameters
+        std::string scheme;
+
+        //For testing the C coefficients
+        std::ofstream CxFValues;
+        double bPt;
+
+        //For writing out / reading in the C coefficients for future runs
+        bool bWriteOutCxF = false, bReadInCxF = false;
+        std::map<int,std::ofstream> CxFGridOut;
+        std::map<int,std::ifstream> CxFGridIn;
+
         double XSect(double *x, double wgt);
         std::vector<int> PID;
         double A1Coeff;
@@ -294,8 +319,8 @@ class DY : public Process{
     protected:
         static double CAA[2], CZZ[2], CZA[2];
         static std::vector<double> angle, CM;
-        static constexpr double H1();
-        static constexpr double H2(const int nf);
+        double H1();
+        double H2(const int nf);
 };
 
 class ZU : virtual public DY{

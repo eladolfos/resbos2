@@ -167,6 +167,7 @@ Experiment::Experiment(std::string name, Settings *s) {
 }
 
 void Experiment::SetupProcess(Settings *s) {
+    p -> SetScheme(s -> GetSetting<std::string>("Scheme"));
     p -> Initialize(s);
     p -> fitting = true;
     p -> SetProcessType();

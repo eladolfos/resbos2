@@ -25,11 +25,11 @@ double DY::H(const double mu) {
     else throw std::runtime_error("Process: Invalid HOrder value");
 }
 
-constexpr double DY::H1() {
+double DY::H1() {
     return 4.0/3.0*(M_PI*M_PI/2-4);
 }
 
-constexpr double DY::H2(const int nf) {
+double DY::H2(const int nf) {
     return CF*CA*(59*ZETA3/18.0-1535/192.0+215*M_PI*M_PI/216-pow(M_PI,4)/240)+0.25*CF*CF*(-15*ZETA3+511/16.0-67*M_PI*M_PI/12+17*pow(M_PI,4)/45.0)
         +CF*nf/864.0*(192*ZETA3+1143-152-152*M_PI*M_PI);
 }
@@ -177,7 +177,6 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
             convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
             convPart2[-i] = SearchCxFMap(-i,x2,mu,nfEff);
         }
-
     }
 
     double d_db=0, db_d=0;
