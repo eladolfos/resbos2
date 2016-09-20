@@ -210,12 +210,12 @@ void Process::InitCxFGrid() {
 //            CxFGridIn[k].close();
 //            CxFGridIn[-k].close();
 //        } else {
-            if(bWriteOutCxF) {
-                std::string filename = "CxF_" + std::to_string(k) + ".out";
-                std::string filename2 = "CxF_" + std::to_string(-k) + ".out";
-                CxFGridOut[k].open(filename);
-                CxFGridOut[-k].open(filename2);
-            }
+//            if(bWriteOutCxF) {
+//                std::string filename = "CxF_" + std::to_string(k) + ".out";
+//                std::string filename2 = "CxF_" + std::to_string(-k) + ".out";
+//                CxFGridOut[k].open(filename);
+//                CxFGridOut[-k].open(filename2);
+//            }
             CxFGrid *cxfPlus = new CxFGrid();
             CxFGrid *cxfMinus = new CxFGrid();
             for(int i = 0; i < nX; i++) {
@@ -240,10 +240,10 @@ void Process::InitCxFGrid() {
             }
             cxfGrid[k] = cxfPlus;
             if(k!=0) cxfGrid[-k] = cxfMinus;
-            if(bWriteOutCxF) {
-                CxFGridOut[k].close();
-                CxFGridOut[-k].close();
-            }
+//            if(bWriteOutCxF) {
+//                CxFGridOut[k].close();
+//                CxFGridOut[-k].close();
+//            }
 //        }
     }
     CxFValues.close();
