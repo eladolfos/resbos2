@@ -166,10 +166,9 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
 double Process::QConvG(int pid, double x, double amu,int nf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
-        double fpdf = pdf -> Apdf(pid, x, amu);
-        double alpi = pdf -> Alpi(amu);
         double uplim = 1.0;
         double dnlim = x;
+        double alpi = pdf -> Alpi(amu);
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQG,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
         double C2CSS = 0;
@@ -337,7 +336,6 @@ double Process::CxFQG(int pid, double x, double mu, int nf, double z){
         t3 -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
         t2 += t3*alpi;
     }
-
     return t1*t2*alpi*fpdf;
 }
 
@@ -371,7 +369,7 @@ double Process::CxFGG2(int pid, double x, double mu, int nf, double z){
     double fpdf = pdf -> Apdf(pid,z,mu);
 
     double t1=1.0/z;
-    double t2=-0.5*y*(1-y*0.5*(1+y)*log(y));
+    double t2=-0.5*y*(1-y+0.5*(1+y)*log(y));
         
     return t1*t2*pow(alpi,2)*fpdf;
 
@@ -420,7 +418,6 @@ double Process::CxFQQB(int pid, double x, double mu, int nf, double z){
              -0.5*(1+y)*(xLi(2,-y)+log(y)*log(1+y))+pi2/24*(y-3)+(11*y+3)/8*log(y));
     t2+=CF*(1/(12*y)*(1-y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+1/(432*y)*(1-y)*(136*y*y-143*y+172)-(8*y*y+3*y+3)/96*pow(log(y),2)
         +(32*y*y-30*y+21)/72*log(y)+(1+y)/48*pow(log(y),3));
-             
 
     return t1*t2*pow(alpi,2)*fpdf;
 }
