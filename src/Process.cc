@@ -1,4 +1,5 @@
 #include "Error.hh"
+#include "Crossing.hh"
 #include "Process.hh"
 #include "Utility.hh"
 #include "CxFGrid.hh"
@@ -37,6 +38,11 @@ void Process::CheckScheme() {
         throw std::runtime_error("ERROR: CSS not implemented for top processes!");
     }
 }
+
+constexpr double guessFunc(const double Q, const double y) {
+    return 8.79837*pow(Q,0.495404)*exp(-0.0491157*pow(fabs(y),1.88376));
+}
+
 
 void Process::Initialize(Settings *s){
     SetProcess(s->GetSetting<std::string>("process")); 
@@ -258,6 +264,28 @@ void Process::InitCxFGrid() {
     }
 }
 
+void Process::InitCrossingGrid(Settings *settings) {
+    crossingGrid = new CxFGrid();
+    for(int i = 0; i < nQ; i++) {
+        double Q = settings -> GetSetting<double>("Qmin")-10+(settings->GetSetting<double>("Qmax")-settings->GetSetting<double>("Qmin")+20)/nQ*i;
+        for(int j = 0; j < nY; j++) {
+            double y = settings -> GetSetting<double>("yMin")-2+(settings->GetSetting<double>("yMax")-settings->GetSetting<double>("yMin")+4)/nY*j;
+            Brent b(this,Q,y,1E-3);
+            double qtCross;
+            try{
+                qtCross = b.CalcRoot(10,settings->GetSetting<double>("qtMax"));
+                if(std::abs(y) > YMaximum(Q,qtCross)) {
+                    qtCross = settings->GetSetting<double>("qtMax");
+                }
+            } catch(const std::runtime_error& error) {
+                qtCross = settings -> GetSetting<double>("qtMax");
+            }
+            crossingGrid -> AddEntry(Q,y, qtCross);
+            ProgressBar((double)(i*nY+j)/(double)(nQ*nY));
+        }
+    }
+}
+
 void Process::SetC1C4() {
     switch(iCFlags){
         case 1:
@@ -308,20 +336,30 @@ double Process::XSect(double *x, double wgt) {
     std::vector<double> Point = ps.GetPSPoint();
     std::vector<TLorentzVector> momenta = ps.GetMomentum(); 
     PhaseSpaceLock.unlock();
+    if(YMaximum(Point[0],Point[1]) < std::abs(Point[2])) return 0;
     std::vector<double> PointCalc = {Point[0], Point[1], Point[2]};
     if(PSwt == 0) return 0;
     std::vector<double> resum(nModesResum), pert(nModesPert), asym(nModesAsym);
-    resum = Resum(PointCalc);
     pert = Pert(PointCalc);
-    asym = Asym(PointCalc);
     double wgt2[7];
-    wgt2[0] = resum[0];
-    wgt2[1] = 0;//resum[1];
-    wgt2[2] = 0;//pert[0]-asym[0];
-    wgt2[3] = 0;//pert[2];
-    wgt2[4] = 0;//pert[3];
-    wgt2[5] = 0;//pert[1]-asym[1];
-    wgt2[6] = 0;//pert[4];
+
+    if(crossingGrid -> GetPoint(Point[0],Point[2],4,4) < Point[1]) {
+        wgt2[0] = 0;
+        wgt2[1] = 0;
+        wgt2[2] = pert[0];
+        wgt2[5] = pert[1];
+    } else {
+        resum = Resum(PointCalc);
+        asym = Asym(PointCalc);
+        wgt2[0] = resum[0];
+        wgt2[1] = resum[1];
+        wgt2[2] = pert[0]-asym[0];
+        wgt2[3] = pert[2];
+        wgt2[4] = pert[3];
+        wgt2[5] = pert[1]-asym[1];
+        wgt2[6] = pert[4];
+    }
+
 
     double PointME[3] = {Point[0],Point[3],Point[4]};
     double MEwt = ME(PointME,wgt2);
