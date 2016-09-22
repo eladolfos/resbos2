@@ -54,10 +54,14 @@ double PDF::Alphas(double Q){
     else throw std::runtime_error("PDF: Grid already contains alphas and should not be called");
 }
 
-std::vector<double> PDF::Apdf(int pid, double x, double Q) {
+double PDF::Alphas(double Q, int Set){
+    return pdfSet[Set] -> alphasQ(Q);
+}
+
+std::vector<double> PDF::ApdfSet(int pid, double x, double Q) {
     std::vector<double> result;
     for(int i = 0; i < pdfSet.size(); i++) {
-        result.push_back(pdfSet[i] -> xfxQ(pid, x, Q)/x;
+        result.push_back(pdfSet[i] -> xfxQ(pid, x, Q)/x);
     }
 
     return result;
