@@ -22,6 +22,8 @@
 #include "Settings.hh"
 #include "Root.hh"
 
+#include "Grid.hh"
+
 class CxFGrid;
 class OctTree;
 class OctNode;
@@ -127,6 +129,10 @@ class Process{
         void InitCxFGrid();
         void InitSudGrid();
         void InitCrossingGrid(Settings *settings);
+        void InitGrid();
+        void InitGrid(std::string name);
+        void SaveGrid();
+        void SaveGrid(std::string name);
         virtual void ABSetup();
         virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);
@@ -279,6 +285,10 @@ class Process{
         const int nX = 400, nB = 400;
         CxFGrid *crossingGrid;
         const int nQ = 30, nY = 50;
+
+        Grid<std::vector<double>> gridVec;
+        Grid<double> grid;
+        bool incY;
 
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);

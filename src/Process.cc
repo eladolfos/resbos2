@@ -48,6 +48,8 @@ void Process::Initialize(Settings *s){
     SetProcess(s->GetSetting<std::string>("process")); 
     SetPDFInfo(s->GetSetting<std::string>("pdf")); 
     SetPDFNum(s->GetSetting<int>("iset"));
+    if(s->GetSetting<std::string>("Xsec") == "total") incY = true;
+    else incY = false;
 
     beam = s->GetSetting<int>("beam");
     kinCorr = s->GetSetting<int>("kinCorr");
@@ -283,6 +285,18 @@ void Process::InitCrossingGrid(Settings *settings) {
             crossingGrid -> AddEntry(Q,y, qtCross);
             ProgressBar((double)(i*nY+j)/(double)(nQ*nY));
         }
+    }
+}
+
+void Process::InitGrid() {
+    
+}
+
+void Process::InitGrid(std::string name) {
+    if(pdf -> GetNPDFs() > 1 || incY == true) {
+        gridVec.Read(name);
+    } else {
+        grid.Read(name);
     }
 }
 
