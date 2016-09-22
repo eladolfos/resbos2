@@ -1,23 +1,43 @@
-#ifndef GRID_HH
-#define GRID_HH
+#include "Grid.hh"
+#include "TFile.h"
+#include "TNtuple.h"
 
-#include <vector>
-#include <string>
-#include <iostream>
-#include <fstream>
+template <typename T>
+void Grid<T>::Save(std::string name) {
+    std::cout << "Writing out grid file to " << name << "..." << std::flush;
+    TFile *f = new TFile(name.c_str(),"RECREATE",name.c_str(),5);
+    TNtuple *ntuple = new TNtuple("Grid","Grid Values","Q:Qt:Y:Values");
+    for(auto itQ = grid.begin(); itQ != grid.end(); itQ++) {
+        for(auto itQt = itQ -> second.begin(); itQt != itQ -> second.end(); itQt++) {
+            for(auto itY = itQt -> second.begin(); itY != itQt -> second.end(); itY++) {
+                ntuple -> Fill(itQ->first,itQt->first,itY->first,itY->second);
+            }
+        }
+    }
+    f -> Write();
+    f -> Close();
+    std::cout << "Done" << std::endl;
+}
 
-class Grid {
-    public:
-        Grid(std::ifstream &file, std::string name, int min, int max, int step);
-        int GetMin() {return min;};
-        int GetMax() {return max;};
-        int GetStep() {return step;};
-        std::string GetName() {return name;};
-        double GetPoint(int i) {return points[i];};
-    private:
-        std::vector<double> points;
-        std::string name;
-        int length, min, max, step;
-};
+template <typename T>
+void Grid<T>::Read(std::string name) {
+    std::cout << "Reading in grid file from " << name << "..." << std::flush;
+    TFile *f = new TFile(name.c_str(),"READONLY",name.c_str(),5);
+    TNtuple *ntuple = (TNtuple*) f -> Get("Grid");
+    double Q, Qt, Y;
+    T Value;
 
-#endif
+    ntuple -> SetBranchAddress("Q",&Q);
+    ntuple -> SetBranchAddress("Qt",&Qt);
+    ntuple -> SetBranchAddress("Y",&Y);
+    ntuple -> SetBranchAddress("Values",&Value);
+
+    int nentries = ntuple -> GetEntries();
+    for(int i = 0; i < nentries; i++) {
+        ntuple -> GetEntry(i);
+        AddPoint(Q,Qt,Y,Value);
+    }
+
+    f -> Close();
+    std::cout << "Done" << std::endl;
+}

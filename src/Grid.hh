@@ -5,20 +5,18 @@
 #include <string>
 #include <iostream>
 #include <fstream>
+#include <map>
 
+template <typename T>
 class Grid {
     public:
-        Grid(std::ifstream &file, std::string name, int min, int max, int step);
-        int GetMin() {return min;};
-        int GetMax() {return max;};
-        int GetStep() {return step;};
-        std::string GetName() {return name;};
-        double GetPoint(int i) {return points[i];};
-        void StoreGrid(std::string output);
+        Grid();
+        void Save(std::string name);
+        void Read(std::string name);
+        T GetPoint(double Q, double Qt, double Y) {return grid[Q][Qt][Y];};
+        void AddPoint(double Q, double Qt, double Y, T value) {grid[Q][Qt][Y] = value;};
     private:
-        std::vector<double> points;
-        std::string name;
-        int length, min, max, step;
+        std::map<double,std::map<double,std::map<double,T>>> grid;
 };
 
 #endif
