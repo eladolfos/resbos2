@@ -21,14 +21,17 @@ class PDF{
         double Alphas(double Q);
         double Alpi(double Q) {return Alphas(Q)/M_PI;};
         double Apdf(int pid, double x, double Q);
+        std::vector<double> Apdf(int pid, double x, double Q);
         int NFL(double Q);
         void InitPDF(Settings* settings);
     private:
         void InitLHAPDF(std::string pdfName, int Set);
         void InitCTPDF(int iPDF, std::string file);
         void InitC2PDF(std::string file) {return;};
+        void InitLHAPDFSet(std::string pdfName);
         int pdfType;
         LHAPDF::PDF* pdf;
+        std::vector<LHAPDF::PDF*> pdfSet;
 		LHAPDF::AlphaS_ODE as;
 
         double xmin, qini, qmax, nloops, nf;
