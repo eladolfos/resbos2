@@ -190,7 +190,7 @@ void Process::InitSudGrid() {
 void Process::InitCxFGrid() {
     CxFValues.open("CxF.out");
     for(int k = 1; k < 6; k++) {
-//        if(bReadInCxF) {
+//        if(bReCxF) {
 //            std::string filename = "CxF_" + std::to_string(k) + ".out";
 //            std::string filename2 = "CxF_" + std::to_string(-k) + ".out";
 //            CxFGridIn[k].open(filename);
@@ -301,7 +301,6 @@ void Process::InitCrossingGrid(Settings *settings) {
 
 void Process::InitGrid(std::vector<double> _Q, std::vector<double> _Qt, std::vector<double> _y) {
     std::vector<double> values;
-    std::cout << _Q.size() << std::endl;
     for(auto Q : _Q) {
         for(auto Qt : _Qt) {
             for(auto y : _y) {

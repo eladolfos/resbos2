@@ -97,6 +97,7 @@ int main(int argv, char* argc[]) {
         if(process == NULL) throw std::runtime_error("Process: Invalid process type");
         process -> SetScheme(settings -> GetSetting<std::string>("Scheme"));
         process -> fitting = false;
+        process -> RunMode = "MCFull";
 
         process -> Initialize(settings);
         process -> SetProcessType();
@@ -222,6 +223,7 @@ int main(int argv, char* argc[]) {
         if(process == NULL) throw std::runtime_error("Process: Invalid process type");
         process -> SetScheme(settings -> GetSetting<std::string>("Scheme"));
         process -> fitting = false;
+        process -> RunMode = "Grid";
 
         process -> Initialize(settings);
         process -> SetProcessType();

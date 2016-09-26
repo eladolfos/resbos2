@@ -253,6 +253,7 @@ class Process{
         double Rm(double Q, double var1, double var2) {return pow(Q*Q-var1,2)-pow(Q*Q-var2,2);};
 
         bool fitting = false;
+        std::string RunMode;
     protected:
         // Scheme Dependent parameters
         std::string scheme;
