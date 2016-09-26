@@ -235,7 +235,10 @@ int main(int argv, char* argc[]) {
             process -> InitGrid(name);
         } else {
             // Create the grid
-            process -> InitGrid();   
+            std::vector<double> Qval = ReadInput(settings->GetSetting<std::string>("QGrid"));
+            std::vector<double> Qtval = ReadInput(settings->GetSetting<std::string>("QtGrid"));
+            std::vector<double> Yval = ReadInput(settings->GetSetting<std::string>("YGrid"));
+            process -> InitGrid(Qval,Qtval,Yval);   
             // Save grid if asked to be saved
             if(settings -> GetSetting<std::string>("SaveGrid") == "true") {
                 if(settings -> KeyExisits("GridName")) process -> SaveGrid(settings -> GetSetting<std::string>("GridName"));

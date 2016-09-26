@@ -1,16 +1,31 @@
 #include "Grid.hh"
 #include "TFile.h"
-#include "TNtuple.h"
+#include "TTree.h"
 
-template <typename T>
-void Grid<T>::Save(std::string name) {
+#ifdef __MAKECINT__
+#pragma link C++ class vector<double>+;
+#endif
+
+Grid::Grid() {};
+
+void Grid::Save(std::string name) {
     std::cout << "Writing out grid file to " << name << "..." << std::flush;
     TFile *f = new TFile(name.c_str(),"RECREATE",name.c_str(),5);
-    TNtuple *ntuple = new TNtuple("Grid","Grid Values","Q:Qt:Y:Values");
+    TTree *tree = new TTree("Grid","Grid Values");
+    double Q, Qt, y;
+    std::vector<double> values;
+    tree -> Branch("Q",&Q);
+    tree -> Branch("Qt",&Qt);
+    tree -> Branch("y",&y);
+    tree -> Branch("Values",&values);
     for(auto itQ = grid.begin(); itQ != grid.end(); itQ++) {
         for(auto itQt = itQ -> second.begin(); itQt != itQ -> second.end(); itQt++) {
             for(auto itY = itQt -> second.begin(); itY != itQt -> second.end(); itY++) {
-                ntuple -> Fill(itQ->first,itQt->first,itY->first,itY->second);
+                Q=itQ -> first;
+                Qt = itQt -> first;
+                y = itY -> first;
+                values = itY -> second;
+                tree -> Fill();
             }
         }
     }
@@ -19,22 +34,47 @@ void Grid<T>::Save(std::string name) {
     std::cout << "Done" << std::endl;
 }
 
-template <typename T>
-void Grid<T>::Read(std::string name) {
+void Grid::Save(TString name) {
+    std::cout << "Writing out grid file to " << name << "..." << std::flush;
+    TFile *f = new TFile(name,"RECREATE",name,5);
+    TTree *tree = new TTree("Grid","Grid Values");
+    double Q, Qt, y;
+    std::vector<double> values;
+    tree -> Branch("Q",&Q);
+    tree -> Branch("Qt",&Qt);
+    tree -> Branch("y",&y);
+    tree -> Branch("Values",&values);
+    for(auto itQ = grid.begin(); itQ != grid.end(); itQ++) {
+        for(auto itQt = itQ -> second.begin(); itQt != itQ -> second.end(); itQt++) {
+            for(auto itY = itQt -> second.begin(); itY != itQt -> second.end(); itY++) {
+                Q=itQ -> first;
+                Qt = itQt -> first;
+                y = itY -> first;
+                values = itY -> second;
+                tree -> Fill();
+            }
+        }
+    }
+    f -> Write();
+    f -> Close();
+    std::cout << "Done" << std::endl;
+}
+
+void Grid::Read(std::string name) {
     std::cout << "Reading in grid file from " << name << "..." << std::flush;
     TFile *f = new TFile(name.c_str(),"READONLY",name.c_str(),5);
-    TNtuple *ntuple = (TNtuple*) f -> Get("Grid");
+    TTree *tree = (TTree*) f -> Get("Grid");
     double Q, Qt, Y;
-    T Value;
+    std::vector<double> Value;
 
-    ntuple -> SetBranchAddress("Q",&Q);
-    ntuple -> SetBranchAddress("Qt",&Qt);
-    ntuple -> SetBranchAddress("Y",&Y);
-    ntuple -> SetBranchAddress("Values",&Value);
+    tree -> SetBranchAddress("Q",&Q);
+    tree -> SetBranchAddress("Qt",&Qt);
+    tree -> SetBranchAddress("Y",&Y);
+    tree -> SetBranchAddress("Values",&Value);
 
-    int nentries = ntuple -> GetEntries();
+    int nentries = tree -> GetEntries();
     for(int i = 0; i < nentries; i++) {
-        ntuple -> GetEntry(i);
+        tree -> GetEntry(i);
         AddPoint(Q,Qt,Y,Value);
     }
 

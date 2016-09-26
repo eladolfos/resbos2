@@ -29,6 +29,7 @@ class OctTree;
 class OctNode;
 
 void ProgressBar(double progress);
+std::vector<double> ReadInput(std::string name);
 
 enum class PartType {
     gg,
@@ -129,7 +130,7 @@ class Process{
         void InitCxFGrid();
         void InitSudGrid();
         void InitCrossingGrid(Settings *settings);
-        void InitGrid();
+        void InitGrid(std::vector<double> Q, std::vector<double> Qt, std::vector<double> y);
         void InitGrid(std::string name);
         void SaveGrid();
         void SaveGrid(std::string name);
@@ -286,8 +287,7 @@ class Process{
         CxFGrid *crossingGrid;
         const int nQ = 30, nY = 50;
 
-        Grid<std::vector<double>> gridVec;
-        Grid<double> grid;
+        Grid grid;
         bool incY;
 
         double SearchSudMap(double Q, double b);
@@ -378,7 +378,7 @@ class ZU : virtual public DY{
     public:
         static Process* Create() { return new ZU(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
-        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode);
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
@@ -390,7 +390,7 @@ class ZD : virtual public DY{
     public:
         static Process* Create() { return new ZD(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
-        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode);
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
@@ -402,7 +402,7 @@ class Z0 : public ZD, public ZU{
     public:
         static Process* Create() { return new Z0(); };
         double CxfCxf(double sB, double x1, double x2, int mode);
-        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode);
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
@@ -418,7 +418,7 @@ class A0 : public ZD, public ZU{
     public:
         static Process* Create() { return new A0(); };
         double CxfCxf(double sB, double x1, double x2, int mode);
-        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode);
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
@@ -432,7 +432,7 @@ class A0 : public ZD, public ZU{
 class Wpm : public DY{
     public:
         double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
-        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode);
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt)=0;
@@ -448,7 +448,7 @@ class Wp : public Wpm{
     public:
         static Process* Create() { return new Wp(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
-        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode);
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
@@ -460,7 +460,7 @@ class Wm : public Wpm{
     public:
         static Process* Create() { return new Wm(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
-        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode);
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
@@ -473,7 +473,7 @@ class H0 : public Process{
         void SetProcessType() {PType = PartType::gg;nModesResum=1;nModesPert=1;nModesAsym=1;HasJet=false;};
         static Process* Create() { return new H0(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
-        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode);
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
@@ -501,7 +501,7 @@ class HJ : public Process{
         void NonUniversal(int nf, std::map<std::string,double> &coef);
         static Process* Create() { return new HJ(); }
         double CxfCxf(double sB, double x1, double x2, int mode);
-        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode);
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);

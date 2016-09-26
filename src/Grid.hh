@@ -7,16 +7,18 @@
 #include <fstream>
 #include <map>
 
-template <typename T>
+#include "TString.h"
+
 class Grid {
     public:
         Grid();
         void Save(std::string name);
+        void Save(TString name);
         void Read(std::string name);
-        T GetPoint(double Q, double Qt, double Y) {return grid[Q][Qt][Y];};
-        void AddPoint(double Q, double Qt, double Y, T value) {grid[Q][Qt][Y] = value;};
+        std::vector<double> GetPoint(double Q, double Qt, double Y) {return grid[Q][Qt][Y];};
+        void AddPoint(double Q, double Qt, double Y, std::vector<double> value) {grid[Q][Qt][Y] = value;};
     private:
-        std::map<double,std::map<double,std::map<double,T>>> grid;
+        std::map<double,std::map<double,std::map<double,std::vector<double>>>> grid;
 };
 
 #endif

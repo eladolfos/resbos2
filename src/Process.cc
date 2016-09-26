@@ -1,6 +1,7 @@
+#include "Process.hh"
+#include "Grid.hh"
 #include "Error.hh"
 #include "Crossing.hh"
-#include "Process.hh"
 #include "Utility.hh"
 #include "CxFGrid.hh"
 #include "SudGrid.hh"
@@ -29,6 +30,16 @@ void ProgressBar(double progress) {
     }
     std::cout << "] " << int(progress*100.0) << " %\r";
     std::cout.flush();
+}
+
+std::vector<double> ReadInput(std::string name) {
+    ifstream f(name);
+    std::vector<double> result;
+    std::string line;
+    while(getline(f,line)) result.push_back(atof(line.c_str()));
+    f.close();
+
+    return result;
 }
         
 void Process::CheckScheme() {
@@ -288,16 +299,37 @@ void Process::InitCrossingGrid(Settings *settings) {
     }
 }
 
-void Process::InitGrid() {
-    
+void Process::InitGrid(std::vector<double> _Q, std::vector<double> _Qt, std::vector<double> _y) {
+    std::vector<double> values;
+    std::cout << _Q.size() << std::endl;
+    for(auto Q : _Q) {
+        for(auto Qt : _Qt) {
+            for(auto y : _y) {
+                std::vector<double> point = {Q,Qt,y};
+                values = Resum(point);
+                if(incY) {
+                    std::vector<double> asym = Asym(point);
+                    std::vector<double> pert = Pert(point);
+                    for(auto a : asym) values.push_back(a);
+                    for(auto p : pert) values.push_back(p);
+                }
+                grid.AddPoint(Q,Qt,y,values);
+            }
+        }
+    }
 }
 
 void Process::InitGrid(std::string name) {
-    if(pdf -> GetNPDFs() > 1 || incY == true) {
-        gridVec.Read(name);
-    } else {
-        grid.Read(name);
-    }
+    grid.Read(name);
+}
+
+void Process::SaveGrid() {
+    TString name = ProcessName + "_" + PDFName + ".out";
+    grid.Save(name);
+}
+
+void Process::SaveGrid(std::string name) {
+    grid.Save(name);
 }
 
 void Process::SetC1C4() {
