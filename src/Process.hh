@@ -10,6 +10,7 @@
 #include <unordered_map>
 #include <functional>
 #include <vector>
+#include <thread>
 
 //For testing the C coefficients
 #include <fstream>
@@ -254,6 +255,8 @@ class Process{
 
         bool fitting = false;
         std::string RunMode;
+
+        const unsigned int MaxThreads = std::thread::hardware_concurrency();
     protected:
         // Scheme Dependent parameters
         std::string scheme;

@@ -48,7 +48,6 @@
 #include "Fit.hh"
 
 int main(int argv, char* argc[]) {
-
     // I/O Variables
     std::string cutFile, outfile, weight, rootfile, modelFile, processFile;
     std::ofstream output;
