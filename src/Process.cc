@@ -300,7 +300,9 @@ void Process::InitCrossingGrid(Settings *settings) {
 }
 
 void Process::InitGrid(std::vector<double> _Q, std::vector<double> _Qt, std::vector<double> _y) {
+    std::cout << "Generating the resummation grid. This may take a few minutes..." << std::endl;
     std::vector<double> values;
+    int i = 0;
     for(auto Q : _Q) {
         for(auto Qt : _Qt) {
             for(auto y : _y) {
@@ -313,6 +315,7 @@ void Process::InitGrid(std::vector<double> _Q, std::vector<double> _Qt, std::vec
                     for(auto p : pert) values.push_back(p);
                 }
                 grid.AddPoint(Q,Qt,y,values);
+                ProgressBar((double)(i++)/(double)(_y.size()*_Qt.size()*_Q.size()));
             }
         }
     }

@@ -236,6 +236,16 @@ int main(int argv, char* argc[]) {
             std::string name = settings -> GetSetting<std::string>("GridName");
             process -> InitGrid(name);
         } else {
+            // Generate CxFGrid to improve calculation speed later
+            std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
+            std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
+            std::chrono::duration<double> elapsedTime;
+            start = std::chrono::system_clock::now();
+            process -> InitCxFGrid();
+            end = std::chrono::system_clock::now();
+            elapsedTime = end-start;
+            std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+
             // Create the grid
             std::vector<double> Qval = ReadInput(settings->GetSetting<std::string>("QGrid"));
             std::vector<double> Qtval = ReadInput(settings->GetSetting<std::string>("QtGrid"));

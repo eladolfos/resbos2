@@ -335,7 +335,7 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
 
     std::map<int,double> convPart1, convPart2;
     for(int i = 1; i < 6; i++) {
-        if(RunMode=="MCFull") {
+        if(!fitting) {
             convPart1[i] = cxfGrid[i]->GetPoint(x1,b,4,4);//SearchCxFMap(i,x1,mu,nfEff);
             convPart1[-i] = cxfGrid[-i]->GetPoint(x1,b,4,4);//SearchCxFMap(-i,x1,mu,nfEff);
             convPart2[i] = cxfGrid[i]->GetPoint(x2,b,4,4);//SearchCxFMap(i,x2,mu,nfEff);
