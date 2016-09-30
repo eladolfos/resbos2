@@ -160,8 +160,22 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         }
         double err;
         if(iCFlags > 4) {
-            c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
-            c3 = -(log(C3/2.0)+EULER)*Split(pid,x,amu)*alpi;
+//            c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
+//            c3 = -(log(C3/2.0)+EULER)*Split(pid,x,amu)*alpi;
+            double logTerm = log(pow(B0*C2/C1,2));
+            c2 = (-0.25*A1Coeff*pow(logTerm,2)+0.5*B1Coeff[nf-3]*logTerm)*fpdf*alpi;
+            c3 = -log(C3/B0)*Split(pid,x,amu)*alpi;
+            if(C == 2) {
+                double beta0 = (11*CA-2*nf)/12.0;
+                double L = 1.0/32.0*pow(A1Coeff*logTerm*logTerm,2)-1.0/8.0*A1Coeff*beta0*log(pow(C3/B0,2))*pow(logTerm,2)
+                         - 1.0/8.0*A1Coeff*B1Coeff[nf-3]*pow(logTerm,3)-1.0/24.0*A1Coeff*beta0*pow(logTerm,3)-0.25*A2Coeff[nf-3]*pow(logTerm,2)
+                         + 1.0/4.0*beta0*B1Coeff[nf-3]*log(pow(C3/B0,2))*logTerm+1.0/8.0*pow(B1Coeff[nf-3]*logTerm,2)+1.0/8.0*beta0*B1Coeff[nf-3]*pow(logTerm,2)
+                         + 1.0/2.0*B2Coeff[nf-3]*logTerm;
+                if(scheme == "CSS") {
+                    L += (-1.0/4.0*A1Coeff*pow(logTerm,2)+1.0/2.0*B1Coeff[nf-3]*logTerm)*0.5*H1();
+                }
+                c2 += L*fpdf*alpi*alpi;
+            }
         }
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
