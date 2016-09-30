@@ -31,43 +31,50 @@ void Process::ABSetup() {
     for(int nf = 3; nf < 6; nf++) {
         double beta0 = (11*CA-2*nf)/12.0;
         double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
-        double K = (67.0/18.0 - pi2/6.0)*CA-5.0/9.0*nf-4.0*beta0*log(B0/C1);
+        double K = (67.0/18.0 - pi2/6.0)*CA-5.0/9.0*nf;
         double gamma;
+        double A2c, A3c, B1c, B2c;
         switch(PType){
             case PT::gg:
+                // Canonical Values
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
-                A2Coeff[nf-3] = 0.5*CA*K; 
-                A3Coeff[nf-3] = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
+                A2c = 0.5*CA*K;
+                A3c = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
                     +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108-209/432);
-                A3Coeff[nf-3] = A3Coeff[nf-3]*CA/CF-2*A2Coeff[nf-3]*2*beta0*log(B0/C1)-pow(2*beta0,2)*A1Coeff*pow(log(B0/C1),2)
-                    -A1Coeff/2.0*beta1*log(B0/C1);
-                B1Coeff[nf-3] = -1.0/6.0*(11*CA-2*nf);
-                B2Coeff[nf-3] = gamma/16.0+beta0*CA*pi2/6.0; 
+                B1c = -2*beta0;
+                B2c = gamma/16.0+beta0*CA*pi2/6.0;
+
                 break;
             case PT::qq:
                 gamma = (-3+24*pi2/6.0-48*ZETA3)*CF*CF+(-17/3.0-88/3.0*pi2/6.0+24*ZETA3)*CF*CA+(2.0/3.0+16.0/3.0*pi2/6.0)*CF*nf;
-                A2Coeff[nf-3] = 0.5*CF*K;
-                A3Coeff[nf-3] = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
+                A2c = 0.5*CF*K;
+                A3c = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
                     +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
-                A3Coeff[nf-3] = A3Coeff[nf-3]-2*A2Coeff[nf-3]*2*beta0*log(B0/C1)-pow(2*beta0,2)*A1Coeff*pow(log(C2*B0/C1),2)
-                    -A1Coeff/2.0*beta1*log(B0/C1);
-                B1Coeff[nf-3] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
-                B2Coeff[nf-3] = gamma/16.0+beta0*CF*pi2/6.0-2*A2Coeff[nf-3]*log(B0*C2/C1);
-                B2Coeff[nf-3] += 2*beta0*(A1Coeff*log(B0/C1)-3.0/2.0*CF*log(C2)-CF*pow(log(C2),2);
+                B1c = CF*(-3.0/2.0);
+                B2c = gamma/16.0+beta0*CF*pi2/6.0;
                 break;
             case PT::qg:
-                A2Coeff[nf-3] = (CA+CF)*0.25*K;
-                B1Coeff[nf-3] = (-CA*beta0-0.75*CF);
+                A2c = (CA+CF)*0.25*K;
+                B1c = (-CA*beta0-0.75*CF);
                 break;
         }
+
+        // Adjust B2 based on the scheme choice
+        if(scheme == "CSS") {
+            B2c += beta0*H1();
+        }
+
+        // Scale Dependent Values
+        A2Coeff[nf-3] = A2c - A1Coeff*beta0*log(B0/C1); 
+        A3Coeff[nf-3] = A3c - 2*A2c*beta0*log(B0/C1)-A1Coeff/2.0*beta1*log(B0/C1)+A1Coeff*pow(beta0*log(B0/C1),2);
+        B1Coeff[nf-3] = B1c - A1Coeff*log(pow(B0*C2/C1,2));
+        B2Coeff[nf-3] = B2c - A2c*log(pow(B0*C2/C1,2))+beta0*(A1Coeff*pow(log(B0/C1),2)+B1c*log(C2)-A1Coeff*pow(log(C2),2)); 
+
 //JI Comment out now while improving the speed of the code.
 //        if(HasJet) {
 //            NonUniversal(nf,ABCoefficients);
 //        }
         
-        if(scheme == "CSS") {
-            B2Coeff[nf-3] += beta0*H1();
-        }
     }
 }
 
