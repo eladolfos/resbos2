@@ -164,6 +164,7 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     std::map<int,double> convPart1, convPart2;
     double bs=bStar(b);
     double mu=C1/bs;
+    std::cout << mu << std::endl;
     int nfEff = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
         if(RunMode=="MCFull") {

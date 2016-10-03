@@ -240,7 +240,7 @@ void Process::InitCxFGrid() {
             for(int i = 0; i < nX; i++) {
                 double x = pow(10,-6*(double)i/(double)nX);
                 for(int j = 0; j < nB; j++) {
-                    double b = 6*pow(10,-6*(double)(j)/(double)nB);
+                    double b = 10*pow(10,-9*(double)(j)/(double)nB);
                     bPt = b;
                     double bs = bStar(b);
                     double mu = C3/bs;
@@ -390,23 +390,24 @@ double Process::XSect(double *x, double wgt) {
     std::vector<double> resum(nModesResum), pert(nModesPert), asym(nModesAsym);
     pert = Pert(PointCalc);
     double wgt2[7];
-
-    if(crossingGrid -> GetPoint(Point[0],Point[2],4,4) < Point[1]) {
-        wgt2[0] = 0;
-        wgt2[1] = 0;
-        wgt2[2] = pert[0];
-        wgt2[5] = pert[1];
-    } else {
         resum = Resum(PointCalc);
-        asym = Asym(PointCalc);
-        wgt2[0] = resum[0];
-        wgt2[1] = resum[1];
-        wgt2[2] = pert[0]-asym[0];
-        wgt2[3] = pert[2];
-        wgt2[4] = pert[3];
-        wgt2[5] = pert[1]-asym[1];
-        wgt2[6] = pert[4];
-    }
+
+//    if(crossingGrid -> GetPoint(Point[0],Point[2],4,4) < Point[1]) {
+//        wgt2[0] = 0;
+//        wgt2[1] = 0;
+//        wgt2[2] = pert[0];
+//        wgt2[5] = pert[1];
+//    } else {
+//        resum = Resum(PointCalc);
+//        asym = Asym(PointCalc);
+//        wgt2[0] = resum[0];
+//        wgt2[1] = resum[1];
+//        wgt2[2] = pert[0]-asym[0];
+//        wgt2[3] = pert[2];
+//        wgt2[4] = pert[3];
+//        wgt2[5] = pert[1]-asym[1];
+//        wgt2[6] = pert[4];
+//    }
 
 
     double PointME[3] = {Point[0],Point[3],Point[4]};

@@ -3,12 +3,13 @@
 #include "SudGrid.hh"
 #include "TVector3.h"
 #include "CxFGrid.hh"
+#include "LevinMethod.hh"
 
 #include <chrono>
 
 const int NBessel=50;
 
-double zeroJ0[NBessel+1]={1E-5,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
+double zeroJ0[NBessel+1]={1E-4,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
     21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,36.9170984,40.0584258,
     43.1997917,46.3411884,49.4826099,52.6240518,55.7655108,58.9069839,62.0484692,
     65.1899648,68.3314693,69.9022245,73.6145006,77.7560256,80.8975559,84.0390908,
@@ -38,6 +39,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
     }
 
     double x1, x2;
+    y = 0.0;
 
     kinCorr = 0;
     
@@ -60,89 +62,97 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
     if(x1 > 1 || x2 > 1) return total;
 
     for(int j = 0; j < nModesResum; j++) {
+        Qt = 1.0;
+        Q = 91.18;
         double resTot = 0;
-        if(!fitting) {
-            std::vector<OctPoint*> results, resultsTot;
-            TVector3 max(Q+10,Qt+30,y+1), min(Q-10,Qt-30,y-1), point(Q,Qt,y);
-            TVector3 min2(66,0,-6), max2(116,300,6);
-//            sudGrid[j] -> GetPoints(min,max,results);
-//            sudGrid[j] -> GetPoints(min2,max2,resultsTot);
-//            sudGrid[j] -> GetRoot().GetPoints(min2,max2,resultsTot);
-//            std::cout << resultsTot.size() << std::endl;
-//            testGrid[j] -> GetPoints(min2,max2,resultsTot);
-//            testGrid[j] -> GetPoints(min,max,results);
-//            std::cout << resultsTot.size() << std::endl;
-//            if(resultsTot.size() > test) {
-//                std::cout << test << "\t" << results.size() << std::endl;
-//                test += 100;
-//            }
-            if(results.size() > 1000000){
-                OctPoint *data = testGrid[j] -> Interpolate(point,max-point,point-min);
-                testGrid[j] -> Insert(data);
-                resTot = data -> GetData();
-                std::cout << "Interpolated: " << resTot << std::endl;
-                double suderr = 1E-4;
-                std::function<double(double)> boundZjsudnpt;
-                boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
-                Integrate zjsudnptInt(boundZjsudnpt);
-                int i;
-                for(i=0; i < NBessel; i++){
-                    double dnLim = zeroJ0[i];
-                    double upLim = zeroJ0[i+1];
-                    double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
-                    resTot += res;
-                    if(std::abs(res/resTot) < suderr && i > 0) break;
-                }
-
-                double bE = zeroJ0[i]/Qt;
-                double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
-                resTot /= (2*Qt*Qt);
-                resTot += res2;
-                std::cout << "Exact: " << resTot << std::endl;
-            } else {
-                double suderr = 1E-4;
-                std::function<double(double)> boundZjsudnpt;
-                boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
-                Integrate zjsudnptInt(boundZjsudnpt);
-                int i;
-                for(i=0; i < NBessel; i++){
-                    double dnLim = zeroJ0[i];
-                    double upLim = zeroJ0[i+1];
-                    double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
-                    resTot += res;
-                    if(std::abs(res/resTot) < suderr && i > 0) break;
-//                std::cout << i << "\t" << resTot << "\t" << std::abs(res/resTot) << std::endl;
-                }
-
-                double bE = zeroJ0[i]/Qt;
-                double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
-//            std::cout << res2 << std::endl;
-                resTot /= (2*Qt*Qt);
-                resTot += res2;
-//                TVector3 point(Q,Qt,y);
-//                OctPoint *data = new OctPoint(point,resTot);
-//                sudGrid[j] -> GetRoot().Insert(data);
+        LevinInt ResumInt(zeroJ0[0],10,100); 
+        std::function<double(double)> boundZjsudnpt;
+        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
+        resTot = ResumInt.Integrate(boundZjsudnpt,Qt);
+        std::cout << "here: " << Q << "\t" << Qt << "\t" << y << "\t" << resTot << std::endl;
+        
+//        if(!fitting) {
+//            std::vector<OctPoint*> results, resultsTot;
+//            TVector3 max(Q+10,Qt+30,y+1), min(Q-10,Qt-30,y-1), point(Q,Qt,y);
+//            TVector3 min2(66,0,-6), max2(116,300,6);
+////            sudGrid[j] -> GetPoints(min,max,results);
+////            sudGrid[j] -> GetPoints(min2,max2,resultsTot);
+////            sudGrid[j] -> GetRoot().GetPoints(min2,max2,resultsTot);
+////            std::cout << resultsTot.size() << std::endl;
+////            testGrid[j] -> GetPoints(min2,max2,resultsTot);
+////            testGrid[j] -> GetPoints(min,max,results);
+////            std::cout << resultsTot.size() << std::endl;
+////            if(resultsTot.size() > test) {
+////                std::cout << test << "\t" << results.size() << std::endl;
+////                test += 100;
+////            }
+//            if(results.size() > 1000000){
+//                OctPoint *data = testGrid[j] -> Interpolate(point,max-point,point-min);
 //                testGrid[j] -> Insert(data);
-            }
-        } else {
-            double suderr = 1E-4;
-            std::function<double(double)> boundZjsudnpt;
-            boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
-            Integrate zjsudnptInt(boundZjsudnpt);
-            int i;
-            for(i=0; i < 20; i++){
-                double dnLim = zeroJ0[i];
-                double upLim = zeroJ0[i+1];
-                double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
-                resTot += res;
-                if(std::abs(res/resTot) < suderr && i > 0) break;
-            }
-
-            double bE = zeroJ0[i]/Qt;
-            double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
-            resTot /= (2*Qt*Qt);
-            resTot += res2;
-        }
+//                resTot = data -> GetData();
+//                std::cout << "Interpolated: " << resTot << std::endl;
+//                double suderr = 1E-4;
+//                std::function<double(double)> boundZjsudnpt;
+//                boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
+//                Integrate zjsudnptInt(boundZjsudnpt);
+//                int i;
+//                for(i=0; i < NBessel; i++){
+//                    double dnLim = zeroJ0[i];
+//                    double upLim = zeroJ0[i+1];
+//                    double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
+//                    resTot += res;
+//                    if(std::abs(res/resTot) < suderr && i > 0) break;
+//                }
+//
+//                double bE = zeroJ0[i]/Qt;
+//                double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
+//                resTot /= (2*Qt*Qt);
+//                resTot += res2;
+//                std::cout << "Exact: " << resTot << std::endl;
+//            } else {
+//                double suderr = 1E-4;
+//                std::function<double(double)> boundZjsudnpt;
+//                boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
+//                Integrate zjsudnptInt(boundZjsudnpt);
+//                int i;
+//                for(i=0; i < NBessel; i++){
+//                    double dnLim = zeroJ0[i];
+//                    double upLim = zeroJ0[i+1];
+//                    double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
+//                    resTot += res;
+//                    if(std::abs(res/resTot) < suderr && i > 0) break;
+////                std::cout << i << "\t" << resTot << "\t" << std::abs(res/resTot) << std::endl;
+//                }
+//
+//                double bE = zeroJ0[i]/Qt;
+//                double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
+////            std::cout << res2 << std::endl;
+//                resTot /= (2*Qt*Qt);
+//                resTot += res2;
+////                TVector3 point(Q,Qt,y);
+////                OctPoint *data = new OctPoint(point,resTot);
+////                sudGrid[j] -> GetRoot().Insert(data);
+////                testGrid[j] -> Insert(data);
+//            }
+//        } else {
+//            double suderr = 1E-4;
+//            std::function<double(double)> boundZjsudnpt;
+//            boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
+//            Integrate zjsudnptInt(boundZjsudnpt);
+//            int i;
+//            for(i=0; i < 20; i++){
+//                double dnLim = zeroJ0[i];
+//                double upLim = zeroJ0[i+1];
+//                double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
+//                resTot += res;
+//                if(std::abs(res/resTot) < suderr && i > 0) break;
+//            }
+//
+//            double bE = zeroJ0[i]/Qt;
+//            double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
+//            resTot /= (2*Qt*Qt);
+//            resTot += res2;
+//        }
 
         double HardPart;
         double mu = C2*Q;
@@ -162,6 +172,8 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
         SetCoupling(Q);
         total[j] = resTot*coupl*hbarc2/ECM/ECM*2*Qt*HardPart;
+        std::cout << total[j] << std::endl;
+        exit(-1);
     }
 
     return total;
@@ -170,6 +182,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
 double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
     double sB = z/Qt;
+    std::cout << sB << std::endl;
     double nonPert = NonPert(sB,Q,x1,x2);
     if(iNptCut == 1) return 0;
 
@@ -191,8 +204,35 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
         exit(-1);
     }
 
-    return z*BesJ0(z)*sud*cfcf*nonPert;
+    return z*sud*cfcf*nonPert;
 }
+
+//double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
+//    double sB = z/Qt;
+//    std::cout << sB << std::endl;
+//    double nonPert = NonPert(sB,Q,x1,x2);
+//    if(iNptCut == 1) return 0;
+//
+//    double sud;
+//    if(HasJet) {
+//        sud = Sudakov(sB,Q,Pj,t,u);
+//    } else if(fitting) {
+//        sud = SearchSudMap(sB,Q);
+//    } else {
+//        sud = Sudakov(sB,Q); //SearchSudMap(sB,Q);
+//    }
+//
+//    double cfcf;
+//    try{
+//        cfcf = CxfCxf(sB,x1,x2,mode);
+//    } catch(const std::runtime_error &error) {
+//        std::string file = "qqCxfCxf";
+//        cxfGrid[1] -> WriteGrid(file);
+//        exit(-1);
+//    }
+//
+//    return z*BesJ0(z)*sud*cfcf*nonPert;
+//}
 
 double Process::NonPert(double b, double Q, double xa, double xb){
     double b2 = b*b;
@@ -225,10 +265,10 @@ double Process::NonPert(double b, double Q, double xa, double xb){
     }
 
 //    if(exponent>nptCut) {
-    if(exponent>20.0) {
-        iNptCut = 1;
-        return 0;
-    }
+//    if(exponent>20.0) {
+//        iNptCut = 1;
+//        return 0;
+//    }
     
     iNptCut = 0;
     return exp(-exponent);

@@ -119,15 +119,15 @@ int main(int argv, char* argc[]) {
         std::vector<int> PID = {11,-11};
         process -> SetPID(PID);
 
-        // Find Crossing Grid
-        std::cout << "Calculating Crossing points for W+Y and Pert Piece to preform proper matching. This may take a few minutes. Please wait..." << std::endl;
-        start = std::chrono::system_clock::now();
-        process -> InitCrossingGrid(settings);
-        end = std::chrono::system_clock::now();
-        std::cout << std::endl;
-
-        elapsedTime = end-start;
-        std::cout << "Crossing point generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+//        // Find Crossing Grid
+//        std::cout << "Calculating Crossing points for W+Y and Pert Piece to preform proper matching. This may take a few minutes. Please wait..." << std::endl;
+//        start = std::chrono::system_clock::now();
+//        process -> InitCrossingGrid(settings);
+//        end = std::chrono::system_clock::now();
+//        std::cout << std::endl;
+//
+//        elapsedTime = end-start;
+//        std::cout << "Crossing point generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
 
         // ROOT Initialization
         ROOT::RootOutput *rootOut = new ROOT::RootOutput(rootfile);

@@ -63,6 +63,7 @@ class Integrate {
 };
 
 inline double BesJ0(double x){return j0(x);};
+inline double BesJ1(double x){return j1(x);};
 double DivDif(double* f, double* a, int n, double x, int m); 
 double xLi(int n, double x);
 

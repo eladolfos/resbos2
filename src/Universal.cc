@@ -53,7 +53,7 @@ void Process::ABSetup() {
                     -A1Coeff/2.0*beta1*log(B0/C1);
                 B1Coeff[nf-3] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
                 B2Coeff[nf-3] = gamma/16.0+beta0*CF*pi2/6.0-2*A2Coeff[nf-3]*log(B0*C2/C1);
-                B2Coeff[nf-3] += 2*beta0*(A1Coeff*log(B0/C1)-3.0/2.0*CF*log(C2)-CF*pow(log(C2),2);
+                B2Coeff[nf-3] += 2*beta0*(A1Coeff*log(B0/C1)-3.0/2.0*CF*log(C2)-CF*pow(log(C2),2));
                 break;
             case PT::qg:
                 A2Coeff[nf-3] = (CA+CF)*0.25*K;
