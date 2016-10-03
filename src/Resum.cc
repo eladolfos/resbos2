@@ -20,6 +20,10 @@ double zeroJ0[NBessel+1]={1E-4,2.4048256,5.5200781,8.6537279,11.7915344,14.93091
 
 int test = 100;
 
+double testFunc(double x) {
+    return 1.0/(x*x+1);
+}
+
 std::vector<double> Process::Resum(std::vector<double> Point) {
     std::vector<double> total(nModesResum);
     double Q, Qt, y, y2, Pj, t, u;
@@ -65,10 +69,12 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         Qt = 1.0;
         Q = 91.18;
         double resTot = 0;
-        LevinInt ResumInt(zeroJ0[0],10,100); 
         std::function<double(double)> boundZjsudnpt;
         boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
+        LevinInt ResumInt(zeroJ0[0],6,54); 
         resTot = ResumInt.Integrate(boundZjsudnpt,Qt);
+        LevinInt ResumInt2(6,12,54); 
+        resTot += ResumInt2.Integrate(boundZjsudnpt,Qt);
         std::cout << "here: " << Q << "\t" << Qt << "\t" << y << "\t" << resTot << std::endl;
         
 //        if(!fitting) {
@@ -172,7 +178,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
         SetCoupling(Q);
         total[j] = resTot*coupl*hbarc2/ECM/ECM*2*Qt*HardPart;
-        std::cout << total[j] << std::endl;
+        std::cout << coupl << "\t" << hbarc2 << "\t" << ECM << "\t" << 2*Qt << "\t" << total[j] << std::endl;
         exit(-1);
     }
 
@@ -181,8 +187,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 }
 
 double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
-    double sB = z/Qt;
-    std::cout << sB << std::endl;
+    double sB = z;
     double nonPert = NonPert(sB,Q,x1,x2);
     if(iNptCut == 1) return 0;
 
@@ -204,7 +209,7 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
         exit(-1);
     }
 
-    return z*sud*cfcf*nonPert;
+    return z*sud*cfcf*nonPert/2.0;
 }
 
 //double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {

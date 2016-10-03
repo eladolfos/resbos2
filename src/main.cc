@@ -44,6 +44,7 @@
 #include "Root.hh"
 #include "Settings.hh"
 #include "Vegas.hh"
+#include "LevinMethod.hh"
 
 #include "Fit.hh"
 
