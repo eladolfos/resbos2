@@ -71,10 +71,12 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         double resTot = 0;
         std::function<double(double)> boundZjsudnpt;
         boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
-        LevinInt ResumInt(zeroJ0[0],6,54); 
+        LevinInt ResumInt(zeroJ0[0],3,54); 
         resTot = ResumInt.Integrate(boundZjsudnpt,Qt);
-        LevinInt ResumInt2(6,12,54); 
+        LevinInt ResumInt2(3,6,54); 
         resTot += ResumInt2.Integrate(boundZjsudnpt,Qt);
+        LevinInt ResumInt3(6,12,54); 
+        resTot += ResumInt3.Integrate(boundZjsudnpt,Qt);
         std::cout << "here: " << Q << "\t" << Qt << "\t" << y << "\t" << resTot << std::endl;
         
 //        if(!fitting) {
