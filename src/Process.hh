@@ -10,6 +10,7 @@
 #include <unordered_map>
 #include <functional>
 #include <vector>
+#include <atomic>
 
 //For testing the C coefficients
 #include <fstream>
@@ -125,6 +126,7 @@ class Process{
 
         void Initialize(Settings* s);
         void InitCxFGrid();
+        std::vector<CxFGrid*> ParallelCxFGrid(int k);
         void InitSudGrid();
         void InitCrossingGrid(Settings *settings);
         virtual void ABSetup();
@@ -239,6 +241,7 @@ class Process{
         mapCxF CxFMap;
         std::vector<OctTree*> sudGrid;
         std::vector<OctNode*> testGrid;
+        std::atomic<int> progress;
 
         std::map<int,CxFGrid*> cxfGrid;
         const int nX = 400, nB = 400;

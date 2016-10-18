@@ -27,10 +27,10 @@ void ProgressBar(double progress) {
         else if(i==pos) std::cout << ">";
         else std::cout << " ";
     }
-    std::cout << "] " << int(progress*100.0) << " %\r";
+    std::cout << "] " << std::setprecision(2) << std::fixed << double(progress*100.0) << " %\r";
     std::cout.flush();
 }
-        
+
 void Process::CheckScheme() {
     if(HasJet) {
         throw std::runtime_error("ERROR: CSS not implemented for jet processes!");
@@ -102,10 +102,10 @@ void Process::Initialize(Settings *s){
     ewAMZ=ewAlpha/(1.0-ewDelA);
     ewA=pi*ewAlpha/r2/gmu;
 
-//    double alpiMT =  alpi(mt);
+    //    double alpiMT =  alpi(mt);
 
     ewDelRho = 3.0*gmu*pow(mt,2)/8/r2/pi2;
-//    ewDelRho *= (1-2.0/3.0*(pi2/3+1)*alpiMT);
+    //    ewDelRho *= (1-2.0/3.0*(pi2/3+1)*alpiMT);
     ewRho = 1.0/(1.0-ewDelRho);
 
     //On-shell scheme
@@ -175,85 +175,32 @@ void Process::InitSudGrid() {
 }
 
 void Process::InitCxFGrid() {
-    CxFValues.open("CxF.out");
-    for(int k = 1; k < 6; k++) {
-//        if(bReadInCxF) {
-//            std::string filename = "CxF_" + std::to_string(k) + ".out";
-//            std::string filename2 = "CxF_" + std::to_string(-k) + ".out";
-//            CxFGridIn[k].open(filename);
-//            CxFGridIn[-k].open(filename2);
-//            CxFGrid *cxfPlus = new CxFGrid();
-//            CxFGrid *cxfMinus = new CxFGrid();
-//
-//            std::string line;
-//            while(std::getline(CxFGridIn[k],line)) {
-//                std::vector<std::string> tokens;
-//                std::istringstream iss(line);
-//                copy(std::istream_iterator<std::string>(iss),
-//                        std::istream_iterator<std::string(),
-//                        back_inserter(tokens));
-//                double x = atof(tokens[0].c_str());
-//                double b = atof(tokens[1].c_str());
-//                double cxf = atof(tokens[2].c_str());
-//                cxfPlus -> AddEntry(x,b,cxf);
-//            }
-//
-//            while(std::getline(CxFGridIn[-k],line)) {
-//                std::vector<std::string> tokens;
-//                std::istringstream iss(line);
-//                copy(std::istream_iterator<std::string>(iss),
-//                        std::istream_iterator<std::string(),
-//                        back_inserter(tokens));
-//                double x = atof(tokens[0].c_str());
-//                double b = atof(tokens[1].c_str());
-//                double cxf = atof(tokens[2].c_str());
-//                cxfMinus -> AddEntry(x,b,cxf);
-//            }
-//
-//            cxfGrid[k] = cxfPlus;
-//            if(k!=0) cxfGrid[-k] = cxfMinus;
-//
-//            CxFGridIn[k].close();
-//            CxFGridIn[-k].close();
-//        } else {
-//            if(bWriteOutCxF) {
-//                std::string filename = "CxF_" + std::to_string(k) + ".out";
-//                std::string filename2 = "CxF_" + std::to_string(-k) + ".out";
-//                CxFGridOut[k].open(filename);
-//                CxFGridOut[-k].open(filename2);
-//            }
-            CxFGrid *cxfPlus = new CxFGrid();
-            CxFGrid *cxfMinus = new CxFGrid();
-            for(int i = 0; i < nX; i++) {
-                double x = pow(10,-6*(double)i/(double)nX);
-                for(int j = 0; j < nB; j++) {
-                    double b = 6*pow(10,-6*(double)(j)/(double)nB);
-                    bPt = b;
-                    double bs = bStar(b);
-                    double mu = C3/bs;
-                    int nfEff = pdf -> NFL(mu); 
-                    cxfPlus->AddEntry(x,b,SearchCxFMap(k,x,mu,nfEff));
-                    if(k!=0){
-                        if(k==1||k==2) cxfMinus->AddEntry(x,b,SearchCxFMap(-k,x,mu,nfEff));
-                        else cxfMinus -> AddEntry(x,b,SearchCxFMap(k,x,mu,nfEff));
-                    }
-                    if(bWriteOutCxF) {
-                        CxFGridOut[k] << x << "\t" << b << "\t" << cxfPlus->GetEntry(x,b) << std::endl;
-                        CxFGridOut[-k] << x << "\t" << b << "\t" << cxfMinus->GetEntry(x,b) << std::endl;
-                    }
-                    ProgressBar((double)((k-1)*nX*nB+i*nB+j)/(double)(5*nX*nB));
-                }
-            }
-            cxfGrid[k] = cxfPlus;
-            if(k!=0) cxfGrid[-k] = cxfMinus;
-//            if(bWriteOutCxF) {
-//                CxFGridOut[k].close();
-//                CxFGridOut[-k].close();
-//            }
-//        }
+    std::vector<std::future<std::vector<CxFGrid*>>> futures(5);
+    auto boundGrid = [this](int k){ return ParallelCxFGrid(k); };
+    progress = 0;
+    for(int k = 0; k < 5; k++) {
+//        std::vector<CxFGrid*> cxf = ParallelCxFGrid(k+1);
+//        cxfGrid[k+1] = cxf[0];
+//        cxfGrid[-k-1] = cxf[1];
+        futures[k] = std::async(std::launch::async,boundGrid,k+1);
     }
-    CxFValues.close();
-    std::cout << "\r" << std::endl;
+
+    std::chrono::milliseconds span(100);
+    while(futures[0].wait_for(span) == std::future_status::timeout 
+            || futures[1].wait_for(span) == std::future_status::timeout
+            || futures[2].wait_for(span) == std::future_status::timeout
+            || futures[3].wait_for(span) == std::future_status::timeout
+            || futures[4].wait_for(span) == std::future_status::timeout)
+        ProgressBar((double)progress/(double)(5*nX*nB));
+
+    std::cout << std::endl << std::setprecision(6) << std::scientific;
+
+    for(int k = 0; k < 5; k++) {
+        std::vector<CxFGrid*> cxf = futures[k].get();
+        cxfGrid[k+1] = cxf[0];
+        cxfGrid[-k-1] = cxf[1];
+    }
+
     double x = 0.9375602399573626, b = 0.03733056573857667;
     double bs = bStar(b);
     double mu = C1/bs;
@@ -262,6 +209,39 @@ void Process::InitCxFGrid() {
         std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,b,4,4) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
         std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,b,4,4) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
+}
+
+std::mutex testMutex;
+
+std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
+    CxFGrid *cxfPlus = new CxFGrid();
+    CxFGrid *cxfMinus = new CxFGrid();
+    for(int i = 0; i < nX; i++) {
+        double x = pow(10,-6*(double)i/(double)nX);
+        for(int j = 0; j < nB; j++) {
+            double b = 6*pow(10,-6*(double)(j)/(double)nB);
+            bPt = b;
+            double bs = bStar(b);
+            double mu = C3/bs;
+            int nfEff = pdf -> NFL(mu); 
+       
+            double conv = Conv(k,x,mu,nfEff);
+            cxfPlus->AddEntry(x,b,conv);
+//            testMutex.lock();
+//            std::cout << std::setprecision(6) << std::scientific;
+//            std::cout << cxfPlus -> GetEntry(x,b) << std::endl;
+//            testMutex.unlock();
+            if(k!=0){
+                if(k==1||k==2) cxfMinus->AddEntry(x,b,Conv(-k,x,mu,nfEff));
+                else cxfMinus -> AddEntry(x,b,conv);
+            }
+            progress++;
+        }
+    }
+    std::vector<CxFGrid*> cxf;
+    cxf.push_back(cxfPlus);
+    cxf.push_back(cxfMinus);
+    return cxf;
 }
 
 void Process::InitCrossingGrid(Settings *settings) {
@@ -364,7 +344,7 @@ double Process::XSect(double *x, double wgt) {
     double PointME[3] = {Point[0],Point[3],Point[4]};
     double MEwt = ME(PointME,wgt2);
 
-//    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << resum[0] << std::endl;
+    //    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << resum[0] << std::endl;
 
     std::vector<Particle*> particles;
     for(size_t i = 0; i < momenta.size(); i++){
