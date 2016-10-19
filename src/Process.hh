@@ -78,6 +78,9 @@ class Process{
     public:
         Process() : ps() {};
 
+        //Testing
+        void TestQt();
+
         //Getters
         inline double GetECM() { return ECM;};
         inline int GetiBeam() { return beam;};
@@ -233,6 +236,7 @@ class Process{
         std::vector<double> A3Coeff;
         std::vector<double> B1Coeff;
         std::vector<double> B2Coeff;
+        std::vector<double> B3Coeff;
         double DCoeff;
         double MCoeff;
 
@@ -244,7 +248,7 @@ class Process{
         std::atomic<int> progress;
 
         std::map<int,CxFGrid*> cxfGrid;
-        const int nX = 400, nB = 400;
+        const int nX = 100, nB = 100;
         CxFGrid *crossingGrid;
         const int nQ = 30, nY = 50;
 
@@ -275,6 +279,7 @@ class Process{
 
         std::vector<double> g;
         double md, mu, ms, mc, mb, xSect, pert, asym;
+        double Qmin,Qmax,yMax;
 
         PDF* pdf;
         double C1, C2, C3, C4;
