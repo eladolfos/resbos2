@@ -43,6 +43,17 @@ constexpr double guessFunc(const double Q, const double y) {
     return 8.79837*pow(Q,0.495404)*exp(-0.0491157*pow(fabs(y),1.88376));
 }
 
+void Process::TestQt() {
+    std::vector<double> pt = {91.118,0.001,0}; 
+    std::vector<double> qtList = {0.09106,0.1006,0.1112,0.1229,0.1358,0.1501,0.1659,0.1834,0.2027,0.224,0.2475,0.2736,0.3023,0.3341,0.3693,0.4081,0.451,0.4985,0.5509,0.6088,0.6729,0.7436,0.8218,0.9083,1.004,1.109,1.226,1.355,1.497,1.655,1.829,2.021,2.234,2.469,2.729,3.016,3.333,3.683,4.071,4.499,4.972,5.495,6.073,6.711,7.417,8.197,9.059,10.01,11.06,12.23,13.51,14.94,16.51,18.24,19.56,20.16,21.73,22.28,23.87,24.63,25.49,26.34,26.8,27.22,28.0,28.45,29.0,29.56,29.75,30.08,30.75,31.48,32.0,32.46,32.75,33.24,34,34.5,35,.6,36.74,37.25,38,39,40.6,41,42,43,44.87,45,46,47,48,49.59,50,51,52,53,54.81,56};
+    std::cout << std::setprecision(6) << std::fixed;
+    for(int i = 0; i < qtList.size(); i++) {
+        pt[1] = qtList[i];
+        std::vector<double> resum = Resum(pt);
+        std::cout << qtList[i] << "\t" << resum[0] << std::endl;
+    }
+}
+
 
 void Process::Initialize(Settings *s){
     SetProcess(s->GetSetting<std::string>("process")); 
@@ -216,11 +227,15 @@ std::mutex testMutex;
 std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     CxFGrid *cxfPlus = new CxFGrid();
     CxFGrid *cxfMinus = new CxFGrid();
+    double nbGrid = 20;
+    double bHigh = 1.0, bLow = 0.0;
+    double deltab = (bHigh-bLow)/(double)nB;
+    double arvar = -deltab/2;
     for(int i = 0; i < nX; i++) {
         double x = pow(10,-6*(double)i/(double)nX);
         for(int j = 0; j < nB; j++) {
-            double b = 6*pow(10,-6*(double)(j)/(double)nB);
-            bPt = b;
+            arvar += deltab;
+            double b = tan(M_PI*arvar/2.0)/nbGrid;
             double bs = bStar(b);
             double mu = C3/bs;
             int nfEff = pdf -> NFL(mu); 
