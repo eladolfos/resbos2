@@ -93,6 +93,10 @@ void Process::Initialize(Settings *s){
     mz = s -> GetSetting<double>("MZ");
     mt = s -> GetSetting<double>("MT");
 
+    Qmin = s -> GetSetting<double>("qMin");
+    Qmax = s -> GetSetting<double>("qMax");
+    yMax = s -> GetSetting<double>("yMax");
+
     double r2 = sqrt(2);
 
     SetNDim();
@@ -231,8 +235,11 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     double bHigh = 1.0, bLow = 0.0;
     double deltab = (bHigh-bLow)/(double)nB;
     double arvar = -deltab/2;
+    double xMin = Qmin/ECM/exp(yMax);
+    double xMax = Qmax/ECM*exp(yMax);
+    if(xMax > 1) xMax = 1;
     for(int i = 0; i < nX; i++) {
-        double x = pow(10,-6*(double)i/(double)nX);
+        double x = (xMax - xMin)/nX*i;
         for(int j = 0; j < nB; j++) {
             arvar += deltab;
             double b = tan(M_PI*arvar/2.0)/nbGrid;
