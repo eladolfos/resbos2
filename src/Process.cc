@@ -44,14 +44,18 @@ constexpr double guessFunc(const double Q, const double y) {
 }
 
 void Process::TestQt() {
-    std::vector<double> pt = {91.118,0.001,0}; 
-    std::vector<double> qtList = {0.09106,0.1006,0.1112,0.1229,0.1358,0.1501,0.1659,0.1834,0.2027,0.224,0.2475,0.2736,0.3023,0.3341,0.3693,0.4081,0.451,0.4985,0.5509,0.6088,0.6729,0.7436,0.8218,0.9083,1.004,1.109,1.226,1.355,1.497,1.655,1.829,2.021,2.234,2.469,2.729,3.016,3.333,3.683,4.071,4.499,4.972,5.495,6.073,6.711,7.417,8.197,9.059,10.01,11.06,12.23,13.51,14.94,16.51,18.24,19.56,20.16,21.73,22.28,23.87,24.63,25.49,26.34,26.8,27.22,28.0,28.45,29.0,29.56,29.75,30.08,30.75,31.48,32.0,32.46,32.75,33.24,34,34.5,35,.6,36.74,37.25,38,39,40.6,41,42,43,44.87,45,46,47,48,49.59,50,51,52,53,54.81,56};
+    std::vector<double> pt = {91.118,4.071,0}; 
+    std::vector<double> qtList = {0.09106,0.1006,0.1112,0.1229,0.1358,0.1501,0.1659,0.1834,0.2027,0.224,0.2475,0.2736,0.3023,0.3341,0.3693,0.4081,0.451,0.4985,0.5509,0.6088,0.6729,0.7436,0.8218,0.9083,1.004,1.109,1.226,1.355,1.497,1.655,1.829,2.021,2.234,2.469,2.729,3.016,3.333,3.683,4.071,4.499,4.972,5.495,6.073,6.711,7.417,8.197,9.059,10.01,11.06,12.23,13.51,14.94,16.51,18.24,19.56,20.16,21.73,22.28,23.87,24.63,25.49,26.34,26.8,27.22,28.0,28.45,29.0,29.56,29.75,30.08,30.75,31.48,32.0,32.46,32.75,33.24,34,34.5,35,36.74,37.25,38,39,40.6,41,42,43,44.87,45,46,47,48,49.59,50,51,52,53,54.81,56};
     std::cout << std::setprecision(6) << std::fixed;
     for(int i = 0; i < qtList.size(); i++) {
         pt[1] = qtList[i];
         std::vector<double> resum = Resum(pt);
-        std::cout << qtList[i] << "\t" << resum[0] << std::endl;
+        std::vector<double> pert = Pert(pt);
+        std::vector<double> asym = Asym(pt);
+        std::cout << qtList[i] << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
     }
+//    std::vector<double> resum = Resum(pt);
+//    std::cout << resum[0] << std::endl;
 }
 
 
@@ -216,9 +220,9 @@ void Process::InitCxFGrid() {
         cxfGrid[-k-1] = cxf[1];
     }
 
-    double x = 0.9375602399573626, b = 0.03733056573857667;
+    double x = 0.01, b = 0.03733056573857667;
     double bs = bStar(b);
-    double mu = C1/bs;
+    double mu = C3/bs;
     int nf = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
         std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,b,4,4) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
@@ -231,18 +235,25 @@ std::mutex testMutex;
 std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     CxFGrid *cxfPlus = new CxFGrid();
     CxFGrid *cxfMinus = new CxFGrid();
-    double nbGrid = 20;
-    double bHigh = 1.0, bLow = 0.0;
-    double deltab = (bHigh-bLow)/(double)nB;
-    double arvar = -deltab/2;
-    double xMin = Qmin/ECM/exp(yMax);
-    double xMax = Qmax/ECM*exp(yMax);
-    if(xMax > 1) xMax = 1;
-    for(int i = 0; i < nX; i++) {
-        double x = (xMax - xMin)/nX*i;
+//    double nbGrid = 40;
+//    double bHigh = 1.0, bLow = 0.0;
+//    double deltab = (bHigh-bLow)/(double)nB;
+//    double arvar = deltab/2;
+//    double xMin = Qmin/ECM/exp(yMax);
+    double A = 3.0;
+    double xMin = 1E-8;
+    double zMin = pow(xMin,1/A);
+    double dz = (1-zMin)/nX;
+    double dtt = 1.5/(double)nB;
+    double qBase = 0.1;
+    for(int i = 0; i < nX-1; i++) {
+//        double x = pow(10,log10(xMin)*i/(double)nX);
+        double z = zMin + i*dz;
+        double x = pow(z,A);
         for(int j = 0; j < nB; j++) {
-            arvar += deltab;
-            double b = tan(M_PI*arvar/2.0)/nbGrid;
+            double tt = 1.0+j*dtt;
+            double b = C3*bMax*exp(-exp(tt))/(qBase*sqrt(bMax*bMax-pow(C3*exp(-exp(tt))/qBase,2)));
+//            double b = tan(M_PI*(arvar+deltab*j)/2.0)/nbGrid;
             double bs = bStar(b);
             double mu = C3/bs;
             int nfEff = pdf -> NFL(mu); 
@@ -251,7 +262,8 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
             cxfPlus->AddEntry(x,b,conv);
 //            testMutex.lock();
 //            std::cout << std::setprecision(6) << std::scientific;
-//            std::cout << cxfPlus -> GetEntry(x,b) << std::endl;
+//            if(k==1) std::cout << b << "\t" << mu << "\t" << x << std::endl;
+//            std::cout << k << "\t" << x << "\t" << b << "\t" << cxfPlus -> GetEntry(x,b) << std::endl;
 //            testMutex.unlock();
             if(k!=0){
                 if(k==1||k==2) cxfMinus->AddEntry(x,b,Conv(-k,x,mu,nfEff));
@@ -333,11 +345,14 @@ std::function<double(double*,double)> Process::GetXSect() {
 std::mutex PhaseSpaceLock;
 
 double Process::XSect(double *x, double wgt) {
-    PhaseSpaceLock.lock();
-    double PSwt = ps.Wresph(x,gamB);
-    std::vector<double> Point = ps.GetPSPoint();
-    std::vector<TLorentzVector> momenta = ps.GetMomentum(); 
-    PhaseSpaceLock.unlock();
+//    PhaseSpaceLock.lock();
+    std::vector<double> Point;
+    std::vector<TLorentzVector> momenta;
+    double PSwt = ps.Wresph(x,gamB, Point, momenta);
+//    std::vector<double> Point = ps.GetPSPoint();
+//    std::vector<TLorentzVector> momenta = ps.GetMomentum(); 
+//    PhaseSpaceLock.unlock();
+
     if(YMaximum(Point[0],Point[1]) < std::abs(Point[2])) return 0;
     std::vector<double> PointCalc = {Point[0], Point[1], Point[2]};
     if(PSwt == 0) return 0;
@@ -345,22 +360,22 @@ double Process::XSect(double *x, double wgt) {
     pert = Pert(PointCalc);
     double wgt2[7];
 
-    if(crossingGrid -> GetPoint(Point[0],Point[2],4,4) < Point[1]) {
-        wgt2[0] = 0;
-        wgt2[1] = 0;
-        wgt2[2] = pert[0];
-        wgt2[5] = pert[1];
-    } else {
+//    if(crossingGrid -> GetPoint(Point[0],Point[2],4,4) < Point[1]) {
+//        wgt2[0] = 0;
+//        wgt2[1] = 0;
+//        wgt2[2] = pert[0];
+//        wgt2[5] = pert[1];
+//    } else {
         resum = Resum(PointCalc);
         asym = Asym(PointCalc);
         wgt2[0] = resum[0];
         wgt2[1] = resum[1];
-        wgt2[2] = pert[0]-asym[0];
-        wgt2[3] = pert[2];
-        wgt2[4] = pert[3];
-        wgt2[5] = pert[1]-asym[1];
-        wgt2[6] = pert[4];
-    }
+//        wgt2[2] = pert[0]-asym[0];
+//        wgt2[3] = pert[2];
+//        wgt2[4] = pert[3];
+//        wgt2[5] = pert[1]-asym[1];
+//        wgt2[6] = pert[4];
+//    }
 
 
     double PointME[3] = {Point[0],Point[3],Point[4]};
@@ -374,7 +389,7 @@ double Process::XSect(double *x, double wgt) {
         particles.push_back(p);
     }
 
-    root -> AddData(particles, PSwt*MEwt);
+    if(WriteRoot) root -> AddData(particles, PSwt*MEwt);
 
 
     return MEwt*PSwt;

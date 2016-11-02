@@ -12,6 +12,7 @@ Integrate::Integrate(std::function<double(double)> func) {
     Integrators.push_back(Integrator(std::bind(&Integrate::TrapezoidNEInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
     Integrators.push_back(Integrator(std::bind(&Integrate::DEQuad,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
     count = 0;
+    scaleFac = 0;
 }
 
 double Integrate::GetFunctionValue(double x) {
@@ -23,7 +24,7 @@ double Integrate::GetFunctionValue(double x) {
     } else {
         fx = it->second;
     }
-    return fx;
+    return fx*pow(x,scaleFac);
 }
 
 double Integrate::GetFunctionValue2(double x) {
@@ -284,6 +285,10 @@ double Integrate::GaussKronrodInt(double a, double b, double &err) {
     return resultKronrod*halfLength;
 }
 
+void Integrate::ScaleFunc(int n) {
+    scaleFac = n;
+}
+
 double Integrate::Adzint(const double a, const double b, const double aerr, const double rerr, const int iactaIn, const int iactbIn){
     res = 0;
     ers = 0;
@@ -373,9 +378,9 @@ double Integrate::Adzint(const double a, const double b, const double aerr, cons
     target = std::abs(aerr) + std::abs(rerr*res);
     }
 
-    if(ier == 1) {
-        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
-    }
+//    if(ier == 1) {
+//        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
+//    }
 
     errest = ers;
     return res;

@@ -27,6 +27,7 @@ class Integrate {
         double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
         double Adzint2(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
         double Adzint3(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
+        void ScaleFunc(int n);
     private:
         void sglint(int iact, double f1, double f2, double f3, double dx, double *fint, double *ester);
         void Privcal(int i, double &result, double &err);
@@ -43,11 +44,11 @@ class Integrate {
         int count;
         std::function<double(double)> f;
         std::map<double, double> functionGrid;
-        static const int maxint = 1000;
+        static const int maxint = 5000;
         static const int maxintC2 = 1000;
         std::vector<double> err, u, v, result, fu, fv, fw;
         double fa, fb;
-        int ib, iacta, iactb, ier;
+        int ib, iacta, iactb, ier, scaleFac;
         int numint;
         double res, ers;
 

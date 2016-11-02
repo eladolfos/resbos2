@@ -5,6 +5,7 @@
 #include "CxFGrid.hh"
 
 #include <chrono>
+#include <future>
 
 const int NBessel=50;
 
@@ -18,6 +19,10 @@ double zeroJ0[NBessel+1]={1E-5,2.4048256,5.5200781,8.6537279,11.7915344,14.93091
     153.153458,156.295034};
 
 int test = 100;
+
+double testFunc(double x) {
+    return exp(-x*x);
+}
 
 std::vector<double> Process::Resum(std::vector<double> Point) {
     std::vector<double> total(nModesResum);
@@ -60,6 +65,10 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
     if(x1 > 1 || x2 > 1) return total;
 
     for(int j = 0; j < nModesResum; j++) {
+        if(nModesResum == 1 && y == 0) {
+            total[j] = 0;
+            continue;
+        }
         double resTot = 0;
         if(!fitting) {
             std::vector<OctPoint*> results, resultsTot;
@@ -86,11 +95,20 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
                 Integrate zjsudnptInt(boundZjsudnpt);
                 int i;
-                for(i=0; i < NBessel; i++){
-                    double dnLim = zeroJ0[i];
-                    double upLim = zeroJ0[i+1];
-                    double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
-                    resTot += res;
+                std::vector<std::future<double>> futures(4);
+                for(i=0; i < NBessel/4; i++){
+                    std::cout << "here" << std::endl;
+                    for(int j = 0; j < 4; j++) {
+                        double dnLim = zeroJ0[i+j];
+                        double upLim = zeroJ0[i+j+1];
+                        futures[j] = std::async(std::launch::async,&Integrate::Adzint,zjsudnptInt,dnLim,upLim,1E-16,1E-4,2,2);
+                    }
+                    double res = 0;
+                    for(int j = 0; j < 4; j++) {
+//                        double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
+                        res = futures[j].get();
+                        resTot += res;
+                    }
                     if(std::abs(res/resTot) < suderr && i > 0) break;
                 }
 
@@ -101,20 +119,39 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 std::cout << "Exact: " << resTot << std::endl;
             } else {
                 double suderr = 1E-4;
+                int i;
                 std::function<double(double)> boundZjsudnpt;
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
                 Integrate zjsudnptInt(boundZjsudnpt);
-                int i;
-                for(i=0; i < NBessel; i++){
-                    double dnLim = zeroJ0[i];
-                    double upLim = zeroJ0[i+1];
-                    double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
-                    resTot += res;
+//                for(i=0; i < NBessel; i++){
+//                    double dnLim = zeroJ0[i];
+//                    double upLim = zeroJ0[i+1];
+//                    double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
+//                    std::cout << res << "\t" << resTot << std::endl;
+//                    resTot += res;
+//                    if(std::abs(res/resTot) < suderr && i > 0) break;
+////                std::cout << i << "\t" << resTot << "\t" << std::abs(res/resTot) << std::endl;
+//                }
+                std::vector<std::future<double>> futures(4);
+                for(i=0; i < 5; i++){
+                    for(int j = 0; j < 4; j++) {
+//                        std::function<double(double)> boundZjsudnpt;
+//                        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
+//                        Integrate zjsudnptInt(boundZjsudnpt);
+                        double dnLim = zeroJ0[4*i+j];
+                        double upLim = zeroJ0[4*i+j+1];
+//                        std::cout << dnLim << "\t" << upLim << std::endl;
+                        futures[j] = std::async(std::launch::async,&Integrate::Adzint,zjsudnptInt,dnLim,upLim,1E-16,1E-4,2,2);
+                    }
+                    double res = 0;
+                    for(int j = 0; j < 4; j++) {
+                        res = futures[j].get();
+                        resTot += res;
+                    }
                     if(std::abs(res/resTot) < suderr && i > 0) break;
-//                std::cout << i << "\t" << resTot << "\t" << std::abs(res/resTot) << std::endl;
                 }
 
-                double bE = zeroJ0[i]/Qt;
+                double bE = zeroJ0[4*i]/Qt;
                 double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
 //            std::cout << res2 << std::endl;
                 resTot /= (2*Qt*Qt);
@@ -123,6 +160,20 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 //                OctPoint *data = new OctPoint(point,resTot);
 //                sudGrid[j] -> GetRoot().Insert(data);
 //                testGrid[j] -> Insert(data);
+//                for(int j = 0; j < 20; j++) {
+//                    zjsudnptInt.ScaleFunc(2*j);    
+//                    double res =  zjsudnptInt.AdaptiveIntegrate(0,11.7915,1E-16,1E-6,0)*pow(-1,j)/(pow(2,2*j)*pow(TMath::Factorial(j),2));
+//                    resTot += res;
+//                    std::cout << resTot << std::endl;
+//                    if(std::abs(res/resTot) < 1E-4) break;
+//                }
+//              i=5;
+//              double bE = zeroJ0[i]/Qt;
+//            double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
+//            resTot /= (2*Qt*Qt);
+//            std::cout << resTot << "\t" << res2 << std::endl;
+//            resTot += res2;
+////                exit(-1);
             }
         } else {
             double suderr = 1E-4;
@@ -186,12 +237,11 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     try{
         cfcf = CxfCxf(sB,x1,x2,mode);
     } catch(const std::runtime_error &error) {
-        std::string file = "qqCxfCxf";
-        cxfGrid[1] -> WriteGrid(file);
+        std::cout << "here" << sB << "\t" << error.what() << std::endl;
         exit(-1);
     }
 
-    return z*BesJ0(z)*sud*cfcf*nonPert;
+    return z*sud*cfcf*nonPert*BesJ0(z);
 }
 
 double Process::NonPert(double b, double Q, double xa, double xb){
