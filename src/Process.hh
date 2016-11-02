@@ -11,6 +11,7 @@
 #include <functional>
 #include <vector>
 #include <thread>
+#include <atomic>
 
 //For testing the C coefficients
 #include <fstream>
@@ -81,6 +82,9 @@ class Process{
     public:
         Process() : ps() {};
 
+        //Testing
+        void TestQt();
+
         //Getters
         inline double GetECM() { return ECM;};
         inline int GetiBeam() { return beam;};
@@ -123,12 +127,14 @@ class Process{
         virtual void SetNDim() =0;
         virtual void SetCoupling(double Q) = 0;
         inline void SetROOT(ROOT::RootOutput *root) { this -> root = root;};
+        inline void SetWriteRoot(bool write) { WriteRoot = write; };
         virtual inline void SetPID(std::vector<int> PID) { this -> PID = PID;};
         inline void SetWriteGridCxF(bool b) { bWriteOutCxF = b; };
         inline void SetReadGridCxF(bool b) { bReadInCxF = b; };
 
         void Initialize(Settings* s);
         void InitCxFGrid();
+        std::vector<CxFGrid*> ParallelCxFGrid(int k);
         void InitSudGrid();
         void InitCrossingGrid(Settings *settings);
         void InitGrid(std::vector<double> Q, std::vector<double> Qt, std::vector<double> y);
@@ -277,6 +283,7 @@ class Process{
         std::vector<double> A3Coeff;
         std::vector<double> B1Coeff;
         std::vector<double> B2Coeff;
+        std::vector<double> B3Coeff;
         double DCoeff;
         double MCoeff;
 
@@ -285,9 +292,10 @@ class Process{
         mapCxF CxFMap;
         std::vector<OctTree*> sudGrid;
         std::vector<OctNode*> testGrid;
+        std::atomic<int> progress;
 
         std::map<int,CxFGrid*> cxfGrid;
-        const int nX = 400, nB = 400;
+        const int nX = 161, nB = 36;
         CxFGrid *crossingGrid;
         const int nQ = 30, nY = 50;
 
@@ -321,6 +329,7 @@ class Process{
 
         std::vector<double> g;
         double md, mu, ms, mc, mb, xSect, pert, asym;
+        double Qmin,Qmax,yMax;
 
         PDF* pdf;
         double C1, C2, C3, C4;
@@ -329,6 +338,7 @@ class Process{
         int nModesResum, nModesPert, nModesAsym;
 
         PhaseSpace ps;
+        bool WriteRoot;
         ROOT::RootOutput *root;
 
         const double aerr = 1E-16;
@@ -492,6 +502,7 @@ class H0 : public Process{
         void SetCoupling(double Q) {return;};
     protected:
         double Enfs(double Q);
+        double H1();
         double H1(const double mQ);
         double H2(const int nf, const double mQ);
         double Hamp2GG(const double sh, const double th, const double uh, const double Q, const double Qt);

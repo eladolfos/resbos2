@@ -18,6 +18,10 @@ double H0::H(const double mu) {
     else throw std::runtime_error("Process: Invalid HOrder value");
 }
 
+double H0::H1() {
+    return H1(mt);
+}
+
 double H0::H1(const double mQ) {
     return CA*M_PI*M_PI/2.0+Ch(mQ);
 }

@@ -13,7 +13,7 @@ PhaseSpace::PhaseSpace(double S, int iMonte, int iQt, int nPrimaryPart) {
     this->nPrimaryPart = nPrimaryPart;
 }
 
-double PhaseSpace::PhaseGen(double *x) {
+double PhaseSpace::PhaseGen(double *x, std::vector<TLorentzVector> &p) {
     // Initialize
     static int init=0;
     static double z[200];
@@ -141,7 +141,7 @@ double PhaseSpace::PhaseGen(double *x) {
     else return wt;
 }
 
-double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2){
+double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<TLorentzVector> &p){
     //Mass[0] is mass of intermediate boson 
     //Mass[1] is mass of p3 
     //Mass[2] is mass of p4
@@ -163,12 +163,12 @@ double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2){
         r[i]=x[i];
     }
 
-    double wt=FillMomenta3(r);
+    double wt=FillMomenta3(r, p);
 
     return wt*jacobian*0.5/(x1*x2*S);
 }
 
-double PhaseSpace::FillMomenta3(double *r){
+double PhaseSpace::FillMomenta3(double *r, std::vector<TLorentzVector> &p){
     double wt=-1.0;
     TLorentzVector pLab, pCM1,pCM2;
     pLab=p[0]+p[1];
@@ -239,7 +239,7 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,TLorentzVect
     return yJaco1*yJaco2*pow(2.0*pi,4)*dPhase2;
 }
 
-double PhaseSpace::Wresph(double *x, double Yg){
+double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace, std::vector<TLorentzVector> &p){
     double YM = Mass[0];
     double YM1 = Mass[1];
     double YM2 = Mass[2];

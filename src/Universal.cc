@@ -11,6 +11,7 @@
 #define CF (NC*NC-1)/(2*NC)
 #define EULER 0.577215664901
 #define ZETA3 1.2020569032
+#define ZETA5 1.0369277551
 #define B0 2.0*exp(-EULER)
 
 void Process::ABSetup() {
@@ -21,6 +22,7 @@ void Process::ABSetup() {
     A3Coeff.resize(3);
     B1Coeff.resize(3);
     B2Coeff.resize(3);
+    B3Coeff.resize(3);
     if(PType==PT::gg) 
         A1Coeff = CA;
     else if(PType==PT::qq)
@@ -52,8 +54,12 @@ void Process::ABSetup() {
                 A3Coeff[nf-3] = A3Coeff[nf-3]-2*A2Coeff[nf-3]*2*beta0*log(B0/C1)-pow(2*beta0,2)*A1Coeff*pow(log(C2*B0/C1),2)
                     -A1Coeff/2.0*beta1*log(B0/C1);
                 B1Coeff[nf-3] = CF*(-3.0/2.0-2.0*log(C2*B0/C1));
-                B2Coeff[nf-3] = gamma/16.0+beta0*CF*pi2/6.0-2*A2Coeff[nf-3]*log(B0*C2/C1);
-                B2Coeff[nf-3] += 2*beta0*(A1Coeff*log(B0/C1)-3.0/2.0*CF*log(C2)-CF*pow(log(C2),2));
+                B2Coeff[nf-3] = gamma/16.0+beta0*CF*pi2/6.0; 
+//                B3Coeff[nf-3] = -CF/38880.0*(3*(beta0*(-720*ZETA3*(508*CA-405*CF-4*nf)+36*pi2*(29*pi2-2820)*CA+815915*CA+27*(20*pi2*(32*nf-87*CF)+88*pi2*pi2*CF
+//                              + 45*CF)-129110*nf)+120*(-9*pi2*beta1+ZETA3*(-2207*CA*CA+3798*CA*CF+36*pi2*CF*(CA-2*CF)+256*CF*nf+918*CF*CF-612*CF*nf-20*nf*nf)
+//                              + 540*ZETA5*(CA*CA+3*CA*CF-6*CF*CF)))-5*(151571*CA*CA-36693*CA*CF-53296*CA*nf-14094*CF*CF+22356*CF*nf+4460*nf*nf)
+//                              + 90*pi2*(1151*CA*CA-2*CA*(615*CF+167*nf)+162*CF*CF+78*CF*nf+20*nf*nf)+36*pi2*pi2*(163*CA*CA-247*CA*CF-28*CA*nf+216*CF*CF+58*CF*nf));
+                B3Coeff[nf-3] = (7358.86-721.516*nf+20.5951*nf*nf)/4/4/4-(beta1*H1()+2*beta0*(H2(nf)-0.5*H1()*H1()));
                 break;
             case PT::qg:
                 A2Coeff[nf-3] = (CA+CF)*0.25*K;
@@ -67,7 +73,11 @@ void Process::ABSetup() {
         
         if(scheme == "CSS") {
             B2Coeff[nf-3] += beta0*H1();
+            B3Coeff[nf-3] += beta1*H1()+2*beta0*(H2(nf)-0.5*H1()*H1());
+                std::cout << nf << "\t" << B3Coeff[nf-3] << std::endl;
         }
+
+        std::cout << A1Coeff << "\t" << A2Coeff[nf-3] << "\t" << A3Coeff[nf-3] << "\t" << B1Coeff[nf-3] << "\t" << B2Coeff[nf-3] << "\t" << B3Coeff[nf-3] << std::endl;
     }
 }
 
@@ -80,6 +90,7 @@ double Process::GetA(int nf, double as) {
 double Process::GetB(int nf, double as) {
     if(B==1) return as*B1Coeff[nf-3];
     if(B==2) return as*(B1Coeff[nf-3]+as*B2Coeff[nf-3]);
+    if(B==3) return as*(B1Coeff[nf-3]+as*(B2Coeff[nf-3]+as*B3Coeff[nf-3]));
 }
 
 double Process::GetD(int nf, double as) {

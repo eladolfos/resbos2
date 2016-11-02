@@ -163,15 +163,21 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
 double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     std::map<int,double> convPart1, convPart2;
     double bs=bStar(b);
-    double mu=C1/bs;
-    std::cout << mu << std::endl;
+    double mu=C3/bs;
     int nfEff = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
-        if(RunMode=="MCFull") {
-            convPart1[i] = cxfGrid[i]->GetPoint(x1,b,4,4);//SearchCxFMap(i,x1,mu,nfEff);
-            convPart1[-i] = cxfGrid[-i]->GetPoint(x1,b,4,4);//SearchCxFMap(-i,x1,mu,nfEff);
-            convPart2[i] = cxfGrid[i]->GetPoint(x2,b,4,4);//SearchCxFMap(i,x2,mu,nfEff);
-            convPart2[-i] = cxfGrid[-i]->GetPoint(x2,b,4,4);//SearchCxFMap(-i,x2,mu,nfEff);
+        if(!fitting) {
+            try{
+                convPart1[i] = cxfGrid[i]->GetPoint(x1,b,4,4);//SearchCxFMap(i,x1,mu,nfEff);
+                convPart1[-i] = cxfGrid[-i]->GetPoint(x1,b,4,4);//SearchCxFMap(-i,x1,mu,nfEff);
+                convPart2[i] = cxfGrid[i]->GetPoint(x2,b,4,4);//SearchCxFMap(i,x2,mu,nfEff);
+                convPart2[-i] = cxfGrid[-i]->GetPoint(x2,b,4,4);//SearchCxFMap(-i,x2,mu,nfEff);
+            } catch(std::runtime_error &error) {
+                convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
+                convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
+                convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
+                convPart2[-i] = SearchCxFMap(-i,x2,mu,nfEff);
+            }
         } else {
             convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
             convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
@@ -337,10 +343,17 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     std::map<int,double> convPart1, convPart2;
     for(int i = 1; i < 6; i++) {
         if(!fitting) {
-            convPart1[i] = cxfGrid[i]->GetPoint(x1,b,4,4);//SearchCxFMap(i,x1,mu,nfEff);
-            convPart1[-i] = cxfGrid[-i]->GetPoint(x1,b,4,4);//SearchCxFMap(-i,x1,mu,nfEff);
-            convPart2[i] = cxfGrid[i]->GetPoint(x2,b,4,4);//SearchCxFMap(i,x2,mu,nfEff);
-            convPart2[-i] = cxfGrid[-i]->GetPoint(x2,b,4,4);//SearchCxFMap(-i,x2,mu,nfEff);
+            try{
+                convPart1[i] = cxfGrid[i]->GetPoint(x1,b,4,4);//SearchCxFMap(i,x1,mu,nfEff);
+                convPart1[-i] = cxfGrid[-i]->GetPoint(x1,b,4,4);//SearchCxFMap(-i,x1,mu,nfEff);
+                convPart2[i] = cxfGrid[i]->GetPoint(x2,b,4,4);//SearchCxFMap(i,x2,mu,nfEff);
+                convPart2[-i] = cxfGrid[-i]->GetPoint(x2,b,4,4);//SearchCxFMap(-i,x2,mu,nfEff);
+            } catch(std::runtime_error &error) {
+                convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
+                convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
+                convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
+                convPart2[-i] = SearchCxFMap(-i,x2,mu,nfEff);
+            }
         } else {
             convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
             convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);

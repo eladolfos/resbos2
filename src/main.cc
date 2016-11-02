@@ -115,9 +115,10 @@ int main(int argv, char* argc[]) {
         end = std::chrono::system_clock::now();
         elapsedTime = end-start;
         std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+        process -> TestQt();
 
         // Initialize particles for storage of output (WILL BE CHANGED!!)
-        std::vector<int> PID = {11,-11};
+        std::vector<int> PID = {23,11,-11};
         process -> SetPID(PID);
 
 //        // Find Crossing Grid
@@ -134,11 +135,17 @@ int main(int argv, char* argc[]) {
         ROOT::RootOutput *rootOut = new ROOT::RootOutput(rootfile);
         process -> SetROOT(rootOut);
         process -> GetROOT() -> AddProcessInfo(process);
+        process -> SetWriteRoot(false);
 
         // VEGAS Initialization
         Vegas v(process -> GetNDim(), settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
         v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
         v.VEGAS(process -> GetXSect()); 
+        process -> SetWriteRoot(true);
+        v.init = 1;
+        v.itmx = settings -> GetSetting<int>("itmax2");
+        v.SetNCalls(settings -> GetSetting<int>("ncall2"));
+        v.VEGAS(process -> GetXSect());
 
         // Save and close root files
         process -> GetROOT() -> CloseROOT();
