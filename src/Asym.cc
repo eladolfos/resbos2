@@ -114,35 +114,67 @@ double Process::C33(int i, int j, int nf, double x1, double x2, double muR, doub
     double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
     double P1Fi = P1ConvF(i,x1,muF);
     double P1Fj = P1ConvF(j,x2,muF);
+    double P1P1Fi = P1P1ConvF(i,x1,muF);
+    double P1P1Fj = P1P1ConvF(j,x2,muF);
     double C1Fi = C1ConvF(i,x1,muF);
+    double C1Fj = C1ConvF(j,x2,muF);
     double lnMuF = 2*log(muF/Q);
     double lnMuR = 2*log(muR/Q);
     double Fi = pdf -> Apdf(i,x1,muF);
     double Fj = pdf -> Apdf(j,x2,muF);
    
-    double res = -A1Coeff*A1Coeff*(beta0*Fi*Fj*lnMuR+0.5*C1Fi*Fj+0.5*P1Fi*Fj*lnMuF)-A1Coeff*A2Coeff[nf-3]*Fi*Fj;
-    res += A1Coeff*pow(B1Coeff[nf-3],2)*Fi*Fj-7.0/3.0*A1Coeff*B1Coeff[nf-3]*beta0*Fi*Fj+2*A1Coeff*B1Coeff[nf-3]*P1Fi*Fj;
-    res += -7.0/3.0*A1Coeff*beta0*P1Fi*Fj-A1Coeff*beta1*Fi*Fj+A1Coeff*(P1Fi*P1Fj+P1P1ConvF(i,x1,muF)*Fj);
+    double res = A1Coeff*A1Coeff*(-beta0*Fi*Fj*lnMuR-0.5*C1Fi*Fj-0.5*C1Fj*Fi+0.5*(P1Fi*Fj+P1Fj*Fi)*lnMuF);
+    res += A1Coeff*(-A2Coeff[nf-3]*Fi*Fj+pow(B1Coeff[nf-3],2)*Fi*Fj+B1Coeff[nf-3]*(2*P1Fi*Fj+2*P1Fj*Fi-7.0/3.0*beta0*Fi*Fj));
+    res += A1Coeff*(-7.0/3.0*beta0*(P1Fi*Fj+P1Fj*Fi)-beta1*Fi*Fj+(P1P1Fi*Fj+P1P1Fj*Fi+2*P1Fi*P1Fj));
+
+    return res;
 }
 
 double Process::C32(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3, CF = 4.0/3.0;
+    double ZETA3 = 1.20205690315959;
     double beta0 = (11*CA-2*nf)/12.0;
     double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
-    double ZETA3 = 1.20205690315959;
     double P1Fi = P1ConvF(i,x1,muF);
     double P1Fj = P1ConvF(j,x2,muF);
+    double P2Fi = P2ConvF(i,x1,muF);
+    double P2Fj = P2ConvF(j,x2,muF);
+    double P1P1Fi = P1P1ConvF(i,x1,muF);
+    double P1P1Fj = P1P1ConvF(j,x2,muF);
+    double P1P1P1Fi = P1P1P1ConvF(i,x1,muF);
+    double P1P1P1Fj = P1P1P1ConvF(j,x2,muF);
     double C1Fi = C1ConvF(i,x1,muF);
     double C1Fj = C1ConvF(j,x2,muF);
-    double lnMuF = log(pow(muF/Q,2));
-    double lnMuR = log(pow(muR/Q,2));
+    double C1P1Fi = C1P1ConvF(i,x1,muF);
+    double C1P1Fj = C1P1ConvF(j,x2,muF);
+    double lnMuF = 2*log(muF/Q);
+    double lnMuR = 2*log(muR/Q);
     double Fi = pdf -> Apdf(i,x1,muF);
     double Fj = pdf -> Apdf(j,x2,muF);
-   
-    double res = -10*A1Coeff*A1Coeff*((B1Coeff[nf-3]*ZETA3-4.0/3.0*A1Coeff*A1Coeff*beta0)*Fi*Fj+ZETA3*P1Fi*Fj);
-    res += 2*A1Coeff*beta0*(C1Fi*Fj*lnMuR-P1Fi*Fj*lnMuF*lnMuR+0.25*P1Fi*Fj*pow(lnMuF,2))-A1Coeff*beta1*Fi*Fj*pow(lnMuR,2);
-    res += 0.5*A1Coeff*C1Fi*C1Fj-A1Coeff*(C1P1ConvF(i,x1,muF)*Fj+C1Fi*P1Fj)*lnMuF+A1Coeff*C2ConvF(i,x1,muF)*Fj;
-    res +=
+
+    double resA13 = -5*pow(A1Coeff,3)*ZETA3*Fi*Fj;
+
+    double resA1B1 = -3*beta0*Fi*Fj*lnMuR-3.0/2.0*(C1Fi*Fj+C1Fj*Fi-(P1Fi*Fj+P1Fj*Fi)*lnMuF);
+    double resA1B2 = -3.0/2.0*Fi*Fj;
+    double resA1Beta0 = 5.0/2.0*(C1Fi*Fj+C1Fj*Fi)-((P1Fi*Fj+P1Fj*Fi)*(lnMuF+3*lnMuR));
+    double resA1Beta1 = -2.0*Fi*Fj*lnMuR;
+    double resA1Other = -3.0/2.0*(C1P1Fi*Fj+C1Fi*P1Fj+C1Fj*P1Fi+C1P1Fj*Fi-(P1P1Fi*Fj+2*P1Fi*P1Fj+P1P1Fj*Fi)*lnMuF)-3.0/2.0*(P2Fi*Fj+P2Fj*Fi);
+    double resA1 = B1Coeff[nf-3]*resA1B1+B2Coeff[nf-3]*resA1B2+beta0*resA1Beta0+beta1*resA1Beta1+resA1Other; 
+
+    double resA2 = (-3.0/2.0*B1Coeff[nf-3]+2*beta0)*Fi*Fj-3.0/2.0*(P1Fi*Fj+P1Fj*Fi);
+
+    double resB13 = 0.5*Fi*Fj;
+    double resB12 = 3.0/2.0*(P1Fi*Fj+P1Fj*Fi-beta0*Fi*Fj);
+
+    double resB1 = -3*beta0*(P1Fi*Fj+P1Fj*Fi)-beta1*Fi*Fj+3.0/2.0*(P1P1Fi*Fj+P1P1Fj*Fi+2*P1Fi*P1Fj);
+
+    double resBeta0 = 3.0/2.0*(P1P1Fi*Fj+P1P1Fj*Fi+2*P1Fi*P1Fj);
+    double resBeta1 = -(P1Fi*Fj+P1Fj*Fi);
+
+    double resP13 = P1P1P1Fi*Fj+P1P1Fi*P1Fj+P1Fi*P1P1Fj+Fi*P1P1P1Fj;
+
+    return resA13*pow(A1Coeff,3)+resA1*A1Coeff+resA2*A2Coeff[nf-3]+resB13*pow(B1Coeff[nf-3],3)+resB12*pow(B1Coeff[nf-3],2)+resB1*B1Coeff[nf-3]+resBeta0*beta0+resBeta1*beta1*resP13;
+
 }
 
 double Process::C31(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
