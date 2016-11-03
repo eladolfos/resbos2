@@ -116,6 +116,10 @@ int main(int argv, char* argc[]) {
         std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
         process -> TestQt();
 
+        process -> WriteGrid(settings);
+        exit(-1);
+
+
         // Initialize particles for storage of output (WILL BE CHANGED!!)
         std::vector<int> PID = {23,11,-11};
         process -> SetPID(PID);

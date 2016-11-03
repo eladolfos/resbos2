@@ -142,6 +142,8 @@ class Process{
         virtual std::vector<double> GetRangeHigh(Settings* s) {std::vector<double> x; return x;};
         std::function<double(double*,double)> GetXSect();
 
+        void WriteGrid(Settings *s);
+
         virtual double PS(double * momentum) =0;
         virtual double ME(double *args, double *wgts) =0;
         virtual double METest() =0;
