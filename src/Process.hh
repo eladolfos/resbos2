@@ -103,6 +103,10 @@ class Process{
         inline ROOT::RootOutput *GetROOT() { return root;};
         inline bool GetWriteGridCxF() { return bWriteOutCxF; };
         inline bool GetReadGridCxF() { return bReadInCxF; };
+        inline double GetMC() {return mc;};
+        inline double GetMB() {return mb;};
+        inline double GetMT() {return mt;};
+        inline double GetMZ() {return mz;};
 
         //Setters
         virtual void SetProcessType() = 0;
@@ -297,6 +301,7 @@ class Process{
         std::string RunMode;
 
         const unsigned int MaxThreads = std::thread::hardware_concurrency();
+        PDF* pdf;
     protected:
         // Scheme Dependent parameters
         std::string scheme;
@@ -365,7 +370,6 @@ class Process{
         double md, mu, ms, mc, mb, xSect, pert, asym;
         double Qmin,Qmax,yMax;
 
-        PDF* pdf;
         double C1, C2, C3, C4;
         const double nptCut = 100;
         double coupl = 0.5;

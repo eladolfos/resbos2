@@ -84,6 +84,19 @@ double PDF::Apdf(int pid, double x, double Q) {
     else if(pdfType == 2) throw std::runtime_error("Grid already has preformed the pdf convolutions, and should not be called");
 }
 
+void PDF::AXpdfVec(const double &x, const double &Q, double *res) {
+    for(int pid = -6; pid <= 6; pid++) {
+        if(pdfType == 0) {
+            if(pid == 1) pid = 2;
+            else if(pid == 2) pid = 1;
+            else if(pid == -1) pid = -2;
+            else if(pid == -2) pid = -1;
+            double xCT = x, QCT = Q;
+            res[pid+6] = partonx12_(pid,xCT,QCT)*x;
+        } else if(pdfType == 1) res[pid+6] = pdf->xfxQ2(pid,x,Q*Q);
+    }
+}
+
 int PDF::NFL(double Q) {
 	int nf = as.numFlavorsQ(Q);
     if(nf > 5) nf = 5;
