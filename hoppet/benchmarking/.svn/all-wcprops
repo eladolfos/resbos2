@@ -1,0 +1,41 @@
+K 25
+svn:wc:ra_dav:version-url
+V 36
+/svn/!svn/ver/218/trunk/benchmarking
+END
+mkmk
+K 25
+svn:wc:ra_dav:version-url
+V 40
+/svn/!svn/ver/68/trunk/benchmarking/mkmk
+END
+prec_and_timing.f90
+K 25
+svn:wc:ra_dav:version-url
+V 56
+/svn/!svn/ver/162/trunk/benchmarking/prec_and_timing.f90
+END
+lcl_dec.f90
+K 25
+svn:wc:ra_dav:version-url
+V 47
+/svn/!svn/ver/39/trunk/benchmarking/lcl_dec.f90
+END
+io_utils.f90
+K 25
+svn:wc:ra_dav:version-url
+V 48
+/svn/!svn/ver/39/trunk/benchmarking/io_utils.f90
+END
+benchmark.f90
+K 25
+svn:wc:ra_dav:version-url
+V 49
+/svn/!svn/ver/38/trunk/benchmarking/benchmark.f90
+END
+NameSelect.f90
+K 25
+svn:wc:ra_dav:version-url
+V 50
+/svn/!svn/ver/38/trunk/benchmarking/NameSelect.f90
+END

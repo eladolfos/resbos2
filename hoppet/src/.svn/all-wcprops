@@ -1,0 +1,233 @@
+K 25
+svn:wc:ra_dav:version-url
+V 27
+/svn/!svn/ver/227/trunk/src
+END
+dglap_choices.f90
+K 25
+svn:wc:ra_dav:version-url
+V 45
+/svn/!svn/ver/164/trunk/src/dglap_choices.f90
+END
+sort.f90
+K 25
+svn:wc:ra_dav:version-url
+V 34
+/svn/!svn/ver/7/trunk/src/sort.f90
+END
+xpns2n.f90
+K 25
+svn:wc:ra_dav:version-url
+V 36
+/svn/!svn/ver/7/trunk/src/xpns2n.f90
+END
+xpij2e.f
+K 25
+svn:wc:ra_dav:version-url
+V 34
+/svn/!svn/ver/7/trunk/src/xpij2e.f
+END
+runge_kutta.f90
+K 25
+svn:wc:ra_dav:version-url
+V 41
+/svn/!svn/ver/7/trunk/src/runge_kutta.f90
+END
+xa2hgp.f90
+K 25
+svn:wc:ra_dav:version-url
+V 36
+/svn/!svn/ver/7/trunk/src/xa2hgp.f90
+END
+xpns2p.f90
+K 25
+svn:wc:ra_dav:version-url
+V 36
+/svn/!svn/ver/7/trunk/src/xpns2p.f90
+END
+assertions.f90
+K 25
+svn:wc:ra_dav:version-url
+V 40
+/svn/!svn/ver/8/trunk/src/assertions.f90
+END
+pdf_tabulate.f90
+K 25
+svn:wc:ra_dav:version-url
+V 44
+/svn/!svn/ver/220/trunk/src/pdf_tabulate.f90
+END
+pdf_representation.f90
+K 25
+svn:wc:ra_dav:version-url
+V 49
+/svn/!svn/ver/80/trunk/src/pdf_representation.f90
+END
+hoppet_v1.h
+K 25
+svn:wc:ra_dav:version-url
+V 39
+/svn/!svn/ver/186/trunk/src/hoppet_v1.h
+END
+hplog.f
+K 25
+svn:wc:ra_dav:version-url
+V 33
+/svn/!svn/ver/7/trunk/src/hplog.f
+END
+types.f90
+K 25
+svn:wc:ra_dav:version-url
+V 37
+/svn/!svn/ver/227/trunk/src/types.f90
+END
+hoppet_v1.f90
+K 25
+svn:wc:ra_dav:version-url
+V 40
+/svn/!svn/ver/28/trunk/src/hoppet_v1.f90
+END
+splitting_functions.f90
+K 25
+svn:wc:ra_dav:version-url
+V 49
+/svn/!svn/ver/7/trunk/src/splitting_functions.f90
+END
+pdf_general.f90
+K 25
+svn:wc:ra_dav:version-url
+V 41
+/svn/!svn/ver/7/trunk/src/pdf_general.f90
+END
+warnings_and_errors.f90
+K 25
+svn:wc:ra_dav:version-url
+V 49
+/svn/!svn/ver/7/trunk/src/warnings_and_errors.f90
+END
+dummy_pdfs.f90
+K 25
+svn:wc:ra_dav:version-url
+V 42
+/svn/!svn/ver/221/trunk/src/dummy_pdfs.f90
+END
+SConstruct
+K 25
+svn:wc:ra_dav:version-url
+V 37
+/svn/!svn/ver/76/trunk/src/SConstruct
+END
+xpij2n.f90
+K 25
+svn:wc:ra_dav:version-url
+V 36
+/svn/!svn/ver/7/trunk/src/xpij2n.f90
+END
+new_as.f90
+K 25
+svn:wc:ra_dav:version-url
+V 38
+/svn/!svn/ver/227/trunk/src/new_as.f90
+END
+xpij2p.f90
+K 25
+svn:wc:ra_dav:version-url
+V 36
+/svn/!svn/ver/7/trunk/src/xpij2p.f90
+END
+integrator.f90
+K 25
+svn:wc:ra_dav:version-url
+V 40
+/svn/!svn/ver/7/trunk/src/integrator.f90
+END
+convolution.f90
+K 25
+svn:wc:ra_dav:version-url
+V 43
+/svn/!svn/ver/218/trunk/src/convolution.f90
+END
+evolution.f90
+K 25
+svn:wc:ra_dav:version-url
+V 41
+/svn/!svn/ver/214/trunk/src/evolution.f90
+END
+streamlined_interface.f90
+K 25
+svn:wc:ra_dav:version-url
+V 53
+/svn/!svn/ver/226/trunk/src/streamlined_interface.f90
+END
+interpolation.f90
+K 25
+svn:wc:ra_dav:version-url
+V 43
+/svn/!svn/ver/7/trunk/src/interpolation.f90
+END
+splitting_functions_nnlo.f90
+K 25
+svn:wc:ra_dav:version-url
+V 54
+/svn/!svn/ver/7/trunk/src/splitting_functions_nnlo.f90
+END
+welcome_message.f90
+K 25
+svn:wc:ra_dav:version-url
+V 47
+/svn/!svn/ver/227/trunk/src/welcome_message.f90
+END
+dglap_objects.f90
+K 25
+svn:wc:ra_dav:version-url
+V 45
+/svn/!svn/ver/201/trunk/src/dglap_objects.f90
+END
+mkmk
+K 25
+svn:wc:ra_dav:version-url
+V 32
+/svn/!svn/ver/167/trunk/src/mkmk
+END
+coefficient_functions.f90
+K 25
+svn:wc:ra_dav:version-url
+V 51
+/svn/!svn/ver/7/trunk/src/coefficient_functions.f90
+END
+xpns2e.f
+K 25
+svn:wc:ra_dav:version-url
+V 34
+/svn/!svn/ver/7/trunk/src/xpns2e.f
+END
+dglap_holders.f90
+K 25
+svn:wc:ra_dav:version-url
+V 45
+/svn/!svn/ver/185/trunk/src/dglap_holders.f90
+END
+qcd.f90
+K 25
+svn:wc:ra_dav:version-url
+V 35
+/svn/!svn/ver/227/trunk/src/qcd.f90
+END
+qcd_coupling.f90
+K 25
+svn:wc:ra_dav:version-url
+V 44
+/svn/!svn/ver/200/trunk/src/qcd_coupling.f90
+END
+special_functions.f90
+K 25
+svn:wc:ra_dav:version-url
+V 47
+/svn/!svn/ver/7/trunk/src/special_functions.f90
+END
+random.f90
+K 25
+svn:wc:ra_dav:version-url
+V 36
+/svn/!svn/ver/7/trunk/src/random.f90
+END

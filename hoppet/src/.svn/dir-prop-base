@@ -1,0 +1,13 @@
+K 10
+svn:ignore
+V 76
+.compiler
+Makefile
+*.mod
+*.a
+.makef95.prefix
+.sconsign.dblite
+
+Makefile.bak
+
+END
