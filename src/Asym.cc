@@ -126,6 +126,23 @@ double Process::C33(int i, int j, int nf, double x1, double x2, double muR, doub
 }
 
 double Process::C32(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    double CA = 3, CF = 4.0/3.0;
+    double beta0 = (11*CA-2*nf)/12.0;
+    double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
+    double ZETA3 = 1.20205690315959;
+    double P1Fi = P1ConvF(i,x1,muF);
+    double P1Fj = P1ConvF(j,x2,muF);
+    double C1Fi = C1ConvF(i,x1,muF);
+    double C1Fj = C1ConvF(j,x2,muF);
+    double lnMuF = log(pow(muF/Q,2));
+    double lnMuR = log(pow(muR/Q,2));
+    double Fi = pdf -> Apdf(i,x1,muF);
+    double Fj = pdf -> Apdf(j,x2,muF);
+   
+    double res = -10*A1Coeff*A1Coeff*((B1Coeff[nf-3]*ZETA3-4.0/3.0*A1Coeff*A1Coeff*beta0)*Fi*Fj+ZETA3*P1Fi*Fj);
+    res += 2*A1Coeff*beta0*(C1Fi*Fj*lnMuR-P1Fi*Fj*lnMuF*lnMuR+0.25*P1Fi*Fj*pow(lnMuF,2))-A1Coeff*beta1*Fi*Fj*pow(lnMuR,2);
+    res += 0.5*A1Coeff*C1Fi*C1Fj-A1Coeff*(C1P1ConvF(i,x1,muF)*Fj+C1Fi*P1Fj)*lnMuF+A1Coeff*C2ConvF(i,x1,muF)*Fj;
+    res +=
 }
 
 double Process::C31(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
