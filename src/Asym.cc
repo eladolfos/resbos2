@@ -46,3 +46,90 @@ std::vector<double> Process::Asym(std::vector<double> Point) {
     return asym;
 }
 
+double Process::C11(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    return A1Coeff*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
+}
+
+double Process::C10(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    double res = B1Coeff[nf-3]*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
+    return res + P1ConvF(i,x1,muF)*pdf->Apdf(j,x2,muF) + pdf->Apdf(i,x1,muF)*P1ConvF(j,x2,muF);
+}
+
+double Process::C23(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    return -0.5*A1Coeff*A1Coeff*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
+}
+
+double Process::C22(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    double CA = 3;
+    double beta0 = (11*CA-2*nf)/12.0;
+    double res = (-1.5*A1Coeff*B1Coeff[nf-3]+A1Coeff*beta0)*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
+    return res - 1.5*A1Coeff*(P1ConvF(i,x1,muF)*pdf->Apdf(j,x2,muF) + pdf->Apdf(i,x1,muF)*P1ConvF(j,x2,muF));
+}
+
+double Process::C21(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    double CA = 3;
+    double beta0 = (11*CA-2*nf)/12.0;
+    double P1Fi = P1ConvF(i,x1,muF);
+    double res = -0.5*(B1Coeff[nf-3]*B1Coeff[nf-3]-A2Coeff[nf-3]-beta0*A1Coeff*log(pow(muR/Q,2))-beta0*B1Coeff[nf-3]);
+    res *= pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
+    res += A1Coeff*(C1ConvF(i,x1,muF)-P1Fi*log(pow(muF/Q,2)));
+    res -= 2*B1Coeff[nf-3]*P1Fi-P1Fi*P1ConvF(j,x2,muF)-(P1P1ConvF(i,x1,muF)-beta0*P1Fi)*pdf->Apdf(j,x2,muF);
+}
+
+double Process::C20(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    double CA = 3;
+    double ZETA3 = 1.20205690315959;
+    double beta0 = (11*CA-2*nf)/12.0;
+    double P1Fi = P1ConvF(i,x1,muF);
+    double P1Fj = P1ConvF(j,x2,muF);
+    double C1Fi = C1ConvF(i,x1,muF);
+    double lnMuF = log(pow(muF/Q,2));
+    double lnMuR = log(pow(muR/Q,2));
+    double Fi = pdf -> Apdf(i,x1,muF);
+    double Fj = pdf -> Apdf(j,x2,muF);
+
+    double res = (ZETA3*A1Coeff*A1Coeff+0.5*B2Coeff[nf-3]+0.5*beta0*B1Coeff[nf-3]*lnMuR)*Fi*Fj;
+    res += C1Fi*P1Fj+B1Coeff[nf-3]*(C1Fi-P1Fi*lnMuF)*Fj;
+    res += -P1Fi*P1Fj*lnMuF + beta0*P1Fi*lnMuR*Fj;
+    res += -beta0*C1Fi*Fj+C1P1ConvF(i,x1,muF)*Fj-P1P1ConvF(i,x1,muF)*Fj*lnMuF;
+    res += P2ConvF(i,x1,muF)*Fj;
+
+    return res;
+}
+
+double Process::C35(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    return 1.0/8.0*pow(A1Coeff,3)*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
+}
+
+double Process::C34(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    double CA = 3;
+    double beta0 = (11*CA-2*nf)/12.0;
+    return 5*pow(A1Coeff,2)*((1.0/8.0*B1Coeff[nf-3]-1.0/6.0*beta0)*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF)
+            +1.0/8.0*(P1ConvF(i,x1,muF)*pdf->Apdf(j,x2,muF)+P1ConvF(j,x2,muF)*pdf->Apdf(i,x1,muF)));
+}
+
+double Process::C33(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+    double CA = 3, CF = 4.0/3.0;
+    double beta0 = (11*CA-2*nf)/12.0;
+    double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
+    double P1Fi = P1ConvF(i,x1,muF);
+    double P1Fj = P1ConvF(j,x2,muF);
+    double C1Fi = C1ConvF(i,x1,muF);
+    double lnMuF = log(pow(muF/Q,2));
+    double lnMuR = log(pow(muR/Q,2));
+    double Fi = pdf -> Apdf(i,x1,muF);
+    double Fj = pdf -> Apdf(j,x2,muF);
+   
+    double res = -A1Coeff*A1Coeff*(beta0*Fi*Fj*lnMuR+0.5*C1Fi*Fj+0.5*P1Fi*Fj*lnMuF)-A1Coeff*A2Coeff[nf-3]*Fi*Fj;
+    res += A1Coeff*pow(B1Coeff[nf-3],2)*Fi*Fj-7.0/3.0*A1Coeff*B1Coeff[nf-3]*beta0*Fi*Fj+2*A1Coeff*B1Coeff[nf-3]*P1Fi*Fj;
+    res += -7.0/3.0*A1Coeff*beta0*P1Fi*Fj-A1Coeff*beta1*Fi*Fj+A1Coeff*(P1Fi*P1Fj+P1P1ConvF(i,x1,muF)*Fj);
+}
+
+double Process::C32(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+}
+
+double Process::C31(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+}
+
+double Process::C30(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
+}

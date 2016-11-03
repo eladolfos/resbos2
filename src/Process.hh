@@ -254,6 +254,40 @@ class Process{
         double SplitGG2(int pid, double x, double mu, double z);
         virtual double ASud(double mu, double qt);
 
+        
+        double C11(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C10(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+
+        double C23(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C22(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C21(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C20(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+
+        double C35(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C34(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C33(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C32(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C31(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C30(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+
+        double P1ConvF(int i, double x, double muF);
+        double P2ConvF(int i, double x, double muF);
+        double P3ConvF(int i, double x, double muF);
+
+        double P1P1ConvF(int i, double x, double muF);
+        double P2P1ConvF(int i, double x, double muF);
+
+        double P1P1P1ConvF(int i, double x, double muF);
+
+        double C1ConvF(int i, double x, double muF);
+        double C2ConvF(int i, double x, double muF);
+
+        double C1P1ConvF(int i, double x, double muF);
+        double C1P2ConvF(int i, double x, double muF);
+        double C2P1ConvF(int i, double x, double muF);
+
+        double C1P1P1ConvF(int i, double x, double muF);
+
         double ResumAsy(double sB);
 
         double Rp(double Q, double var1, double var2) {return pow(Q*Q-var1,2)+pow(Q*Q-var2,2);};
