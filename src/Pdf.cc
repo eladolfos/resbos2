@@ -85,9 +85,8 @@ double PDF::Apdf(int pid, double x, double Q) {
 }
 
 void PDF::AXpdfVec(const double &x, const double &Q, double *res) {
-	std::cout << "here" << std::endl;
 	if(pdfType == 0) {
-		for(int pid = -5; pid <= 5; pid++) {
+		for(int pid = -6; pid <= 6; pid++) {
 			if(pid == 1) pid = 2;
 			else if(pid == 2) pid = 1;
 			else if(pid == -1) pid = -2;
@@ -100,7 +99,6 @@ void PDF::AXpdfVec(const double &x, const double &Q, double *res) {
 		pdf->xfxQ2(x,Q*Q,resVec);
 		for(int i = 0; i < resVec.size(); i++) {
 			res[i] = resVec[i];
-			std::cout << res[i] << std::endl;
 		}
 	}
 }

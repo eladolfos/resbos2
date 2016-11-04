@@ -17,6 +17,7 @@ class Settings;
 
 class PDF{
     public:
+		PDF();
         PDF(Settings *s);
         double Alphas(double Q);
         double Alphas(double Q, int Set);

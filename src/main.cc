@@ -107,6 +107,12 @@ int main(int argv, char* argc[]) {
         process -> SetPDF(pdf);
         process -> SetWriteGridCxF(false);
 		HoppetStart(process);
+		std::vector<double > f111,f12,f21;
+		f111 = GetConvolution(1,1,1,91.18,0.01);
+		std::cout << f111[6] << std::endl;
+		f12 = GetConvolution(0,1,2,91.18,0.01);
+		f21 = GetConvolution(0,2,1,91.18,0.01);
+		std::cout << f12[6] << "\t" << f21[6] << std::endl;
 
 
         // Generate CxFGrid to improve calculation speed later
