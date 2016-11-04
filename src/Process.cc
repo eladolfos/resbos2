@@ -1,6 +1,7 @@
+#include "Process.hh"
+#include "Grid.hh"
 #include "Error.hh"
 #include "Crossing.hh"
-#include "Process.hh"
 #include "Utility.hh"
 #include "CxFGrid.hh"
 #include "SudGrid.hh"
@@ -31,6 +32,16 @@ void ProgressBar(double progress) {
     std::cout.flush();
 }
 
+std::vector<double> ReadInput(std::string name) {
+    ifstream f(name);
+    std::vector<double> result;
+    std::string line;
+    while(getline(f,line)) result.push_back(atof(line.c_str()));
+    f.close();
+
+    return result;
+}
+        
 void Process::CheckScheme() {
     if(HasJet) {
         throw std::runtime_error("ERROR: CSS not implemented for jet processes!");
@@ -97,6 +108,8 @@ void Process::Initialize(Settings *s){
     SetProcess(s->GetSetting<std::string>("process")); 
     SetPDFInfo(s->GetSetting<std::string>("pdf")); 
     SetPDFNum(s->GetSetting<int>("iset"));
+    if(s->GetSetting<std::string>("Xsec") == "total") incY = true;
+    else incY = false;
 
     beam = s->GetSetting<int>("beam");
     kinCorr = s->GetSetting<int>("kinCorr");
@@ -332,6 +345,41 @@ void Process::InitCrossingGrid(Settings *settings) {
             ProgressBar((double)(i*nY+j)/(double)(nQ*nY));
         }
     }
+}
+
+void Process::InitGrid(std::vector<double> _Q, std::vector<double> _Qt, std::vector<double> _y) {
+    std::cout << "Generating the resummation grid. This may take a few minutes..." << std::endl;
+    std::vector<double> values;
+    int i = 0;
+    for(auto Q : _Q) {
+        for(auto Qt : _Qt) {
+            for(auto y : _y) {
+                std::vector<double> point = {Q,Qt,y};
+                values = Resum(point);
+                if(incY) {
+                    std::vector<double> asym = Asym(point);
+                    std::vector<double> pert = Pert(point);
+                    for(auto a : asym) values.push_back(a);
+                    for(auto p : pert) values.push_back(p);
+                }
+                grid.AddPoint(Q,Qt,y,values);
+                ProgressBar((double)(i++)/(double)(_y.size()*_Qt.size()*_Q.size()));
+            }
+        }
+    }
+}
+
+void Process::InitGrid(std::string name) {
+    grid.Read(name);
+}
+
+void Process::SaveGrid() {
+    TString name = ProcessName + "_" + PDFName + ".out";
+    grid.Save(name);
+}
+
+void Process::SaveGrid(std::string name) {
+    grid.Save(name);
 }
 
 void Process::SetC1C4() {

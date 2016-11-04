@@ -48,7 +48,6 @@
 #include "Fit.hh"
 
 int main(int argv, char* argc[]) {
-
     // I/O Variables
     std::string cutFile, outfile, weight, rootfile, modelFile, processFile;
     std::ofstream output;
@@ -88,7 +87,7 @@ int main(int argv, char* argc[]) {
     settings = new Settings(cfgFiles);
 
     // Determine if we are preforming the non-perturbative fit or not
-    if(settings -> GetSetting<std::string>("Fitting") != "true"){
+    if(settings -> GetSetting<std::string>("Mode") == "MCFull"){
         // PDF Initialization
         PDF* pdf = new PDF(settings);
    
@@ -97,6 +96,7 @@ int main(int argv, char* argc[]) {
         if(process == NULL) throw std::runtime_error("Process: Invalid process type");
         process -> SetScheme(settings -> GetSetting<std::string>("Scheme"));
         process -> fitting = false;
+        process -> RunMode = "MCFull";
 
         process -> Initialize(settings);
         process -> SetProcessType();
@@ -153,7 +153,7 @@ int main(int argv, char* argc[]) {
         // Save and close root files
         process -> GetROOT() -> CloseROOT();
 
-    } else {
+    } else if(settings -> GetSetting<std::string>("Mode") == "Fit") {
         // Preforming non-perturbative fit
         int nparm = 12;
         std::vector<std::string> Names, parName;
@@ -224,6 +224,81 @@ int main(int argv, char* argc[]) {
         
         FitNonPert(nparm, Names, settings, parms, stepSize, min, max, parName);
 
+    } else if(settings -> GetSetting<std::string>("Mode") == "Grid") {
+        // PDF Initialization
+        PDF* pdf = new PDF(settings);
+   
+        // Process Initialization
+        process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
+        if(process == NULL) throw std::runtime_error("Process: Invalid process type");
+        process -> SetScheme(settings -> GetSetting<std::string>("Scheme"));
+        process -> fitting = false;
+        process -> RunMode = "Grid";
+
+        process -> Initialize(settings);
+        process -> SetProcessType();
+        process -> ABSetup();
+        process -> InitSudGrid();
+        process -> SetPDF(pdf);
+
+        // Check if the grid is to be read in, and if so what the name of the grid is
+        if(settings -> GetSetting<std::string>("ReadGrid") == "true") {
+            std::string name = settings -> GetSetting<std::string>("GridName");
+            process -> InitGrid(name);
+        } else {
+            // Generate CxFGrid to improve calculation speed later
+            std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
+            std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
+            std::chrono::duration<double> elapsedTime;
+            start = std::chrono::system_clock::now();
+            process -> InitCxFGrid();
+            end = std::chrono::system_clock::now();
+            elapsedTime = end-start;
+            std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+
+            // Create the grid
+            std::vector<double> Qval = ReadInput(settings->GetSetting<std::string>("QGrid"));
+            std::vector<double> Qtval = ReadInput(settings->GetSetting<std::string>("QtGrid"));
+            std::vector<double> Yval = ReadInput(settings->GetSetting<std::string>("YGrid"));
+            process -> InitGrid(Qval,Qtval,Yval);   
+            // Save grid if asked to be saved
+            if(settings -> GetSetting<std::string>("SaveGrid") == "true") {
+                if(settings -> KeyExisits("GridName")) process -> SaveGrid(settings -> GetSetting<std::string>("GridName"));
+                else process -> SaveGrid();
+            }
+        }
+
+        // Initialize particles for storage of output (WILL BE CHANGED!!)
+        std::vector<int> PID = {11,-11};
+        process -> SetPID(PID);
+
+        // Find Crossing Grid
+        std::cout << "Calculating Crossing points for W+Y and Pert Piece to preform proper matching. This may take a few minutes. Please wait..." << std::endl;
+        std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
+        std::chrono::duration<double> elapsedTime;
+        start = std::chrono::system_clock::now();
+        process -> InitCrossingGrid(settings);
+        end = std::chrono::system_clock::now();
+        std::cout << std::endl;
+
+        elapsedTime = end-start;
+        std::cout << "Crossing point generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+
+        // ROOT Initialization
+        ROOT::RootOutput *rootOut = new ROOT::RootOutput(rootfile);
+        process -> SetROOT(rootOut);
+        process -> GetROOT() -> AddProcessInfo(process);
+
+        // VEGAS Initialization
+        Vegas v(process -> GetNDim(), settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
+        v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
+        v.VEGAS(process -> GetXSect()); 
+
+        // Save and close root files
+        process -> GetROOT() -> CloseROOT();
+        
+    } else {
+        throw std::runtime_error("Error: Running mode " + settings -> GetSetting<std::string>("Mode") + " does not exist");
     }
 
 

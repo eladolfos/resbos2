@@ -15,11 +15,21 @@ void PDF::InitLHAPDF(std::string pdfName, int Set) {
     pdf = PDF.mkPDF(Set);
 }
 
+void PDF::InitLHAPDFSet(std::string pdfName) {
+    LHAPDF::PDFSet PDF(pdfName);
+    pdfSet = PDF.mkPDFs();
+}
+
 void PDF::InitPDF(Settings *s) {
     std::string pdfName = s -> GetSetting<std::string>("PDF");
     if(pdfName.find("pds") == pdfName.npos ) {
-        InitLHAPDF(pdfName, s->GetSetting<int>("iSet"));
-        pdfType = 1;
+        if(s -> GetSetting<int>("iSet") >= 0) { 
+            InitLHAPDF(pdfName, s->GetSetting<int>("iSet"));
+            pdfType = 1;
+        } else {
+            InitLHAPDFSet(pdfName);
+            pdfType = 3;
+        }
     } else {
         InitCTPDF(s->GetSetting<int>("iSet"),pdfName);
         pdfType = 0;
@@ -47,6 +57,19 @@ double PDF::Alphas(double Q){
     if(pdfType == 0) return ct14alphas_(Q);
     else if(pdfType == 1) return pdf -> alphasQ(Q);
     else throw std::runtime_error("PDF: Grid already contains alphas and should not be called");
+}
+
+double PDF::Alphas(double Q, int Set){
+    return pdfSet[Set] -> alphasQ(Q);
+}
+
+std::vector<double> PDF::ApdfSet(int pid, double x, double Q) {
+    std::vector<double> result;
+    for(int i = 0; i < pdfSet.size(); i++) {
+        result.push_back(pdfSet[i] -> xfxQ(pid, x, Q)/x);
+    }
+
+    return result;
 }
 
 double PDF::Apdf(int pid, double x, double Q) {
