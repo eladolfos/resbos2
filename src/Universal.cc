@@ -174,7 +174,11 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
                 if(scheme == "CSS") {
                     L += (-1.0/4.0*A1Coeff*pow(logTerm,2)+1.0/2.0*B1Coeff[nf-3]*logTerm)*0.5*H1();
                 }
+                auto boundCxPxF = std::function<double(double)>(std::bind(&Process::CxPxFQQ,this,pid,x,amu,nf,std::placeholders::_1));
+                Integrate CxPxFInt(boundCxPxF);
                 c2 += L*fpdf*alpi*alpi;
+                c2 += (beta0/2*c1-CxPxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0)-P2xF(pid,x,amu))*log(C3/B0);
+                c2 += 0.5*PxPxF(pid,x,amu)*log(C3/B0)*log(C3/B0);
             }
         }
         if(C == 1) return c0+c1+c2+c3;
@@ -200,6 +204,16 @@ double Process::QConvG(int pid, double x, double amu,int nf) {
             C = 1;
             C2CSS = 0.5*H1()*CxFInt.AdaptiveIntegrate(dnlim,uplim,1E-16,1E-4,0)*alpi;
             C = 2;
+        }
+        double c1 = CxFInt.AdaptiveIntegrate(dnlim,uplim,1E-16,1E-8,0);
+        double c2 = 0;
+        if(iCFlags > 4) {
+            if(C == 2) {
+                double beta0 = (11*CA-2*nf)/12.0;
+                auto boundCxPxF = std::function<double(double)>(std::bind(&Process::CxPxFQG,this,pid,x,amu,nf,std::placeholders::_1));
+                Integrate CxPxFInt(boundCxPxF);
+                c2 += (beta0/2*c1-CxPxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0))*log(C3/B0);
+            }
         }
         return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)-C2CSS;
     } else {

@@ -191,6 +191,8 @@ class Process{
         double GConvG1G(int pid, double x, double amu, int nf);
         double CxFQQ(int pid, double x, double mu, int nf, double z);
         double CxFQG(int pid, double x, double mu, int nf, double z);
+        double CxPxFQQ(int pid, double x, double mu, int nf, double z);
+        double CxPxFQG(int pid, double x, double mu, int nf, double z);
         double CxFGQ(int pid, double x, double mu, int nf, double z);
         double CxFGG(int pid, double x, double mu, int nf, double z);
         double CxFGG2(int pid, double x, double mu, int nf, double z);
@@ -199,6 +201,8 @@ class Process{
         double GxFGQ(int pid, double x, double mu, int nf, double z);
         double GxFGG(int pid, double x, double mu, int nf, double z);
         double SxF(int pid, double x, double mu, double z);
+        double PxPxF(int pid, double x, double mu);
+        double P2xF(int pid, double x, double mu);
 
         // Convolution Functions for whole PDF Set
         std::vector<double> ConvSet(int pid, double x, double amu, int nf);
