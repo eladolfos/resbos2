@@ -29,33 +29,3 @@ std::map<int, double> GetConvolution(double Q, double x, int i, int j, int k) {
     for(int i = 0; i < 13; i++) result[i-6] = f[i];
     return result;
 }
-
-double PxPxF(int pid, double x, double Q) {
-    std::map<int, double> results = GetConvolution(Q, x, 0, 1, 1);
-    return results[pid];
-}
-
-double PxPxPxF(int pid, double x, double Q) {
-    std::map<int, double> results = GetConvolution(Q, x, 1, 1, 1);
-    return results[pid];
-}
-
-double P2xF(int pid, double x, double Q) {
-    std::map<int, double> results = GetConvolution(Q, x, 0, 0, 2);
-    return results[pid];
-}
-
-double PxP2xF(int pid, double x, double Q) {
-    std::map<int, double> results = GetConvolution(Q, x, 0, 1, 2);
-    return results[pid];
-}
-double P2xPxF(int pid, double x, double Q) {
-    std::map<int, double> results = GetConvolution(Q, x, 0, 2, 1);
-    return results[pid];
-}
-
-double P3xF(int pid, double x, double Q) {
-    std::map<int, double> results = GetConvolution(Q, x, 0, 0, 3);
-    return results[pid];
-}
-

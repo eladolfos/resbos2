@@ -7,7 +7,8 @@ resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Univ
 				 Particle.cc ParticleDict.cc \
 				 Fit.cc \
 				 ConfigParser.cc PhaseSpace.cc Settings.cc \
-				 CxFGrid.cc SudGrid.cc Crossing.cc Grid.cc LevinMethod.cc HoppetInterface.cc
+				 CxFGrid.cc SudGrid.cc Crossing.cc Grid.cc LevinMethod.cc HoppetInterface.cc \
+				 Splittings.cc
 
 resbos_CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
 resbos_CPPFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
