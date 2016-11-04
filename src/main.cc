@@ -106,13 +106,20 @@ int main(int argv, char* argc[]) {
         process -> InitSudGrid();
         process -> SetPDF(pdf);
         process -> SetWriteGridCxF(false);
+
+        // Initialize Hoppet for the convolutions with the splitting kernels
 		HoppetStart(process);
-		std::vector<double > f111,f12,f21;
-		f111 = GetConvolution(1,1,1,91.18,0.01);
-		std::cout << f111[6] << std::endl;
-		f12 = GetConvolution(0,1,2,91.18,0.01);
-		f21 = GetConvolution(0,2,1,91.18,0.01);
-		std::cout << f12[6] << "\t" << f21[6] << std::endl;
+
+// For testing Hoppet
+//        std::map<int,double > f111,f12,f21,f3;
+//		f111 = GetConvolution(91.18,0.01,1,1,1);
+//		std::cout << f111[0] << std::endl;
+//		f12 = GetConvolution(91.18,0.01,0,1,2);
+//		f21 = GetConvolution(91.18,0.01,0,2,1);
+//		f3 = GetConvolution(91.18,0.01,0,0,3);
+//        for(int i = -6; i < 7; i++) {
+//		    std::cout << f12[i] << "\t" << f21[i] << "\t" << f3[i] << std::endl;
+//        }
 
 
         // Generate CxFGrid to improve calculation speed later
