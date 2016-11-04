@@ -33,6 +33,7 @@ AC_CHECK_LIB([gfortran], [main])
 AC_LHAPDF(6.0,,AC_MSG_ERROR(Requires LHAPDF-6))
 ROOT_PATH(5.28/00, ,AC_MSG_ERROR(Requires ROOT))
 `cd src && $ROOTCINT -f ParticleDict.cc -c -p Particle.hh linkdef.h && cd ..`
+AC_HOPPET(1.2.0,,AC_MSG_ERROR(Requires HOPPET-1.2.0))
 AC_CHECK_LIB(profiler,main)
 AC_CHECK_LIB(tcmalloc,main)
 
