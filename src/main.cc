@@ -45,6 +45,7 @@
 #include "Settings.hh"
 #include "Vegas.hh"
 #include "LevinMethod.hh"
+#include "HoppetInterface.hh"
 
 #include "Fit.hh"
 
@@ -105,6 +106,8 @@ int main(int argv, char* argc[]) {
         process -> InitSudGrid();
         process -> SetPDF(pdf);
         process -> SetWriteGridCxF(false);
+		HoppetStart(process);
+
 
         // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;

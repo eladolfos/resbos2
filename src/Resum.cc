@@ -245,11 +245,7 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
         exit(-1);
     }
 
-<<<<<<< HEAD
-    return z*sud*cfcf*nonPert/2.0;
-=======
     return z*sud*cfcf*nonPert*BesJ0(z);
->>>>>>> 7fd2576c0cfa52a9ad8fe95f1b87fd8856b4faf0
 }
 
 //double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {

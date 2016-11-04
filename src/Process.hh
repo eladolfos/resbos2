@@ -274,23 +274,23 @@ class Process{
         double C31(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C30(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
 
-        double P1ConvF(int i, double x, double muF);
-        double P2ConvF(int i, double x, double muF);
-        double P3ConvF(int i, double x, double muF);
+        double P1ConvF(int i, double x, double muF) {return 0;};
+        double P2ConvF(int i, double x, double muF) {return 0;};
+        double P3ConvF(int i, double x, double muF) {return 0;};
 
-        double P1P1ConvF(int i, double x, double muF);
-        double P2P1ConvF(int i, double x, double muF);
+        double P1P1ConvF(int i, double x, double muF) {return 0;};
+        double P2P1ConvF(int i, double x, double muF) {return 0;};
 
-        double P1P1P1ConvF(int i, double x, double muF);
+        double P1P1P1ConvF(int i, double x, double muF) {return 0;};
 
-        double C1ConvF(int i, double x, double muF);
-        double C2ConvF(int i, double x, double muF);
+        double C1ConvF(int i, double x, double muF) {return 0;};
+        double C2ConvF(int i, double x, double muF) {return 0;};
 
-        double C1P1ConvF(int i, double x, double muF);
-        double C1P2ConvF(int i, double x, double muF);
-        double C2P1ConvF(int i, double x, double muF);
+        double C1P1ConvF(int i, double x, double muF) {return 0;};
+        double C1P2ConvF(int i, double x, double muF) {return 0;};
+        double C2P1ConvF(int i, double x, double muF) {return 0;};
 
-        double C1P1P1ConvF(int i, double x, double muF);
+        double C1P1P1ConvF(int i, double x, double muF) {return 0;};
 
         double ResumAsy(double sB);
 

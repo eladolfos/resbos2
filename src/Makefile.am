@@ -7,14 +7,14 @@ resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Univ
 				 Particle.cc ParticleDict.cc \
 				 Fit.cc \
 				 ConfigParser.cc PhaseSpace.cc Settings.cc \
-				 CxFGrid.cc SudGrid.cc Crossing.cc Grid.cc LevinMethod.cc
+				 CxFGrid.cc SudGrid.cc Crossing.cc Grid.cc LevinMethod.cc HoppetInterface.cc
 
 resbos_CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
 resbos_CPPFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
 AM_LDFLAGS = @LHAPDF_LDFLAGS@
 
 resbos_LDADD = @LHAPDF_LDFLAGS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit -L/home/isaacs21/work/program/lib
-resbos_LDFLAGS = @LHAPDF_LDFLAGS@ @ROOTLIBS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit -L/home/isaacs21/work/program/lib
+resbos_LDFLAGS = @LHAPDF_LDFLAGS@ @ROOTLIBS@ -L@ROOTLIBDIR@ @ROOTLIBS@ @ROOTAUXLIBS@ -lMinuit -L/home/isaacs21/work/program/lib -L/home/isaacs21/work/ResBos2/lib -lhoppet_v1
 resbos_CXXFLAGS = @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@
 
 libParticle_la_SOURCES = Particle.cc ParticleDict.cc
