@@ -121,6 +121,7 @@ int main(int argv, char* argc[]) {
 //		    std::cout << f12[i] << "\t" << f21[i] << "\t" << f3[i] << std::endl;
 //        }
 
+        process -> testAsym();
 
         // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;

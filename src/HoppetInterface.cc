@@ -22,7 +22,6 @@ void HoppetStart(Process *p) {
 std::map<int, double> GetConvolution(double Q, double x, int i, int j, int k) {
     int nf = Instance -> NFL(Q);
     int nloop = 100*i+10*j+k;
-    std::cout << nloop << std::endl;
     double f[13];
     std::map<int,double> result;
     hoppetEvalSplit(x,Q,nloop,nf,f);

@@ -246,6 +246,7 @@ class Process{
 
         //Asymptotic Functions
         std::vector<double> Asym(std::vector<double> Point);
+        double testAsym();
         virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt) = 0;
         double SplitSud(int pid, double x, double mu, double qt);
         double Split(int pid, double x, double mu);
@@ -274,7 +275,7 @@ class Process{
         double C31(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C30(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
 
-        double P1ConvF(int i, double x, double muF) {return 0;};
+        double P1ConvF(int i, double x, double muF);
         double P2ConvF(int i, double x, double muF);
         double P3ConvF(int i, double x, double muF);
 
