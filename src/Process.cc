@@ -332,6 +332,24 @@ void Process::SetC1C4() {
             C3 = B0;
             C4 = C2;
             break;
+        case 6:
+            C2 = 1.0;
+            C1 = C2*B0;
+            C3 = 2.0*B0;
+            C4 = C2;
+            break;
+        case 7:
+            C2 = 2.0;
+            C1 = C2*B0;
+            C3 = 2.0*B0;
+            C4 = C2;
+            break;
+        case 8:
+            C2 = 0.5;
+            C1 = C2*B0;
+            C3 = 2.0*B0;
+            C4 = C2;
+            break;
         default:
             throw std::runtime_error("Process: Invalid iCFlag");
     }
