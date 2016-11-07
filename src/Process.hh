@@ -285,7 +285,9 @@ class Process{
 
         double P1P1P1ConvF(int i, double x, double muF);
 
-        double C1ConvF(int i, double x, double muF) {return 0;};
+        double C1ConvF(int i, double x, double muF);
+        double C1xFqq(int pid, double x, double muF, double z);
+        double C1xFqg(int pid, double x, double muF, double z);
         double C2ConvF(int i, double x, double muF) {return 0;};
 
         double C1P1ConvF(int i, double x, double muF) {return 0;};
