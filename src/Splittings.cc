@@ -81,3 +81,11 @@ double Process::C1xFqg(int pid, double x, double mu, double z) {
 
     return t1*t2*fpdf;
 }
+
+double Process::C1P1ConvF(int pid, double x, double muF) {
+    double uplim = 1.0;
+    double dnlim = x;
+
+    
+
+}
