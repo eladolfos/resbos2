@@ -10,8 +10,8 @@
 #include <unordered_map>
 #include <functional>
 #include <vector>
-#include <atomic>
 #include <thread>
+#include <atomic>
 
 //For testing the C coefficients
 #include <fstream>
@@ -103,6 +103,10 @@ class Process{
         inline ROOT::RootOutput *GetROOT() { return root;};
         inline bool GetWriteGridCxF() { return bWriteOutCxF; };
         inline bool GetReadGridCxF() { return bReadInCxF; };
+        inline double GetMC() {return mc;};
+        inline double GetMB() {return mb;};
+        inline double GetMT() {return mt;};
+        inline double GetMZ() {return mz;};
 
         //Setters
         virtual void SetProcessType() = 0;
@@ -248,6 +252,7 @@ class Process{
 
         //Asymptotic Functions
         std::vector<double> Asym(std::vector<double> Point);
+        double testAsym();
         virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt) = 0;
         double SplitSud(int pid, double x, double mu, double qt);
         double Split(int pid, double x, double mu);
@@ -260,6 +265,45 @@ class Process{
         double SplitGG2(int pid, double x, double mu, double z);
         virtual double ASud(double mu, double qt);
 
+        
+        double C11(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C10(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+
+        double C23(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C22(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C21(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C20(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+
+        double C35(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C34(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C33(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C32(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C31(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C30(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+
+        double P1ConvF(int i, double x, double muF);
+        double P2ConvF(int i, double x, double muF);
+        double P3ConvF(int i, double x, double muF);
+
+        double P1P1ConvF(int i, double x, double muF);
+        double P2P1ConvF(int i, double x, double muF);
+        double P1P2ConvF(int i, double x, double muF);
+
+        double P1P1P1ConvF(int i, double x, double muF);
+
+        double C1ConvF(int i, double x, double muF);
+        double C1xFqq(int pid, double x, double muF, double z);
+        double C1xFqg(int pid, double x, double muF, double z);
+        double C2ConvF(int i, double x, double muF) {return 0;};
+
+        double C1P1ConvF(int i, double x, double muF);
+        double C1P2ConvF(int i, double x, double muF) {return 0;};
+        double C2P1ConvF(int i, double x, double muF) {return 0;};
+
+        double C1P1P1ConvF(int i, double x, double muF) {return 0;};
+
+        double C1xP1xF(int pid, double x, double mu, double z);
+
         double ResumAsy(double sB);
 
         double Rp(double Q, double var1, double var2) {return pow(Q*Q-var1,2)+pow(Q*Q-var2,2);};
@@ -269,6 +313,7 @@ class Process{
         std::string RunMode;
 
         const unsigned int MaxThreads = std::thread::hardware_concurrency();
+        PDF* pdf;
     protected:
         // Scheme Dependent parameters
         std::string scheme;
@@ -337,7 +382,6 @@ class Process{
         double md, mu, ms, mc, mb, xSect, pert, asym;
         double Qmin,Qmax,yMax;
 
-        PDF* pdf;
         double C1, C2, C3, C4;
         const double nptCut = 100;
         double coupl = 0.5;

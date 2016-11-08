@@ -44,6 +44,8 @@
 #include "Root.hh"
 #include "Settings.hh"
 #include "Vegas.hh"
+#include "LevinMethod.hh"
+#include "HoppetInterface.hh"
 
 #include "Fit.hh"
 
@@ -105,6 +107,22 @@ int main(int argv, char* argc[]) {
         process -> SetPDF(pdf);
         process -> SetWriteGridCxF(false);
 
+        // Initialize Hoppet for the convolutions with the splitting kernels
+		HoppetStart(process);
+
+// For testing Hoppet
+//        std::map<int,double > f111,f12,f21,f3;
+//		f111 = GetConvolution(91.18,0.01,1,1,1);
+//		std::cout << f111[0] << std::endl;
+//		f12 = GetConvolution(91.18,0.01,0,1,2);
+//		f21 = GetConvolution(91.18,0.01,0,2,1);
+//		f3 = GetConvolution(91.18,0.01,0,0,3);
+//        for(int i = -6; i < 7; i++) {
+//		    std::cout << f12[i] << "\t" << f21[i] << "\t" << f3[i] << std::endl;
+//        }
+
+        process -> testAsym();
+
         // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
         std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
@@ -124,15 +142,15 @@ int main(int argv, char* argc[]) {
         std::vector<int> PID = {23,11,-11};
         process -> SetPID(PID);
 
-        // Find Crossing Grid
-        std::cout << "Calculating Crossing points for W+Y and Pert Piece to preform proper matching. This may take a few minutes. Please wait..." << std::endl;
-        start = std::chrono::system_clock::now();
-        process -> InitCrossingGrid(settings);
-        end = std::chrono::system_clock::now();
-        std::cout << std::endl;
-
-        elapsedTime = end-start;
-        std::cout << "Crossing point generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+//        // Find Crossing Grid
+//        std::cout << "Calculating Crossing points for W+Y and Pert Piece to preform proper matching. This may take a few minutes. Please wait..." << std::endl;
+//        start = std::chrono::system_clock::now();
+//        process -> InitCrossingGrid(settings);
+//        end = std::chrono::system_clock::now();
+//        std::cout << std::endl;
+//
+//        elapsedTime = end-start;
+//        std::cout << "Crossing point generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
 
         // ROOT Initialization
         ROOT::RootOutput *rootOut = new ROOT::RootOutput(rootfile);

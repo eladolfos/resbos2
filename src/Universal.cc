@@ -54,6 +54,7 @@ void Process::ABSetup() {
                     +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
                 B1c = CF*(-3.0/2.0);
                 B2c = gamma/16.0+beta0*CF*pi2/6.0;
+                B3c = (7358.86-721.516*nf+20.5951*nf*nf)/4/4/4-(beta1*H1()+2*beta0*(H2(nf)-0.5*H1()*H1()));
                 break;
             case PT::qg:
                 A2c = (CA+CF)*0.25*K;
@@ -72,6 +73,7 @@ void Process::ABSetup() {
         A3Coeff[nf-3] = A3c - 2*A2c*beta0*log(B0/C1)-A1Coeff/2.0*beta1*log(B0/C1)+A1Coeff*pow(beta0*log(B0/C1),2);
         B1Coeff[nf-3] = B1c - A1Coeff*log(pow(B0*C2/C1,2));
         B2Coeff[nf-3] = B2c - A2c*log(pow(B0*C2/C1,2))+beta0*(A1Coeff*pow(log(B0/C1),2)+B1c*log(C2)-A1Coeff*pow(log(C2),2)); 
+        B3Coeff[nf-3] = B3c;
 
 //JI Comment out now while improving the speed of the code.
 //        if(HasJet) {

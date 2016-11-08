@@ -1,0 +1,35 @@
+K 25
+svn:wc:ra_dav:version-url
+V 31
+/svn/!svn/ver/219/trunk/scripts
+END
+makef95makefile
+K 25
+svn:wc:ra_dav:version-url
+V 47
+/svn/!svn/ver/219/trunk/scripts/makef95makefile
+END
+NameSelect.pl
+K 25
+svn:wc:ra_dav:version-url
+V 44
+/svn/!svn/ver/31/trunk/scripts/NameSelect.pl
+END
+update-hoppet-names.pl
+K 25
+svn:wc:ra_dav:version-url
+V 54
+/svn/!svn/ver/206/trunk/scripts/update-hoppet-names.pl
+END
+check
+K 25
+svn:wc:ra_dav:version-url
+V 37
+/svn/!svn/ver/192/trunk/scripts/check
+END
+install-sh
+K 25
+svn:wc:ra_dav:version-url
+V 42
+/svn/!svn/ver/167/trunk/scripts/install-sh
+END

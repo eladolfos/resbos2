@@ -3,13 +3,14 @@
 #include "SudGrid.hh"
 #include "TVector3.h"
 #include "CxFGrid.hh"
+#include "LevinMethod.hh"
 
 #include <chrono>
 #include <future>
 
 const int NBessel=50;
 
-double zeroJ0[NBessel+1]={1E-5,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
+double zeroJ0[NBessel+1]={1E-4,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
     21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,36.9170984,40.0584258,
     43.1997917,46.3411884,49.4826099,52.6240518,55.7655108,58.9069839,62.0484692,
     65.1899648,68.3314693,69.9022245,73.6145006,77.7560256,80.8975559,84.0390908,
@@ -43,6 +44,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
     }
 
     double x1, x2;
+    y = 0.0;
 
     kinCorr = 0;
     
@@ -213,6 +215,8 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
         SetCoupling(Q);
         total[j] = resTot*coupl*hbarc2/ECM/ECM*2*Qt*HardPart;
+        std::cout << coupl << "\t" << hbarc2 << "\t" << ECM << "\t" << 2*Qt << "\t" << total[j] << std::endl;
+        exit(-1);
     }
 
     return total;
@@ -220,7 +224,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 }
 
 double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
-    double sB = z/Qt;
+    double sB = z;
     double nonPert = NonPert(sB,Q,x1,x2);
     if(iNptCut == 1) return 0;
 
@@ -243,6 +247,33 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
 
     return z*sud*cfcf*nonPert*BesJ0(z);
 }
+
+//double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
+//    double sB = z/Qt;
+//    std::cout << sB << std::endl;
+//    double nonPert = NonPert(sB,Q,x1,x2);
+//    if(iNptCut == 1) return 0;
+//
+//    double sud;
+//    if(HasJet) {
+//        sud = Sudakov(sB,Q,Pj,t,u);
+//    } else if(fitting) {
+//        sud = SearchSudMap(sB,Q);
+//    } else {
+//        sud = Sudakov(sB,Q); //SearchSudMap(sB,Q);
+//    }
+//
+//    double cfcf;
+//    try{
+//        cfcf = CxfCxf(sB,x1,x2,mode);
+//    } catch(const std::runtime_error &error) {
+//        std::string file = "qqCxfCxf";
+//        cxfGrid[1] -> WriteGrid(file);
+//        exit(-1);
+//    }
+//
+//    return z*BesJ0(z)*sud*cfcf*nonPert;
+//}
 
 double Process::NonPert(double b, double Q, double xa, double xb){
     double b2 = b*b;
@@ -275,10 +306,10 @@ double Process::NonPert(double b, double Q, double xa, double xb){
     }
 
 //    if(exponent>nptCut) {
-    if(exponent>20.0) {
-        iNptCut = 1;
-        return 0;
-    }
+//    if(exponent>20.0) {
+//        iNptCut = 1;
+//        return 0;
+//    }
     
     iNptCut = 0;
     return exp(-exponent);

@@ -26,3 +26,5 @@ config.log
 config.status
 tmp/
 *.out
+*.mod
+inp/*

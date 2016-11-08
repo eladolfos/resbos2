@@ -17,6 +17,7 @@ class Settings;
 
 class PDF{
     public:
+		PDF();
         PDF(Settings *s);
         double Alphas(double Q);
         double Alphas(double Q, int Set);
@@ -27,6 +28,7 @@ class PDF{
         int NFL(double Q);
         void InitPDF(Settings* settings);
         int GetNPDFs() {if(pdfType < 3) return 1; else return pdfSet.size();};
+        void AXpdfVec(const double &x, const double &Q, double *res);
     private:
         void InitLHAPDF(std::string pdfName, int Set);
         void InitCTPDF(int iPDF, std::string file);
