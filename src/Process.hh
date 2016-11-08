@@ -107,6 +107,7 @@ class Process{
         inline double GetMB() {return mb;};
         inline double GetMT() {return mt;};
         inline double GetMZ() {return mz;};
+        inline double GetNb() {return nB;};
 
         //Setters
         virtual void SetProcessType() = 0;
@@ -337,6 +338,8 @@ class Process{
         std::vector<double> B3Coeff;
         double DCoeff;
         double MCoeff;
+
+        std::vector<double> A2c, A3c, B1c, B2c, B3c;
 
         CKM VKM;
         mapSud SudMap;

@@ -251,13 +251,20 @@ void Process::InitCxFGrid() {
         futures[k] = std::async(std::launch::async,boundGrid,k+1);
     }
 
-    std::chrono::milliseconds span(100);
-    while(futures[0].wait_for(span) == std::future_status::timeout 
+    std::chrono::milliseconds span(200);
+    while(futures[0].wait_for(span) == std::future_status::timeout
             || futures[1].wait_for(span) == std::future_status::timeout
             || futures[2].wait_for(span) == std::future_status::timeout
             || futures[3].wait_for(span) == std::future_status::timeout
-            || futures[4].wait_for(span) == std::future_status::timeout)
+            || futures[4].wait_for(span) == std::future_status::timeout){
         ProgressBar((double)progress/(double)(5*nX*nB));
+//        bool ready1 = futures[0].wait_for(span) == std::future_status::ready; 
+//        bool ready2 = futures[1].wait_for(span) == std::future_status::ready; 
+//        bool ready3 = futures[2].wait_for(span) == std::future_status::ready; 
+//        bool ready4 = futures[3].wait_for(span) == std::future_status::ready; 
+//        bool ready5 = futures[4].wait_for(span) == std::future_status::ready; 
+//        std::cout << ready1 << "\t" << ready2 << "\t" << ready3 << "\t" << ready4 << "\t" << ready5 << std::endl;
+    }
 
     std::cout << std::endl << std::setprecision(6) << std::scientific;
 
@@ -307,11 +314,11 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
        
             double conv = Conv(k,x,mu,nfEff);
             cxfPlus->AddEntry(x,b,conv);
-//            testMutex.lock();
+            testMutex.lock();
 //            std::cout << std::setprecision(6) << std::scientific;
 //            if(k==1) std::cout << b << "\t" << mu << "\t" << x << std::endl;
-//            std::cout << k << "\t" << x << "\t" << b << "\t" << cxfPlus -> GetEntry(x,b) << std::endl;
-//            testMutex.unlock();
+//if(k==3)            std::cout << k << "\t" << i << "\t" << nX << "\t" << j << "\t" << nB << std::endl;
+            testMutex.unlock();
             if(k!=0){
                 if(k==1||k==2) cxfMinus->AddEntry(x,b,Conv(-k,x,mu,nfEff));
                 else cxfMinus -> AddEntry(x,b,conv);

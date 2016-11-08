@@ -53,7 +53,7 @@ void PDF::InitCTPDF(int i, std::string file){
 }
 
 double PDF::Alphas(double Q){
-	std::lock_guard<std::mutex> lock(alphasMutex);
+	std::lock_guard<std::mutex> lock(alphasMutex,std::adopt_lock);
 	if(pdfType == 0) return ct14alphas_(Q);
 	else if(pdfType == 1) return pdf -> alphasQ(Q);
 	else throw std::runtime_error("PDF: Grid already contains alphas and should not be called");
@@ -73,7 +73,7 @@ std::vector<double> PDF::ApdfSet(int pid, double x, double Q) {
 }
 
 double PDF::Apdf(int pid, double x, double Q) {
-	std::lock_guard<std::mutex> lock(pdfMutex);
+	std::lock_guard<std::mutex> lock(pdfMutex,std::adopt_lock);
 	if(pdfType == 0) {
 		if(pid == 1) pid = 2;
 		else if(pid == 2) pid = 1;

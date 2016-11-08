@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <functional>
 
+#include <mutex>
+
 #define pi M_PI
 #define pi2 pi*pi
 #define NC 3.0
@@ -14,6 +16,8 @@
 #define ZETA5 1.0369277551
 #define B0 2.0*exp(-EULER)
 
+std::mutex writeMutex;
+
 void Process::ABSetup() {
     C1 = B0; C2 = 1;
     typedef PartType PT;
@@ -23,6 +27,11 @@ void Process::ABSetup() {
     B1Coeff.resize(3);
     B2Coeff.resize(3);
     B3Coeff.resize(3);
+    A2c.resize(3);
+    A3c.resize(3);
+    B1c.resize(3);
+    B2c.resize(3);
+    B3c.resize(3);
     if(PType==PT::gg) 
         A1Coeff = CA;
     else if(PType==PT::qq)
@@ -35,45 +44,44 @@ void Process::ABSetup() {
         double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
         double K = (67.0/18.0 - pi2/6.0)*CA-5.0/9.0*nf;
         double gamma;
-        double A2c, A3c, B1c, B2c, B3c;
         switch(PType){
             case PT::gg:
                 // Canonical Values
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
-                A2c = 0.5*CA*K;
-                A3c = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
+                A2c[nf-3] = 0.5*CA*K;
+                A3c[nf-3] = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
                     +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108-209/432);
-                B1c = -2*beta0;
-                B2c = gamma/16.0+beta0*CA*pi2/6.0;
+                B1c[nf-3] = -2*beta0;
+                B2c[nf-3] = gamma/16.0+beta0*CA*pi2/6.0;
 
                 break;
             case PT::qq:
                 gamma = (-3+24*pi2/6.0-48*ZETA3)*CF*CF+(-17/3.0-88/3.0*pi2/6.0+24*ZETA3)*CF*CA+(2.0/3.0+16.0/3.0*pi2/6.0)*CF*nf;
-                A2c = 0.5*CF*K;
-                A3c = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
+                A2c[nf-3] = 0.5*CF*K;
+                A3c[nf-3] = CF*CF*nf*0.5*(ZETA3-55.0/48.0)-CF*nf*nf/108.0+CA*CA*CF*(11*ZETA3/24.0+11*pow(pi,4)/720.0-67.0*pi2/216+245/96.0)
                     +CA*CF*nf*(-7.0*ZETA3/12.0+5.0*pi2/108.0-209.0/432.0);
-                B1c = CF*(-3.0/2.0);
-                B2c = gamma/16.0+beta0*CF*pi2/6.0;
-                B3c = (7358.86-721.516*nf+20.5951*nf*nf)/4/4/4-(beta1*H1()+2*beta0*(H2(nf)-0.5*H1()*H1()));
+                B1c[nf-3] = CF*(-3.0/2.0);
+                B2c[nf-3] = gamma/16.0+beta0*CF*pi2/6.0;
+                B3c[nf-3] = (7358.86-721.516*nf+20.5951*nf*nf)/4/4/4-(beta1*H1()+2*beta0*(H2(nf)-0.5*H1()*H1()));
                 break;
             case PT::qg:
-                A2c = (CA+CF)*0.25*K;
-                B1c = (-CA*beta0-0.75*CF);
+                A2c[nf-3] = (CA+CF)*0.25*K;
+                B1c[nf-3] = (-CA*beta0-0.75*CF);
                 break;
         }
 
         // Adjust B2 based on the scheme choice
         if(scheme == "CSS") {
-            B2c += beta0*H1();
-            B3c += beta1*H1()+2*beta0*(H2(nf)-0.5*H1()*H1());
+            B2c[nf-3] += beta0*H1();
+            B3c[nf-3] += beta1*H1()+2*beta0*(H2(nf)-0.5*H1()*H1());
         }
 
         // Scale Dependent Values
-        A2Coeff[nf-3] = A2c - A1Coeff*beta0*log(B0/C1); 
-        A3Coeff[nf-3] = A3c - 2*A2c*beta0*log(B0/C1)-A1Coeff/2.0*beta1*log(B0/C1)+A1Coeff*pow(beta0*log(B0/C1),2);
-        B1Coeff[nf-3] = B1c - A1Coeff*log(pow(B0*C2/C1,2));
-        B2Coeff[nf-3] = B2c - A2c*log(pow(B0*C2/C1,2))+beta0*(A1Coeff*pow(log(B0/C1),2)+B1c*log(C2)-A1Coeff*pow(log(C2),2)); 
-        B3Coeff[nf-3] = B3c;
+        A2Coeff[nf-3] = A2c[nf-3] - A1Coeff*beta0*log(B0/C1); 
+        A3Coeff[nf-3] = A3c[nf-3] - 2*A2c[nf-3]*beta0*log(B0/C1)-A1Coeff/2.0*beta1*log(B0/C1)+A1Coeff*pow(beta0*log(B0/C1),2);
+        B1Coeff[nf-3] = B1c[nf-3] - A1Coeff*log(pow(B0*C2/C1,2));
+        B2Coeff[nf-3] = B2c[nf-3] - A2c[nf-3]*log(pow(B0*C2/C1,2))+beta0*(A1Coeff*pow(log(B0/C1),2)+B1c[nf-3]*log(C2)-A1Coeff*pow(log(C2),2)); 
+        B3Coeff[nf-3] = B3c[nf-3];
 
 //JI Comment out now while improving the speed of the code.
 //        if(HasJet) {
@@ -169,22 +177,22 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
 //            c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
 //            c3 = -(log(C3/2.0)+EULER)*Split(pid,x,amu)*alpi;
             double logTerm = log(pow(B0*C2/C1,2));
-            c2 = (-0.25*A1Coeff*pow(logTerm,2)+0.5*B1Coeff[nf-3]*logTerm)*fpdf*alpi;
-            c3 = -log(C3/B0)*Split(pid,x,amu)*alpi;
+            c2 = (-0.25*A1Coeff*pow(logTerm,2)+0.5*B1c[nf-3]*logTerm)*fpdf*alpi;
+            c3 = -log(C3/B0)*P1ConvF(pid,x,amu)*alpi;
             if(C == 2) {
                 double beta0 = (11*CA-2*nf)/12.0;
                 double L = 1.0/32.0*pow(A1Coeff*logTerm*logTerm,2)-1.0/8.0*A1Coeff*beta0*log(pow(C3/B0,2))*pow(logTerm,2)
-                         - 1.0/8.0*A1Coeff*B1Coeff[nf-3]*pow(logTerm,3)-1.0/24.0*A1Coeff*beta0*pow(logTerm,3)-0.25*A2Coeff[nf-3]*pow(logTerm,2)
-                         + 1.0/4.0*beta0*B1Coeff[nf-3]*log(pow(C3/B0,2))*logTerm+1.0/8.0*pow(B1Coeff[nf-3]*logTerm,2)+1.0/8.0*beta0*B1Coeff[nf-3]*pow(logTerm,2)
-                         + 1.0/2.0*B2Coeff[nf-3]*logTerm;
+                         - 1.0/8.0*A1Coeff*B1c[nf-3]*pow(logTerm,3)-1.0/24.0*A1Coeff*beta0*pow(logTerm,3)-0.25*A2c[nf-3]*pow(logTerm,2)
+                         + 1.0/4.0*beta0*B1c[nf-3]*log(pow(C3/B0,2))*logTerm+1.0/8.0*pow(B1c[nf-3]*logTerm,2)+1.0/8.0*beta0*B1c[nf-3]*pow(logTerm,2)
+                         + 1.0/2.0*B2c[nf-3]*logTerm;
                 if(scheme == "CSS") {
-                    L += (-1.0/4.0*A1Coeff*pow(logTerm,2)+1.0/2.0*B1Coeff[nf-3]*logTerm)*0.5*H1();
+                    L += (-1.0/4.0*A1Coeff*pow(logTerm,2)+1.0/2.0*B1c[nf-3]*logTerm)*0.5*H1();
                 }
-//                auto boundCxPxF = std::function<double(double)>(std::bind(&Process::CxPxFQQ,this,pid,x,amu,nf,std::placeholders::_1));
-//                Integrate CxPxFInt(boundCxPxF);
-//                c2 += L*fpdf*alpi*alpi;
-//                c2 += (beta0/2*c1-CxPxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0)-P2xF(pid,x,amu))*log(C3/B0);
-//                c2 += 0.5*PxPxF(pid,x,amu)*log(C3/B0)*log(C3/B0);
+                double c4 = beta0*C1ConvF(pid,x,amu)-C1P1ConvF(pid,x,amu)-P2ConvF(pid,x,amu);
+                c4 *= log(C3/B0);
+                c4 += 0.5*P1P1ConvF(pid,x,amu)*pow(log(C3/B0),2);
+                c4 += L*fpdf;
+                c3 += c4*alpi*alpi;
             }
         }
         if(C == 1) return c0+c1+c2+c3;
@@ -210,16 +218,6 @@ double Process::QConvG(int pid, double x, double amu,int nf) {
             C = 1;
             C2CSS = 0.5*H1()*CxFInt.AdaptiveIntegrate(dnlim,uplim,1E-16,1E-4,0)*alpi;
             C = 2;
-        }
-        double c1 = CxFInt.AdaptiveIntegrate(dnlim,uplim,1E-16,1E-8,0);
-        double c2 = 0;
-        if(iCFlags > 4) {
-            if(C == 2) {
-                double beta0 = (11*CA-2*nf)/12.0;
-//                auto boundCxPxF = std::function<double(double)>(std::bind(&Process::CxPxFQG,this,pid,x,amu,nf,std::placeholders::_1));
-//                Integrate CxPxFInt(boundCxPxF);
-//                c2 += (beta0/2*c1-CxPxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0))*log(C3/B0);
-            }
         }
         return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)-C2CSS;
     } else {

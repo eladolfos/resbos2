@@ -1,6 +1,7 @@
 #include "Process.hh"
 #include "HoppetInterface.hh"
 #include "Utility.hh"
+#include <mutex>
 
 #define pi M_PI
 #define pi2 pi*pi
@@ -12,37 +13,47 @@
 #define ZETA5 1.0369277551
 #define B0 2.0*exp(-EULER)
 
+
+std::mutex hoppetMutex;
+
 double Process::P1ConvF(int pid, double x, double muF) {
+//    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 0, 1);
     return results[pid]/x;
 }
 
 double Process::P2ConvF(int pid, double x, double muF) {
+//    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 0, 2);
     return results[pid]/x;
 }
 
 double Process::P3ConvF(int pid, double x, double muF) {
+//    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 0, 3);
     return results[pid]/x;
 }
 
 double Process::P1P1ConvF(int pid, double x, double muF) {
+//    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 1, 1);
     return results[pid]/x;
 }
 
 double Process::P1P2ConvF(int pid, double x, double muF) {
+//    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 1, 2);
     return results[pid]/x;
 }
 
 double Process::P2P1ConvF(int pid, double x, double muF) {
+//    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 2, 1);
     return results[pid]/x;
 }
 
 double Process::P1P1P1ConvF(int pid, double x, double muF) {
+//    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 1, 1, 1);
     return results[pid]/x;
 }

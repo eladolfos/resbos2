@@ -11,9 +11,15 @@ void LHAsub(const double& x, const double& Q, double *res) {
 }
 
 void HoppetStart(Process *p) {
+    double ymax = log(1E8);
     double dy = 0.1;
+    double Qmin = 1.3;
+    double Qmax = 13000;
+    double dlnlnQ = 1.5/(double)p->GetNb(); 
     int nloop = 3;
-    hoppetStart(dy,nloop);
+    int order = 6;
+    int factscheme = 1;
+    hoppetStartExtended(ymax,dy,Qmin,Qmax,dlnlnQ,nloop,order,factscheme);
     hoppetSetPoleMassVFN(p -> GetMC(), p -> GetMB(), p -> GetMT());
     Instance = p -> pdf;
     hoppetAssign(LHAsub); 
