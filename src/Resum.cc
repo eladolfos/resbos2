@@ -133,7 +133,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 ////                std::cout << i << "\t" << resTot << "\t" << std::abs(res/resTot) << std::endl;
 //                }
                 std::vector<std::future<double>> futures(4);
-                for(i=0; i < 5; i++){
+                for(i=0; i < 10; i++){
                     for(int j = 0; j < 4; j++) {
 //                        std::function<double(double)> boundZjsudnpt;
 //                        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
