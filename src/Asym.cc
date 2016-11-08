@@ -47,13 +47,14 @@ std::vector<double> Process::Asym(std::vector<double> Point) {
 }
 
 double Process::testAsym() {
-    double dlnQ = 2*log(91.18/0.09106);
+    double x = 0.011398524999;
+    std::cout << C1P1ConvF(2,x,91.19) << std::endl;
+    double dlnQ = 2*log(91.18/10);
     std::cout << P2ConvF(1, 0.011398524999, 91.19) << std::endl;
     std::cout << P2ConvF(2, 0.011398524999, 91.19) << std::endl;
     std::cout << P2ConvF(3, 0.011398524999, 91.19) << std::endl;
     std::cout << P2ConvF(4, 0.011398524999, 91.19) << std::endl;
     std::cout << P2ConvF(5, 0.011398524999, 91.19) << std::endl;
-    double x = 0.011398524999;
     std::cout << "1C1: " << C11(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
     std::cout << "1C0: " << C10(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
     std::cout << "2C3: " << C23(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
@@ -132,11 +133,10 @@ double Process::C20(int i, int j, int nf, double x1, double x2, double muR, doub
     double Fi = pdf -> Apdf(i,x1,muF);
     double Fj = pdf -> Apdf(j,x2,muF);
 
-    double res = 0;
-    if(std::abs(i)==std::abs(j)) res = 8*(ZETA3*A1Coeff*A1Coeff+0.5*B2Coeff[nf-3]+0.5*beta0*B1Coeff[nf-3]*lnMuR)*Fi*Fj;
-    res += 2*C1Fi*P1Fj+B1Coeff[nf-3]*((4*C1Fi-2*P1Fi*lnMuF)*Fj+(4*C1Fj-2*P1Fj*lnMuF)*Fi);
+    double res = 8*(ZETA3*A1Coeff*A1Coeff+0.5*B2Coeff[nf-3]+0.5*beta0*B1Coeff[nf-3]*lnMuR)*Fi*Fj;
+    res += 2*C1Fi*P1Fj+2*C1Fj*P1Fi+B1Coeff[nf-3]*((4*C1Fi-2*P1Fi*lnMuF)*Fj+(4*C1Fj-2*P1Fj*lnMuF)*Fi);
     res += -2*P1Fi*P1Fj*lnMuF + 2*beta0*P1Fi*lnMuR*Fj + 2*beta0*P1Fj*lnMuR*Fi;
-    res += -4*beta0*C1Fi*Fj+2*C1P1ConvF(i,x1,muF)*Fj-P1P1ConvF(i,x1,muF)*Fj*lnMuF+2*C1P1ConvF(j,x2,muF)*Fi-P1P1ConvF(j,x2,muF)*Fi*lnMuF;
+    res += -4*beta0*C1Fj*Fi-4*beta0*C1Fi*Fj+2*C1P1ConvF(i,x1,muF)*Fj-P1P1ConvF(i,x1,muF)*Fj*lnMuF+2*C1P1ConvF(j,x2,muF)*Fi-P1P1ConvF(j,x2,muF)*Fi*lnMuF;
     res += P2ConvF(i,x1,muF)*Fj + P2ConvF(j,x2,muF)*Fi;
 
     return res;

@@ -290,11 +290,13 @@ class Process{
         double C1xFqg(int pid, double x, double muF, double z);
         double C2ConvF(int i, double x, double muF) {return 0;};
 
-        double C1P1ConvF(int i, double x, double muF) {return 0;};
+        double C1P1ConvF(int i, double x, double muF);
         double C1P2ConvF(int i, double x, double muF) {return 0;};
         double C2P1ConvF(int i, double x, double muF) {return 0;};
 
         double C1P1P1ConvF(int i, double x, double muF) {return 0;};
+
+        double C1xP1xF(int pid, double x, double mu, double z);
 
         double ResumAsy(double sB);
 
