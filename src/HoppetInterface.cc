@@ -14,7 +14,7 @@ void HoppetStart(Process *p) {
     double ymax = log(1E8);
     double dy = 0.1;
     double Qmin = 1.3;
-    double Qmax = 13000;
+    double Qmax = 40000;
     double dlnlnQ = 1.5/(double)p->GetNb(); 
     int nloop = 3;
     int order = 6;

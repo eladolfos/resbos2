@@ -215,8 +215,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
         SetCoupling(Q);
         total[j] = resTot*coupl*hbarc2/ECM/ECM*2*Qt*HardPart;
-        std::cout << coupl << "\t" << hbarc2 << "\t" << ECM << "\t" << 2*Qt << "\t" << total[j] << std::endl;
-        exit(-1);
     }
 
     return total;
@@ -224,7 +222,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 }
 
 double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
-    double sB = z;
+    double sB = z/Qt;
     double nonPert = NonPert(sB,Q,x1,x2);
     if(iNptCut == 1) return 0;
 

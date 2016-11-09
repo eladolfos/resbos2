@@ -9,6 +9,8 @@
 
 #include <iomanip>
 #include <future>
+#include <condition_variable>
+#include <mutex>
 
 #define pi M_PI
 #define pi2 pi*pi
@@ -240,6 +242,8 @@ void Process::InitSudGrid() {
     }
 }
 
+
+
 void Process::InitCxFGrid() {
     std::vector<std::future<std::vector<CxFGrid*>>> futures(5);
     auto boundGrid = [this](int k){ return ParallelCxFGrid(k); };
@@ -251,19 +255,16 @@ void Process::InitCxFGrid() {
         futures[k] = std::async(std::launch::async,boundGrid,k+1);
     }
 
-    std::chrono::milliseconds span(200);
-    while(futures[0].wait_for(span) == std::future_status::timeout
-            || futures[1].wait_for(span) == std::future_status::timeout
-            || futures[2].wait_for(span) == std::future_status::timeout
-            || futures[3].wait_for(span) == std::future_status::timeout
-            || futures[4].wait_for(span) == std::future_status::timeout){
-        ProgressBar((double)progress/(double)(5*nX*nB));
-//        bool ready1 = futures[0].wait_for(span) == std::future_status::ready; 
-//        bool ready2 = futures[1].wait_for(span) == std::future_status::ready; 
-//        bool ready3 = futures[2].wait_for(span) == std::future_status::ready; 
-//        bool ready4 = futures[3].wait_for(span) == std::future_status::ready; 
-//        bool ready5 = futures[4].wait_for(span) == std::future_status::ready; 
-//        std::cout << ready1 << "\t" << ready2 << "\t" << ready3 << "\t" << ready4 << "\t" << ready5 << std::endl;
+    std::chrono::milliseconds span(500);
+//    while(futures[0].wait_for(span) == std::future_status::timeout
+//            || futures[1].wait_for(span) == std::future_status::timeout
+//            || futures[2].wait_for(span) == std::future_status::timeout
+//            || futures[3].wait_for(span) == std::future_status::timeout
+//            || futures[4].wait_for(span) == std::future_status::timeout){
+    while(progress != 5*(nX-1)*nB) {
+        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+//        std::cout << progress << "\t" << 5*(nX-1)*nB << std::endl;
     }
 
     std::cout << std::endl << std::setprecision(6) << std::scientific;
