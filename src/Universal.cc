@@ -81,7 +81,8 @@ void Process::ABSetup() {
         A3Coeff[nf-3] = A3c[nf-3] - 2*A2c[nf-3]*beta0*log(B0/C1)-A1Coeff/2.0*beta1*log(B0/C1)+A1Coeff*pow(beta0*log(B0/C1),2);
         B1Coeff[nf-3] = B1c[nf-3] - A1Coeff*log(pow(B0*C2/C1,2));
         B2Coeff[nf-3] = B2c[nf-3] - A2c[nf-3]*log(pow(B0*C2/C1,2))+beta0*(A1Coeff*pow(log(B0/C1),2)+B1c[nf-3]*log(C2)-A1Coeff*pow(log(C2),2)); 
-        B3Coeff[nf-3] = B3c[nf-3];
+        B3Coeff[nf-3] = B3c[nf-3] - A3c[nf-3]*log(pow(B0*C2/C1,2))+2*beta0*(A1Coeff*pow(log(B0/C1),2)+B1c[nf-3]*log(C2)-A1Coeff*pow(log(C2),2))
+                                  + 0.25*beta1*(A2c[nf-3]*pow(log(B0/C1),2)+B1c[nf-3]*log(C2)-A2c[nf-3]*pow(log(C2),2));
 
 //JI Comment out now while improving the speed of the code.
 //        if(HasJet) {
@@ -167,9 +168,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
                 c1 += 0.5*fpdf*H1()*alpi;
             } else if (C == 2) {
                 c1 += 0.5*fpdf*H1()*alpi;
-                C == 1;
-                c1 += (CxFInt.AdaptiveIntegrate(dnlim, uplim, 1E-16,1E-8,0)*0.5*H1()*alpi+0.5*(H2(nf)-0.25*pow(H1(),2))*pow(alpi,2)); 
-                C == 2;
+                c1 += (C1ConvF(pid,x,amu)*0.5*H1()*alpi+0.5*(H2(nf)-0.25*pow(H1(),2))*pow(alpi,2)); 
             }
         }
         double err;
@@ -213,13 +212,7 @@ double Process::QConvG(int pid, double x, double amu,int nf) {
         double alpi = pdf -> Alpi(amu);
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQG,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        double C2CSS = 0;
-        if(scheme == "CSS" && C == 2) {
-            C = 1;
-            C2CSS = 0.5*H1()*CxFInt.AdaptiveIntegrate(dnlim,uplim,1E-16,1E-4,0)*alpi;
-            C = 2;
-        }
-        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)-C2CSS;
+        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }

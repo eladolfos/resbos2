@@ -376,7 +376,8 @@ class Process{
         double wCoupl, zCoupl, aCoupl, hCoupl, gamW, gamW2;
         double gamWNLO, gamWMz, sw2EffMz, gamZ, gamZ2, gamZNLO, gamZMz, brWEn, brZee;
 
-        int beam, kinCorr, A, B, C, HOrder, FSR;
+        std::atomic<int> A, B, C;
+        int beam, kinCorr,  HOrder, FSR;
         int iNonPert, iCFlags, iProc, ngag;
         int iNptCut, lepasy, nf, iPert;
         double fractN, ECM, R, bMax, Q0;

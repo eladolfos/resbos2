@@ -242,7 +242,9 @@ void Process::InitSudGrid() {
     }
 }
 
-
+bool is_ready(std::future<std::vector<CxFGrid*>> const &f){
+    return f.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
+}
 
 void Process::InitCxFGrid() {
     std::vector<std::future<std::vector<CxFGrid*>>> futures(5);
@@ -264,7 +266,7 @@ void Process::InitCxFGrid() {
     while(progress != 5*(nX-1)*nB) {
         ProgressBar((double)progress/(double)(5*(nX-1)*nB));
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
-//        std::cout << progress << "\t" << 5*(nX-1)*nB << std::endl;
+        std::cout << progress << "\t" << 5*(nX-1)*nB << "\t" << is_ready(futures[0])<< "\t" << is_ready(futures[1])<< "\t" << is_ready(futures[2])<< "\t" << is_ready(futures[3])<< "\t" << is_ready(futures[4]) << std::endl;
     }
 
     std::cout << std::endl << std::setprecision(6) << std::scientific;
@@ -315,11 +317,11 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
        
             double conv = Conv(k,x,mu,nfEff);
             cxfPlus->AddEntry(x,b,conv);
-            testMutex.lock();
+//            testMutex.lock();
 //            std::cout << std::setprecision(6) << std::scientific;
 //            if(k==1) std::cout << b << "\t" << mu << "\t" << x << std::endl;
 //if(k==3)            std::cout << k << "\t" << i << "\t" << nX << "\t" << j << "\t" << nB << std::endl;
-            testMutex.unlock();
+//            testMutex.unlock();
             if(k!=0){
                 if(k==1||k==2) cxfMinus->AddEntry(x,b,Conv(-k,x,mu,nfEff));
                 else cxfMinus -> AddEntry(x,b,conv);
