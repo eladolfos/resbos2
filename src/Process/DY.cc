@@ -336,6 +336,8 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+
+std::mutex ZUCxFCxF;
 double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     double bs=bStar(b);
     double mu=C3/bs;
@@ -343,6 +345,7 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
 
     std::map<int,double> convPart1, convPart2;
     for(int i = 1; i < 6; i++) {
+        ZUCxFCxF.lock();
         if(!fitting) {
             try{
                 convPart1[i] = cxfGrid[i]->GetPoint(x1,b,4,4);//SearchCxFMap(i,x1,mu,nfEff);
@@ -361,6 +364,7 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
             convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
             convPart2[-i] = SearchCxFMap(-i,x2,mu,nfEff);
         }
+        ZUCxFCxF.unlock();
     }
 
     double u_ub=0, ub_u=0;

@@ -4,6 +4,7 @@
 #include "TVector3.h"
 #include "CxFGrid.hh"
 #include "LevinMethod.hh"
+#include "KBNSummation.hh"
 
 #include <chrono>
 #include <future>
@@ -70,7 +71,8 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             total[j] = 0;
             continue;
         }
-        double resTot = 0;
+        KBNSummation resTot;
+        double resResult;
         if(!fitting) {
             std::vector<OctPoint*> results, resultsTot;
             TVector3 max(Q+10,Qt+30,y+1), min(Q-10,Qt-30,y-1), point(Q,Qt,y);
@@ -89,8 +91,8 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             if(results.size() > 1000000){
                 OctPoint *data = testGrid[j] -> Interpolate(point,max-point,point-min);
                 testGrid[j] -> Insert(data);
-                resTot = data -> GetData();
-                std::cout << "Interpolated: " << resTot << std::endl;
+//                resTot = data -> GetData();
+//                std::cout << "Interpolated: " << resTot << std::endl;
                 double suderr = 1E-4;
                 std::function<double(double)> boundZjsudnpt;
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
@@ -108,16 +110,17 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                     for(int j = 0; j < 4; j++) {
 //                        double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
                         res = futures[j].get();
-                        resTot += res;
+                        resTot.AddTerm(res);
                     }
-                    if(std::abs(res/resTot) < suderr && i > 0) break;
+                    if(std::abs(res/resTot.GetSum()) < suderr && i > 0) break;
                 }
 
+                resResult = resTot.GetSum();
                 double bE = zeroJ0[i]/Qt;
                 double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
-                resTot /= (2*Qt*Qt);
-                resTot += res2;
-                std::cout << "Exact: " << resTot << std::endl;
+                resResult /= (2*Qt*Qt);
+                resResult += res2;
+//                std::cout << "Exact: " << resTot << std::endl;
             } else {
                 double suderr = 1E-4;
                 int i;
@@ -147,16 +150,16 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                     double res = 0;
                     for(int j = 0; j < 4; j++) {
                         res = futures[j].get();
-                        resTot += res;
+                        resTot.AddTerm(res);
                     }
-                    if(std::abs(res/resTot) < suderr && i > 0) break;
+                    if(std::abs(res/resTot.GetSum()) < suderr && i > 0) break;
                 }
 
-                double bE = zeroJ0[4*i]/Qt;
+                resResult = resTot.GetSum();
+                double bE = zeroJ0[i]/Qt;
                 double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
-//            std::cout << res2 << std::endl;
-                resTot /= (2*Qt*Qt);
-                resTot += res2;
+                resResult /= (2*Qt*Qt);
+                resResult += res2;
 //                TVector3 point(Q,Qt,y);
 //                OctPoint *data = new OctPoint(point,resTot);
 //                sudGrid[j] -> GetRoot().Insert(data);
@@ -186,14 +189,15 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 double dnLim = zeroJ0[i];
                 double upLim = zeroJ0[i+1];
                 double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
-                resTot += res;
-                if(std::abs(res/resTot) < suderr && i > 0) break;
+                resTot.AddTerm(res);
+                if(std::abs(res/resTot.GetSum()) < suderr && i > 0) break;
             }
 
+            resResult = resTot.GetSum();
             double bE = zeroJ0[i]/Qt;
             double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
-            resTot /= (2*Qt*Qt);
-            resTot += res2;
+            resResult /= (2*Qt*Qt);
+            resResult += res2;
         }
 
         double HardPart;
@@ -213,7 +217,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
         }
 
         SetCoupling(Q);
-        total[j] = resTot*coupl*hbarc2/ECM/ECM*2*Qt*HardPart;
+        total[j] = resResult*coupl*hbarc2/ECM/ECM*2*Qt*HardPart;
     }
 
     return total;

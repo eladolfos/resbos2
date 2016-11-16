@@ -65,7 +65,7 @@ void Process::TestQt() {
         std::vector<double> resum = Resum(pt);
         std::vector<double> pert = Pert(pt);
         std::vector<double> asym = Asym(pt);
-        std::cout << qtList[i] << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
+        std::cout << qtList[i] << "\t" << resum[0] << "\t" << resum[1] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
     }
 //    std::vector<double> resum = Resum(pt);
 //    std::cout << resum[0] << std::endl;

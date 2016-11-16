@@ -280,16 +280,3 @@ void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the p
         GridRefine.unlock();
     }
 }
-
-
-//Below are functions for preforming the modified Kahan Summation, to ensure that the number of threads does
-//not effect the result for a fixed random seed
-void KBNSummation::AddTerm(double value) noexcept { ///Function to add a value to the sum that is being calculated and keep the correction term
-    double t = sum + value;
-    if(std::abs(sum) >= std::abs(value)){
-        correction += ((sum - t) + value);
-    } else {
-        correction += ((value - t) + sum);
-    }
-    sum = t;
-}
