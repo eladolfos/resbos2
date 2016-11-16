@@ -286,7 +286,6 @@ void Process::InitCxFGrid() {
         std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,b,4,4) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
         std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,b,4,4) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
-    exit(-1);
 }
 
 std::mutex testMutex;

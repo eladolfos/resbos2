@@ -244,9 +244,9 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
         exit(-1);
     }
 
-    cfcfLock.lock();
-    std::cout << sB << "\t" << cfcf << std::endl;
-    cfcfLock.unlock();
+//    cfcfLock.lock();
+//    std::cout << sB << "\t" << cfcf << std::endl;
+//    cfcfLock.unlock();
 
     return z*sud*cfcf*nonPert*BesJ0(z);
 }
