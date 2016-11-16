@@ -173,11 +173,11 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         }
         double err;
         if(iCFlags > 4) {
-//            c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
-//            c3 = -(log(C3/2.0)+EULER)*Split(pid,x,amu)*alpi;
+            c2=CF*(9.0/16.0-pow(log(C1/2.0/C2)-3.0/4.0+EULER,2))*fpdf*alpi;
+            c3 = -(log(C3/2.0)+EULER)*P1ConvF(pid,x,amu)*alpi;
             double logTerm = log(pow(B0*C2/C1,2));
-            c2 = (-0.25*A1Coeff*pow(logTerm,2)+0.5*B1c[nf-3]*logTerm)*fpdf*alpi;
-            c3 = -log(C3/B0)*P1ConvF(pid,x,amu)*alpi;
+//            c2 = (-0.25*A1Coeff*pow(logTerm,2)+0.5*B1c[2]*logTerm)*fpdf*alpi;
+//            c3 = -log(C3/B0)*P1ConvF(pid,x,amu)*alpi;
             if(C == 2) {
                 double beta0 = (11*CA-2*nf)/12.0;
                 double L = 1.0/32.0*pow(A1Coeff*logTerm*logTerm,2)-1.0/8.0*A1Coeff*beta0*log(pow(C3/B0,2))*pow(logTerm,2)

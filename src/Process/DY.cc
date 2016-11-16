@@ -337,7 +337,7 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
 
 double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     double bs=bStar(b);
-    double mu=C1/bs;
+    double mu=C3/bs;
     int nfEff = pdf -> NFL(mu);
 
     std::map<int,double> convPart1, convPart2;

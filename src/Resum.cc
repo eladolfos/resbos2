@@ -44,7 +44,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
     }
 
     double x1, x2;
-    y = 0.0;
 
     kinCorr = 0;
     
@@ -221,6 +220,8 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
 }
 
+std::mutex cfcfLock;
+
 double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
     double sB = z/Qt;
     double nonPert = NonPert(sB,Q,x1,x2);
@@ -242,6 +243,10 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
         std::cout << "here" << sB << "\t" << error.what() << std::endl;
         exit(-1);
     }
+
+    cfcfLock.lock();
+    std::cout << sB << "\t" << cfcf << std::endl;
+    cfcfLock.unlock();
 
     return z*sud*cfcf*nonPert*BesJ0(z);
 }

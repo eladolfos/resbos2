@@ -97,7 +97,7 @@ double Process::C23(int i, int j, int nf, double x1, double x2, double muR, doub
 
 double Process::C22(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3;
-    double beta0 = (11*CA-2*nf)/12.0;
+    double beta0 = (11*CA-2*nf)/6.0;
 
     double res = (-6*A1Coeff*B1Coeff[nf-3]+4*A1Coeff*beta0)*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
 
@@ -106,7 +106,7 @@ double Process::C22(int i, int j, int nf, double x1, double x2, double muR, doub
 
 double Process::C21(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3;
-    double beta0 = (11*CA-2*nf)/12.0;
+    double beta0 = (11*CA-2*nf)/6.0;
     double P1Fi = P1ConvF(i,x1,muF);
     double P1Fj = P1ConvF(j,x2,muF);
     double Fi = pdf -> Apdf(i,x1,muF);
@@ -123,7 +123,7 @@ double Process::C21(int i, int j, int nf, double x1, double x2, double muR, doub
 double Process::C20(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3;
     double ZETA3 = 1.20205690315959;
-    double beta0 = (11*CA-2*nf)/12.0;
+    double beta0 = (11*CA-2*nf)/6.0;
     double P1Fi = P1ConvF(i,x1,muF);
     double P1Fj = P1ConvF(j,x2,muF);
     double C1Fi = C1ConvF(i,x1,muF);
@@ -149,7 +149,7 @@ double Process::C35(int i, int j, int nf, double x1, double x2, double muR, doub
 
 double Process::C34(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3;
-    double beta0 = (11*CA-2*nf)/12.0;
+    double beta0 = (11*CA-2*nf)/6.0;
 
     double res = 0;
     if(std::abs(i)==std::abs(j)) res = (1.0/8.0*B1Coeff[nf-3]-1.0/6.0*beta0)*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
@@ -158,7 +158,7 @@ double Process::C34(int i, int j, int nf, double x1, double x2, double muR, doub
 
 double Process::C33(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3, CF = 4.0/3.0;
-    double beta0 = (11*CA-2*nf)/12.0;
+    double beta0 = (11*CA-2*nf)/6.0;
     double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
     double P1Fi = P1ConvF(i,x1,muF);
     double P1Fj = P1ConvF(j,x2,muF);
@@ -181,7 +181,7 @@ double Process::C33(int i, int j, int nf, double x1, double x2, double muR, doub
 double Process::C32(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3, CF = 4.0/3.0;
     double ZETA3 = 1.20205690315959;
-    double beta0 = (11*CA-2*nf)/12.0;
+    double beta0 = (11*CA-2*nf)/6.0;
     double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
     double P1Fi = P1ConvF(i,x1,muF);
     double P1Fj = P1ConvF(j,x2,muF);
@@ -239,7 +239,7 @@ double Process::C32(int i, int j, int nf, double x1, double x2, double muR, doub
 double Process::C31(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3, CF = 4.0/3.0;
     double ZETA3 = 1.20205690315959;
-    double beta0 = (11*CA-2*nf)/12.0;
+    double beta0 = (11*CA-2*nf)/6.0;
     double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
     double P1Fi = P1ConvF(i,x1,muF);
     double P1Fj = P1ConvF(j,x2,muF);
