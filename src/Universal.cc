@@ -170,7 +170,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
                 c1 += 0.5*fpdf*H1()*alpi;
             } else if (C == 2) {
                 c1 += 0.5*fpdf*H1()*alpi;
-                c1 += (C1ConvF(pid,x,amu)*0.5*H1()*alpi+0.5*(H2(nf)-0.25*pow(H1(),2))*pow(alpi,2)); 
+                c1 += (C1ConvF(pid,x,amu)*0.5*H1()*alpi+0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf*pow(alpi,2)); 
             }
         }
         double err;
