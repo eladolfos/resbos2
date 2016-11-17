@@ -229,7 +229,7 @@ std::mutex cfcfLock;
 double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
     double sB = z/Qt;
     double nonPert = NonPert(sB,Q,x1,x2);
-    if(iNptCut == 1) return 0;
+    if(nonPert < 1E-16) return 0;
 
     double sud;
     if(HasJet) {
@@ -249,7 +249,7 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     }
 
 //    cfcfLock.lock();
-//    std::cout << sB << "\t" << cfcf << std::endl;
+//    std::cout << sB << "\t" << cfcf << "\t" << sud << "\t" << nonPert << std::endl;
 //    cfcfLock.unlock();
 
     return z*sud*cfcf*nonPert*BesJ0(z);
