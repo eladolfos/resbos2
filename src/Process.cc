@@ -266,7 +266,7 @@ void Process::InitCxFGrid() {
     while(progress != 5*(nX-1)*nB) {
         ProgressBar((double)progress/(double)(5*(nX-1)*nB));
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
-//        std::cout << progress << "\t" << 5*(nX-1)*nB << "\t" << is_ready(futures[0])<< "\t" << is_ready(futures[1])<< "\t" << is_ready(futures[2])<< "\t" << is_ready(futures[3])<< "\t" << is_ready(futures[4]) << std::endl;
+        std::cout << progress << "\t" << 5*(nX-1)*nB << "\t" << is_ready(futures[0])<< "\t" << is_ready(futures[1])<< "\t" << is_ready(futures[2])<< "\t" << is_ready(futures[3])<< "\t" << is_ready(futures[4]) << std::endl;
     }
 
     std::cout << std::endl << std::setprecision(6) << std::scientific;
