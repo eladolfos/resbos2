@@ -19,7 +19,7 @@
 #define CF (NC*NC-1)/(2*NC)
 #define EULER 0.577215664901
 #define ZETA3 1.2020569032
-#define B0 2.0*exp(-EULER)
+#define B0 (2.0*exp(-EULER))
 
 void ProgressBar(double progress) {
     const int barWidth = 100;
@@ -57,7 +57,7 @@ constexpr double guessFunc(const double Q, const double y) {
 }
 
 void Process::TestQt() {
-    std::vector<double> pt = {60,4.071,-4.5}; 
+    std::vector<double> pt = {60,4.071,0}; 
     std::vector<double> qtList = {0.09106,0.1006,0.1112,0.1229,0.1358,0.1501,0.1659,0.1834,0.2027,0.224,0.2475,0.2736,0.3023,0.3341,0.3693,0.4081,0.451,0.4985,0.5509,0.6088,0.6729,0.7436,0.8218,0.9083,1.004,1.109,1.226,1.355,1.497,1.655,1.829,2.021,2.234,2.469,2.729,3.016,3.333,3.683,4.071,4.499,4.972,5.495,6.073,6.711,7.417,8.197,9.059,10.01,11.06,12.23,13.51,14.94,16.51,18.24,19.56,20.16,21.73,22.28,23.87,24.63,25.49,26.34,26.8,27.22,28.0,28.45,29.0,29.56,29.75,30.08,30.75,31.48,32.0,32.46,32.75,33.24,34,34.5,35,36.74,37.25,38,39,40.6,41,42,43,44.87,45,46,47,48,49.59,50,51,52,53,54.81,56,58,60.57,66.94,73.98,81.76,90.36,99.86,110.4,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300};
     std::cout << std::setprecision(6) << std::fixed;
     for(int i = 0; i < qtList.size(); i++) {
@@ -255,7 +255,7 @@ void Process::InitCxFGrid() {
 //        cxfGrid[k+1] = cxf[0];
 //        cxfGrid[-k-1] = cxf[1];
         futures[k] = std::async(std::launch::async,boundGrid,k+1);
-    }
+  }
 
     std::chrono::milliseconds span(500);
 //    while(futures[0].wait_for(span) == std::future_status::timeout
@@ -266,7 +266,7 @@ void Process::InitCxFGrid() {
     while(progress != 5*(nX-1)*nB) {
         ProgressBar((double)progress/(double)(5*(nX-1)*nB));
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
-        std::cout << progress << "\t" << 5*(nX-1)*nB << "\t" << is_ready(futures[0])<< "\t" << is_ready(futures[1])<< "\t" << is_ready(futures[2])<< "\t" << is_ready(futures[3])<< "\t" << is_ready(futures[4]) << std::endl;
+//        std::cout << progress << "\t" << 5*(nX-1)*nB << "\t" << is_ready(futures[0])<< "\t" << is_ready(futures[1])<< "\t" << is_ready(futures[2])<< "\t" << is_ready(futures[3])<< "\t" << is_ready(futures[4]) << std::endl;
     }
 
     std::cout << std::endl << std::setprecision(6) << std::scientific;
@@ -279,12 +279,26 @@ void Process::InitCxFGrid() {
 
     double x = 0.01, b = 0.03733056573857667;
     double bs = bStar(b);
-    double mu = C3/bs;
-            std::cout << C3 << "\t" << bs << "\t" << mu << std::endl;
+    double mu = C3/B0*4;//C3/bs;
+    std::cout << C3 << "\t" << B0 << "\t" << 1.0/B0 << "\t" <<  mu << std::endl;
     int nf = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,b,4,4) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,b,4,4) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+    }
+    x = 0.000083;
+    b = 0.5;
+    bs = bStar(b);
+    mu = C3/bs;
+    nf = pdf -> NFL(mu);
+    for(int i = 1; i < 6; i++) {
+        std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+    }
+    x = 0.675128;
+    for(int i = 1; i < 6; i++) {
+        std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
 }
 
@@ -310,22 +324,22 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
         double x = pow(z,A);
         for(int j = 0; j < nB; j++) {
             double tt = 1.0+j*dtt;
-            double b = C3*bMax*exp(-exp(tt))/(qBase*sqrt(bMax*bMax-pow(C3*exp(-exp(tt))/qBase,2)));
+//            double b = C3*bMax*exp(-exp(tt))/(qBase*sqrt(bMax*bMax-pow(C3*exp(-exp(tt))/qBase,2)));
 //            double b = tan(M_PI*(arvar+deltab*j)/2.0)/nbGrid;
-            double bs = bStar(b);
-            double mu = C3/bs;
+//            double bs = bStar(b);
+//            double mu = C3/bs;
+            double mu = qBase*exp(exp(tt));
             int nfEff = pdf -> NFL(mu); 
        
             double conv = Conv(k,x,mu,nfEff);
-            cxfPlus->AddEntry(x,b,conv);
+            cxfPlus->AddEntry(x,mu,conv);
 //            testMutex.lock();
 //            std::cout << std::setprecision(6) << std::scientific;
-//            if(k==1) std::cout << b << "\t" << mu << "\t" << x << std::endl;
-//if(k==3)            std::cout << k << "\t" << i << "\t" << nX << "\t" << j << "\t" << nB << std::endl;
+//            if(k==5&&std::abs(x-0.644186)<0.001) std::cout << x << "\t" << b << "\t" << x*conv << std::endl;
 //            testMutex.unlock();
             if(k!=0){
-                if(k==1||k==2) cxfMinus->AddEntry(x,b,Conv(-k,x,mu,nfEff));
-                else cxfMinus -> AddEntry(x,b,conv);
+                if(k==1||k==2) cxfMinus->AddEntry(x,mu,Conv(-k,x,mu,nfEff));
+                else cxfMinus -> AddEntry(x,mu,conv);
             }
             progress++;
         }

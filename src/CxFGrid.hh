@@ -16,7 +16,7 @@ class CxFGrid {
     // Contains methods to preform interpolation to obtain the values in between grid points.
     // Currently, there is no method to extrapolate to outside the grid
     public:
-        void inline AddEntry(double x, double b, double CxF) {CxFGrid[x][b] = CxF;};
+        void inline AddEntry(double x, double b, double CxF) {CxFGrid[x][b] = x*CxF;};
         double GetEntry(double x, double b) {return CxFGrid[x][b];};
         double GetPoint(double x, double b, int xOrder, int bOrder);
         void WriteGrid(std::string filename);

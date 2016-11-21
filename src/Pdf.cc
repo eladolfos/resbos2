@@ -80,7 +80,10 @@ double PDF::Apdf(int pid, double x, double Q) {
 		else if(pid == -1) pid = -2;
 		else if(pid == -2) pid = -1;
 		return partonx12_(pid, x, Q);
-	} else if(pdfType == 1) return pdf->xfxQ2(pid,x,Q*Q)/x;
+	} else if(pdfType == 1) {
+        if(!pdf->inRangeQ2(Q*Q)) return 0;
+        return pdf->xfxQ2(pid,x,Q*Q)/x;
+    }
 	else if(pdfType == 2) throw std::runtime_error("Grid already has preformed the pdf convolutions, and should not be called");
 }
 

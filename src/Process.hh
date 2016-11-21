@@ -193,6 +193,7 @@ class Process{
         
         // Convolution Functions Single PDF
         double Conv(int pid, double x, double amu, int nf);
+        double QConv(int pid, double x, double amu, int nf);
         double QConvQ(int pid, double x, double amu, int nf);
         double QConvG(int pid, double x, double amu, int nf);
         double QConvGG(int pid, double x, double amu, int nf);
@@ -202,6 +203,7 @@ class Process{
         double GConvG(int pid, double x, double amu, int nf);
         double GConvG1Q(int pid, double x, double amu, int nf);
         double GConvG1G(int pid, double x, double amu, int nf);
+        double CxF(int pid, double x, double mu, int nf, double z);
         double CxFQQ(int pid, double x, double mu, int nf, double z);
         double CxFQG(int pid, double x, double mu, int nf, double z);
         double CxPxFQQ(int pid, double x, double mu, int nf, double z);

@@ -25,6 +25,8 @@ double testFunc(double x) {
     return exp(-x*x);
 }
 
+std::mutex ResumCheck;
+
 std::vector<double> Process::Resum(std::vector<double> Point) {
     std::vector<double> total(nModesResum);
     double Q, Qt, y, y2, Pj, t, u;
@@ -245,7 +247,7 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
     }
 
 //    cfcfLock.lock();
-//    std::cout << sB << "\t" << cfcf << std::endl;
+//    std::cout << sB << "\t" << sud << "\t" << nonPert << "\t" << cfcf << std::endl;
 //    cfcfLock.unlock();
 
     return z*sud*cfcf*nonPert*BesJ0(z);

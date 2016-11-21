@@ -49,7 +49,7 @@ double CxFGrid::GetPoint(double x, double b, int xOrder, int bOrder) {
         _x[i] = lowX->first;
     }
     // Interpolate the x values, and return the function value
-    return Polint(_x,CxF,xOrder,x);
+    return Polint(_x,CxF,xOrder,x)/x;
 }
 
 double CxFGrid::Polint(std::vector<double> _x, std::vector<double> _y, int n, double x) {

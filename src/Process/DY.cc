@@ -169,10 +169,10 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     for(int i = 1; i < 6; i++) {
         if(!fitting) {
             try{
-                convPart1[i] = cxfGrid[i]->GetPoint(x1,b,4,4);//SearchCxFMap(i,x1,mu,nfEff);
-                convPart1[-i] = cxfGrid[-i]->GetPoint(x1,b,4,4);//SearchCxFMap(-i,x1,mu,nfEff);
-                convPart2[i] = cxfGrid[i]->GetPoint(x2,b,4,4);//SearchCxFMap(i,x2,mu,nfEff);
-                convPart2[-i] = cxfGrid[-i]->GetPoint(x2,b,4,4);//SearchCxFMap(-i,x2,mu,nfEff);
+                convPart1[i] = cxfGrid[i]->GetPoint(x1,mu,3,3);//SearchCxFMap(i,x1,mu,nfEff);
+                convPart1[-i] = cxfGrid[-i]->GetPoint(x1,mu,3,3);//SearchCxFMap(-i,x1,mu,nfEff);
+                convPart2[i] = cxfGrid[i]->GetPoint(x2,mu,3,3);//SearchCxFMap(i,x2,mu,nfEff);
+                convPart2[-i] = cxfGrid[-i]->GetPoint(x2,mu,3,3);//SearchCxFMap(-i,x2,mu,nfEff);
             } catch(std::runtime_error &error) {
                 convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
                 convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
@@ -345,10 +345,10 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     for(int i = 1; i < 6; i++) {
         if(!fitting) {
             try{
-                convPart1[i] = cxfGrid[i]->GetPoint(x1,b,4,4);//SearchCxFMap(i,x1,mu,nfEff);
-                convPart1[-i] = cxfGrid[-i]->GetPoint(x1,b,4,4);//SearchCxFMap(-i,x1,mu,nfEff);
-                convPart2[i] = cxfGrid[i]->GetPoint(x2,b,4,4);//SearchCxFMap(i,x2,mu,nfEff);
-                convPart2[-i] = cxfGrid[-i]->GetPoint(x2,b,4,4);//SearchCxFMap(-i,x2,mu,nfEff);
+                convPart1[i] = cxfGrid[i]->GetPoint(x1,mu,3,3);//SearchCxFMap(i,x1,mu,nfEff);
+                convPart1[-i] = cxfGrid[-i]->GetPoint(x1,mu,3,3);//SearchCxFMap(-i,x1,mu,nfEff);
+                convPart2[i] = cxfGrid[i]->GetPoint(x2,mu,3,3);//SearchCxFMap(i,x2,mu,nfEff);
+                convPart2[-i] = cxfGrid[-i]->GetPoint(x2,mu,3,3);//SearchCxFMap(-i,x2,mu,nfEff);
             } catch(std::runtime_error &error) {
                 convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
                 convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
