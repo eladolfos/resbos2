@@ -11,7 +11,7 @@ build:
   # before_script: 
   #   - apt update && apt -y install make autoconf 
   script: 
-    - PATH=$PATH:/home/isaacs21/Research/LHAPDF/bin/;./test.sh;./configure;make;make install
+    - PATH=$PATH:/home/isaacs21/Research/LHAPDF/bin/;lhapdf-config;./test.sh;./configure;make;make install
   artifacts:
     name: "$CI_BUILD_REF_NAME"
     untracked: true
