@@ -279,7 +279,7 @@ void Process::InitCxFGrid() {
 
     double x = 0.01, b = 0.03733056573857667;
     double bs = bStar(b);
-    double mu = C3/B0*4;//C3/bs;
+    double mu = C3/bs;
     std::cout << C3 << "\t" << B0 << "\t" << 1.0/B0 << "\t" <<  mu << std::endl;
     int nf = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
@@ -287,10 +287,11 @@ void Process::InitCxFGrid() {
         std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
     x = 0.000083;
-    b = 0.5;
+    b = 0.9;
     bs = bStar(b);
     mu = C3/bs;
     nf = pdf -> NFL(mu);
+    std::cout << mu << "\t" << mb << std::endl;
     for(int i = 1; i < 6; i++) {
         std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
         std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
@@ -328,18 +329,22 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
 //            double b = tan(M_PI*(arvar+deltab*j)/2.0)/nbGrid;
 //            double bs = bStar(b);
 //            double mu = C3/bs;
-            double mu = qBase*exp(exp(tt));
-            int nfEff = pdf -> NFL(mu); 
+            double amu = qBase*exp(exp(tt));
+            int nfEff = pdf -> NFL(amu); 
        
-            double conv = Conv(k,x,mu,nfEff);
-            cxfPlus->AddEntry(x,mu,conv);
+            if(k==5&&amu<mb) {
+                progress++;
+                continue;
+            }
+            double conv = Conv(k,x,amu,nfEff);
+            cxfPlus->AddEntry(x,amu,conv);
 //            testMutex.lock();
 //            std::cout << std::setprecision(6) << std::scientific;
 //            if(k==5&&std::abs(x-0.644186)<0.001) std::cout << x << "\t" << b << "\t" << x*conv << std::endl;
 //            testMutex.unlock();
             if(k!=0){
-                if(k==1||k==2) cxfMinus->AddEntry(x,mu,Conv(-k,x,mu,nfEff));
-                else cxfMinus -> AddEntry(x,mu,conv);
+                if(k==1||k==2) cxfMinus->AddEntry(x,amu,Conv(-k,x,amu,nfEff));
+                else cxfMinus -> AddEntry(x,amu,conv);
             }
             progress++;
         }

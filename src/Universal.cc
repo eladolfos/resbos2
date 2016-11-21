@@ -154,6 +154,7 @@ double Process::Conv(int pid, double x, double amu, int nf) {
 }
 
 std::mutex testlock;
+std::mutex testH2;
 
 double Process::QConv(int pid, double x, double amu,int nf) {
     double fpdf = pdf -> Apdf(pid, x, amu);
@@ -166,12 +167,15 @@ double Process::QConv(int pid, double x, double amu,int nf) {
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxF,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
         c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+//        testH2.lock();
+//        std::cout << C1ConvF(pid,x,amu)*alpi << "\t" << c1 << "\t" << C1ConvF(pid,x,amu)*alpi-c1 << std::endl;
+//        testH2.unlock();
         if(scheme == "CSS") {
             if(C == 1) {
                 c1 += 0.5*fpdf*H1()*alpi;
             } else if (C == 2) {
                 c1 += 0.5*fpdf*H1()*alpi;
-                c1 += (C1ConvF(pid,x,amu)*0.5*H1()*alpi+0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf*pow(alpi,2)); 
+                c1 += /*(C1ConvF(pid,x,amu)*0.5*H1()*alpi*alpi+*/0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf*pow(alpi,2); 
             }
         }
         double err;
@@ -396,6 +400,9 @@ double Process::CxF(int pid, double x, double mu, int nf, double z){
            +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
         t3 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
         t3 /= 2.0;
+        if(scheme=="CSS") {
+            t3 += 0.25*CF*(1-y)*H1();
+        }
         t2 += t3*alpi;
     } 
    
@@ -415,6 +422,9 @@ double Process::CxF(int pid, double x, double mu, int nf, double z){
            +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
            +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0+(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)-(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
         t3 -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
+        if(scheme=="CSS") {
+            t3 += 0.25*y*(1-y)*H1();
+        }
         t2 += t3*alpi;
     }
     double CxFQG = t1*t2*alpi*fpdf;
@@ -445,8 +455,8 @@ double Process::CxF(int pid, double x, double mu, int nf, double z){
             fpdf += pdf -> Apdf(i,z,mu);
         }
 
-        t2=CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48*pow(log(y),3)
-                -(8*y*y+3*y+3)/96.0*pow(log(y),2)+(32*y*y-30*y+21)/72*log(y));
+        t2=CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48.0*pow(log(y),3)
+                -(8*y*y+3*y+3)/96.0*pow(log(y),2)+(32*y*y-30*y+21)/72.0*log(y));
 
         CxFQQP = t1*t2*pow(alpi,2)*fpdf;
     }

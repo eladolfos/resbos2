@@ -121,7 +121,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 resTot += res2;
                 std::cout << "Exact: " << resTot << std::endl;
             } else {
-                double suderr = 1E-4;
+                double suderr = 1E-6;
                 int i;
                 std::function<double(double)> boundZjsudnpt;
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
@@ -135,26 +135,26 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 //                    if(std::abs(res/resTot) < suderr && i > 0) break;
 ////                std::cout << i << "\t" << resTot << "\t" << std::abs(res/resTot) << std::endl;
 //                }
-                std::vector<std::future<double>> futures(4);
-                for(i=0; i < 10; i++){
-                    for(int j = 0; j < 4; j++) {
+                int nThreads = 4;
+                std::vector<std::future<double>> futures(nThreads);
+                for(i=0; i < NBessel/nThreads; i++){
+                    for(int j = 0; j < nThreads; j++) {
 //                        std::function<double(double)> boundZjsudnpt;
 //                        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
 //                        Integrate zjsudnptInt(boundZjsudnpt);
-                        double dnLim = zeroJ0[4*i+j];
-                        double upLim = zeroJ0[4*i+j+1];
-//                        std::cout << dnLim << "\t" << upLim << std::endl;
+                        double dnLim = zeroJ0[nThreads*i+j];
+                        double upLim = zeroJ0[nThreads*i+j+1];
                         futures[j] = std::async(std::launch::async,&Integrate::Adzint,zjsudnptInt,dnLim,upLim,1E-16,1E-4,2,2);
                     }
                     double res = 0;
-                    for(int j = 0; j < 4; j++) {
+                    for(int j = 0; j < nThreads; j++) {
                         res = futures[j].get();
                         resTot += res;
                     }
                     if(std::abs(res/resTot) < suderr && i > 0) break;
                 }
 
-                double bE = zeroJ0[4*i]/Qt;
+                double bE = zeroJ0[nThreads*i]/Qt;
                 double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
 //            std::cout << res2 << std::endl;
                 resTot /= (2*Qt*Qt);
