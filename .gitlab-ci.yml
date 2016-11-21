@@ -12,7 +12,7 @@ build:
   #   - apt update && apt -y install make autoconf 
   script: 
     - PATH=$PATH:/home/gitlab-runner/LHAPDF/bin/:/home/gitlab-runner/root/bin/;
-    - /home/gitlab-runner/root/bin/thisroot.sh
+    - cd /home/gitlab-runner/root/;./bin/thisroot.sh;cd -;
     - ./test.sh;./configure;make;make install
   artifacts:
     name: "$CI_BUILD_REF_NAME"
