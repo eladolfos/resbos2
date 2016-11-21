@@ -11,7 +11,7 @@ build:
   # before_script: 
   #   - apt update && apt -y install make autoconf 
   script: 
-    - ./test.sh;./configure;make;make install
+    - bash;./test.sh;./configure;make;make install
   artifacts:
     name: "$CI_BUILD_REF_NAME"
     untracked: true
