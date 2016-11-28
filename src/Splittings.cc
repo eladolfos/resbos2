@@ -70,7 +70,7 @@ double Process::C1ConvF(int pid, double x, double muF) {
     Integrate CxFqgInt(boundCxFqg);
     double cqg = CxFqgInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0);
 
-    return cqq + cqg + pdf->Apdf(pid,x,muF)*0.5*H1();
+    return cqq + cqg;// + pdf->Apdf(pid,x,muF)*0.5*H1();
 }
 
 double Process::C1xFqq(int pid, double x, double mu, double z) {

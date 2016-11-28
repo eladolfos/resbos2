@@ -156,6 +156,7 @@ class Process{
         std::function<double(double*,double)> GetXSect();
 
         void WriteGrid(Settings *s);
+        void WriteHeader(ofstream &outFile);
 
         virtual double PS(double * momentum) =0;
         virtual double ME(double *args, double *wgts) =0;

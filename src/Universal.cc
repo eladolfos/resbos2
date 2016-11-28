@@ -19,7 +19,6 @@
 std::mutex writeMutex;
 
 void Process::ABSetup() {
-    C1 = B0; C2 = 1;
     typedef PartType PT;
     std::map<std::string,double> ABCoefficients;
     A2Coeff.resize(3);
@@ -127,7 +126,7 @@ double Process::Conv(int pid, double x, double amu, int nf) {
             } else if(iProc == 3) {
                 return QConvGG(0, x, amu,nf);
             } else if(iProc == 4) {
-                return QConvQQ(pid, x, amu,nf);
+                return QConvQQ(-pid, x, amu,nf);
             } else if(iProc == 5) {
                 return QConvQQP(pid, x, amu,nf);
             } else {
@@ -154,7 +153,6 @@ double Process::Conv(int pid, double x, double amu, int nf) {
 }
 
 std::mutex testlock;
-std::mutex testH2;
 
 double Process::QConv(int pid, double x, double amu,int nf) {
     double fpdf = pdf -> Apdf(pid, x, amu);
@@ -175,7 +173,7 @@ double Process::QConv(int pid, double x, double amu,int nf) {
                 c1 += 0.5*fpdf*H1()*alpi;
             } else if (C == 2) {
                 c1 += 0.5*fpdf*H1()*alpi;
-                c1 += /*(C1ConvF(pid,x,amu)*0.5*H1()*alpi*alpi+*/0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf*pow(alpi,2); 
+                c1 += 0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf*pow(alpi,2); 
             }
         }
         double err;
@@ -261,7 +259,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
 
 double Process::QConvG(int pid, double x, double amu,int nf) {
     if(C == 0) return 0;
-    else if(C > 0 && C < 3) {
+    else if(C > 0) {
         double uplim = 1.0;
         double dnlim = x;
         double alpi = pdf -> Alpi(amu);
@@ -439,11 +437,11 @@ double Process::CxF(int pid, double x, double mu, int nf, double z){
     double CxFQQB = 0;
     if(C > 1) {
         fpdf = pdf -> Apdf(-pid,z,mu);
-        t2=CF*(CF-0.5*CA)*((1+y*y)/(1+y)*(3*xLi(3,-y)/2+xLi(3,y)+xLi(3,1/(1+y))-xLi(2,-y)*log(y)/2-xLi(2,y)*log(y)/2-pow(log(y),3)/24-pow(log(1+y),3)/6
-             +0.25*log(1+y)*pow(log(y),2)+pi2/12*log(1+y)-3*ZETA3/4)+(1-y)*(xLi(2,y)/2+0.5*log(1-y)*log(y)+15.0/8.0)
-             -0.5*(1+y)*(xLi(2,-y)+log(y)*log(1+y))+pi2/24*(y-3)+(11*y+3)/8*log(y));
-        t2+=CF*(1/(12*y)*(1-y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+1/(432*y)*(1-y)*(136*y*y-143*y+172)-(8*y*y+3*y+3)/96*pow(log(y),2)
-            +(32*y*y-30*y+21)/72*log(y)+(1+y)/48*pow(log(y),3));
+        t2=CF*(CF-0.5*CA)*((1+y*y)/(1+y)*(3*xLi(3,-y)/2.0+xLi(3,y)+xLi(3,1/(1+y))-xLi(2,-y)*log(y)/2.0-xLi(2,y)*log(y)/2.0-pow(log(y),3)/24.0-pow(log(1+y),3)/6.0
+             +0.25*log(1+y)*pow(log(y),2)+pi2/12.0*log(1+y)-3*ZETA3/4.0)+(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y)+15.0/8.0)
+             -0.5*(1+y)*(xLi(2,-y)+log(y)*log(1+y))+pi2/24.0*(y-3)+(11*y+3)/8.0*log(y));
+        t2+=CF*(1/(12*y)*(1-y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6.0)+1/(432*y)*(1-y)*(136*y*y-143*y+172)-(8*y*y+3*y+3)/96.0*pow(log(y),2)
+            +(32*y*y-30*y+21)/72.0*log(y)+(1+y)/48.0*pow(log(y),3));
         CxFQQB = t1*t2*pow(alpi,2)*fpdf;
     }
 
@@ -500,15 +498,15 @@ double Process::CxFQG(int pid, double x, double mu, int nf, double z){
     double t2=0.5*y*(1-y);
     double t3=0;
     if(C > 1) {
-        t3 = CA*(-1/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)+(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8+pow(log(1-y),3)/48)
-           + (2*y*y+2*y+1)*(3*xLi(3,-y)/8+xLi(3,1/(1+y))/4.0-xLi(2,-y)*log(y)/8-pow(log(1+y),3)/24+pow(log(y),2)*log(1+y)/16.0+pi2/48*log(1+y))
-           +0.25*y*(1+y)*xLi(2,-y)+y*xLi(3,y)-0.5*y*xLi(2,1-y)*log(y)-y*xLi(2,y)*log(y)-3.0/8.0*(2*y*y+1)*ZETA3-149*y*y/216.0-(44*y*y-12*y+3)/96*pow(log(y),2)
+        t3 = CA*(-1/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)+(2*y*y-2*y+1)*(xLi(3,1-y)/8.0-xLi(2,1-y)*log(1-y)/8.0+pow(log(1-y),3)/48.0)
+           + (2*y*y+2*y+1)*(3*xLi(3,-y)/8.0+xLi(3,1/(1+y))/4.0-xLi(2,-y)*log(y)/8.0-pow(log(1+y),3)/24.0+pow(log(y),2)*log(1+y)/16.0+pi2/48.0*log(1+y))
+           +0.25*y*(1+y)*xLi(2,-y)+y*xLi(3,y)-0.5*y*xLi(2,1-y)*log(y)-y*xLi(2,y)*log(y)-3.0/8.0*(2*y*y+1)*ZETA3-149*y*y/216.0-(44*y*y-12*y+3)/96.0*pow(log(y),2)
            +(68*y*y+6*pi2*y-30*y+21)/72.0*log(y)+pi2*y/24.0+43*y/48.0+43/(108*y)+(2*y+1)/48.0*pow(log(y),3)-0.5*y*log(1-y)*pow(log(y),2)-(1-y)/8.0*y*pow(log(1-y),2)
            +0.25*y*(1+y)*log(1+y)*log(y)+(3-4*y)/16.0*y*log(1-y)-35.0/48.0);
         t3 += CF*((2*y*y-2*y+1)*(ZETA3-xLi(3,1-y)/8.0-xLi(3,y)/8.0+xLi(2,1-y)*log(1-y)/8.0+xLi(2,y)*log(y)/8.0-pow(log(1-y),3)/48.0
            +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
            +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0+(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)-(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
-        t3 -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
+        t3 -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2/2.0-4)*y*(1-y));
         t2 += t3*alpi;
     }
     return t1*t2*alpi*fpdf;

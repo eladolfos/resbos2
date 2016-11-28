@@ -93,6 +93,8 @@ void Process::WriteGrid(Settings *s) {
     std::vector<double> qtGridVec = GetGridVector(qtGrid);
     std::vector<double> yGridVec = GetGridVector(yGrid);
 
+    WriteHeader(outFile);
+
     for(auto q : qGridVec) {
         for(auto y : yGridVec) {
             for(auto qt : qtGridVec) {
@@ -103,6 +105,21 @@ void Process::WriteGrid(Settings *s) {
             }
         }
     }
+}
+
+void Process::WriteHeader(ofstream &outFile) {
+    outFile << " ecm,  ibeam, lto,iproc,iResScheme,fract_n,fCxFCxF,fCxF,fSud, i_pma" << std::endl;
+    outFile << GetECM() << "\t" << GetiBeam() << "\t" << iProc << "\t" << scheme << "\t" << fractN << "\t0\t0\t0\t1" << std::endl;
+    outFile << "ISET,INONPERT,IFLAG_C3,C1,C2,C3,C4,KinCorr" << std::endl;
+    outFile << PDFName << "\t" << iNonPert << "\t" << iCFlags << "\t" << C1 << "\t" << C2 << "\n" << C3 << "\t" << C4 << "\t" << kinCorr << std::endl;
+    outFile << "MT,MW,MZ,MH,MA" << std::endl;
+    outFile << mt << "\t" << mw << "\t" << mz << "\n" << mh << "\t" << 0.000 << std::endl;
+    outFile << "   TYPE_V:\t" << ProcessName << std::endl;
+    outFile << "bmax,g1,g2,g3,Q0in:\t" << bMax << "\t" << g[0] << "\t" << g[1] << "\t" << g[2] << "\t" << Q0 << std::endl;
+    outFile << " Mass of V,h1,A1,A2,A3,B1,B2,Nf,norder,n_sud_a,n_sud_b,n_wil_c,i_fsr,R" << std::endl;
+    outFile << mB << "\t" << B0 << "\t" << A1Coeff << "\n" << A2Coeff[2] << "\t" << B1Coeff[2] << "\t" << B2Coeff[2] << std::endl;
+    outFile << 5 << "\t" << A << "\t" << B << "\t" << C << "\t" << FSR << "\t" << R << std::endl;
+    outFile << " Q,qT,y, CSS L0, CSS A3, ASY L0, ASY A3" << std::endl;
 }
 
 

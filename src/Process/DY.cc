@@ -169,6 +169,12 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     for(int i = 1; i < 6; i++) {
         if(!fitting) {
             try{
+                if(i==5&&mu<mb) {
+                    convPart1[i] = 0;
+                    convPart1[-i] = 0;
+                    convPart2[i] = 0;
+                    convPart2[-i] = 0;
+                }
                 convPart1[i] = cxfGrid[i]->GetPoint(x1,mu,3,3);//SearchCxFMap(i,x1,mu,nfEff);
                 convPart1[-i] = cxfGrid[-i]->GetPoint(x1,mu,3,3);//SearchCxFMap(-i,x1,mu,nfEff);
                 convPart2[i] = cxfGrid[i]->GetPoint(x2,mu,3,3);//SearchCxFMap(i,x2,mu,nfEff);
@@ -180,6 +186,12 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
                 convPart2[-i] = SearchCxFMap(-i,x2,mu,nfEff);
             }
         } else {
+            if(i==5&&mu<mb) {
+                convPart1[i] = 0;
+                convPart1[-i] = 0;
+                convPart2[i] = 0;
+                convPart2[-i] = 0;
+            }
             convPart1[i] = SearchCxFMap(i,x1,mu,nfEff);
             convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
             convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
