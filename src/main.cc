@@ -122,6 +122,7 @@ int main(int argv, char* argc[]) {
 //        }
 
         process -> testAsym();
+        process -> testFixedOrder();
 
         // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
