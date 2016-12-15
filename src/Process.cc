@@ -81,7 +81,7 @@ std::vector<double> GetGridVector(std::string filename) {
     return result;
 }
 
-void Process::WriteGrid(Settings *s) {
+void Process::WriteGrid(Settings *s, int lto) {
     std::string qGrid = s -> GetSetting<std::string>("qGrid");
     std::string qtGrid = s -> GetSetting<std::string>("qtGrid");
     std::string yGrid = s -> GetSetting<std::string>("yGrid");
@@ -93,25 +93,35 @@ void Process::WriteGrid(Settings *s) {
     std::vector<double> qtGridVec = GetGridVector(qtGrid);
     std::vector<double> yGridVec = GetGridVector(yGrid);
 
-    WriteHeader(outFile);
+    WriteHeader(outFile, lto);
 
     for(auto q : qGridVec) {
         for(auto y : yGridVec) {
             for(auto qt : qtGridVec) {
-                std::vector<double> Point = {q,qt,y};
-                std::vector<double> resum = Resum(Point);
-                std::vector<double> asym = Asym(Point);
-                outFile << q << "\t" << qt << "\t" << y << "\t" << resum[0] << "\t" << resum[1] << "\t" << asym[0] <<"\t" << asym[1] << std::endl;
+                if(lto == 0) {
+                    std::vector<double> Point = {q,qt,y};
+                    std::vector<double> resum = Resum(Point);
+                    std::vector<double> asym = Asym(Point);
+                    outFile << q << "\t" << qt << "\t" << y << "\t" << resum[0] << "\t" << resum[1] << "\t" << asym[0] <<"\t" << asym[1] << std::endl;
+                } else if(lto == 1) {
+                    std::vector<double> Point = {q,qt,y};
+                    std::vector<double> FO = FixedOrder(Point);
+                    outFile << q << "\t" << qt << "\t" << y << "\t" << FO[0] << "\t" << FO[1] << "\t" << std::endl;
+                } else if(lto == 2) {
+                    std::vector<double> Point = {q,qt,y};
+                    std::vector<double> asym = Asym(Point);
+                    outFile << q << "\t" << qt << "\t" << y << "\t" << asym[0] << "\t" << asym[1] << "\t" << std::endl;
+                }
             }
         }
     }
 }
 
-void Process::WriteHeader(ofstream &outFile) {
+void Process::WriteHeader(ofstream &outFile, int lto) {
     outFile << " ecm,  ibeam, lto,iproc,iResScheme,fract_n,fCxFCxF,fCxF,fSud, i_pma" << std::endl;
-    outFile << GetECM() << "\t" << GetiBeam() << "\t" << iProc << "\t" << scheme << "\t" << fractN << "\t0\t0\t0\t1" << std::endl;
+    outFile << GetECM() << "\t" << GetiBeam() << "\t" << lto << "\t" << iProc << "\t" << 1 << "\t" << fractN << "\t0\t0\t0\t1" << std::endl;
     outFile << "ISET,INONPERT,IFLAG_C3,C1,C2,C3,C4,KinCorr" << std::endl;
-    outFile << PDFName << "\t" << iNonPert << "\t" << iCFlags << "\t" << C1 << "\t" << C2 << "\n" << C3 << "\t" << C4 << "\t" << kinCorr << std::endl;
+    outFile << 11900 << "\t" << iNonPert << "\t" << iCFlags << "\t" << C1 << "\t" << C2 << "\n" << C3 << "\t" << C4 << "\t" << kinCorr << std::endl;
     outFile << "MT,MW,MZ,MH,MA" << std::endl;
     outFile << mt << "\t" << mw << "\t" << mz << "\n" << mh << "\t" << 0.000 << std::endl;
     outFile << "  TYPE_V:   " << ProcessName << std::endl;
@@ -136,6 +146,8 @@ void Process::Initialize(Settings *s){
     B = s -> GetSetting<int>("BOrder");
     C = s -> GetSetting<int>("COrder");
     HOrder = s -> GetSetting<int>("HOrder");
+    FOrder = s -> GetSetting<int>("FOrder");
+    AOrder = s -> GetSetting<int>("AsymOrder");
     FSR = s -> GetSetting<int>("FSR");
     iNonPert = s -> GetSetting<int>("iNonPert");
     iCFlags = s -> GetSetting<int>("CFlags");

@@ -123,6 +123,8 @@ int main(int argv, char* argc[]) {
 
         process -> testAsym();
         process -> testFixedOrder();
+        process -> WriteGrid(settings,2);
+        exit(-1);
 
         // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
@@ -135,7 +137,7 @@ int main(int argv, char* argc[]) {
         std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
         process -> TestQt();
 
-        process -> WriteGrid(settings);
+        process -> WriteGrid(settings,0);
         exit(-1);
 
 

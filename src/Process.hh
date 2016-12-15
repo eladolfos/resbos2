@@ -155,8 +155,8 @@ class Process{
         virtual std::vector<double> GetRangeHigh(Settings* s) {std::vector<double> x; return x;};
         std::function<double(double*,double)> GetXSect();
 
-        void WriteGrid(Settings *s);
-        void WriteHeader(ofstream &outFile);
+        void WriteGrid(Settings *s, int lto);
+        void WriteHeader(ofstream &outFile, int lto);
 
         virtual double PS(double * momentum) =0;
         virtual double ME(double *args, double *wgts) =0;
@@ -429,7 +429,7 @@ class Process{
         TString ProcessName, PDFName;
         int PDFSet;
 
-        int nDim;
+        int nDim, FOrder, AOrder;
 };
 
 class DY : public Process{
@@ -469,7 +469,7 @@ class ZU : virtual public DY{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
-        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt);
 };
 
 class ZD : virtual public DY{
