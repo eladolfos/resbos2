@@ -114,12 +114,12 @@ void Process::WriteHeader(ofstream &outFile) {
     outFile << PDFName << "\t" << iNonPert << "\t" << iCFlags << "\t" << C1 << "\t" << C2 << "\n" << C3 << "\t" << C4 << "\t" << kinCorr << std::endl;
     outFile << "MT,MW,MZ,MH,MA" << std::endl;
     outFile << mt << "\t" << mw << "\t" << mz << "\n" << mh << "\t" << 0.000 << std::endl;
-    outFile << "   TYPE_V:\t" << ProcessName << std::endl;
+    outFile << "  TYPE_V:   " << ProcessName << std::endl;
     outFile << "bmax,g1,g2,g3,Q0in:\t" << bMax << "\t" << g[0] << "\t" << g[1] << "\t" << g[2] << "\t" << Q0 << std::endl;
     outFile << " Mass of V,h1,A1,A2,A3,B1,B2,Nf,norder,n_sud_a,n_sud_b,n_wil_c,i_fsr,R" << std::endl;
     outFile << mB << "\t" << B0 << "\t" << A1Coeff << "\n" << A2Coeff[2] << "\t" << B1Coeff[2] << "\t" << B2Coeff[2] << std::endl;
     outFile << 5 << "\t" << A << "\t" << B << "\t" << C << "\t" << FSR << "\t" << R << std::endl;
-    outFile << " Q,qT,y, CSS L0, CSS A3, ASY L0, ASY A3" << std::endl;
+    outFile << "  Q,qT,y, CSS L0, CSS A3, ASY L0, ASY A3" << std::endl;
 }
 
 

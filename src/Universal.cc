@@ -113,6 +113,7 @@ double Process::GetM(int nf, double as) {
 
 double Process::Conv(int pid, double x, double amu, int nf) {
     if(x == 1) return 0;
+    if(std::abs(pid)==5&&amu<mb) return 0;
     switch(PType){
         case PartType::qq:
             if(pid == 0) throw std::runtime_error("Process: Invalid pid in convolution");
@@ -427,11 +428,11 @@ double Process::CxF(int pid, double x, double mu, int nf, double z){
     }
     double CxFQG = t1*t2*alpi*fpdf;
 
-    double CxFGG = 0;
-    if(C > 1) {
-        t2=-0.5*y*(1-y+0.5*(1+y)*log(y));
-        CxFGG = t1*t2*pow(alpi,2)*fpdf;
-    }
+//    double CxFGG = 0;
+//    if(C > 1) {
+//        t2=-0.5*y*(1-y+0.5*(1+y)*log(y));
+//        CxFGG = t1*t2*pow(alpi,2)*fpdf;
+//    }
 
 
     double CxFQQB = 0;
@@ -459,7 +460,8 @@ double Process::CxF(int pid, double x, double mu, int nf, double z){
         CxFQQP = t1*t2*pow(alpi,2)*fpdf;
     }
 
-    return CxFQQ + CxFQG + CxFGG + CxFQQB + CxFQQP; 
+//    return CxFQQ + CxFQG + CxFGG + CxFQQB + CxFQQP; 
+    return CxFQQ + CxFQG + CxFQQB + CxFQQP; 
 }
 
 double Process::CxFQQ(int pid, double x, double mu, int nf, double z){

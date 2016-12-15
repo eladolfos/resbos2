@@ -8,7 +8,7 @@
 #include <chrono>
 #include <future>
 
-const int NBessel=50;
+const int NBessel=60;
 
 double zeroJ0[NBessel+1]={1E-4,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
     21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,36.9170984,40.0584258,
@@ -17,7 +17,8 @@ double zeroJ0[NBessel+1]={1E-4,2.4048256,5.5200781,8.6537279,11.7915344,14.93091
     87.1806298,90.3221726,93.4637188,96.6052680,99.7468199,102.888374,106.029931,
     109.171490,112.313050,115.454613,118.596177,121.737742,124.879309,128.020877,
     131.162446,134.304017,137.445588,140.587160,143.728734,146.870308,150.011883,
-    153.153458,156.295034};
+    153.153458,156.295034,159.436611,162.578189,165.719767,168.861345,172.002924,
+    175.144504,178.286084,181.427665,184.569246,187.710827};
 
 int test = 100;
 
@@ -68,7 +69,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
     if(x1 > 1 || x2 > 1) return total;
 
     for(int j = 0; j < nModesResum; j++) {
-        if(nModesResum == 1 && y == 0) {
+        if(j == 1 && y == 0) {
             total[j] = 0;
             continue;
         }
@@ -138,20 +139,23 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 int nThreads = 4;
                 std::vector<std::future<double>> futures(nThreads);
                 for(i=0; i < NBessel/nThreads; i++){
-                    for(int j = 0; j < nThreads; j++) {
+                    for(int k = 0; k < nThreads; k++) {
 //                        std::function<double(double)> boundZjsudnpt;
 //                        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
 //                        Integrate zjsudnptInt(boundZjsudnpt);
-                        double dnLim = zeroJ0[nThreads*i+j];
-                        double upLim = zeroJ0[nThreads*i+j+1];
-                        futures[j] = std::async(std::launch::async,&Integrate::Adzint,zjsudnptInt,dnLim,upLim,1E-16,1E-4,2,2);
+                        double dnLim = zeroJ0[nThreads*i+k];
+                        double upLim = zeroJ0[nThreads*i+k+1];
+                        futures[k] = std::async(std::launch::async,&Integrate::Adzint,zjsudnptInt,dnLim,upLim,1E-16,1E-4,2,2);
                     }
                     double res = 0;
-                    for(int j = 0; j < nThreads; j++) {
-                        res = futures[j].get();
+                    for(int k = 0; k < nThreads; k++) {
+                        res = futures[k].get();
                         resTot += res;
                     }
-                    if(std::abs(res/resTot) < suderr && i > 0) break;
+                    if(std::abs(res/resTot) < suderr && i > 0) {
+                        i++;
+                        break;
+                    }
                 }
 
                 double bE = zeroJ0[nThreads*i]/Qt;
