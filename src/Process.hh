@@ -284,6 +284,19 @@ class Process{
         double C31(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C30(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
 
+        //Fixed Order Functions
+        std::vector<double> FixedOrder(std::vector<double> Point);
+        virtual std::vector<double> GetFO(double x1,double x2, double amu,double Qt)=0;
+        double testFixedOrder();
+        double P12(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
+        double P11(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
+        double P10(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
+        double P24(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
+        double P23(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
+        double P22(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
+        double P21(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
+        double P20(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
+
         double P1ConvF(int i, double x, double muF);
         double P2ConvF(int i, double x, double muF);
         double P3ConvF(int i, double x, double muF);
@@ -436,6 +449,7 @@ class DY : public Process{
         int GetNDim() {return nDim;};
         std::vector<double> GetRangeLow(Settings* s);
         std::vector<double> GetRangeHigh(Settings* s);
+        virtual std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
 
     protected:
         static double CAA[2], CZZ[2], CZA[2];
@@ -454,6 +468,7 @@ class ZU : virtual public DY{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
 };
 
 class ZD : virtual public DY{
@@ -466,6 +481,7 @@ class ZD : virtual public DY{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt);
 };
 
 class Z0 : public ZD, public ZU{
@@ -480,6 +496,7 @@ class Z0 : public ZD, public ZU{
         double METest(){return 0;};
         void SetCoupling(double Q);
         void SetFlavorCoupling();
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
     protected:
         double zeff[2];
 };
@@ -495,6 +512,7 @@ class A0 : public ZD, public ZU{
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q);
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
     protected:
         double aeff[2];
 };
@@ -510,6 +528,7 @@ class Wpm : public DY{
         double ME(double *args, double *wgts);
         double METest(){return 0;};
         void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
     protected:
         int sign;
 };
@@ -524,6 +543,7 @@ class Wp : public Wpm{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
 };
 
 class Wm : public Wpm{
@@ -536,6 +556,7 @@ class Wm : public Wpm{
         std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
 };
 
 class H0 : public Process{
@@ -556,6 +577,7 @@ class H0 : public Process{
         static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
         double Ch(const double mQ);
         void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
     protected:
         double Enfs(double Q);
         double H1();
@@ -583,6 +605,7 @@ class HJ : public Process{
         int GetNDim() {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
     protected:
         double H0(const double s, const double t, const double u);
         double H1(const double mu, const double Pj, const double s, const double t, const double u, const int nf);
@@ -605,6 +628,7 @@ class AA : public Process{
         int GetNDim() {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
     protected:
         double H1(const double mu, const double s, const double t, const double u);
         double H2(const double mu, const double s, const double t, const double u);
@@ -633,6 +657,7 @@ class AG : public Process{
         int GetNDim() {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
 };
 
 class ZZ : public Process{
@@ -650,6 +675,7 @@ class ZZ : public Process{
         int GetNDim() {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
 };
 
 class ZG : public Process{
@@ -667,6 +693,7 @@ class ZG : public Process{
         int GetNDim() {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
 };
 
 class WW : public Process{
@@ -684,6 +711,7 @@ class WW : public Process{
         int GetNDim() {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
 };
 
 class Wtb : public Process{
@@ -703,6 +731,7 @@ class Wtb : public Process{
         int GetNDim() {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
     protected:
         double jetYCut, g2, Vi, Vf, GammaW2;
         double HJet(const double mu, const double Pj, const double s, const double t, const double u);

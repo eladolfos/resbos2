@@ -161,6 +161,33 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+std::vector<double> ZD::GetFO(double x1, double x2, double amu, double Qt){
+    double d_db=0,db_d=0;
+    double dlnQ = 2*log(amu/Qt);
+    int nf = pdf->NFL(amu);
+
+    for(int i = 1; i < 6; i = i+2){
+        d_db += pdf->Apdf(i,x1,amu)*pdf->Apdf(-i,x2,amu);
+        d_db += (P12(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ*dlnQ+P11(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ
+                +P10(i,-i,nf,x1,x2,amu,amu,amu))*pdf->Alpi(amu);
+        db_d += pdf->Apdf(-i,x1,amu)*pdf->Apdf(i,x2,amu);
+        db_d += (P12(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ*dlnQ+P11(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ
+                +P10(-i,i,nf,x1,x2,amu,amu,amu))*pdf->Alpi(amu);
+//        if(FOrder == 2) {
+//
+//        }
+    }
+
+    double FO_1 = d_db+db_d;
+    double FO_2 = d_db+-db_d;
+
+    std::vector<double> FO(2);
+    FO[0] = FO_1;
+    FO[1] = FO_2;
+
+    return FO;
+}
+
 double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     std::map<int,double> convPart1, convPart2;
     double bs=bStar(b);
