@@ -111,7 +111,7 @@ double Process::C1xP1xF(int pid, double x, double mu, double z) {
     double fqIn = pdf -> Apdf(pid,y,mu), fg = pdf -> Apdf(0,y,mu);;
     double CqqPqq, CqqPqg, CqgPgq, CqgPgg;
     int nf = pdf -> NFL(mu);
-    double beta0 = (11*CA-2*nf)/12.0;
+    double beta0 = (11*CA-2*nf)/6.0;
 
     CqqPqq = 0.5*CF*CF*(1-z)*(2*log(1-z)-log(z)-0.5)*fqIn/z;
     CqqPqg = 0.5*CF*(-1+0.5*z+0.5*z*z-(z+0.5)*log(z))*fg/z;
@@ -121,9 +121,9 @@ double Process::C1xP1xF(int pid, double x, double mu, double z) {
         if(i==0) continue;
         double fpdf = pdf -> Apdf(i,y,mu);
         fall += fpdf;
-        CqgPgq += 0.5*CF*(1.0/(3*z)-1+2*z*z/3.0-z*log(z))*fpdf/z;
+        CqgPgq += 0.5*CF*(1.0/(3.0*z)-1+2*z*z/3-z*log(z))*fpdf/z;
     }
-    CqgPgg = (0.5*CA*(2*z*(1-z)*log(1-z)-4*z*log(z)+1.0/(3*z)-1-5*z+17*z*z/3.0)+beta0*z*(1-z))*fg/z;
+    CqgPgg = (CA*(z*(1-z)*log(1-z)-2*z*log(z)+1.0/(6.0*z)-0.5-5.0*z/2.0+17.0*z*z/6.0)+beta0*z*(1-z))*fg/z;
 
     return CqqPqq+CqqPqg+CqgPgq+CqgPgg;
 }
