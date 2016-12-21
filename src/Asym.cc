@@ -67,11 +67,11 @@ double Process::testAsym() {
     std::cout << "3C2: " << C32(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
     std::cout << "3C1: " << C31(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
     std::cout << "3C0: " << C30(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
-    std::cout << "a_s tot: " << (C11(2,-2,5,x,x,91.18,91.18,91.18)*dlnQ+C10(2,-2,5,x,x,91.18,91.18,91.18))*pdf->Alpi(91.18)/2.0 << std::endl;
+    std::cout << "a_s tot: " << (C11(2,-2,5,x,x,91.18,91.18,91.18)*dlnQ+C10(2,-2,5,x,x,91.18,91.18,91.18))*pdf->Alpi(91.18) << std::endl;
     std::cout << "a_s^2 tot: " << (C23(2,-2,5,x,x,91.18,91.18,91.18)*pow(dlnQ,3)
                                   +C22(2,-2,5,x,x,91.18,91.18,91.18)*pow(dlnQ,2)
                                   +C21(2,-2,5,x,x,91.18,91.18,91.18)*dlnQ
-                                  +C20(2,-2,5,x,x,91.18,91.18,91.18))*pow(pdf->Alpi(91.18),2)/4.0 << std::endl;
+                                  +C20(2,-2,5,x,x,91.18,91.18,91.18))*pow(pdf->Alpi(91.18),2) << std::endl;
     std::cout << "a_s^3 tot: " << (C35(2,-2,5,x,x,91.18,91.18,91.18)*pow(dlnQ,5)
                                   +C34(2,-2,5,x,x,91.18,91.18,91.18)*pow(dlnQ,4)
                                   +C33(2,-2,5,x,x,91.18,91.18,91.18)*pow(dlnQ,3)
@@ -83,8 +83,11 @@ double Process::testAsym() {
     std::cout << std::setprecision(6) << std::fixed;
     for(int i = 0; i < qtList.size(); i++) {
         Point[1] = qtList[i];
-        std::vector<double> FOvec = Asym(Point);
-        std::cout << Point[1] << "\t" << FOvec[0] << "\t" << FOvec[1] << std::endl;
+        AOrder = 1;
+        std::vector<double> LO = Asym(Point);
+        AOrder = 2;
+        std::vector<double> NLO = Asym(Point);
+        std::cout << Point[1] << "\t" << LO[0] << "\t" << NLO[0] << "\t" << NLO[0]/LO[0] << std::endl;
     }
 }
 
