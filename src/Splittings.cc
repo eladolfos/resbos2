@@ -123,7 +123,7 @@ double Process::C1xP1xF(int pid, double x, double mu, double z) {
         fall += fpdf;
         CqgPgq += 0.5*CF*(1.0/(3.0*z)-1+2*z*z/3-z*log(z))*fpdf/z;
     }
-    CqgPgg = (CA*(z*(1-z)*log(1-z)-2*z*log(z)+1.0/(6.0*z)-0.5-5.0*z/2.0+17.0*z*z/6.0)+beta0*z*(1-z))*fg/z;
+    CqgPgg = (CA*(z*(1-z)*log(1-z)-2*z*log(z)+1.0/(6.0*z)-0.5-5.0*z/2.0+17.0*z*z/6.0)+0.5*beta0*z*(1-z))*fg/z;
 
     return CqqPqq+CqqPqg+CqgPgq+CqgPgg;
 }
