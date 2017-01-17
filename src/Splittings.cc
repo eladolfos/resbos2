@@ -108,7 +108,7 @@ double Process::C1P1ConvF(int pid, double x, double muF) {
 
 double Process::C1xP1xF(int pid, double x, double mu, double z) {
     double y =x/z;
-    double fqIn = pdf -> Apdf(pid,y,mu), fg = pdf -> Apdf(0,y,mu);;
+    double fqIn = pdf -> Apdf(pid,y,mu), fg = pdf -> Apdf(0,y,mu);
     double CqqPqq, CqqPqg, CqgPgq, CqgPgg;
     int nf = pdf -> NFL(mu);
     double beta0 = (11*CA-2*nf)/6.0;
@@ -126,4 +126,22 @@ double Process::C1xP1xF(int pid, double x, double mu, double z) {
     CqgPgg = (CA*(z*(1-z)*log(1-z)-2*z*log(z)+1.0/(6.0*z)-0.5-5.0*z/2.0+17.0*z*z/6.0)+0.5*beta0*z*(1-z))*fg/z;
 
     return CqqPqq+CqqPqg+CqgPgq+CqgPgg;
+}
+
+double Process::C2P1ConvF(int pid, double x, double mu) {
+    double uplim = 1.0;
+    double dnlim = x;
+
+    auto boundC2P1xF = std::function<double(double)>(std::bind(&Process::C2xP1xF,this,pid,x,mu,std::placeholders::_1));
+    Integrate C2xP1xF(boundC1P1xF);
+
+    double c1 = C2xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0);
+   
+    return c1;
+}
+
+double Process::C2xP1xF(int pid, double x, double mu, double z) {
+    double y = x/z;
+    double P1xFin = P1ConvF(pid,y,mu);
+    double C2qq, C2qg, C2gg, C2qqb, C2qqp;
 }

@@ -121,10 +121,11 @@ int main(int argv, char* argc[]) {
 //		    std::cout << f12[i] << "\t" << f21[i] << "\t" << f3[i] << std::endl;
 //        }
 
-        process -> testAsym();
-        process -> testFixedOrder();
-        process -> WriteGrid(settings,2);
-        exit(-1);
+// For testing Asymptotic and Fixed Order Piece
+//        process -> testAsym();
+//        process -> testFixedOrder();
+//        process -> WriteGrid(settings,2);
+//        exit(-1);
 
         // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
@@ -137,6 +138,7 @@ int main(int argv, char* argc[]) {
         std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
         process -> TestQt();
 
+// For printing out a test grid in Q, q_T and y
         process -> WriteGrid(settings,0);
         exit(-1);
 
