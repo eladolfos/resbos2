@@ -93,6 +93,10 @@ double Process::C1xFqg(int pid, double x, double mu, double z) {
     return t1*t2*fpdf;
 }
 
+double Process::C2ConvF(int pid, double x, double muF) {
+
+}
+
 double Process::C1P1ConvF(int pid, double x, double muF) {
     double uplim = 1.0;
     double dnlim = x;
@@ -133,7 +137,7 @@ double Process::C2P1ConvF(int pid, double x, double mu) {
     double dnlim = x;
 
     auto boundC2P1xF = std::function<double(double)>(std::bind(&Process::C2xP1xF,this,pid,x,mu,std::placeholders::_1));
-    Integrate C2xP1xF(boundC1P1xF);
+    Integrate C2xP1xF(boundC2P1xF);
 
     double c1 = C2xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0);
    
