@@ -95,7 +95,13 @@ double Process::C1xFqg(int pid, double x, double mu, double z) {
 }
 
 double Process::C2ConvF(int pid, double x, double muF) {
+    double uplim = 1.0;
+    double dnlim = x;
 
+    auto boundC2xF = std::function<double(double)>(std::bind(&Process::C2xF,this,pid,x,muF,std::placeholders::_1));
+    Integrate C2xF(boundC2xF);
+
+    double c1 = C2xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0);
 }
 
 double Process::C1P1ConvF(int pid, double x, double muF) {
