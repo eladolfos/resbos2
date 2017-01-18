@@ -122,15 +122,22 @@ int main(int argv, char* argc[]) {
 //        }
 
 // For testing Asymptotic and Fixed Order Piece
-//        process -> testAsym();
-//        process -> testFixedOrder();
-//        process -> WriteGrid(settings,2);
-//        exit(-1);
+        // Generate C^(2)xFGrid to improve calculation speed for Asymptotic and Fixed Order Pieces
+        std::cout << "Generating the C^(2)xFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
+        std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
+        std::chrono::duration<double> elapsedTime;
+        start = std::chrono::system_clock::now();
+        process -> InitC2xFGrid();
+        end = std::chrono::system_clock::now();
+        elapsedTime = end-start;
+        std::cout << "C^(2)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+        process -> testAsym();
+        process -> testFixedOrder();
+        process -> WriteGrid(settings,1);
+        exit(-1);
 
         // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
-        std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
-        std::chrono::duration<double> elapsedTime;
         start = std::chrono::system_clock::now();
         process -> InitCxFGrid();
         end = std::chrono::system_clock::now();

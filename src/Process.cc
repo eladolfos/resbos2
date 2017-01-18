@@ -314,7 +314,7 @@ void Process::InitCxFGrid() {
     double x = 0.01, b = 0.03733056573857667;
     double bs = bStar(b);
     double mu = C3/bs;
-    std::cout << C3 << "\t" << B0 << "\t" << 1.0/B0 << "\t" <<  mu << std::endl;
+    std::cout << C3 << "\t" << B0 << "\t" << 1.0/B0 << "\t" <<  mu << "\t" << pdf->Alpi(mu) << std::endl;
     int nf = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
         std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;

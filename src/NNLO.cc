@@ -50,9 +50,11 @@ std::vector<double> Process::FixedOrder(std::vector<double> Point) {
 double Process::testFixedOrder() {
     double x = 0.011398524999;
     double dlnQ = 2*log(91.18/0.1);
+    std::cout << dlnQ << std::endl;
     std::cout << "1P2: " << P12(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
     std::cout << "1P1: " << P11(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
     std::cout << "1P0: " << P10(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
+    std::cout << "2P4: " << P24(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
     std::cout << "2P3: " << P23(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
     std::cout << "2P2: " << P22(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
     std::cout << "2P1: " << P21(2,-2,5,x,x,91.18,91.18,91.18) << std::endl;
@@ -155,7 +157,7 @@ double Process::P20(int i, int j, int nf, double x1, double x2, double muR, doub
                 -0.25*(P2ConvF(i,x1,muF)*Fj+P2ConvF(j,x2,muF)*Fi))
         +lnMuF*lnMuR*(0.25*beta0*(P1Fi*Fj+P1Fj*Fi))
         +lnMuR*(1.0/8.0*(beta0*(P1Fi*Fj+P1Fj*Fi)+P1P1ConvF(i,x1,muF)*Fj+P1P1ConvF(j,x2,muF)*Fi)+0.25*P1Fi*P1Fj)
-        +C1Fi*C1Fj+C2ConvF(i,x1,muF)*Fj+C2ConvF(j,x2,muF);
+        +C1Fi*C1Fj+GetC2ConvF(i,x1,muF)*Fj+GetC2ConvF(j,x2,muF)*Fi;
 }
 
 
