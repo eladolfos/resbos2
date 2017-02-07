@@ -49,6 +49,8 @@
 
 #include "Fit.hh"
 
+#include "Utility.hh"
+
 int main(int argv, char* argc[]) {
     // I/O Variables
     std::string cutFile, outfile, weight, rootfile, modelFile, processFile;
@@ -120,6 +122,10 @@ int main(int argv, char* argc[]) {
 //        for(int i = -6; i < 7; i++) {
 //		    std::cout << f12[i] << "\t" << f21[i] << "\t" << f3[i] << std::endl;
 //        }
+        auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,process,2,0.01,90,std::placeholders::_1));
+        Integrate SxFInt(boundSxF);
+        double alpi = process -> pdf -> Alpi(90);
+        std::cout << SxFInt.AdaptiveIntegrate(0.01, 1,1E-16,1E-4,0)/alpi/alpi+log(1-0.01)*process->pdf->Apdf(2,0.01,90) << std::endl;
 
 // For testing Asymptotic and Fixed Order Piece
         // Generate C^(2)xFGrid to improve calculation speed for Asymptotic and Fixed Order Pieces

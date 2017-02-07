@@ -166,7 +166,7 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
     for(int i = 1; i < 6; i = i+2){
         d_db += (C11(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ+C10(i,-i,nf,x1,x2,amu,amu,amu));
         db_d += (C11(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ+C10(-i,i,nf,x1,x2,amu,amu,amu));
-        if(AOrder == 2) {
+        if(AOrder > 1) {
             d_db += (C23(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
                     +C22(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
                     +C21(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ
@@ -420,7 +420,7 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
     for(int i = 2; i < 5; i = i+2){
         u_ub += (C11(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ+C10(i,-i,nf,x1,x2,amu,amu,amu));
         ub_u += (C11(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ+C10(-i,i,nf,x1,x2,amu,amu,amu));
-        if(AOrder == 2) {
+        if(AOrder >= 2) {
             u_ub += (C23(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
                     +C22(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
                     +C21(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ

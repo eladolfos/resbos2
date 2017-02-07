@@ -104,7 +104,7 @@ double Process::GetC2ConvF(int pid, double x, double muF) {
 
 double Process::C2ConvF(int pid, double x, double muF) {
     double fpdf = pdf -> Apdf(pid,x,muF);
-    int nf = pdf -> NFL(mu);
+    int nf = pdf -> NFL(muF);
     double uplim = 1.0;
     double dnlim = x;
 
@@ -112,11 +112,10 @@ double Process::C2ConvF(int pid, double x, double muF) {
     Integrate C2xF(boundC2xF);
     double c1 = C2xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0);
     double c2 = 0, c3 = 0, c4 = 0;
-    c1 += 0.5*fpdf*H1();
-    c1 += (C1ConvF(pid,x,muF)*0.5*H1()+0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf); 
+    c1 += 0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf; 
     auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,muF,std::placeholders::_1));
     Integrate SxFInt(boundSxF);
-    c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)/pow(pdf->Alpi(muF),2));//+log(1-x)*fpdf);
+    c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
     return c1+c2+c3;
 }
 
@@ -145,12 +144,19 @@ void Process::InitC2xFGrid() {
     double x = 0.01, b = 0.03733056573857667;
     double bs = bStar(b);
     double mu = C3/bs;
-    std::cout << C3 << "\t" << B0 << "\t" << 1.0/B0 << "\t" <<  mu << std::endl;
+    std::cout << C3 << "\t" << B0 << "\t" << 1.0/B0 << "\t" <<  mu << "\t" << pdf->Alpi(mu) << std::endl;
     int nf = pdf -> NFL(mu);
+    int tmp = C;
+    std::cout << scheme << std::endl;
     for(int i = 1; i < 6; i++) {
-        std::cout << i << "\t" << c2xfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << C2ConvF(i,x,mu) << std::endl;
+        C = 1;
+        double C1Check = QConv(i,x,mu,nf);
+        C = 2;
+        double C2Check = QConv(i,x,mu,nf);
+        std::cout << i << "\t" << c2xfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << C2ConvF(i,x,mu) << "\t" << (C2Check-C1Check)/pow(pdf->Alpi(mu),2) << std::endl;
         std::cout << -i << "\t" << c2xfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << C2ConvF(-i,x,mu) << std::endl;
     }
+    C = tmp;
 }
 
 std::vector<CxFGrid*> Process::ParallelC2xFGrid(int k){
@@ -190,16 +196,16 @@ std::vector<CxFGrid*> Process::ParallelC2xFGrid(int k){
 }
 
 double Process::C2xF(int pid, double x, double muF, double z) {
-    double fpdf = pdf -> Apdf(pid,z,mu);
-    double alpi = pdf -> Alphas(mu)/pi;
+    double fpdf = pdf -> Apdf(pid,z,muF);
+    double alpi = pdf -> Alphas(muF)/pi;
     double y = x/z;
-    int nfEff = pdf -> NFL(mu);
+    int nfEff = pdf -> NFL(muF);
 
     double t1=1.0/z;
     double t2=0;
     t2 = CA*CF*((1.0+y*y)/(1-y)*(-xLi(3,1-y)/2.0+xLi(3,y)-xLi(2,y)*log(y)/2.0-0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
-                +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
-            +(1-y)*(xLi(2,y)/2+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
+       +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
+       +(1-y)*(xLi(2,y)/2+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
     t2 += CF*nfEff*((1.0+y*y)/(72.0*(1.0-y))*log(y)*(3.0*log(y)+10.0)+(-19.0*y-37.0)/108.0);
     t2 += CF*CF*((1.0+y*y)/(1.0-y)*(xLi(3,1-y)/2.0-5.0*xLi(3,y)/2.0+0.5*xLi(2,y)*log(1.0-y)+3.0*xLi(2,y)*log(y)/2.0+0.75*log(y)*pow(log(1.0-y),2)+0.25*pow(log(y),2)*log(1-y)
                 -1.0/12.0*pi2*log(1-y)+5*ZETA3/2.0)+(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2.0*pi2/3.0-29.0/4.0)+1.0/24.0*(1+y)*pow(log(y),3)
@@ -212,7 +218,7 @@ double Process::C2xF(int pid, double x, double muF, double z) {
 
     double CxFQQ = t1*t2*fpdf;
 
-    fpdf = pdf -> Apdf(0,z,mu);
+    fpdf = pdf -> Apdf(0,z,muF);
 
     t2 = CA*(-1/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)+(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8+pow(log(1-y),3)/48)
             + (2*y*y+2*y+1)*(3*xLi(3,-y)/8+xLi(3,1/(1+y))/4.0-xLi(2,-y)*log(y)/8-pow(log(1+y),3)/24+pow(log(y),2)*log(1+y)/16.0+pi2/48*log(1+y))
@@ -227,12 +233,12 @@ double Process::C2xF(int pid, double x, double muF, double z) {
     double CxFQG = t1*t2*fpdf;
 
     double CxFGG = 0;
-    t2=-0.5*y*(1-y+0.5*(1+y)*log(y));
-    CxFGG = t1*t2*fpdf;
+//    t2=-0.5*y*(1-y+0.5*(1+y)*log(y));
+//    CxFGG = t1*t2*fpdf;
 
 
     double CxFQQB = 0;
-    fpdf = pdf -> Apdf(-pid,z,mu);
+    fpdf = pdf -> Apdf(-pid,z,muF);
     t2=CF*(CF-0.5*CA)*((1+y*y)/(1+y)*(3*xLi(3,-y)/2.0+xLi(3,y)+xLi(3,1/(1+y))-xLi(2,-y)*log(y)/2.0-xLi(2,y)*log(y)/2.0-pow(log(y),3)/24.0-pow(log(1+y),3)/6.0
                 +0.25*log(1+y)*pow(log(y),2)+pi2/12.0*log(1+y)-3*ZETA3/4.0)+(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y)+15.0/8.0)
             -0.5*(1+y)*(xLi(2,-y)+log(y)*log(1+y))+pi2/24.0*(y-3)+(11*y+3)/8.0*log(y));
@@ -244,7 +250,7 @@ double Process::C2xF(int pid, double x, double muF, double z) {
     fpdf = 0;
     for(int i = -5; i <= 5; i++){
         if(std::abs(i) == std::abs(pid) || i == 0) continue;
-        fpdf += pdf -> Apdf(i,z,mu);
+        fpdf += pdf -> Apdf(i,z,muF);
     }
 
     t2=CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48.0*pow(log(y),3)
@@ -302,10 +308,10 @@ double Process::C1P1P1ConvF(int pid, double x, double muF) {
     double c1 = C1xP1xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0); 
     auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,muF,std::placeholders::_1));
     Integrate SxFInt(boundSxF);
-    c1 += (CF*CF*H1()*3)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)/pow(pdf->Alpi(muF),2));//+log(1-x)*fpdf);
+    c1 += (CF*CF*H1()*3)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
     auto boundSLogxF = std::function<double(double)>(std::bind(&Process::SLogxF,this,pid,x,muF,std::placeholders::_1));
     Integrate SLogxFInt(boundSLogxF);
-    c1 += (CF*CF*H1()*4)*(SLogxFInt.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-4, 0));
+    c1 += (CF*CF*H1()*4)*(SLogxFInt.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-4, 0)+0.5*pow(log(1-x),2));
 
     c1 += (-pi2/3+9.0/8.0)*fpdf;
 

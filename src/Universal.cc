@@ -159,6 +159,7 @@ std::mutex testlock;
 double Process::QConv(int pid, double x, double amu,int nf) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);
+    nf = pdf -> NFL(amu);
     if(C == 0) return fpdf;
     else if(C > 0 && C < 3) {
         double c0 = fpdf, c1 = 0, c2 = 0, c3 = 0;
@@ -166,7 +167,7 @@ double Process::QConv(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxF,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0);
 //        testH2.lock();
 //        std::cout << C1ConvF(pid,x,amu)*alpi << "\t" << c1 << "\t" << C1ConvF(pid,x,amu)*alpi-c1 << std::endl;
 //        testH2.unlock();
@@ -225,7 +226,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
                 c1 += 0.5*fpdf*H1()*alpi;
             } else if (C == 2) {
                 c1 += 0.5*fpdf*H1()*alpi;
-                c1 += (C1ConvF(pid,x,amu)*0.5*H1()*alpi+0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf*pow(alpi,2)); 
+                c1 += (C1ConvF(pid,x,amu)*0.5*H1()+0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf)*pow(alpi,2); 
             }
         }
         double err;
@@ -252,7 +253,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
         Integrate SxFInt(boundSxF);
-        c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0));//+log(1-x)*fpdf*alpi*alpi);
+        c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)+log(1-x)*fpdf*alpi*alpi);
         return c0+c1+c2+c3;
     } else {
         throw std::runtime_error("Process: Invalid C order");
