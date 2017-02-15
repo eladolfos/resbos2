@@ -152,11 +152,11 @@ double Process::P20(int i, int j, int nf, double x1, double x2, double muR, doub
     double Fi = pdf -> Apdf(i,x1,muF);
     double Fj = pdf -> Apdf(j,x2,muF);
 
-    return A1Coeff*ZETA3*((-2*B1Coeff[nf-3]+2.0/3.0*beta0)*Fi*Fj+P1Fi*Fj+P1Fj*Fi)
+    return A1Coeff*ZETA3*((-2*B1Coeff[nf-3]+2.0/3.0*beta0)*Fi*Fj-P1Fi*Fj-P1Fj*Fi)
         +lnMuF*(0.5*beta0*(C1Fi*Fj+C1Fj*Fi)-0.5*(C1Fi*P1Fj+C1Fj*P1Fi+C1P1Fi*Fj+C1P1Fj*Fi)
                 -0.25*(P2ConvF(i,x1,muF)*Fj+P2ConvF(j,x2,muF)*Fi))
-        +lnMuF*lnMuR*(0.25*beta0*(P1Fi*Fj+P1Fj*Fi))
-        +lnMuR*(1.0/8.0*(beta0*(P1Fi*Fj+P1Fj*Fi)+P1P1ConvF(i,x1,muF)*Fj+P1P1ConvF(j,x2,muF)*Fi)+0.25*P1Fi*P1Fj)
+        +lnMuF*lnMuR*(-0.25*beta0*(P1Fi*Fj+P1Fj*Fi))
+        +pow(lnMuR,2)*(1.0/8.0*(beta0*(P1Fi*Fj+P1Fj*Fi)+P1P1ConvF(i,x1,muF)*Fj+P1P1ConvF(j,x2,muF)*Fi)+0.25*P1Fi*P1Fj)
         +C1Fi*C1Fj+GetC2ConvF(i,x1,muF)*Fj+GetC2ConvF(j,x2,muF)*Fi;
 }
 
