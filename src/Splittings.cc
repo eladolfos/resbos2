@@ -233,8 +233,8 @@ double Process::C2xF(int pid, double x, double muF, double z) {
     double CxFQG = t1*t2*fpdf;
 
     double CxFGG = 0;
-//    t2=-0.5*y*(1-y+0.5*(1+y)*log(y));
-//    CxFGG = t1*t2*fpdf;
+    t2=-0.5*y*(1-y+0.5*(1+y)*log(y));
+    CxFGG = t1*t2*fpdf;
 
 
     double CxFQQB = 0;
