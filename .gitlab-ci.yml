@@ -32,7 +32,7 @@ test:
   script:
     - PATH=$PATH:/home/gitlab-runner/LHAPDF/bin/:/home/gitlab-runner/root/bin/;
     - cd /home/gitlab-runner/root/;./bin/thisroot.sh;cd -;
-    - LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/gitlab-runner/root/lib:/home/gitlab-runner/LHAPDF/lib;
+    - LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/gitlab-runner/root/lib/root:/home/gitlab-runner/LHAPDF/lib;
     - echo $LD_LIBRARY_PATH
     - ldd ./bin/tests
     - ./bin/tests
