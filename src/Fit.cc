@@ -64,7 +64,7 @@ Experiment::Experiment(std::string name, Settings *s) {
     // PDF Initialization
     pdf = new PDF(s);
 
-    fstream data;
+    std::fstream data;
     std::cout << "Initializing data for: " << name << std::endl;
     name.insert(0,"./data12e/");
     data.open(name.c_str());
