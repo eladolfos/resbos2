@@ -78,7 +78,7 @@ void Process::TestQt() {
 std::vector<double> GetGridVector(std::string filename) {
     std::vector<double> result;
     std::string line;
-    ifstream file(filename);
+    std::ifstream file(filename);
 
     while(getline(file,line)) result.push_back(atof(line.c_str()));
 
@@ -92,7 +92,7 @@ void Process::WriteGrid(Settings *s) {
     std::string yGrid = s -> GetSetting<std::string>("yGrid");
 
     std::string outFilename = s -> GetSetting<std::string>("gridName");
-    ofstream outFile(outFilename);
+    std::ofstream outFile(outFilename);
 
     std::vector<double> qGridVec = GetGridVector(qGrid);
     std::vector<double> qtGridVec = GetGridVector(qtGrid);
