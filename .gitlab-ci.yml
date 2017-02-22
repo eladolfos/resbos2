@@ -13,7 +13,7 @@ build:
   script: 
     - PATH=$PATH:/home/gitlab-runner/LHAPDF/bin/:/home/gitlab-runner/root/bin/;
     - cd /home/gitlab-runner/root/;./bin/thisroot.sh;cd -;
-    - ./test.sh;autoreconf -fvi;./configure;make;make install
+    - ./test.sh;autoreconf -fvi;./configure;make -j4;make install
   artifacts:
     name: "$CI_BUILD_REF_NAME"
     untracked: true
