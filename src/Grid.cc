@@ -8,6 +8,7 @@
 
 Grid::Grid() {};
 
+// Function to save the grid file as a root file 
 void Grid::Save(std::string name) {
     std::cout << "Writing out grid file to " << name << "..." << std::flush;
     TFile *f = new TFile(name.c_str(),"RECREATE",name.c_str(),5);
@@ -35,6 +36,7 @@ void Grid::Save(std::string name) {
     std::cout << "Done" << std::endl;
 }
 
+// Function to save the grid file as a root file 
 void Grid::Save(TString name) {
     std::cout << "Writing out grid file to " << name << "..." << std::flush;
     TFile *f = new TFile(name,"RECREATE",name,5);
@@ -62,6 +64,7 @@ void Grid::Save(TString name) {
     std::cout << "Done" << std::endl;
 }
 
+// Function to read the grid file from a root file 
 void Grid::Read(std::string name) {
     std::cout << "Reading in grid file from " << name << "..." << std::flush;
     TFile *f = new TFile(name.c_str(),"READONLY",name.c_str(),5);

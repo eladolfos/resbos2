@@ -2,22 +2,27 @@
 #include "../CxFGrid.hh"
 #include <mutex>
 
+// Global couplings needed for the matrix element
 double DY::CAA[2], DY::CZZ[2], DY::CZA[2];
 
+// Set low range values for VEGAS integration
 std::vector<double> DY::GetRangeLow(Settings *s) {
     std::vector<double> range(nDim,0);
     return range;
 }
 
+// Set high range values for VEGAS integration
 std::vector<double> DY::GetRangeHigh(Settings *s) {
     std::vector<double> range(nDim,1);
     return range;
 }
 
+// Function to test the hard part
 double DY::METest() {
     return H(91.18);
 }
 
+// Calculation of the Hard Part
 double DY::H(const double mu) {
     int nf = pdf -> NFL(mu);
     if(HOrder==0) return 1;
@@ -35,6 +40,7 @@ double DY::H2(const int nf) {
         +CF*nf/864.0*(192*ZETA3+1143-152-152*M_PI*M_PI);
 }
 
+// Matrix element for Drell-Yan
 double DY::ME(double *args, double *wgts) {
     // This section is for testing purposes only
     mB = 91.18; gamB = 2.5;
@@ -96,7 +102,8 @@ double DY::ME(double *args, double *wgts) {
 
     return 2.0*(M_PI/3.0)*(4.0*2.0)*(coeffEven*fEven+coeffOdd*fOdd);
 }
-        
+       
+// Calculate the Asymptotic piece for down-type quarks
 std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
@@ -161,6 +168,7 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+// Calculate the convolution with collinear functions for down-type quarks
 double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     std::map<int,double> convPart1, convPart2;
     double bs=bStar(b);
@@ -206,6 +214,7 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     else return d_db-db_d;
 }
 
+// Calculate the perturbative functions for down-type quarks
 std::vector<double> ZD::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(5);
 
@@ -237,6 +246,7 @@ std::vector<double> ZD::PLumi1(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+// Calculate the perturbative functions for down-type quarks
 std::vector<double> ZD::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(5);
 
@@ -272,6 +282,7 @@ std::vector<double> ZD::PLumi2(double x1, double x2, double sh, double th, doubl
 
 }
 
+// Calculate the Asymptotic piece for up-type quarks
 std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
@@ -338,6 +349,7 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
 
 
 std::mutex ZUCxFCxF;
+// Calculate the Convolution piece for up-type quarks
 double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     double bs=bStar(b);
     double mu=C3/bs;
@@ -386,6 +398,7 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     else return u_ub-ub_u;
 }
 
+// Calculate the perturbative piece for up-type quarks
 std::vector<double> ZU::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(5);
 
@@ -417,6 +430,7 @@ std::vector<double> ZU::PLumi1(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+// Calculate the perturbative piece for up-type quarks
 std::vector<double> ZU::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(5);
 
@@ -452,6 +466,7 @@ std::vector<double> ZU::PLumi2(double x1, double x2, double sh, double th, doubl
 
 }
 
+// Calculate the asymptotic piece for Z0
 std::vector<double> Z0::GetAsym(double x1, double x2, double amu, double Qt){
     SetFlavorCoupling();
     std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt);
@@ -464,11 +479,13 @@ std::vector<double> Z0::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+// Calculate the convolution piece for Z0
 double Z0::CxfCxf(double b, double x1, double x2, int mode) {
     SetFlavorCoupling();
     return zeff[0]*ZU::CxfCxf(b,x1,x2,mode)+zeff[1]*ZD::CxfCxf(b,x1,x2,mode);
 }
 
+// Set couplings for Z0
 void Z0::SetFlavorCoupling() {
     sw2Eff = 0.23143;
     double zeffA[2], zeffV[2];
@@ -482,7 +499,7 @@ void Z0::SetFlavorCoupling() {
     }
 }
 
-
+// Calculate the perturbative piece for Z0
 std::vector<double> Z0::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     SetFlavorCoupling();
     std::vector<double> pLumi(5);
@@ -494,6 +511,7 @@ std::vector<double> Z0::PLumi1(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+// Calculate the perturbative piece for Z0
 std::vector<double> Z0::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     SetFlavorCoupling();
     std::vector<double> pLumi(5);
@@ -505,6 +523,7 @@ std::vector<double> Z0::PLumi2(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+// Define couplings for Z0
 void Z0::SetCoupling(double Q) {
     ewDelRho = 3.0*gmu*mt*mt/8.0/sqrt(2)/M_PI/M_PI;
     ewDelRho *= (1.0-2.0/3.0*(M_PI*M_PI/3.0+1.0)*pdf->Alpi(mt));
@@ -512,6 +531,7 @@ void Z0::SetCoupling(double Q) {
 
 }
 
+// Calculate asymptotic piece for photon
 std::vector<double> A0::GetAsym(double x1, double x2, double amu, double Qt){
     aeff[0] = pow(2.0/3.0,2); aeff[1] = pow(1.0/3.0,2);
     std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt);
@@ -524,15 +544,18 @@ std::vector<double> A0::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+// Set photon coupling
 void A0::SetCoupling(double Q) {
     coupl = M_PI*M_PI*pyalem(Q)*4.0/3.0*pyalem(Q)/3.0/M_PI/Q/Q;
 }
 
+// Calculate convolution piece for photon
 double A0::CxfCxf(double b, double x1, double x2, int mode) {
     aeff[0] = pow(2.0/3.0,2); aeff[1] = pow(1.0/3.0,2);
     return aeff[0]*ZU::CxfCxf(b,x1,x2,mode)+aeff[1]*ZD::CxfCxf(b,x1,x2,mode);
 }
 
+// Calculate perturbative piece for photon
 std::vector<double> A0::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     aeff[0] = pow(2.0/3.0,2); aeff[1] = pow(1.0/3.0,2);
     std::vector<double> pLumi(5);
@@ -544,6 +567,7 @@ std::vector<double> A0::PLumi1(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+// Calculate perturbative piece for photon
 std::vector<double> A0::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     aeff[0] = pow(2.0/3.0,2); aeff[1] = pow(1.0/3.0,2);
     std::vector<double> pLumi(5);

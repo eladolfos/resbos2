@@ -7,6 +7,7 @@
 
 class Process;
 
+// Class to hold the needed information for preforming the Brent algorithm
 class Brent {
     public:
         Brent(Process *p, double Q, double y, double tol=1E-8) : p(p), tol(tol), Q(Q), y(y) {};

@@ -49,7 +49,32 @@
 
 #include "Fit.hh"
 
+// Function to print out a splash to remind the user of the code and to let them know what to cite
+void PrintSplash() {
+    std::cout << "****************************************************" << std::endl; 
+    std::cout << "****************************************************" << std::endl; 
+    std::cout << "**                           ///////              **" << std::endl;
+    std::cout << "**     ____            ____  /////           ___  **" << std::endl;
+    std::cout << "**    / __ \\___  _____/ __ )____  _____     |__ \\ **" << std::endl;
+    std::cout << "**   / /_/ / _ \\/ ___/ __  / __ \\/ ___/_______/ / **" << std::endl;
+    std::cout << "**  / _, _/  __(__  ) /_/ / /_/ (__  )_____/ __/  **" << std::endl;
+    std::cout << "** /_/ |_|\\___/____/_____/\\____/____/     /____/  **" << std::endl;
+    std::cout << "**                        /                       **" << std::endl;
+    std::cout << "**   ---------->---------+---------<----------    **" << std::endl;
+    std::cout << "**                      /|                        **" << std::endl;
+    std::cout << "**                     / |                        **" << std::endl;
+    std::cout << "**                    /  |                        **" << std::endl;
+    std::cout << "**                                                **" << std::endl;
+    std::cout << "**         Written by: Joshua Isaacson            **" << std::endl;
+    std::cout << "**              Version: 2.0.0                    **" << std::endl;
+    std::cout << "****************************************************" << std::endl;
+    std::cout << "****************************************************" << std::endl; 
+}
+
+// Main function that interacts with all the other pieces of the code
 int main(int argv, char* argc[]) {
+    PrintSplash();
+
     // I/O Variables
     std::string cutFile, outfile, weight, rootfile, modelFile, processFile;
     std::ofstream output;
@@ -110,18 +135,25 @@ int main(int argv, char* argc[]) {
         // Initialize Hoppet for the convolutions with the splitting kernels
 		HoppetStart(process);
 
-// For testing Hoppet
-//        std::map<int,double > f111,f12,f21,f3;
-//		f111 = GetConvolution(91.18,0.01,1,1,1);
-//		std::cout << f111[0] << std::endl;
-//		f12 = GetConvolution(91.18,0.01,0,1,2);
-//		f21 = GetConvolution(91.18,0.01,0,2,1);
-//		f3 = GetConvolution(91.18,0.01,0,0,3);
-//        for(int i = -6; i < 7; i++) {
-//		    std::cout << f12[i] << "\t" << f21[i] << "\t" << f3[i] << std::endl;
-//        }
+        // For testing Hoppet
+        bool HoppetDebug = false;
+        if(HoppetDebug) {
+            std::map<int,double > f111,f12,f21,f3;
+		    f111 = GetConvolution(91.18,0.01,1,1,1);
+		    std::cout << f111[0] << std::endl;
+		    f12 = GetConvolution(91.18,0.01,0,1,2);
+		    f21 = GetConvolution(91.18,0.01,0,2,1);
+		    f3 = GetConvolution(91.18,0.01,0,0,3);
+            for(int i = -6; i < 7; i++) {
+		        std::cout << f12[i] << "\t" << f21[i] << "\t" << f3[i] << std::endl;
+            }
+        }
 
-        process -> testAsym();
+        // For testing Asymptotic piece
+        bool AsymDebug = false;
+        if(AsymDebug) {
+            process -> testAsym();
+        }
 
         // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
@@ -318,8 +350,6 @@ int main(int argv, char* argc[]) {
     } else {
         throw std::runtime_error("Error: Running mode " + settings -> GetSetting<std::string>("Mode") + " does not exist");
     }
-
-
 
     return 0;
 }

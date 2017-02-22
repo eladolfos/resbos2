@@ -6,6 +6,7 @@
 #include "LHAPDF/LHAPDF.h"
 #include "LHAPDF/AlphaS.h"
 
+// External functions written in fortran from the CT14 standalone code
 extern "C" {
     void setct14_(const char* file);
     void ct14getpars_(double& xmin, double& qini, double& qmax, double& nloops, double& nf);
@@ -15,6 +16,7 @@ extern "C" {
 
 class Settings;
 
+// PDF class to interface to the main code, to allow many different options for calling PDFs
 class PDF{
     public:
 		PDF();

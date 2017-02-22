@@ -18,6 +18,7 @@
 
 std::mutex writeMutex;
 
+// Setup the variables to store the resummation coefficients
 void Process::ABSetup() {
     C1 = B0; C2 = 1;
     typedef PartType PT;
@@ -92,26 +93,31 @@ void Process::ABSetup() {
     }
 }
 
+// Function to return the A coefficient based on the input for the order
 double Process::GetA(int nf, double as) {
     if(A==1) return as*A1Coeff;
     if(A==2) return as*(A1Coeff+as*A2Coeff[nf-3]);
     if(A==3) return as*(A1Coeff+as*(A2Coeff[nf-3]+as*A3Coeff[nf-3]));
 }
 
+// Function to return the B coefficient based on the input for the order
 double Process::GetB(int nf, double as) {
     if(B==1) return as*B1Coeff[nf-3];
     if(B==2) return as*(B1Coeff[nf-3]+as*B2Coeff[nf-3]);
     if(B==3) return as*(B1Coeff[nf-3]+as*(B2Coeff[nf-3]+as*B3Coeff[nf-3]));
 }
 
+// Function to return the D coefficient
 double Process::GetD(int nf, double as) {
     return as*DCoeff;
 }
 
+// Function to return the M coefficient
 double Process::GetM(int nf, double as) {
     return as*MCoeff;
 }
 
+// Function to prefrom the convolutions
 double Process::Conv(int pid, double x, double amu, int nf) {
     if(x == 1) return 0;
     switch(PType){
@@ -154,6 +160,7 @@ double Process::Conv(int pid, double x, double amu, int nf) {
 
 std::mutex testlock;
 
+//Preform the q<-q convolution
 double Process::QConvQ(int pid, double x, double amu,int nf) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);
@@ -204,6 +211,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
     }
 }
 
+//Preform the q<-g convolution
 double Process::QConvG(int pid, double x, double amu,int nf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
@@ -218,6 +226,7 @@ double Process::QConvG(int pid, double x, double amu,int nf) {
     }
 }
 
+//Preform the q<-gg convolution
 double Process::QConvGG(int pid, double x, double amu,int nf) {
     if(C < 2) return 0;
     else if(C > 3) throw std::runtime_error("Process: Invalid C order");
@@ -228,6 +237,7 @@ double Process::QConvGG(int pid, double x, double amu,int nf) {
     return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
 }
 
+//Preform the q<-qb convolution
 double Process::QConvQQ(int pid, double x, double amu, int nf) {
     if(C < 2) return 0;
     else if(C > 3) throw std::runtime_error("Process: Invalid C order");
@@ -238,6 +248,7 @@ double Process::QConvQQ(int pid, double x, double amu, int nf) {
     return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
 }
 
+//Preform the q<-q' convolution
 double Process::QConvQQP(int pid, double x, double amu,int nf) {
     if(C < 2) return 0;
     else if(C > 3) throw std::runtime_error("Process: Invalid C order");
@@ -248,6 +259,7 @@ double Process::QConvQQP(int pid, double x, double amu,int nf) {
     return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
 }
 
+//Preform the g<-q convolution
 double Process::GConvQ(int pid, double x, double amu,int nf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
@@ -263,6 +275,7 @@ double Process::GConvQ(int pid, double x, double amu,int nf) {
     }
 }
 
+//Preform the g<-g convolution
 double Process::GConvG(int pid, double x, double amu, int nf) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);
@@ -285,6 +298,7 @@ double Process::GConvG(int pid, double x, double amu, int nf) {
     }
 }
 
+//Preform the g<-g convolution G function
 double Process::GConvG1G(int pid, double x, double amu, int nf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
@@ -300,6 +314,7 @@ double Process::GConvG1G(int pid, double x, double amu, int nf) {
     }
 }
 
+//Preform the g<-q convolution G function
 double Process::GConvG1Q(int pid, double x, double amu,int nf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
@@ -315,6 +330,7 @@ double Process::GConvG1Q(int pid, double x, double amu,int nf) {
     }
 }
 
+// Plus function calculation
 double Process::SxF(int pid, double x, double mu, double z){
     double alpi = pdf -> Alphas(mu)/pi;
     double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
@@ -324,6 +340,7 @@ double Process::SxF(int pid, double x, double mu, double z){
     return t1*t2*pow(alpi,2);
 }
 
+// Cqq coefficient
 double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
     double fpdf = pdf -> Apdf(pid,z,mu);
     double alpi = pdf -> Alphas(mu)/pi;
@@ -351,6 +368,7 @@ double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
     return t1*t2*alpi*fpdf;
 }
 
+// Cqg coefficient
 double Process::CxFQG(int pid, double x, double mu, int nf, double z){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -374,6 +392,7 @@ double Process::CxFQG(int pid, double x, double mu, int nf, double z){
     return t1*t2*alpi*fpdf;
 }
 
+// Cgg coefficient
 double Process::CxFGG(int pid, double x, double mu, int nf, double z){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
@@ -397,6 +416,7 @@ double Process::CxFGG(int pid, double x, double mu, int nf, double z){
 
 }
 
+// Cgg coefficient
 double Process::CxFGG2(int pid, double x, double mu, int nf, double z){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
@@ -410,6 +430,7 @@ double Process::CxFGG2(int pid, double x, double mu, int nf, double z){
 
 }
 
+// Cgq coefficient
 double Process::CxFGQ(int pid, double x, double mu, int nf, double z){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -441,6 +462,7 @@ double Process::CxFGQ(int pid, double x, double mu, int nf, double z){
     return t1*t2*alpi*fpdf;
 }
 
+// Cqqb coefficient
 double Process::CxFQQB(int pid, double x, double mu, int nf, double z){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
@@ -457,6 +479,7 @@ double Process::CxFQQB(int pid, double x, double mu, int nf, double z){
     return t1*t2*pow(alpi,2)*fpdf;
 }
 
+// Cqq' coefficient
 double Process::CxFQQP(int pid, double x, double mu, int nf, double z){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
@@ -474,6 +497,7 @@ double Process::CxFQQP(int pid, double x, double mu, int nf, double z){
     return t1*t2*pow(alpi,2)*fpdf;
 }
 
+// Ggq coefficient
 double Process::GxFGQ(int pid, double x, double mu, int nf, double z){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -489,6 +513,7 @@ double Process::GxFGQ(int pid, double x, double mu, int nf, double z){
     return t1*t2*fpdf*alpi;
 }
 
+// Ggg coefficient
 double Process::GxFGG(int pid, double x, double mu, int nf, double z){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -500,6 +525,7 @@ double Process::GxFGG(int pid, double x, double mu, int nf, double z){
     return t1*t2*fpdf*alpi;
 }
 
+// Preform the expansion of the Sudakov factor to alpha_s^1
 double Process::SplitSud(int pid, double x, double mu, double qt){
     switch(PType){
         case PartType::qq:
@@ -516,6 +542,7 @@ double Process::SplitSud(int pid, double x, double mu, double qt){
     }
 }
 
+// Splitting function for quarks
 double Process::Split(int pid, double x, double mu) {
     if(pid==0){
         auto boundSplitG = std::function<double(double)>(std::bind(&Process::SplitQG,this,pid,x,mu,std::placeholders::_1));
@@ -528,6 +555,7 @@ double Process::Split(int pid, double x, double mu) {
     }
 }
 
+// Splitting function for gluons
 double Process::Split2(int pid, double x, double mu) {
     if(pid==0){
         int nf = pdf -> NFL(mu);

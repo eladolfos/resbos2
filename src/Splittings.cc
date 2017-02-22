@@ -16,48 +16,56 @@
 
 std::mutex hoppetMutex;
 
+// Calculation of P1 Convoluted with F from Hoppet
 double Process::P1ConvF(int pid, double x, double muF) {
 //    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 0, 1);
     return results[pid]/x;
 }
 
+// Calculation of P2 Convoluted with F from Hoppet
 double Process::P2ConvF(int pid, double x, double muF) {
 //    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 0, 2);
     return results[pid]/x;
 }
 
+// Calculation of P3 Convoluted with F from Hoppet
 double Process::P3ConvF(int pid, double x, double muF) {
 //    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 0, 3);
     return results[pid]/x;
 }
 
+// Calculation of P1 Convoluted with P1 Convoluted with F from Hoppet
 double Process::P1P1ConvF(int pid, double x, double muF) {
 //    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 1, 1);
     return results[pid]/x;
 }
 
+// Calculation of P1 Convoluted with P2 Convoluted with F from Hoppet
 double Process::P1P2ConvF(int pid, double x, double muF) {
 //    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 1, 2);
     return results[pid]/x;
 }
 
+// Calculation of P2 Convoluted with P1 Convoluted with F from Hoppet
 double Process::P2P1ConvF(int pid, double x, double muF) {
 //    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 0, 2, 1);
     return results[pid]/x;
 }
 
+// Calculation of P1 Convoluted with P1 Convoluted with P1 Convoluted with F from Hoppet
 double Process::P1P1P1ConvF(int pid, double x, double muF) {
 //    std::lock_guard<std::mutex> lock(hoppetMutex);
     std::map<int, double> results = GetConvolution(muF, x, 1, 1, 1);
     return results[pid]/x;
 }
 
+// Calculation of C1 Convoluted with F
 double Process::C1ConvF(int pid, double x, double muF) {
     double uplim = 1.0;
     double dnlim = x;
@@ -93,6 +101,7 @@ double Process::C1xFqg(int pid, double x, double mu, double z) {
     return t1*t2*fpdf;
 }
 
+// Calculation of C1 Convoluted with P1 Convoluted with F
 double Process::C1P1ConvF(int pid, double x, double muF) {
     double uplim = 1.0;
     double dnlim = x;

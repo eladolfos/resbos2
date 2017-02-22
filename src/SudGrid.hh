@@ -14,6 +14,7 @@
 #include "TDecompLU.h"
 #include "TDecompSVD.h"
 
+// Class to store an OctPoint to allow for classes to be stored in an octtree
 class OctPoint {
     public:
         OctPoint(const TVector3 &position, double data) : position(position), data(data) {};
@@ -25,6 +26,7 @@ class OctPoint {
         double data;
 };
 
+// Class to define a node in an octtree
 class OctNode {
     // Octant information is as follows:
     // child:  0    1   2   3   4   5   6   7   
@@ -69,6 +71,7 @@ class OctNode {
         std::vector<double> Phi(std::vector<double> r) const;
 };
 
+// Parent class to store all the information of an octree
 class OctTree {
     public:
         OctTree(OctNode root) : root(root) {};

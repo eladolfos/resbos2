@@ -18,6 +18,7 @@ class Process;
 class PDF;
 class Settings;
 
+// Class to contain all the information of an experiment needed to fit the non-perturbative function
 class Experiment {
     public:
         Experiment(std::string name, Settings *s); 

@@ -10,6 +10,7 @@ void LHAsub(const double& x, const double& Q, double *res) {
     Instance -> AXpdfVec(x, Q, res);
 }
 
+// Setup Hoppet based on the input parameters needed
 void HoppetStart(Process *p) {
     double ymax = log(1E8);
     double dy = 0.1;
@@ -25,6 +26,7 @@ void HoppetStart(Process *p) {
     hoppetAssign(LHAsub); 
 }
 
+// Function to get the convolution results for all parton flavors
 std::map<int, double> GetConvolution(double Q, double x, int i, int j, int k) {
     int nf = Instance -> NFL(Q);
     int nloop = 100*i+10*j+k;

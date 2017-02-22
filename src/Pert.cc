@@ -1,6 +1,7 @@
 #include "Process.hh"
 #include "Utility.hh"
 
+// Driver function for calculating the Perturbative piece, currently only works for DY like processes
 std::vector<double> Process::Pert(std::vector<double> Point) {
     double Q = Point[0];
     double Qt = Point[1];
@@ -13,7 +14,6 @@ std::vector<double> Process::Pert(std::vector<double> Point) {
         return total;
     }
 
-    C4 = 1;
     double amu = C4*Q;
 
     double expy=exp(y);
@@ -65,6 +65,7 @@ std::vector<double> Process::Pert(std::vector<double> Point) {
     return total;
 }
 
+// Integral over x1
 double Process::X1Int(double s, double t, double u, double tmV, double amu, double x1, double Q, double Qt, int mode) {
     double t1 = x1*s+u-Q*Q;
     double x2 = (-Q*Q-x1*(t-Q*Q))/t1;
@@ -75,6 +76,7 @@ double Process::X1Int(double s, double t, double u, double tmV, double amu, doub
     return pLumi[mode]/t1;
 }
 
+// Integral over x2
 double Process::X2Int(double s, double t, double u, double tmV, double amu, double x2, double Q, double Qt, int mode) {
     double t2 = x2*s+t-Q*Q;
     double x1 = (-Q*Q-x2*(u-Q*Q))/t2;
@@ -85,6 +87,7 @@ double Process::X2Int(double s, double t, double u, double tmV, double amu, doub
     return pLumi[mode]/t2;
 }
 
+// Integral over x1 and x2
 std::vector<double> Process::X1X2Int(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi1(nModesPert), pLumi2(nModesPert), total(nModesPert);
     if(iProc != 2) {
@@ -101,7 +104,7 @@ std::vector<double> Process::X1X2Int(double x1, double x2, double sh, double th,
     return total;
 }
 
-
+// Calculates the amplitude for QQ initial state
 std::vector<double> Process::Amp2QQ(double sh, double th, double uh, double Q, double Qt) {
     std::vector<double> amp2(5);
     double amp = (pow(sh+uh,2)+pow(th+sh,2))/uh/th;
@@ -116,6 +119,7 @@ std::vector<double> Process::Amp2QQ(double sh, double th, double uh, double Q, d
     return amp2;
 }
 
+// Calculates the amplitude for GQ initial state
 std::vector<double> Process::Amp2GQ(double sh, double th, double uh, double Q, double Qt) {
     std::vector<double> amp2(5);
     double amp = -(pow(sh+th,2)+pow(th+uh,2))/sh/uh;

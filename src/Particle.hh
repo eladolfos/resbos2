@@ -5,6 +5,7 @@
 #include <cmath>
 #include "TLorentzVector.h"
 
+// Class to store all the information needed for the particles in the root file
 class Particle : public TObject {
     private:
         int pid;

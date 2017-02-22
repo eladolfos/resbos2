@@ -10,6 +10,7 @@
 #include "Log.hh"
 #include "ConfigParser.hh"
 
+// Settings class, stores all the settings that the user has input for the run
 class Settings {
     public:
         Settings(std::vector<std::string> fNames);

@@ -8,6 +8,7 @@ double alphas(double x) {
 
 typedef ElectroweakParams EWP;
 
+// Chose between different input schemes
 Electroweak::Electroweak(ElectroweakScheme scheme, std::map<EWP,double> inputParams){
     switch(scheme){
         case ElectroweakScheme::LowEnergy:
@@ -19,6 +20,8 @@ Electroweak::Electroweak(ElectroweakScheme scheme, std::map<EWP,double> inputPar
         case ElectroweakScheme::OnShell:
             CalcOnShellParams(inputParams);
             break;
+        case ElectroweakScheme::ZFitter:
+            CalcZFitterParams(inputParams);
         case ElectroweakScheme::GMu:
         default:
             CalcGMuParams(inputParams);
@@ -26,14 +29,22 @@ Electroweak::Electroweak(ElectroweakScheme scheme, std::map<EWP,double> inputPar
     }
 }
 
+// Calculation of non-input terms based on Low Energy Scheme
 void Electroweak::CalcLowEnergyParams(std::map<EWP,double> inputParams){
 
 }
 
+// Calculation of non-input terms based on MSBar Scheme
 void Electroweak::CalcMSBarParams(std::map<EWP,double> inputParams){
 
 }
 
+// Calculation of non-input terms using ZFitter
+void Electroweak::CalcZFitterParams(std::map<EWP,double> inputParams){
+
+}
+
+// Calculation of non-input terms based on On-Shell Scheme
 void Electroweak::CalcOnShellParams(std::map<EWP,double> inputParams){
     double alpha = EWParams[EWP::Alpha] = inputParams[EWP::Alpha];
     double mZ = EWParams[EWP::mZ] = inputParams[EWP::mZ];
@@ -53,6 +64,7 @@ void Electroweak::CalcOnShellParams(std::map<EWP,double> inputParams){
     double ewDelKA = ewDelA - ewDelR;
 }
 
+// Calculation of non-input terms based on GMu Scheme
 void Electroweak::CalcGMuParams(std::map<EWP,double> inputParams){
     double alpha = EWParams[EWP::Alpha] = inputParams[EWP::Alpha];
     double GF = EWParams[EWP::GF] = inputParams[EWP::GF];

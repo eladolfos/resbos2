@@ -12,6 +12,7 @@
 #define minLevel 10
 #define maxLevel 100
 
+// Class of the integration routines that can be used 
 class Integrate {
     public:
         Integrate();
@@ -63,9 +64,12 @@ class Integrate {
         std::vector<double> error,lowerList,upperList,integralList;
 };
 
+// Return the value of J_0(x)
 inline double BesJ0(double x){return j0(x);};
+// Return the value of J_1(x)
 inline double BesJ1(double x){return j1(x);};
 double DivDif(double* f, double* a, int n, double x, int m); 
+// Return the polylogarithm
 double xLi(int n, double x);
 
 #endif

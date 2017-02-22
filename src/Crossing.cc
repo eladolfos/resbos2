@@ -1,6 +1,7 @@
 #include "Crossing.hh"
 #include "Process.hh"
 
+// Use the Brent algorithm to calculate the root of a given function, between x=a and x=b
 double Brent::CalcRoot(double a, double b) {
     double fa = GetFunctionValue(a), fb = GetFunctionValue(b), fc;
     if(fa*fb > 0) throw std::runtime_error("No root in given range");
@@ -42,6 +43,7 @@ double Brent::CalcRoot(double a, double b) {
     return b;
 }
 
+// Function to speed up the calculation of the function for functions that take a while to calculate
 double Brent::GetFunctionValue(double a) {
     std::map<double, double>::iterator it = functionGrid.find(a);
     double fa;

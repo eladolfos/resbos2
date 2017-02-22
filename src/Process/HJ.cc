@@ -5,6 +5,7 @@
 #define CA NC
 #define CF (NC*NC-1)/(2*NC)
 
+// Add in the Sudakov factors that are only present with final state jets
 void HJ::NonUniversal(int nf, std::map<std::string,double> &coef) {
     typedef PartType PT;
     switch(PType){
@@ -16,6 +17,7 @@ void HJ::NonUniversal(int nf, std::map<std::string,double> &coef) {
     }
 }
 
+// Calculate matrix element for Higgs + jet production
 double HJ::ME(double *args, double *wgts) {
     // Higgs-Jet Tree level Matrix Element
     double Pj = args[0];
@@ -43,6 +45,7 @@ double HJ::ME(double *args, double *wgts) {
 
 }
 
+// Calculate Hard part for Higgs + jet production
 double HJ::HJet(const double mu, const double Pj, const double s, const double t, const double u) {
     int nf = pdf -> NFL(mu);
     if(HOrder==0) return 1;
@@ -87,6 +90,7 @@ double HJ::H1(const double mu, const double Pj, const double s, const double t, 
     }
 }
 
+// Calculate convolution piece for Higgs+jet production
 double HJ::CxfCxf(double b, double x1, double x2, int mode) {
     mB = 125;
     // For testing only
@@ -113,6 +117,7 @@ double HJ::CxfCxf(double b, double x1, double x2, int mode) {
     }
 }
 
+// Calculate asymptotic piece for Higgs + jet production
 std::vector<double> HJ::GetAsym(double x1, double x2, double amu, double Qt) {
     std::map<int,double> apdf1, apdf2;
     apdf1[0] = pdf->Apdf(0,x1,amu);

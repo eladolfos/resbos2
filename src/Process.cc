@@ -21,6 +21,7 @@
 #define ZETA3 1.2020569032
 #define B0 2.0*exp(-EULER)
 
+// Simple function to inform user of the progress through a given section of code
 void ProgressBar(double progress) {
     const int barWidth = 100;
     std::cout << "[";
@@ -34,6 +35,7 @@ void ProgressBar(double progress) {
     std::cout.flush();
 }
 
+// Function to read the input from a given file
 std::vector<double> ReadInput(std::string name) {
     ifstream f(name);
     std::vector<double> result;
@@ -43,7 +45,8 @@ std::vector<double> ReadInput(std::string name) {
 
     return result;
 }
-        
+       
+// Function to ensure that the CSS scheme is not chosen to be used for processes not compatible with CSS
 void Process::CheckScheme() {
     if(HasJet) {
         throw std::runtime_error("ERROR: CSS not implemented for jet processes!");
@@ -52,10 +55,12 @@ void Process::CheckScheme() {
     }
 }
 
+// Function to guess where the crossing is for resummed + y to pert (currently not used)
 constexpr double guessFunc(const double Q, const double y) {
     return 8.79837*pow(Q,0.495404)*exp(-0.0491157*pow(fabs(y),1.88376));
 }
 
+// Function to test resummation code
 void Process::TestQt() {
     std::vector<double> pt = {60,4.071,-4.5}; 
     std::vector<double> qtList = {0.09106,0.1006,0.1112,0.1229,0.1358,0.1501,0.1659,0.1834,0.2027,0.224,0.2475,0.2736,0.3023,0.3341,0.3693,0.4081,0.451,0.4985,0.5509,0.6088,0.6729,0.7436,0.8218,0.9083,1.004,1.109,1.226,1.355,1.497,1.655,1.829,2.021,2.234,2.469,2.729,3.016,3.333,3.683,4.071,4.499,4.972,5.495,6.073,6.711,7.417,8.197,9.059,10.01,11.06,12.23,13.51,14.94,16.51,18.24,19.56,20.16,21.73,22.28,23.87,24.63,25.49,26.34,26.8,27.22,28.0,28.45,29.0,29.56,29.75,30.08,30.75,31.48,32.0,32.46,32.75,33.24,34,34.5,35,36.74,37.25,38,39,40.6,41,42,43,44.87,45,46,47,48,49.59,50,51,52,53,54.81,56,58,60.57,66.94,73.98,81.76,90.36,99.86,110.4,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300};
@@ -67,10 +72,9 @@ void Process::TestQt() {
         std::vector<double> asym = Asym(pt);
         std::cout << qtList[i] << "\t" << resum[0] << "\t" << resum[1] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
     }
-//    std::vector<double> resum = Resum(pt);
-//    std::cout << resum[0] << std::endl;
 }
 
+// Function to read a file and put the values into a vector
 std::vector<double> GetGridVector(std::string filename) {
     std::vector<double> result;
     std::string line;
@@ -81,6 +85,7 @@ std::vector<double> GetGridVector(std::string filename) {
     return result;
 }
 
+// Function to write out a grid based on the input for storing the calculation to improve speed for many runs
 void Process::WriteGrid(Settings *s) {
     std::string qGrid = s -> GetSetting<std::string>("qGrid");
     std::string qtGrid = s -> GetSetting<std::string>("qtGrid");
@@ -105,7 +110,7 @@ void Process::WriteGrid(Settings *s) {
     }
 }
 
-
+// Initialize the process variables based on the values read in from the input cards
 void Process::Initialize(Settings *s){
     SetProcess(s->GetSetting<std::string>("process")); 
     SetPDFInfo(s->GetSetting<std::string>("pdf")); 
@@ -227,6 +232,7 @@ void Process::Initialize(Settings *s){
     SetC1C4();
 }
 
+// Setup sudakov grid for interpolation for faster calculation after some events generated, currently does not work correctly
 void Process::InitSudGrid() {
     TVector3 min(66,0,-6), max(116,300,6);
     TVector3 mid = max+min;
@@ -242,31 +248,24 @@ void Process::InitSudGrid() {
     }
 }
 
+// Quick function to check if a thread is finished with its calculation
 bool is_ready(std::future<std::vector<CxFGrid*>> const &f){
     return f.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
 }
 
+// Function to setup the convolution grids to improve computational time especially when including C^(2)
 void Process::InitCxFGrid() {
     std::vector<std::future<std::vector<CxFGrid*>>> futures(5);
     auto boundGrid = [this](int k){ return ParallelCxFGrid(k); };
     progress = 0;
     for(int k = 0; k < 5; k++) {
-//        std::vector<CxFGrid*> cxf = ParallelCxFGrid(k+1);
-//        cxfGrid[k+1] = cxf[0];
-//        cxfGrid[-k-1] = cxf[1];
         futures[k] = std::async(std::launch::async,boundGrid,k+1);
     }
 
     std::chrono::milliseconds span(500);
-//    while(futures[0].wait_for(span) == std::future_status::timeout
-//            || futures[1].wait_for(span) == std::future_status::timeout
-//            || futures[2].wait_for(span) == std::future_status::timeout
-//            || futures[3].wait_for(span) == std::future_status::timeout
-//            || futures[4].wait_for(span) == std::future_status::timeout){
     while(progress != 5*(nX-1)*nB) {
         ProgressBar((double)progress/(double)(5*(nX-1)*nB));
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
-        std::cout << progress << "\t" << 5*(nX-1)*nB << "\t" << is_ready(futures[0])<< "\t" << is_ready(futures[1])<< "\t" << is_ready(futures[2])<< "\t" << is_ready(futures[3])<< "\t" << is_ready(futures[4]) << std::endl;
     }
 
     std::cout << std::endl << std::setprecision(6) << std::scientific;
@@ -290,14 +289,11 @@ void Process::InitCxFGrid() {
 
 std::mutex testMutex;
 
+// Threaded code that calculates CxF for each initial quark state
+// Needs to be generalized for initial states that are not qq
 std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     CxFGrid *cxfPlus = new CxFGrid();
     CxFGrid *cxfMinus = new CxFGrid();
-//    double nbGrid = 40;
-//    double bHigh = 1.0, bLow = 0.0;
-//    double deltab = (bHigh-bLow)/(double)nB;
-//    double arvar = deltab/2;
-//    double xMin = Qmin/ECM/exp(yMax);
     double A = 3.0;
     double xMin = 1E-8;
     double zMin = pow(xMin,1/A);
@@ -305,24 +301,17 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     double dtt = 1.5/(double)nB;
     double qBase = 0.1;
     for(int i = 0; i < nX-1; i++) {
-//        double x = pow(10,log10(xMin)*i/(double)nX);
         double z = zMin + i*dz;
         double x = pow(z,A);
         for(int j = 0; j < nB; j++) {
             double tt = 1.0+j*dtt;
             double b = C3*bMax*exp(-exp(tt))/(qBase*sqrt(bMax*bMax-pow(C3*exp(-exp(tt))/qBase,2)));
-//            double b = tan(M_PI*(arvar+deltab*j)/2.0)/nbGrid;
             double bs = bStar(b);
             double mu = C3/bs;
             int nfEff = pdf -> NFL(mu); 
        
             double conv = Conv(k,x,mu,nfEff);
             cxfPlus->AddEntry(x,b,conv);
-//            testMutex.lock();
-//            std::cout << std::setprecision(6) << std::scientific;
-//            if(k==1) std::cout << b << "\t" << mu << "\t" << x << std::endl;
-//if(k==3)            std::cout << k << "\t" << i << "\t" << nX << "\t" << j << "\t" << nB << std::endl;
-//            testMutex.unlock();
             if(k!=0){
                 if(k==1||k==2) cxfMinus->AddEntry(x,b,Conv(-k,x,mu,nfEff));
                 else cxfMinus -> AddEntry(x,b,conv);
@@ -336,6 +325,8 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     return cxf;
 }
 
+// Function to figure out the crossing points during run time
+// Does not work as intended, needs work
 void Process::InitCrossingGrid(Settings *settings) {
     crossingGrid = new CxFGrid();
     for(int i = 0; i < nQ; i++) {
@@ -358,6 +349,8 @@ void Process::InitCrossingGrid(Settings *settings) {
     }
 }
 
+// Generate an internal grid for the resummation to reduce the number of calculations needed for high statistic runs
+// Currently not implemented
 void Process::InitGrid(std::vector<double> _Q, std::vector<double> _Qt, std::vector<double> _y) {
     std::cout << "Generating the resummation grid. This may take a few minutes..." << std::endl;
     std::vector<double> values;
@@ -380,19 +373,23 @@ void Process::InitGrid(std::vector<double> _Q, std::vector<double> _Qt, std::vec
     }
 }
 
+// Same as above, but reading in a previously stored grid
 void Process::InitGrid(std::string name) {
     grid.Read(name);
 }
 
+// Write out the grid such that it can be read in to increase the speed for future runs
 void Process::SaveGrid() {
     TString name = ProcessName + "_" + PDFName + ".out";
     grid.Save(name);
 }
 
+// Same as above, but takes a file name as an input
 void Process::SaveGrid(std::string name) {
     grid.Save(name);
 }
 
+// Set the scales for the calculation
 void Process::SetC1C4() {
     switch(iCFlags){
         case 1:
@@ -448,6 +445,7 @@ void Process::SetC1C4() {
     }
 }
 
+// Frunction to interface with the VEGAS code to return the total cross-section
 std::function<double(double*,double)> Process::GetXSect() {
     auto func = [this](double *x, double wgt){ return XSect(x, wgt); };
     return func;
@@ -455,6 +453,7 @@ std::function<double(double*,double)> Process::GetXSect() {
 
 std::mutex PhaseSpaceLock;
 
+// Thread-safe code that calculates the total cross-section 
 double Process::XSect(double *x, double wgt) {
 //    PhaseSpaceLock.lock();
     std::vector<double> Point;
@@ -506,6 +505,7 @@ double Process::XSect(double *x, double wgt) {
     return MEwt*PSwt;
 }
 
+// Calculates the maximum allowed rapidity
 double Process::YMaximum(double q, double qT) {
     double t1 = ECM*ECM;
     double t2 = sqrt(qT*qT+q*q);
@@ -516,6 +516,8 @@ double Process::YMaximum(double q, double qT) {
 
 std::mutex MapLock;
 
+// Look up previously calculated Sudakov values to improve speed
+// Currently, only used in the fitting code section
 double Process::SearchSudMap(double b,  double Q) {
     auto x = std::make_tuple(b,Q);
     auto it = SudMap.find(x);
@@ -531,6 +533,8 @@ double Process::SearchSudMap(double b,  double Q) {
     return fx;
 }
 
+// Look up previously calculated CxF values to improve speed
+// Currently, only used in the fitting code section
 double Process::SearchCxFMap(int i, double xin, double mu, int nf) {
     auto x = std::make_tuple(xin,mu,i,nf);
     auto it = CxFMap.find(x);
@@ -544,6 +548,7 @@ double Process::SearchCxFMap(int i, double xin, double mu, int nf) {
     return fx;
 }
 
+// Code to calculate the running of alpha_em
 double Process::pyalem(double Q) {
     double Q2 = Q*Q;
     double aempi=ewAlpha/(3.0*M_PI);

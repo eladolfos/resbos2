@@ -1,6 +1,7 @@
 #include "../Process.hh"
 #include <complex>
 
+// Test matrix element for higgs
 double H0::METest() {
     return H(125);
 }
@@ -10,6 +11,7 @@ double H0::Ch(const double mQ) {
     return 11.0/2.0;
 }
 
+// Hard part for Higgs Production
 double H0::H(const double mu) {
     int nf = pdf -> NFL(mu);
     if(HOrder==0) return 1;
@@ -54,6 +56,7 @@ double H0::Enfs(double Q){
     return norm(3.0/4.0*A);
 }
 
+// Calculation of Higgs Matrix Element
 double H0::ME(double *args, double *wgts) {
     // This section is for testing purposes only
     mc = 1.3;
@@ -72,6 +75,7 @@ double H0::ME(double *args, double *wgts) {
     return Enfs(Q)*(SigS+SigY)/Prop*32.0*M_PI*Q*gamh*2.0*Q*Q/2;
 }
 
+// Calculate the asymptotic piece for the Higgs boson
 std::vector<double> H0::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> apdf1, apdf2;
 
@@ -93,6 +97,7 @@ std::vector<double> H0::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+// Calculate the convolution piece for the Higgs boson
 double H0::CxfCxf(double b, double x1, double x2, int mode) {
     mh = 125;
 
@@ -109,6 +114,7 @@ double H0::CxfCxf(double b, double x1, double x2, int mode) {
     return SearchCxFMap(0,x1,mu,nfEff)*SearchCxFMap(0,x2,mu,nfEff);
 }
 
+// Calculate the perturbative piece for the Higgs boson
 std::vector<double> H0::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(1);
 
@@ -119,6 +125,7 @@ std::vector<double> H0::PLumi1(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+// Calculate the perturbative piece for the Higgs boson
 std::vector<double> H0::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(1);
     std::map<int,double> apdf1, apdf2;

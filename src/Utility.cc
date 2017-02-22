@@ -2,8 +2,10 @@
 
 #include <iomanip>
 
+// Typdef for the integration return type
 typedef std::function<double(double,double,double&)> Integrator;
 
+// Integrator initialization
 Integrate::Integrate(std::function<double(double)> func) {
     f = func;
     Integrators.push_back(Integrator(std::bind(&Integrate::GaussKronrodInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
@@ -15,6 +17,8 @@ Integrate::Integrate(std::function<double(double)> func) {
     scaleFac = 0;
 }
 
+// Function to return the value of the function, and store it,
+// so if the same point is called multiple times the expensive calculation does not need to be redone
 double Integrate::GetFunctionValue(double x) {
     std::map<double,double>::iterator it = functionGrid.find(x);
     double fx;
@@ -51,17 +55,20 @@ double Integrate::GetFunctionValue3(double x) {
     return fx;
 }
 
+// Coarse Integration for basic adaptive integration
 double Integrate::CoarseIntegrate(double a, double b){
     double fa = GetFunctionValue(a), fb = GetFunctionValue(b);
     return 0.5*(b-a)*(fa + fb);
 }
 
+// Fine Integration for basic adaptive integration
 double Integrate::FineIntegrate(double a, double b){
     double c = (b+a)/2.0;
     double fa = GetFunctionValue(a), fb = GetFunctionValue(b), fc = GetFunctionValue(c);
     return 0.25*(b-a)*(fa+2.0*fc+fb);
 }
 
+// Basic adaptive integration
 double Integrate::Integral(double a, double b, double tolerance) {
     double coarse = CoarseIntegrate(a,b);
     double fine = FineIntegrate(a,b);
@@ -76,6 +83,7 @@ double Integrate::Integral(double a, double b, double tolerance) {
     }
 }
 
+// Driver for more complex adaptive integration routines
 double Integrate::AdaptiveIntegrate(double a, double b, double aerr, double rerr,int mode) {
     double err;
     double integral = Integrators[mode](a, b, err);
@@ -232,8 +240,7 @@ double Integrate::DEQuad(double a, double b, double &err) {
     
 }
    
-
-
+// Gauss-Kronrod Integration
 double Integrate::GaussKronrodInt(double a, double b, double &err) {
     double halfLength = (b-a)*0.5;
     double center = (a+b)*0.5;
@@ -289,6 +296,7 @@ void Integrate::ScaleFunc(int n) {
     scaleFac = n;
 }
 
+// Integration routine taken from original legacy code
 double Integrate::Adzint(const double a, const double b, const double aerr, const double rerr, const int iactaIn, const int iactbIn){
     res = 0;
     ers = 0;
@@ -879,6 +887,7 @@ double DivDif(double* f, double* a, int nn, double x, int mm){
     } else return 0;
 }
 
+// Return the value of the zeta function for integer values
 double zeta(int n) {
     const double precision = 1E-16;
     double output = 0.0;
@@ -892,6 +901,7 @@ double zeta(int n) {
     return output;
 }
 
+// Return the polilogartihm for |x| <= 1
 double xLi(int n, double x){
     int i = 0, NCUT=27;
     double L=0.0, r=1.0, xt, xln1m;

@@ -1,5 +1,6 @@
 #include "../Process.hh"
 
+// Calculate matrix element for W boson
 double Wpm::ME(double *args, double *wgts) {
     // This section is for testing purposes only
     double cw2 = mw2/(mz*mz);
@@ -31,6 +32,7 @@ double Wpm::ME(double *args, double *wgts) {
     return 4*pow(Q,4)*(fEven+sign*fOdd)/Prop;
 }
 
+// Calculate asymptotic piece for W+ bosons
 std::vector<double> Wp::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
@@ -119,6 +121,7 @@ std::vector<double> Wp::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+// Calculate convolution piece for W+ bosons
 double Wp::CxfCxf(double b, double x1, double x2, int mode) {
     mB = 80.34; gamB = 2.5;
     double gmu = 1.16637E-5;
@@ -159,6 +162,7 @@ double Wp::CxfCxf(double b, double x1, double x2, int mode) {
     else return u_db-db_u;
 }
 
+// Calculate perturbative piece for W+ bosons
 std::vector<double> Wp::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(5);
     std::map<int,double> apdf1, apdf2;
@@ -198,6 +202,7 @@ std::vector<double> Wp::PLumi1(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+// Calculate perturbative piece for W+ bosons
 std::vector<double> Wp::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(5);
 
@@ -231,6 +236,7 @@ std::vector<double> Wp::PLumi2(double x1, double x2, double sh, double th, doubl
 
 }
 
+// Calculate asymptotic piece for W- bosons
 std::vector<double> Wm::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
@@ -319,6 +325,7 @@ std::vector<double> Wm::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+// Calculate convolution piece for W- bosons
 double Wm::CxfCxf(double b, double x1, double x2, int mode) {
     mB = 80.34; gamB = 2.5;
     double gmu = 1.16637E-5;
@@ -359,6 +366,7 @@ double Wm::CxfCxf(double b, double x1, double x2, int mode) {
     else return d_ub-ub_d;
 }
 
+// Calculate perturbative piece for W- bosons
 std::vector<double> Wm::PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(5);
     std::map<int,double> apdf1, apdf2;
@@ -398,6 +406,7 @@ std::vector<double> Wm::PLumi1(double x1, double x2, double sh, double th, doubl
     return pLumi;
 }
 
+// Calculate perturbative piece for W- bosons
 std::vector<double> Wm::PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {
     std::vector<double> pLumi(5);
 

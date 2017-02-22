@@ -9,8 +9,10 @@
 #include <chrono>
 #include <future>
 
+// Number of zeros to calculate up through
 const int NBessel=50;
 
+// The first NBessel zeros
 double zeroJ0[NBessel+1]={1E-4,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
     21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,36.9170984,40.0584258,
     43.1997917,46.3411884,49.4826099,52.6240518,55.7655108,58.9069839,62.0484692,
@@ -26,6 +28,7 @@ double testFunc(double x) {
     return exp(-x*x);
 }
 
+// Function to preform the resummation calculation
 std::vector<double> Process::Resum(std::vector<double> Point) {
     std::vector<double> total(nModesResum);
     double Q, Qt, y, y2, Pj, t, u;
@@ -77,22 +80,9 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
             std::vector<OctPoint*> results, resultsTot;
             TVector3 max(Q+10,Qt+30,y+1), min(Q-10,Qt-30,y-1), point(Q,Qt,y);
             TVector3 min2(66,0,-6), max2(116,300,6);
-//            sudGrid[j] -> GetPoints(min,max,results);
-//            sudGrid[j] -> GetPoints(min2,max2,resultsTot);
-//            sudGrid[j] -> GetRoot().GetPoints(min2,max2,resultsTot);
-//            std::cout << resultsTot.size() << std::endl;
-//            testGrid[j] -> GetPoints(min2,max2,resultsTot);
-//            testGrid[j] -> GetPoints(min,max,results);
-//            std::cout << resultsTot.size() << std::endl;
-//            if(resultsTot.size() > test) {
-//                std::cout << test << "\t" << results.size() << std::endl;
-//                test += 100;
-//            }
             if(results.size() > 1000000){
                 OctPoint *data = testGrid[j] -> Interpolate(point,max-point,point-min);
                 testGrid[j] -> Insert(data);
-//                resTot = data -> GetData();
-//                std::cout << "Interpolated: " << resTot << std::endl;
                 double suderr = 1E-4;
                 std::function<double(double)> boundZjsudnpt;
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
@@ -108,7 +98,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                     }
                     double res = 0;
                     for(int j = 0; j < 4; j++) {
-//                        double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
                         res = futures[j].get();
                         resTot.AddTerm(res);
                     }
@@ -127,24 +116,11 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 std::function<double(double)> boundZjsudnpt;
                 boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
                 Integrate zjsudnptInt(boundZjsudnpt);
-//                for(i=0; i < NBessel; i++){
-//                    double dnLim = zeroJ0[i];
-//                    double upLim = zeroJ0[i+1];
-//                    double res = zjsudnptInt.Adzint(dnLim, upLim,1E-16,1E-4,2,2);
-//                    std::cout << res << "\t" << resTot << std::endl;
-//                    resTot += res;
-//                    if(std::abs(res/resTot) < suderr && i > 0) break;
-////                std::cout << i << "\t" << resTot << "\t" << std::abs(res/resTot) << std::endl;
-//                }
                 std::vector<std::future<double>> futures(4);
                 for(i=0; i < 10; i++){
                     for(int j = 0; j < 4; j++) {
-//                        std::function<double(double)> boundZjsudnpt;
-//                        boundZjsudnpt = std::function<double(double)>(std::bind(&Process::Zjsudnpt,this,std::placeholders::_1,Q,Qt,x1,x2,j,Pj,t,u));
-//                        Integrate zjsudnptInt(boundZjsudnpt);
                         double dnLim = zeroJ0[4*i+j];
                         double upLim = zeroJ0[4*i+j+1];
-//                        std::cout << dnLim << "\t" << upLim << std::endl;
                         futures[j] = std::async(std::launch::async,&Integrate::Adzint,zjsudnptInt,dnLim,upLim,1E-16,1E-4,2,2);
                     }
                     double res = 0;
@@ -160,24 +136,6 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
                 double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
                 resResult /= (2*Qt*Qt);
                 resResult += res2;
-//                TVector3 point(Q,Qt,y);
-//                OctPoint *data = new OctPoint(point,resTot);
-//                sudGrid[j] -> GetRoot().Insert(data);
-//                testGrid[j] -> Insert(data);
-//                for(int j = 0; j < 20; j++) {
-//                    zjsudnptInt.ScaleFunc(2*j);    
-//                    double res =  zjsudnptInt.AdaptiveIntegrate(0,11.7915,1E-16,1E-6,0)*pow(-1,j)/(pow(2,2*j)*pow(TMath::Factorial(j),2));
-//                    resTot += res;
-//                    std::cout << resTot << std::endl;
-//                    if(std::abs(res/resTot) < 1E-4) break;
-//                }
-//              i=5;
-//              double bE = zeroJ0[i]/Qt;
-//            double res2 = ResumAsy(bE,x1,x2,Q*Q,Qt,j,Pj,t,u);
-//            resTot /= (2*Qt*Qt);
-//            std::cout << resTot << "\t" << res2 << std::endl;
-//            resTot += res2;
-////                exit(-1);
             }
         } else {
             double suderr = 1E-4;
@@ -226,6 +184,7 @@ std::vector<double> Process::Resum(std::vector<double> Point) {
 
 std::mutex cfcfLock;
 
+// Integrand to be calculated in b-space
 double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj, double t, double u) {
     double sB = z/Qt;
     double nonPert = NonPert(sB,Q,x1,x2);
@@ -247,10 +206,6 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
         std::cout << "here" << sB << "\t" << error.what() << std::endl;
         exit(-1);
     }
-
-//    cfcfLock.lock();
-//    std::cout << sB << "\t" << cfcf << "\t" << sud << "\t" << nonPert << std::endl;
-//    cfcfLock.unlock();
 
     return z*sud*cfcf*nonPert*BesJ0(z);
 }
@@ -282,6 +237,7 @@ double Process::Zjsudnpt(double z, double Q, double Qt, double x1, double x2, in
 //    return z*BesJ0(z)*sud*cfcf*nonPert;
 //}
 
+// Calculation of the non-perturbative function
 double Process::NonPert(double b, double Q, double xa, double xb){
     double b2 = b*b;
     double exponent;
@@ -322,6 +278,7 @@ double Process::NonPert(double b, double Q, double xa, double xb){
     return exp(-exponent);
 }
 
+// Calculation of the perturbative Sudakov
 double Process::Sudakov(double b, double Q, double Pj, double t, double u) {
     double bStar=b/(sqrt(1+pow(b/bMax,2)));
 
@@ -337,6 +294,7 @@ double Process::Sudakov(double b, double Q, double Pj, double t, double u) {
     }
 }
 
+// Integrand for the Sudakov factor
 double Process::SudInt(double dlmu2, double Q, double Pj, double t, double u){
     double amu = sqrt(exp(dlmu2));
     double sAlpi = pdf -> Alpi(amu);
@@ -357,6 +315,7 @@ double Process::SudInt(double dlmu2, double Q, double Pj, double t, double u){
     return sudInt;
 }
 
+// Asymptotic approximation to the resummation calculation for large b
 double Process::ResumAsy(double b, double x1, double x2, double s, double qt, int mode, double Pj, double t, double u) {
     double dbe=1.0/(b*qt*qt);
     double fic0 = FIC(b,x1,x2,s,qt,mode,Pj,t,u);

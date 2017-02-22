@@ -2,10 +2,12 @@
 
 #define pi M_PI
 
+// Default constructor for PhaseSpace class
 PhaseSpace::PhaseSpace() {
     return;
 }
 
+// Special constructor for PhaseSpace class
 PhaseSpace::PhaseSpace(double S, int iMonte, int iQt, int nPrimaryPart) {
     this->iMonte = iMonte;
     this->iQt = iQt;
@@ -13,6 +15,7 @@ PhaseSpace::PhaseSpace(double S, int iMonte, int iQt, int nPrimaryPart) {
     this->nPrimaryPart = nPrimaryPart;
 }
 
+// Phase space generation functions for an arbitrary number of final state particles, not optimized for certain cases
 double PhaseSpace::PhaseGen(double *x, std::vector<TLorentzVector> &p) {
     // Initialize
     static int init=0;
@@ -141,6 +144,7 @@ double PhaseSpace::PhaseGen(double *x, std::vector<TLorentzVector> &p) {
     else return wt;
 }
 
+// Three body phase space generation, preformed by assuming that it is actually two 1->2 phase spaces 
 double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<TLorentzVector> &p){
     //Mass[0] is mass of intermediate boson 
     //Mass[1] is mass of p3 
@@ -168,6 +172,7 @@ double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<TL
     return wt*jacobian*0.5/(x1*x2*S);
 }
 
+// Fill in the momenta for the three-body decay
 double PhaseSpace::FillMomenta3(double *r, std::vector<TLorentzVector> &p){
     double wt=-1.0;
     TLorentzVector pLab, pCM1,pCM2;
@@ -219,6 +224,7 @@ double PhaseSpace::FillMomenta3(double *r, std::vector<TLorentzVector> &p){
     return wtYM34*wt1*wt2/(2.0*pi);
 }
 
+// Two body phase space generator
 double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,TLorentzVector &p1,TLorentzVector &p2) const {
     double costh=2.0*x[0]-1.0;
     double sinth=sqrt(1-costh*costh);
@@ -239,6 +245,7 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,TLorentzVect
     return yJaco1*yJaco2*pow(2.0*pi,4)*dPhase2;
 }
 
+// Specialized phase space generator for Vector boson resummation
 double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace, std::vector<TLorentzVector> &p){
     double YM = Mass[0];
     double YM1 = Mass[1];
@@ -390,10 +397,12 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
     return wt;
 }
 
+// Function to calculate the LeviCevita symbol, and can actually be done at compile time for speed
 constexpr int LeviCevita(const int i, const int j, const int k, const int l) {
     return (i==j||i==k||i==l||j==k||j==l||k==l) ? 0 : (i-j)*(i-k)*(i-l)*(j-k)*(j-l)*(k-l)/12;
 }
 
+// Calculate the remaining vector needed for the transformation between CS-Frame and Lab Frame
 TLorentzVector PhaseSpace::GetYVect(const double dQ, const TLorentzVector Q, const TLorentzVector X, const TLorentzVector Z) const {
     TLorentzVector Y;
     for(int i = 0; i < 4; i++){
@@ -414,6 +423,7 @@ TLorentzVector PhaseSpace::GetYVect(const double dQ, const TLorentzVector Q, con
 
 }
 
+// Calculate the maximum allowed rapidity for vector boson production
 double PhaseSpace::YMaximum(double q, double qT) {
     double t1 = S;
     double t2 = sqrt(qT*qT+q*q);

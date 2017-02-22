@@ -6,6 +6,7 @@
 #define CF (NC*NC-1)/(2*NC)
 #define ZETA3 1.2020569032
 
+// Hard part for Diphoton production
 double AA::H(const double mu, const double s, const double t, const double u) {
     if(HOrder==0) return 1;
     else if(HOrder==1) return 1+pdf->Alpi(mu)*H1(mu,s,t,u);

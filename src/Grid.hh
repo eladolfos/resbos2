@@ -9,6 +9,7 @@
 
 #include "TString.h"
 
+// Class needed to store all the information needed to store a grid as a root file
 class Grid {
     public:
         Grid();

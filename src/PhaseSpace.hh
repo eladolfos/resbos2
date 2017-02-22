@@ -8,6 +8,7 @@
 #include "TLorentzVector.h"
 #include "TRandom3.h"
 
+// Class for PhaseSpace calculations
 class PhaseSpace {
     public:
         PhaseSpace();

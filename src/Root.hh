@@ -18,6 +18,7 @@
 
 class Process;
 
+// Class definition for the root output
 namespace ROOT {
     class RootOutput {
         public:

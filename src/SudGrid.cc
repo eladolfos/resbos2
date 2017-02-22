@@ -1,5 +1,6 @@
 #include "SudGrid.hh"
 
+// Function to insert data into an octnode, and ensure that it is the only point in that octant
 void OctNode::Insert(OctPoint *dataPt){
     if(isLeaf()) {
         if(data == nullptr) {
@@ -25,6 +26,7 @@ void OctNode::Insert(OctPoint *dataPt){
     }
 }
 
+// Calculate the number of points within a given volume in the octtree
 void OctNode::GetPoints(const TVector3 &min, const TVector3 &max, std::vector<OctPoint*> &results) const {
     if(isLeaf()) {
         if(data!=nullptr) {
@@ -46,10 +48,13 @@ void OctNode::GetPoints(const TVector3 &min, const TVector3 &max, std::vector<Oc
     }
 }
 
+// Same as above, but parent function to be called on the entire tree
 void OctTree::GetPoints(const TVector3 &min, const TVector3 &max, std::vector<OctPoint*> &results) const{
     root.GetPoints(min,max,results);
 }
 
+// Functions to attempt to interpolate the octtree to obtain a value at a new place
+// Does not work correctly right now
 std::vector<double> OctNode::Phi(std::vector<double> r) const {
     double r0 = 5.0;
     std::vector<double> results(r.size());

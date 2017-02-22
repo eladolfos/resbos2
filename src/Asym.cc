@@ -46,6 +46,7 @@ std::vector<double> Process::Asym(std::vector<double> Point) {
     return asym;
 }
 
+// Function to test out each individual asymptotic piece
 double Process::testAsym() {
     double x = 0.011398524999;
     std::cout << C1P1ConvF(2,x,91.19) << std::endl;
@@ -80,21 +81,26 @@ double Process::testAsym() {
                                   +C30(2,-2,5,x,x,91.18,91.18,91.18))*pow(pdf->Alpi(91.18),3)/8.0 << std::endl;
 }
 
+//In the following functions, the notation is as follows Cnm, where n is the power of alpha_s, and m is the power of the log(Q^2/q_t^2)
+// This is the term proportional alpha_s Log(Q^2/q_t^2)
 double Process::C11(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     if(std::abs(i)!=std::abs(j)) return 0;
     return 2*A1Coeff*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
 }
 
+// This is the term proportional alpha_s Log^0(Q^2/q_t^2)
 double Process::C10(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double res = 0;
     if(std::abs(i)==std::abs(j)) res = 2*B1Coeff[nf-3]*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
     return res + P1ConvF(i,x1,muF)*pdf->Apdf(j,x2,muF) + pdf->Apdf(i,x1,muF)*P1ConvF(j,x2,muF);
 }
 
+// This is the term proportional alpha_s^2 Log^3(Q^2/q_t^2)
 double Process::C23(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     return -2*A1Coeff*A1Coeff*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
 }
 
+// This is the term proportional alpha_s^2 Log^2(Q^2/q_t^2)
 double Process::C22(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3;
     double beta0 = (11*CA-2*nf)/6.0;
@@ -104,6 +110,7 @@ double Process::C22(int i, int j, int nf, double x1, double x2, double muR, doub
     return res - 3*A1Coeff*(P1ConvF(i,x1,muF)*pdf->Apdf(j,x2,muF) + pdf->Apdf(i,x1,muF)*P1ConvF(j,x2,muF));
 }
 
+// This is the term proportional alpha_s^2 Log(Q^2/q_t^2)
 double Process::C21(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3;
     double beta0 = (11*CA-2*nf)/6.0;
@@ -120,6 +127,7 @@ double Process::C21(int i, int j, int nf, double x1, double x2, double muR, doub
     return res;
 }
 
+// This is the term proportional alpha_s^2 Log^0(Q^2/q_t^2)
 double Process::C20(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3;
     double ZETA3 = 1.20205690315959;
@@ -142,11 +150,13 @@ double Process::C20(int i, int j, int nf, double x1, double x2, double muR, doub
     return res;
 }
 
+// This is the term proportional alpha_s^3 Log^5(Q^2/q_t^2)
 double Process::C35(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     if(std::abs(i)!=std::abs(j)) return 0;
     return 1.0/8.0*pow(A1Coeff,3)*pdf->Apdf(i,x1,muF)*pdf->Apdf(j,x2,muF);
 }
 
+// This is the term proportional alpha_s^3 Log^4(Q^2/q_t^2)
 double Process::C34(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3;
     double beta0 = (11*CA-2*nf)/6.0;
@@ -156,6 +166,7 @@ double Process::C34(int i, int j, int nf, double x1, double x2, double muR, doub
     return 5*pow(A1Coeff,2)*(res+1.0/8.0*(P1ConvF(i,x1,muF)*pdf->Apdf(j,x2,muF)+P1ConvF(j,x2,muF)*pdf->Apdf(i,x1,muF)));
 }
 
+// This is the term proportional alpha_s^3 Log^3(Q^2/q_t^2)
 double Process::C33(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3, CF = 4.0/3.0;
     double beta0 = (11*CA-2*nf)/6.0;
@@ -178,6 +189,7 @@ double Process::C33(int i, int j, int nf, double x1, double x2, double muR, doub
     return res;
 }
 
+// This is the term proportional alpha_s^3 Log^2(Q^2/q_t^2)
 double Process::C32(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3, CF = 4.0/3.0;
     double ZETA3 = 1.20205690315959;
@@ -236,6 +248,7 @@ double Process::C32(int i, int j, int nf, double x1, double x2, double muR, doub
 
 }
 
+// This is the term proportional alpha_s^3 Log(Q^2/q_t^2)
 double Process::C31(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3, CF = 4.0/3.0;
     double ZETA3 = 1.20205690315959;
@@ -288,6 +301,7 @@ double Process::C31(int i, int j, int nf, double x1, double x2, double muR, doub
         +resBeta0*beta0+resBeta1*beta1+resOther;
 }
 
+// This is the term proportional alpha_s^3 Log^0(Q^2/q_t^2)
 double Process::C30(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF) {
     double CA = 3, CF = 4.0/3.0;
     double ZETA3 = 1.20205690315959;

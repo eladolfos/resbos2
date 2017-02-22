@@ -5,11 +5,13 @@
 #define CA NC
 #define CF (NC*NC-1)/(2*NC)
 
+// Function to set the pieces that only occur with final state colored particles
 void Wtb::NonUniversal(int nf, std::map<std::string,double> &coef) {
     coef["D1"] = -CF/2.0;
     coef["M1"] = CF/2.0;
 }
 
+// Calculate the matrix element for W->tb
 double Wtb::ME(double *args, double *wgts) {
     double s = args[0];
     double t = args[1];
@@ -24,6 +26,7 @@ double Wtb::ME(double *args, double *wgts) {
     return H0/16.0/s;
 }
 
+// Calculate the hard part for W->tb
 double Wtb::HJet(const double mu, const double Pj, const double s, const double t, const double u) {
     int nf = pdf -> NFL(mu);
     if(HOrder==0) return 1;
@@ -50,6 +53,7 @@ double Wtb::H1(double s, double t, double u, double Pj, double mu) {
             -pow(log(mu2/s),2)-3.0*log(mu2/s)-8+pi*pi);
 }
 
+// Calculate the convolution for W->tb
 double Wtb::CxfCxf(double b, double x1, double x2, int mode) {
     double bs=bStar(b);
     double mu=C1/bs;
@@ -86,6 +90,7 @@ double Wtb::CxfCxf(double b, double x1, double x2, int mode) {
     else return d_ub-ub_d;
 }
 
+// Calculate the asymptotic piece for W->tb
 std::vector<double> Wtb::GetAsym(double x1, double x2, double amu, double Qt){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
@@ -174,14 +179,17 @@ std::vector<double> Wtb::GetAsym(double x1, double x2, double amu, double Qt){
     return asym;
 }
 
+// Helper function to calculate (p_1+p_2)^2
 inline double sij(const TLorentzVector p1, const TLorentzVector p2){
     return (p1[3]+p2[3])*(p1[3]+p2[3])-(p1[1]+p2[1])*(p1[1]+p2[1])-(p1[2]+p2[2])*(p1[2]+p2[2])-(p1[0]+p2[0])*(p1[0]+p2[0]);
 }
 
+// Helper function to calculate (p_1-p_2)^2
 inline double tij(const TLorentzVector p1, const TLorentzVector p2){
     return (p1[3]-p2[3])*(p1[3]-p2[3])-(p1[1]-p2[1])*(p1[1]-p2[1])-(p1[2]-p2[2])*(p1[2]-p2[2])-(p1[0]-p2[0])*(p1[0]-p2[0]);
 }
 
+// Real correction matrix element for W->tb with qq initial state
 double Wtb::M2qq(std::map<int,TLorentzVector> pLabIn, std::map<int,TLorentzVector> pLabOut, double scale){
     TLorentzVector p1 = pLabIn[1], p2 = pLabIn[2], lBottom = pLabOut[1], lTop = pLabOut[2], lJet = pLabOut[3];
     double mt2=mt*mt;
@@ -222,6 +230,7 @@ double Wtb::M2qq(std::map<int,TLorentzVector> pLabIn, std::map<int,TLorentzVecto
     return coeff*(Mat1/prop1+Mat2/prop2);
 }
 
+// Real correction matrix element for W->tb with qg initial state
 double Wtb::M2qg(std::map<int,TLorentzVector> pLabIn, std::map<int,TLorentzVector> pLabOut, double scale){
     TLorentzVector p1 = pLabIn[1], p2 = pLabIn[2], lBottom = pLabOut[1], lTop = pLabOut[2], lJet = pLabOut[3];
     double mt2=mt*mt;
@@ -259,6 +268,7 @@ double Wtb::M2qg(std::map<int,TLorentzVector> pLabIn, std::map<int,TLorentzVecto
     return coeff*Mat/prop;
 }
 
+// Calculate the perturbative piece for W->tb
 std::vector<double> Wtb::Pert(std::vector<double> Point) {
     std::map<int,TLorentzVector> pLabIn;
     std::map<int,TLorentzVector> pLabOut;

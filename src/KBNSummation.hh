@@ -1,6 +1,7 @@
 #ifndef KBNSummation_HH
 #define KBNSummation_HH
 
+// Class to store information needed for KBN Summation to improve summation when using a multithreaded calculation
 class KBNSummation{
     public:
         KBNSummation(): sum{0}, correction{0} { };

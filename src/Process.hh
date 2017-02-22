@@ -30,15 +30,18 @@ class CxFGrid;
 class OctTree;
 class OctNode;
 
+// Define functions that are defined in Process.cc but used elsewhere
 void ProgressBar(double progress);
 std::vector<double> ReadInput(std::string name);
 
+// Possible initial states 
 enum class PartType {
     gg,
     qq,
     qg
 };
 
+// Code to search through the previously calculated Sudakov values to allow it to have more than one variable
 typedef std::tuple<double,double> key_sud;
 
 struct SudHash : public std::unary_function<key_sud, std::size_t> {
@@ -56,6 +59,7 @@ struct SudEqual : public std::binary_function<key_sud, key_sud, bool> {
     }
 };
 
+// Code to search through the previously calculated CxF values to allow it to have more than one variable
 typedef std::tuple<double,double,int,int> key_cxf;
 
 struct CxFHash : public std::unary_function<key_cxf, std::size_t> {
@@ -78,6 +82,9 @@ struct CxFEqual : public std::binary_function<key_cxf, key_cxf, bool> {
 typedef std::unordered_map<const key_sud,double,SudHash,SudEqual> mapSud;
 typedef std::unordered_map<const key_cxf,double,CxFHash,CxFEqual> mapCxF;
 
+// Main class that is used in the ResBos code
+// Contains all information that is general to all processes
+// Acts as a mother class for all processes, and allows for easy extension of the code
 class Process{
     public:
         Process() : ps() {};
@@ -137,6 +144,7 @@ class Process{
         inline void SetWriteGridCxF(bool b) { bWriteOutCxF = b; };
         inline void SetReadGridCxF(bool b) { bReadInCxF = b; };
 
+        // Initialization functions
         void Initialize(Settings* s);
         void InitCxFGrid();
         std::vector<CxFGrid*> ParallelCxFGrid(int k);
@@ -144,19 +152,27 @@ class Process{
         void InitCrossingGrid(Settings *settings);
         void InitGrid(std::vector<double> Q, std::vector<double> Qt, std::vector<double> y);
         void InitGrid(std::string name);
+
+        // Saving State Functions
         void SaveGrid();
         void SaveGrid(std::string name);
+        void WriteGrid(Settings *s);
+
+        // Sudakov functions
         virtual void ABSetup();
         virtual void NonUniversal(int nf, std::map<std::string,double> &coef) {return;};
         void TestAB(std::map<std::string,double> ABCoefficients);
+
+        // Phase Space related functions
         double YMaximum(double q, double qT);
+
+        // Coupling related functions
         double pyalem(double Q);
+
+        // Functions needed for VEGAS Integration
         virtual std::vector<double> GetRangeLow(Settings* s) {std::vector<double> x; return x;};
         virtual std::vector<double> GetRangeHigh(Settings* s) {std::vector<double> x; return x;};
         std::function<double(double*,double)> GetXSect();
-
-        void WriteGrid(Settings *s);
-
         virtual double PS(double * momentum) =0;
         virtual double ME(double *args, double *wgts) =0;
         virtual double METest() =0;
@@ -190,6 +206,8 @@ class Process{
         std::vector<std::vector<double>> FICISSet(double b,double x1, double x2, double s, double qt, int mode, double Pj=0, double t=0, double u=0);
         std::vector<double> FICSet(double b,double x1, double x2,double s, double qt, int mode, double Pj=0, double t=0, double u=0);
         std::vector<double> FISSet(double b,double x1, double x2,double s, double qt, int mode, double Pj=0, double t=0, double u=0);
+        double ResumAsy(double sB);
+
         
         // Convolution Functions Single PDF
         double Conv(int pid, double x, double amu, int nf);
@@ -239,7 +257,6 @@ class Process{
         std::vector<double> GxFGGSet(int pid, double x, double mu, int nf, double z);
         std::vector<double> SxFSet(int pid, double x, double mu, double z);
 
-
         //Perturbative Functions
         virtual std::vector<double> Pert(std::vector<double> Point);
         double Perturb(double Q, double Qt, double y, double amu);
@@ -266,15 +283,13 @@ class Process{
         double SplitGG2(int pid, double x, double mu, double z);
         virtual double ASud(double mu, double qt);
 
-        
+        // Asymptotic functions written in the form of Cnm, with alpha_s^n Log^m(Q^2/q_t^2)
         double C11(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C10(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-
         double C23(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C22(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C21(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C20(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-
         double C35(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C34(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C33(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
@@ -282,38 +297,36 @@ class Process{
         double C31(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
         double C30(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
 
+        // Convolution functions needed for the asymptotic calculation
         double P1ConvF(int i, double x, double muF);
         double P2ConvF(int i, double x, double muF);
         double P3ConvF(int i, double x, double muF);
-
         double P1P1ConvF(int i, double x, double muF);
         double P2P1ConvF(int i, double x, double muF);
         double P1P2ConvF(int i, double x, double muF);
-
         double P1P1P1ConvF(int i, double x, double muF);
-
         double C1ConvF(int i, double x, double muF);
         double C1xFqq(int pid, double x, double muF, double z);
         double C1xFqg(int pid, double x, double muF, double z);
         double C2ConvF(int i, double x, double muF) {return 0;};
-
         double C1P1ConvF(int i, double x, double muF);
         double C1P2ConvF(int i, double x, double muF) {return 0;};
         double C2P1ConvF(int i, double x, double muF) {return 0;};
-
         double C1P1P1ConvF(int i, double x, double muF) {return 0;};
-
         double C1xP1xF(int pid, double x, double mu, double z);
 
-        double ResumAsy(double sB);
-
+        // Simple functions to calculate pieces used in the perturbative calculation
         double Rp(double Q, double var1, double var2) {return pow(Q*Q-var1,2)+pow(Q*Q-var2,2);};
         double Rm(double Q, double var1, double var2) {return pow(Q*Q-var1,2)-pow(Q*Q-var2,2);};
 
+        // Flags for calculation modes
         bool fitting = false;
         std::string RunMode;
 
+        // Maximum threads to ensure that the code does try to start too many threads
         const unsigned int MaxThreads = std::thread::hardware_concurrency();
+
+        // PDF class
         PDF* pdf;
     protected:
         // Scheme Dependent parameters
@@ -330,6 +343,8 @@ class Process{
 
         double XSect(double *x, double wgt);
         std::vector<int> PID;
+
+        // Sudakov variables
         double A1Coeff;
         std::vector<double> A2Coeff;
         std::vector<double> A3Coeff;
@@ -338,30 +353,41 @@ class Process{
         std::vector<double> B3Coeff;
         double DCoeff;
         double MCoeff;
-
         std::vector<double> A2c, A3c, B1c, B2c, B3c;
 
+        // Mixing matrix
         CKM VKM;
+
+        // Containers for different grids used for improved speed, and their sizes
         mapSud SudMap;
         mapCxF CxFMap;
         std::vector<OctTree*> sudGrid;
         std::vector<OctNode*> testGrid;
-        std::atomic<int> progress;
-
         std::map<int,CxFGrid*> cxfGrid;
         const int nX = 161, nB = 36;
         CxFGrid *crossingGrid;
         const int nQ = 30, nY = 50;
-
         Grid grid;
+
+        // Flags for if the y piece is to be included
         bool incY;
 
+        // Variable to update the progress of a given calculation
+        std::atomic<int> progress;
+
+        // Functions to search containers
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);
+
+        // Functions to calculate the hard parts
         virtual double H(const double mu) {return 0;};
         virtual double H(const double mu, const double s, const double t, const double u) {return 0;};
         virtual double HJet(const double mu, const double Pj, const double s, const double t, const double u) {return 0;};
+
+        // Flags needed to determine Sudakov factor
         bool HasJet, HasTop;
+
+        // Physical variables used in the calculation
         double mB, gamB;
 
         const double hbarc2 = 0.38937966E9;
@@ -376,12 +402,12 @@ class Process{
         double wCoupl, zCoupl, aCoupl, hCoupl, gamW, gamW2;
         double gamWNLO, gamWMz, sw2EffMz, gamZ, gamZ2, gamZNLO, gamZMz, brWEn, brZee;
 
+        // Variables read in from the input card
         std::atomic<int> A, B, C;
         int beam, kinCorr,  HOrder, FSR;
         int iNonPert, iCFlags, iProc, ngag;
         int iNptCut, lepasy, nf, iPert;
         double fractN, ECM, R, bMax, Q0;
-
         std::vector<double> g;
         double md, mu, ms, mc, mb, xSect, pert, asym;
         double Qmin,Qmax,yMax;
@@ -392,15 +418,19 @@ class Process{
         int nModesResum, nModesPert, nModesAsym;
 
         PhaseSpace ps;
+
+        // Output to ROOT files for the events
         bool WriteRoot;
         ROOT::RootOutput *root;
 
+        // Required accuracy for numerical integrations
         const double aerr = 1E-16;
         const double rerr = 1E-4;
         const double serr = 1E-4;
         const int iacta = 2;
         const int iactb = 2;
 
+        // Vector storing the A and B coefficients
         std::vector<double> AVec, BVec;
 
         void UniversalSud(int type, int nf) {return;};
@@ -416,6 +446,7 @@ class Process{
         int nDim;
 };
 
+// Subclass of Process containing specific functions to calculate DY processes
 class DY : public Process{
     public:
         virtual void SetProcessType() {PType = PartType::qq;mB=mz;gamB=gamZNLO;nModesResum=2;nModesPert=5;nModesAsym=2;HasJet=false;};
@@ -442,6 +473,7 @@ class DY : public Process{
         double H2(const int nf);
 };
 
+// Subclass of DY containing specific functions to calculate ZU process
 class ZU : virtual public DY{
     public:
         static Process* Create() { return new ZU(); }
@@ -454,6 +486,7 @@ class ZU : virtual public DY{
         double METest(){return 0;};
 };
 
+// Subclass of DY containing specific functions to calculate ZD process
 class ZD : virtual public DY{
     public:
         static Process* Create() { return new ZD(); }
@@ -466,6 +499,7 @@ class ZD : virtual public DY{
         double METest(){return 0;};
 };
 
+// Subclass of DY containing specific functions to calculate Z0 process
 class Z0 : public ZD, public ZU{
     public:
         static Process* Create() { return new Z0(); };
@@ -482,6 +516,7 @@ class Z0 : public ZD, public ZU{
         double zeff[2];
 };
 
+// Subclass of DY containing specific functions to calculate A0 process
 class A0 : public ZD, public ZU{
     public:
         static Process* Create() { return new A0(); };
@@ -497,6 +532,7 @@ class A0 : public ZD, public ZU{
         double aeff[2];
 };
 
+// Subclass of DY containing specific functions to calculate Wpm process
 class Wpm : public DY{
     public:
         double CxfCxf(double sB, double x1, double x2, int mode){return 0;};
@@ -512,6 +548,7 @@ class Wpm : public DY{
         int sign;
 };
 
+// Subclass of Wpm containing specific functions to calculate Wp process
 class Wp : public Wpm{
     public:
         static Process* Create() { return new Wp(); }
@@ -524,6 +561,7 @@ class Wp : public Wpm{
         double METest(){return 0;};
 };
 
+// Subclass of Wpm containing specific functions to calculate Wm process
 class Wm : public Wpm{
     public:
         static Process* Create() { return new Wm(); }
@@ -536,6 +574,7 @@ class Wm : public Wpm{
         double METest(){return 0;};
 };
 
+// Subclass of Process containing specific functions to calculate the Higgs process
 class H0 : public Process{
     public:
         void SetProcessType() {PType = PartType::gg;nModesResum=1;nModesPert=1;nModesAsym=1;HasJet=false;};
@@ -564,6 +603,7 @@ class H0 : public Process{
         double Hamp2QQ(const double sh, const double th, const double uh, const double Q, const double Qt);
 };
 
+// Subclass of Process containing specific functions to calculate the Higgs+jet process
 class HJ : public Process{
     public:
         void SetProcessType() {PType = PartType::gg;nModesResum=1;nModesPert=1;nModesAsym=1;HasJet=true;};
@@ -587,6 +627,7 @@ class HJ : public Process{
         double muR;
 };
 
+// Subclass of Process containing specific functions to calculate the Diphoton process
 class AA : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
@@ -616,6 +657,7 @@ class AA : public Process{
         double G1s(const double mu, const double s, const double t, const double u);
 };
 
+// Subclass of Process containing specific functions to calculate the Photon+gluon process
 class AG : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
@@ -633,6 +675,7 @@ class AG : public Process{
         void SetCoupling(double Q) {return;};
 };
 
+// Subclass of Process containing specific functions to calculate the DiZ process
 class ZZ : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
@@ -650,6 +693,7 @@ class ZZ : public Process{
         void SetCoupling(double Q) {return;};
 };
 
+// Subclass of Process containing specific functions to calculate the Z+gluon process
 class ZG : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
@@ -667,6 +711,7 @@ class ZG : public Process{
         void SetCoupling(double Q) {return;};
 };
 
+// Subclass of Process containing specific functions to calculate the DiW process
 class WW : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;};
@@ -684,6 +729,7 @@ class WW : public Process{
         void SetCoupling(double Q) {return;};
 };
 
+// Subclass of Process containing specific functions to calculate the W->tb process
 class Wtb : public Process{
     public:
         void SetProcessType() {PType = PartType::qq;HasJet=true;nModesResum=2;nModesPert=5;nModesAsym=2;HasTop=true;};

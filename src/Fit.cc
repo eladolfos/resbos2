@@ -244,7 +244,6 @@ void Experiment::CalcTheory() {
                 } else {
                     SigY = it -> second;
                 }
-                //                std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
                 dsig.push_back(SigW[0]+SigY*yk[i]);
             }
             dsigAve = smpsna(NQQ,dQQ,dsig,err);
@@ -303,7 +302,6 @@ void Experiment::CalcTheory() {
                     SigY = it -> second;
                 }
                 dsig.push_back(SigW[0]+SigY*yk[i]);
-                //                    std::cout << Point[0] << "\t" << Point[1] << "\t" << Point[2] << "\t" << SigW[0] << "\t" << SigA[0] << "\t" << SigP[0] << "\t" << SigY << std::endl; 
             }
             dsigAve = smpsna(Ny, dy, dsig, err);
             theory[i] = dsigAve*2.0;
@@ -323,14 +321,12 @@ void Experiment::CalcTheory() {
             }
             int Nqt = 10;
             double dPt = DelPt/(Nqt-1);
-            //if(pT[i] < 1.5) yk[i] = 0.0;
             for(int j = 0; j < Nqt; j++) {
                 dsig.resize(0);
                 for(int k = 0; k < Ny; k++) {
                     Point[0] = Q;
                     Point[1] = pT[i]-DelPt/2.0+j*dPt;
                     if(Point[1] == 0) Point[1] = 1E-3;
-//                    std::cout << Point[1] << "\t" << pT[i] << "\t" << DelPt/2.0 << std::endl;
                     Point[2] = ymin + k*dy;
                     SigW = p -> Resum(Point);
                     std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);

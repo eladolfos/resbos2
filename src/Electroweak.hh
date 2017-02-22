@@ -3,13 +3,16 @@
 
 #include <map>
 
+// List of the allowed choices for EW Schemes
 enum class ElectroweakScheme{
     OnShell,
     GMu,
     LowEnergy,
-    MSBar
+    MSBar,
+    ZFitter
 };
 
+// List of parameters that are needed for the EW sector
 enum class ElectroweakParams{
     GF,
     Alpha,
@@ -23,6 +26,7 @@ enum class ElectroweakParams{
     mT
 };
 
+// Class to contain the calculation of the CKM Matrix
 class CKM{
     public:
         inline constexpr double GetCKM(int i, int j){ return CKMMat[3*i+j]; };
@@ -40,6 +44,7 @@ class CKM{
         static constexpr double CKMMat[9] = {vUD, vUS, vUB, vCD, vCS, vCB, vTD, vTS, vTB};
 };
 
+// Class to setup and calculate the EW parameters based on an input scheme.
 class Electroweak{
     public:
         Electroweak(ElectroweakScheme scheme,std::map<ElectroweakParams,double> inputParams);
@@ -50,7 +55,7 @@ class Electroweak{
         std::map<ElectroweakParams,double> EWParams;
         void CalcLowEnergyParams(std::map<ElectroweakParams,double> inputParams);
         void CalcMSBarParams(std::map<ElectroweakParams,double> inputParams);
-
+        void CalcZFitterParams(std::map<ElectroweakParams,double> inputParams);
         void CalcOnShellParams(std::map<ElectroweakParams,double> inputParams);
         void CalcGMuParams(std::map<ElectroweakParams,double> inputParams);
 };

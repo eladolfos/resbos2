@@ -4,6 +4,8 @@
 
 #include <mutex>
 
+// This file contains the functions needed to allow pdfs to be used from the CT14 standalone or from LHAPDF
+
 std::mutex pdfMutex, alphasMutex;
 
 PDF::PDF(Settings *s) {
