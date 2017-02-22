@@ -30,4 +30,7 @@ build:
 test:
   stage: test
   script:
+    - PATH=$PATH:/home/gitlab-runner/LHAPDF/bin/:/home/gitlab-runner/root/bin/;
+    - cd /home/gitlab-runner/root/;./bin/thisroot.sh;cd -;
+    - LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/gitlab-runner/root/lib:/home/gitlab-runner/LHAPDF/lib;
     - ./bin/tests
