@@ -13,6 +13,7 @@ build:
   script: 
     - PATH=$PATH:/home/gitlab-runner/LHAPDF/bin/:/home/gitlab-runner/root/bin/;
     - cd /home/gitlab-runner/root/;./bin/thisroot.sh;cd -;
+    - LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/home/gitlab-runner/root/lib:/home/gitlab-runner/LHAPDF/lib;
     - ./test.sh;autoreconf -fvi;./configure;make -j4;make install
   artifacts:
     name: "$CI_BUILD_REF_NAME"
@@ -22,6 +23,7 @@ build:
     untracked: true
     paths:
     - bin/
+    - src/
   
 
 # run tests using the binary built before
