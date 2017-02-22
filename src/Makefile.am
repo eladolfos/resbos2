@@ -10,7 +10,7 @@ resbos_SOURCES = Electroweak.cc Log.cc main.cc Process.cc ProcessFactory.cc Univ
 				 CxFGrid.cc SudGrid.cc Crossing.cc Grid.cc LevinMethod.cc HoppetInterface.cc \
 				 Splittings.cc
 
-tests_SOURCES =  Electroweak.cc Log.cc tests/test.cc Process.cc ProcessFactory.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
+tests_SOURCES =  Electroweak.cc Log.cc test.cc Process.cc ProcessFactory.cc Universal.cc Utility.cc Vegas.cc Pdf.cc Root.cc CT14Pdf.f Error.cc \
 				 Resum.cc Pert.cc Asym.cc \
 				 Process/DY.cc Process/Wpm.cc Process/H0.cc Process/HJ.cc Process/Wtb.cc Process/Diboson.cc \
 				 Particle.cc ParticleDict.cc \
