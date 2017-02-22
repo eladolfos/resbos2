@@ -1,7 +1,7 @@
 #include <cassert>
 
-#include "../Process.hh"
-#include "../Utility.hh"
+#include "Process.hh"
+#include "Utility.hh"
 
 // Code to test if certain functions compiled appropriately and that the updates didn't break anything.
 // Only used in the pushing to gitlab
