@@ -37,7 +37,7 @@ void ProgressBar(double progress) {
 
 // Function to read the input from a given file
 std::vector<double> ReadInput(std::string name) {
-    ifstream f(name);
+    std::ifstream f(name);
     std::vector<double> result;
     std::string line;
     while(getline(f,line)) result.push_back(atof(line.c_str()));
