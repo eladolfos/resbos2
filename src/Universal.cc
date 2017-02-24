@@ -1,5 +1,6 @@
 #include "Process.hh"
 #include "Utility.hh"
+#include "Vector.hh"
 #include <iomanip>
 #include <algorithm>
 #include <functional>
@@ -615,19 +616,6 @@ double Process::SplitGQ(int pid, double x, double mu, double z) {
 double Process::ASud(double Q, double qt) {
     int nf = pdf -> NFL(Q);
     return A1Coeff*log(Q*Q/(qt*qt))+B1Coeff[nf-3];
-}
-
-//Function to define addition of two vectors for simplicity later
-template<typename T>
-std::vector<T> operator+(const std::vector<T>& x, const std::vector<T>& y) {
-    assert(x.size()==y.size());
-
-    std::vector<T> result;
-    result.reserve(x.size());
-
-    std::transform(x.begin(),x.end(),y.begin(),std::back_inserter(result),std::plus<T>());
-
-    return result;
 }
 
 //Functions for returning the full error set
