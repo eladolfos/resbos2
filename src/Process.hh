@@ -342,6 +342,7 @@ class Process{
     protected:
         // Scheme Dependent parameters
         std::string scheme;
+        std::string mode;
 
         //For testing the C coefficients
         std::ofstream CxFValues;

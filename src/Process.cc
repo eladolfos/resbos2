@@ -326,12 +326,12 @@ void Process::InitCxFGrid() {
     mu = C3/bs;
     nf = pdf -> NFL(mu);
     std::cout << mu << "\t" << mb << std::endl;
-    for(int i = 1; i < 6; i++) {
+    for(int i = 1; i <= nf; i++) {
         std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
         std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
     x = 0.675128;
-    for(int i = 1; i < 6; i++) {
+    for(int i = 1; i <= nf; i++) {
         std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
         std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }

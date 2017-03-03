@@ -31,8 +31,8 @@ double DY::H1() {
 }
 
 double DY::H2(const int nf) {
-    return CF*CA*(59*ZETA3/18.0-1535/192.0+215*M_PI*M_PI/216-pow(M_PI,4)/240)+0.25*CF*CF*(-15*ZETA3+511/16.0-67*M_PI*M_PI/12+17*pow(M_PI,4)/45.0)
-        +CF*nf/864.0*(192*ZETA3+1143-152-152*M_PI*M_PI);
+    return CF*CA*(59*ZETA3/18.0-1535/192.0+215*M_PI*M_PI/216.0-pow(M_PI,4)/240.0)+0.25*CF*CF*(-15*ZETA3+511.0/16.0-67*M_PI*M_PI/12.0+17*pow(M_PI,4)/45.0)
+        +CF*nf/864.0*(192*ZETA3+1143-152*M_PI*M_PI);
 }
 
 double DY::ME(double *args, double *wgts) {
@@ -231,16 +231,16 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
     double bs=bStar(b);
     double amu=C3/bs;
     int nfEff = pdf -> NFL(amu);
-    for(int i = 1; i < 6; i++) {
+    for(int i = 1; i <= nfEff; i=i+2) {
         if(!fitting) {
             try{
-                if(i==5&&amu<mb) {
-                    convPart1[i] = 0;
-                    convPart1[-i] = 0;
-                    convPart2[i] = 0;
-                    convPart2[-i] = 0;
-                    continue;
-                }
+//                if(i==5&&amu<mb) {
+//                    convPart1[i] = 0;
+//                    convPart1[-i] = 0;
+//                    convPart2[i] = 0;
+//                    convPart2[-i] = 0;
+//                    continue;
+//                }
                 convPart1[i] = cxfGrid[i]->GetPoint(x1,amu,3,3);//SearchCxFMap(i,x1,mu,nfEff);
                 convPart1[-i] = cxfGrid[-i]->GetPoint(x1,amu,3,3);//SearchCxFMap(-i,x1,mu,nfEff);
                 convPart2[i] = cxfGrid[i]->GetPoint(x2,amu,3,3);//SearchCxFMap(i,x2,mu,nfEff);
@@ -250,6 +250,13 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
                 convPart1[-i] = SearchCxFMap(-i,x1,amu,nfEff);
                 convPart2[i] = SearchCxFMap(i,x2,amu,nfEff);
                 convPart2[-i] = SearchCxFMap(-i,x2,amu,nfEff);
+//                if(i==5&&amu<mb) {
+//                    convPart1[i] = 0;
+//                    convPart1[-i] = 0;
+//                    convPart2[i] = 0;
+//                    convPart2[-i] = 0;
+//                    continue;
+//                }
             }
         } else {
             if(i==5&&amu<mb) {
@@ -486,15 +493,9 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     int nfEff = pdf -> NFL(amu);
 
     std::map<int,double> convPart1, convPart2;
-    for(int i = 1; i < 6; i++) {
+    for(int i = 2; i < 6; i=i+2) {
         if(!fitting) {
             try{
-                if(i==5&&amu<mb) {
-                    convPart1[i] = 0;
-                    convPart1[-i] = 0;
-                    convPart2[i] = 0;
-                    convPart2[-i] = 0;
-                }
                 convPart1[i] = cxfGrid[i]->GetPoint(x1,amu,3,3);//SearchCxFMap(i,x1,mu,nfEff);
                 convPart1[-i] = cxfGrid[-i]->GetPoint(x1,amu,3,3);//SearchCxFMap(-i,x1,mu,nfEff);
                 convPart2[i] = cxfGrid[i]->GetPoint(x2,amu,3,3);//SearchCxFMap(i,x2,mu,nfEff);
@@ -506,12 +507,6 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
                 convPart2[-i] = SearchCxFMap(-i,x2,amu,nfEff);
             }
         } else {
-            if(i==5&&amu<mb) {
-                convPart1[i] = 0;
-                convPart1[-i] = 0;
-                convPart2[i] = 0;
-                convPart2[-i] = 0;
-            }
             convPart1[i] = SearchCxFMap(i,x1,amu,nfEff);
             convPart1[-i] = SearchCxFMap(-i,x1,amu,nfEff);
             convPart2[i] = SearchCxFMap(i,x2,amu,nfEff);

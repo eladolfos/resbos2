@@ -1,6 +1,7 @@
 #include "Process.hh"
 #include "CxFGrid.hh"
 #include "HoppetInterface.hh"
+#include "SingularTerms.hh"
 //#include "Chaplin.hh"
 #include "Utility.hh"
 #include <mutex>
@@ -14,10 +15,9 @@
 #define CA NC
 #define CF (NC*NC-1)/(2*NC)
 #define EULER 0.577215664901
-#define ZETA3 1.2020569032
-#define ZETA5 1.0369277551
+#define ZETA3 1.2020569031595942854
+#define ZETA5 1.0369277551433699263
 #define B0 2.0*exp(-EULER)
-
 
 std::mutex hoppetMutex;
 
@@ -112,7 +112,9 @@ double Process::C2ConvF(int pid, double x, double muF) {
     Integrate C2xF(boundC2xF);
     double c1 = C2xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0);
     double c2 = 0, c3 = 0, c4 = 0;
-    c1 += 0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf; 
+    if(scheme == "CSS" || mode == "FO") {
+        c1 += 0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf; 
+    }
     auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,muF,std::placeholders::_1));
     Integrate SxFInt(boundSxF);
     c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
@@ -149,11 +151,8 @@ void Process::InitC2xFGrid() {
     int tmp = C;
     std::cout << scheme << std::endl;
     for(int i = 1; i < 6; i++) {
-        C = 1;
         double C1Check = QConv(i,x,mu,nf);
-        C = 2;
-        double C2Check = QConv(i,x,mu,nf);
-        std::cout << i << "\t" << c2xfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << C2ConvF(i,x,mu) << "\t" << (C2Check-C1Check)/pow(pdf->Alpi(mu),2) << std::endl;
+        std::cout << i << "\t" << c2xfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << C2ConvF(i,x,mu) << "\t" << (C1Check)/pow(pdf->Alpi(mu),2) << std::endl;
         std::cout << -i << "\t" << c2xfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << C2ConvF(-i,x,mu) << std::endl;
     }
     C = tmp;
@@ -207,14 +206,22 @@ double Process::C2xF(int pid, double x, double muF, double z) {
        +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
        +(1-y)*(xLi(2,y)/2+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
     t2 += CF*nfEff*((1.0+y*y)/(72.0*(1.0-y))*log(y)*(3.0*log(y)+10.0)+(-19.0*y-37.0)/108.0);
-    t2 += CF*CF*((1.0+y*y)/(1.0-y)*(xLi(3,1-y)/2.0-5.0*xLi(3,y)/2.0+0.5*xLi(2,y)*log(1.0-y)+3.0*xLi(2,y)*log(y)/2.0+0.75*log(y)*pow(log(1.0-y),2)+0.25*pow(log(y),2)*log(1-y)
-                -1.0/12.0*pi2*log(1-y)+5*ZETA3/2.0)+(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2.0*pi2/3.0-29.0/4.0)+1.0/24.0*(1+y)*pow(log(y),3)
+    t2 += CF*CF*((1.0+y*y)/(1.0-y)*(xLi(3,1-y)/2.0+xLi(2,y)*log(1.0-y)/2.0+3.0*xLi(2,y)*log(y)/2.0+3.0/4.0*log(y)*pow(log(1.0-y),2)+pow(log(y),2)*log(1-y)/4.0
+                -1.0/12.0*pi2*log(1-y))
+            +(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2.0*pi2/3.0-29.0/4.0)+1.0/24.0*(1+y)*pow(log(y),3)
             +1.0/(1.0-y)*(1.0/8.0*(-2*y*y+2*y+3)*pow(log(y),2)+0.25*(17*y*y-13*y+4)*log(y))-y/4.0*log(1-y));
+    if(y < 0.9) {
+        t2 += CF*CF*((1.0+y*y)/(1.0-y)*(5*(ZETA3-xLi(3,y))/2.0));
+    } else {
+        t2 += CF*CF*SingularTerms(y);
+    }
+    t2 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
     t2 += CF*(1/y*(1-y)*(2*y*y-y+2)*(xLi(2,y)/6+1.0/6.0*log(1-y)*log(y)-pi2/36)+1/(216*y)*(1-y)*(136*y*y-143*y+172)-1.0/48.0*(8*y*y+3*y+3)*pow(log(y),2)
             +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
-    t2 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
     t2 /= 2.0;
-    t2 += 0.25*CF*(1-y)*H1();
+    if(scheme == "CSS" || mode == "FO") {
+        t2 += 0.25*CF*(1-y)*H1();
+    }
 
     double CxFQQ = t1*t2*fpdf;
 
@@ -229,13 +236,14 @@ double Process::C2xF(int pid, double x, double muF, double z) {
                 +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
             +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0+(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)-(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
     t2 -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
-    t2 += 0.25*y*(1-y)*H1();
+    if(scheme == "CSS" || mode == "FO") {
+        t2 += 0.25*y*(1-y)*H1();
+    }
     double CxFQG = t1*t2*fpdf;
 
     double CxFGG = 0;
     t2=-0.5*y*(1-y+0.5*(1+y)*log(y));
     CxFGG = t1*t2*fpdf;
-
 
     double CxFQQB = 0;
     fpdf = pdf -> Apdf(-pid,z,muF);
