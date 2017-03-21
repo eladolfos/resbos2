@@ -219,6 +219,7 @@ class Process{
         double GxFGQ(int pid, double x, double mu, int nf, double z);
         double GxFGG(int pid, double x, double mu, int nf, double z);
         double SxF(int pid, double x, double mu, double z);
+        double SxFC2P1(int pid, double x, double mu, double z);
         double PxPxF(int pid, double x, double mu);
         double P2xF(int pid, double x, double mu);
 

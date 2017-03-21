@@ -127,17 +127,31 @@ int main(int argv, char* argc[]) {
         Integrate SxFInt(boundSxF);
         double alpi = process -> pdf -> Alpi(90);
         std::cout << SxFInt.AdaptiveIntegrate(0.01, 1,1E-16,1E-4,0)/alpi/alpi+log(1-0.01)*process->pdf->Apdf(2,0.01,90) << std::endl;
-        std::cout << process -> P1ConvF(2,0.01139852499,91.18) << std::endl;
-        std::cout << process -> P1P1ConvF(2,0.01139852499,91.18) << std::endl;
-        std::cout << process -> P2ConvF(2,0.01139852499,91.18) << std::endl;
-        std::cout << process -> P2ConvF(-2,0.01139852499,91.18) << std::endl;
-        double pdfTot = 0;
-        for(int i = -5; i < 6; i++) {
-            if(i!=0) pdfTot += process -> pdf -> Apdf(i,0.01139852499,91.18);
-        }
-        std::cout << pdfTot << std::endl;
-        std::cout << process -> C1P1ConvF(2,0.01139852499,91.18) << std::endl;
-        std::cout << process -> C2ConvF(2,0.01139852499,91.18) << std::endl;
+        std::cout << process -> P1ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P1P1ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P1P1ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P2ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P2ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P1P1P1ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P1P1P1ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C1ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C1ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C1P1ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C1P1ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C1P1P1ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C1P1P1ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P2P1ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P2P1ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P1P2ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P1P2ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C2ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C2ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P3ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> P3ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C2P1ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C2P1ConvF(-2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C1P2ConvF(2,0.01139852499,90.00) << std::endl;
+        std::cout << process -> C1P2ConvF(-2,0.01139852499,90.00) << std::endl;
 
 // For testing Asymptotic and Fixed Order Piece
         // Generate C^(2)xFGrid to improve calculation speed for Asymptotic and Fixed Order Pieces
@@ -150,6 +164,7 @@ int main(int argv, char* argc[]) {
         elapsedTime = end-start;
         std::cout << "C^(2)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
         process -> testAsym();
+        exit(-1);
         process -> testFixedOrder();
 //        process -> WriteGrid(settings,1);
 

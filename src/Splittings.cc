@@ -112,7 +112,7 @@ double Process::C2ConvF(int pid, double x, double muF) {
     Integrate C2xF(boundC2xF);
     double c1 = C2xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0);
     double c2 = 0, c3 = 0, c4 = 0;
-    if(scheme == "CSS" || mode == "FO") {
+    if(scheme == "CSS" || mode == "FO" || mode == "Asym") {
         c1 += 0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf; 
     }
     auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,muF,std::placeholders::_1));
@@ -210,16 +210,16 @@ double Process::C2xF(int pid, double x, double muF, double z) {
                 -1.0/12.0*pi2*log(1-y))
             +(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2.0*pi2/3.0-29.0/4.0)+1.0/24.0*(1+y)*pow(log(y),3)
             +1.0/(1.0-y)*(1.0/8.0*(-2*y*y+2*y+3)*pow(log(y),2)+0.25*(17*y*y-13*y+4)*log(y))-y/4.0*log(1-y));
-    if(y < 0.9) {
+//    if(y < 0.9) {
         t2 += CF*CF*((1.0+y*y)/(1.0-y)*(5*(ZETA3-xLi(3,y))/2.0));
-    } else {
-        t2 += CF*CF*SingularTerms(y);
-    }
+//    } else {
+//        t2 += CF*CF*SingularTerms(y);
+//    }
     t2 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
     t2 += CF*(1/y*(1-y)*(2*y*y-y+2)*(xLi(2,y)/6+1.0/6.0*log(1-y)*log(y)-pi2/36)+1/(216*y)*(1-y)*(136*y*y-143*y+172)-1.0/48.0*(8*y*y+3*y+3)*pow(log(y),2)
             +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
     t2 /= 2.0;
-    if(scheme == "CSS" || mode == "FO") {
+    if(scheme == "CSS" || mode == "FO" || mode == "Asym") {
         t2 += 0.25*CF*(1-y)*H1();
     }
 
@@ -236,7 +236,7 @@ double Process::C2xF(int pid, double x, double muF, double z) {
                 +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
             +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0+(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)-(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
     t2 -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
-    if(scheme == "CSS" || mode == "FO") {
+    if(scheme == "CSS" || mode == "FO" || mode == "Asym") {
         t2 += 0.25*y*(1-y)*H1();
     }
     double CxFQG = t1*t2*fpdf;
@@ -308,104 +308,87 @@ double Process::C1xP1xF(int pid, double x, double mu, double z) {
 double Process::C1P1P1ConvF(int pid, double x, double muF) {
     double uplim = 1.0;
     double dnlim = x;
-    double fpdf = pdf -> Apdf(pid,x,muF);
 
-    auto boundC1P1P1xF = std::function<double(double)>(std::bind(&Process::C1xP1xP1xF,this,pid,x,muF,std::placeholders::_1));
-    Integrate C1xP1xP1xF(boundC1P1P1xF);
+    auto boundCxF = std::function<double(double)>(std::bind(&Process::C1xP1xP1xF,this,pid,x,muF,std::placeholders::_1));
+    Integrate CxFInt(boundCxF);
+    double c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0);
 
-    double c1 = C1xP1xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0); 
-    auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,muF,std::placeholders::_1));
-    Integrate SxFInt(boundSxF);
-    c1 += (CF*CF*H1()*3)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
-    auto boundSLogxF = std::function<double(double)>(std::bind(&Process::SLogxF,this,pid,x,muF,std::placeholders::_1));
-    Integrate SLogxFInt(boundSLogxF);
-    c1 += (CF*CF*H1()*4)*(SLogxFInt.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-4, 0)+0.5*pow(log(1-x),2));
-
-    c1 += (-pi2/3+9.0/8.0)*fpdf;
-
-    return c1;
-}
-
-double Process::SLogxF(int pid, double x, double mu, double z) {
-    double y = x/z;
-    double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
-    double t1 = fpdf1/z-fpdf2;
-    double t2 = log(1-z)/(1.0-z);
-
-    return t1*t2;
+    return c1+ P1P1ConvF(pid,x,muF)*0.5*H1();
 }
 
 double Process::C1xP1xP1xF(int pid, double x, double mu, double z) {
+    double fpdf = P1P1ConvF(pid,z,mu), fpdfg = P1P1ConvF(0,z,mu); 
     double y = x/z;
-    double fqIn = pdf -> Apdf(pid,y,mu), fg = pdf -> Apdf(0,y,mu);
-    int nf = pdf -> NFL(mu);
-    double beta0 = (11*CA-2*nf)/12.0;
-    double CqqPqqPqq, CqqPqqPqg, CqqPqgPgq, CqqPqgPgg, CqgPgqPqq, CqgPgqPqg, CqgPggPgq, CqgPggPgg;
 
-    CqqPqqPqq = (CF*CF*H1()*(-z/2-2*z*log(1-z)+1.5*z*log(z)-2*log(1-z)-2*log(z)/(1-z)+1.5*log(z)-2.5)
-                +pow(CF,3)*(4-4*z)*xLi(2,z)+pi2*z/3-9*z/8+(2-2*z)*pow(log(1-z),2)+0.25*(1-z)*pow(log(z),2)+(z+2*(z-1)*log(z)-1)*log(1-z)-z*log(z)-pi2/3+9.0/8.0)*fqIn/z;
-    CqqPqqPqg = (CF*CF*((z+0.5)*xLi(2,z)+(-z*z/2-z/2+3.0/8.0)*log(z)+(z*z/2+z/2-1)*log(1-z)-pi2*z/6-7*z/8+0.25*(z+0.5)*pow(log(z),2)-pi2/12+7.0/8.0)
-                +CF*H1()*(z*z*log(1-z)-z*z*log(z)+0.5*z-z*log(1-z)+0.5*z*log(z)+0.5*log(1-z)-0.25*log(z)-1.0/8.0))*fg/z;
-    CqqPqgPgg = (CF*CF*(-z*z/6+2*z+1/(6*z)+0.25*(z-1)*pow(log(z),2)-0.75*(z+1)*log(z)+2)
-                +CF*H1()*(-z*z/3-z/4+1/(3*z)+0.5*z*log(z)+0.25))*fg/z;
-    CqgPgqPqg = CF*(17*z*z/9.0+(-2.0*z*z/3.0-z/2+0.5)*log(y)-3*z+1.0/(9*z)-z*pow(log(y),2)/2+1)*fg/z;
-    CqgPggPgg = (pow(beta0,2)*z*(1-z)+beta0*CA*(34*z*z/3.0+4*z*(1-z)*log(1-z)-10*z+2/(3*z)
-                - 8*z*log(z)-2)+CA*CA*(4*z*(5-z)*xLi(2,z)-47*z*z+4*z*(1-z)*pow(log(1-z),2)
-                + (-4*z*z+24*z-2/(3*z)-2)*log(z)+log(1-z)*(68*z*z/3.0+4*z*(1-z)*log(z)-20*z+4/(3*z)-4)
-                - 8*pi2*z/3.0+149*z/3.0-3/z+8*z*pow(log(z),2)+1.0/3.0))*fg/z;
+    double t1=1.0/z;
+    double t2= 0.5*CF*(1-y);
+    double C1P1P1qq = t1*t2*fpdf;
 
-    CqqPqgPgq = 0;
-    CqgPgqPqq = 0;
-    CqgPggPgq = 0;
-    double fall = 0;
-    for(int i = -5; i <= 5; i++) {
-        if(i==0) continue;
-        double fpdf = pdf -> Apdf(i,y,mu);
-        fall += fpdf;
-        CqqPqgPgq += fpdf/z;
-        CqgPgqPqq += CF*CF*(2*z*xLi(2,z)+(-4*z*z/3-z/2+1)*log(z)+(4*z*z/3+2/(3*z)-2)*log(1-z)
-                - pi2*z/3-7*z/6+z*pow(log(z),2)/2+7.0/6.0)*fpdf/z;
-        CqgPggPgq += CF*(beta0*(2*z*z/3+1/(3*z)-z*log(z)-1)+CA*(2*z*xLi(2,z)-47*z*z/9
-                    + (4*z*z/3+2/(3*z)-2)*log(1-z)-pi2*z/3+47*z/6-41/(18*z)+2*z*pow(log(z),2)
-                    + (z-2/(3*z)-2)*log(z)-1.0/3.0))*fpdf/z;
-    }
+    t2=0.5*y*(1-y);
 
-    return CqqPqqPqq+CqqPqqPqg+CqqPqgPgg+CqgPgqPqg+CqgPggPgg+CqqPqgPgq+CqgPgqPqq+CqgPggPgq;
+    return t1*t2*fpdfg+C1P1P1qq;
 }
 
 double Process::C2P1ConvF(int pid, double x, double muF) {
+    double fpdf = P1ConvF(pid,x,muF);
+    int nf = pdf -> NFL(muF);
     double uplim = 1.0;
     double dnlim = x;
 
-    auto boundC2P1xF = std::function<double(double)>(std::bind(&Process::C2xP1xF,this,pid,x,muF,std::placeholders::_1));
-    Integrate C2xP1xF(boundC2P1xF);
+    auto boundC2xF = std::function<double(double)>(std::bind(&Process::C2xP1xF,this,pid,x,muF,std::placeholders::_1));
+    Integrate C2xF(boundC2xF);
+    double c1 = C2xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0);
+    double c2 = 0, c3 = 0, c4 = 0;
+    if(scheme == "CSS" || mode == "FO" || mode == "Asym") {
+        c1 += 0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf; 
+    }
+    auto boundSxF = std::function<double(double)>(std::bind(&Process::SxFC2P1,this,pid,x,muF,std::placeholders::_1));
+    Integrate SxFInt(boundSxF);
+    c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
+    return c1+c2+c3;
+}
 
-    double c1 = C2xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 0);
+double Process::SxFC2P1(int pid, double x, double mu, double z){
+    double alpi = pdf -> Alphas(mu)/pi;
+    double fpdf1 = P1ConvF(pid,x/z,mu), fpdf2 = P1ConvF(pid,x,mu);
+    double t1 = fpdf1/z-fpdf2;
+    double t2 = 1.0/(1.0-z);
 
-    return c1;
+    return t1*t2*pow(alpi,2);
 }
 
 double Process::C2xP1xF(int pid, double x, double muF, double z) {
+    double fpdf = P1ConvF(pid,z,muF);
+    double alpi = pdf -> Alphas(muF)/pi;
     double y = x/z;
-    double P1xFin = P1ConvF(pid,x,muF), P1xFg = P1ConvF(0,x,muF);
     int nfEff = pdf -> NFL(muF);
 
     double t1=1.0/z;
     double t2=0;
     t2 = CA*CF*((1.0+y*y)/(1-y)*(-xLi(3,1-y)/2.0+xLi(3,y)-xLi(2,y)*log(y)/2.0-0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
-                +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
-            +(1-y)*(xLi(2,y)/2+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
+       +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
+       +(1-y)*(xLi(2,y)/2+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
     t2 += CF*nfEff*((1.0+y*y)/(72.0*(1.0-y))*log(y)*(3.0*log(y)+10.0)+(-19.0*y-37.0)/108.0);
-    t2 += CF*CF*((1.0+y*y)/(1.0-y)*(xLi(3,1-y)/2.0-5.0*xLi(3,y)/2.0+0.5*xLi(2,y)*log(1.0-y)+3.0*xLi(2,y)*log(y)/2.0+0.75*log(y)*pow(log(1.0-y),2)+0.25*pow(log(y),2)*log(1-y)
-                -1.0/12.0*pi2*log(1-y)+5*ZETA3/2.0)+(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2.0*pi2/3.0-29.0/4.0)+1.0/24.0*(1+y)*pow(log(y),3)
+    t2 += CF*CF*((1.0+y*y)/(1.0-y)*(xLi(3,1-y)/2.0+xLi(2,y)*log(1.0-y)/2.0+3.0*xLi(2,y)*log(y)/2.0+3.0/4.0*log(y)*pow(log(1.0-y),2)+pow(log(y),2)*log(1-y)/4.0
+                -1.0/12.0*pi2*log(1-y))
+            +(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2.0*pi2/3.0-29.0/4.0)+1.0/24.0*(1+y)*pow(log(y),3)
             +1.0/(1.0-y)*(1.0/8.0*(-2*y*y+2*y+3)*pow(log(y),2)+0.25*(17*y*y-13*y+4)*log(y))-y/4.0*log(1-y));
+//    if(y < 0.9) {
+        t2 += CF*CF*((1.0+y*y)/(1.0-y)*(5*(ZETA3-xLi(3,y))/2.0));
+//    } else {
+//        t2 += CF*CF*SingularTerms(y);
+//    }
+    t2 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
     t2 += CF*(1/y*(1-y)*(2*y*y-y+2)*(xLi(2,y)/6+1.0/6.0*log(1-y)*log(y)-pi2/36)+1/(216*y)*(1-y)*(136*y*y-143*y+172)-1.0/48.0*(8*y*y+3*y+3)*pow(log(y),2)
             +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
-    t2 -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
     t2 /= 2.0;
-    t2 += 0.25*CF*(1-y)*H1();
+    if(scheme == "CSS" || mode == "FO" || mode == "Asym") {
+        t2 += 0.25*CF*(1-y)*H1();
+    }
 
-    double CxFQQ = t1*t2*P1xFin;
+    double CxFQQ = t1*t2*fpdf;
+
+    fpdf = P1ConvF(0,z,muF);
 
     t2 = CA*(-1/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)+(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8+pow(log(1-y),3)/48)
             + (2*y*y+2*y+1)*(3*xLi(3,-y)/8+xLi(3,1/(1+y))/4.0-xLi(2,-y)*log(y)/8-pow(log(1+y),3)/24+pow(log(y),2)*log(1+y)/16.0+pi2/48*log(1+y))
@@ -416,36 +399,38 @@ double Process::C2xP1xF(int pid, double x, double muF, double z) {
                 +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
             +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0+(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)-(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
     t2 -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
-    t2 += 0.25*y*(1-y)*H1();
-    double CxFQG = t1*t2*P1xFg;
+    if(scheme == "CSS" || mode == "FO" || mode == "Asym") {
+        t2 += 0.25*y*(1-y)*H1();
+    }
+    double CxFQG = t1*t2*fpdf;
 
     double CxFGG = 0;
     t2=-0.5*y*(1-y+0.5*(1+y)*log(y));
-    CxFGG = t1*t2*P1xFg;
-
+    CxFGG = t1*t2*fpdf;
 
     double CxFQQB = 0;
-    double P1xFqb = P1ConvF(-pid,x,muF);
+    fpdf = P1ConvF(-pid,z,muF);
     t2=CF*(CF-0.5*CA)*((1+y*y)/(1+y)*(3*xLi(3,-y)/2.0+xLi(3,y)+xLi(3,1/(1+y))-xLi(2,-y)*log(y)/2.0-xLi(2,y)*log(y)/2.0-pow(log(y),3)/24.0-pow(log(1+y),3)/6.0
                 +0.25*log(1+y)*pow(log(y),2)+pi2/12.0*log(1+y)-3*ZETA3/4.0)+(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y)+15.0/8.0)
             -0.5*(1+y)*(xLi(2,-y)+log(y)*log(1+y))+pi2/24.0*(y-3)+(11*y+3)/8.0*log(y));
     t2+=CF*(1/(12*y)*(1-y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6.0)+1/(432*y)*(1-y)*(136*y*y-143*y+172)-(8*y*y+3*y+3)/96.0*pow(log(y),2)
             +(32*y*y-30*y+21)/72.0*log(y)+(1+y)/48.0*pow(log(y),3));
-    CxFQQB = t1*t2*P1xFqb;
+    CxFQQB = t1*t2*fpdf;
 
     double CxFQQP = 0;
-    double P1xFqq = 0;
+    fpdf = 0;
     for(int i = -5; i <= 5; i++){
         if(std::abs(i) == std::abs(pid) || i == 0) continue;
-        P1xFqq += P1ConvF(i,x,muF);
+        fpdf += P1ConvF(i,z,muF);
     }
 
     t2=CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48.0*pow(log(y),3)
             -(8*y*y+3*y+3)/96.0*pow(log(y),2)+(32*y*y-30*y+21)/72.0*log(y));
 
-    CxFQQP = t1*t2*P1xFqq;
-    
+    CxFQQP = t1*t2*fpdf;
+
     return CxFQQ + CxFQG + CxFGG + CxFQQB + CxFQQP; 
+
 }
 
 double Process::C1P2ConvF(int pid, double x, double muF) {
@@ -459,16 +444,14 @@ double Process::C1P2ConvF(int pid, double x, double muF) {
 }
 
 double Process::C1xP2xF(int pid, double x, double muF, double z) {
+    double fpdf = P2ConvF(pid,z,muF), fpdfg = P2ConvF(0,z,muF); 
     double y = x/z;
-    double P1xFin = P1ConvF(pid,x,muF), P1xFg = P1ConvF(0,x,muF);
-    int nfEff = pdf -> NFL(muF);
 
     double t1=1.0/z;
-    double t2=0.5*CF*(1-y);
-    double C1qqP2xF = t1*t2*P1xFin;
+    double t2= 0.5*CF*(1-y);
+    double C1P2qq = t1*t2*fpdf;
 
     t2=0.5*y*(1-y);
-    double C1qgP2xF = t1*t2*P1xFg; 
 
-    return C1qqP2xF+C1qgP2xF;
+    return t1*t2*fpdfg+C1P2qq;
 }
