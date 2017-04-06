@@ -152,6 +152,15 @@ int main(int argv, char* argc[]) {
         std::cout << process -> C2P1ConvF(-2,0.01139852499,90.00) << std::endl;
         std::cout << process -> C1P2ConvF(2,0.01139852499,90.00) << std::endl;
         std::cout << process -> C1P2ConvF(-2,0.01139852499,90.00) << std::endl;
+        double fpdf=0;
+        double z=0.01139852499;
+        int pid = 2;
+        double muF = 90;
+        for(int i = -5; i <= 5; i++){
+            if(std::abs(i) == std::abs(pid) || i == 0) continue;
+            fpdf += process -> P1ConvF(i,z,muF);
+        }
+        std::cout << fpdf << std::endl;
 
 // For testing Asymptotic and Fixed Order Piece
         // Generate C^(2)xFGrid to improve calculation speed for Asymptotic and Fixed Order Pieces

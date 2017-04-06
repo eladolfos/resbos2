@@ -319,12 +319,14 @@ class Process{
         double GetC2ConvF(int pid, double x, double muF);
 
         double C1P1ConvF(int i, double x, double muF);
+        double P1C1ConvF(int i, double x, double muF);
         double C1P2ConvF(int i, double x, double muF);
         double C2P1ConvF(int i, double x, double muF);
 
         double C1P1P1ConvF(int i, double x, double muF);
 
         double C1xP1xF(int pid, double x, double mu, double z);
+        double P1xC1xF(int pid, double x, double mu, double z);
         double C2xP1xF(int pid, double x, double mu, double z);
         double C1xP1xP1xF(int pid, double x, double mu, double z);
         double SLogxF(int pid, double x, double mu, double z);

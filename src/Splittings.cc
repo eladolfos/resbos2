@@ -305,6 +305,41 @@ double Process::C1xP1xF(int pid, double x, double mu, double z) {
     return CqqPqq+CqqPqg+CqgPgq+CqgPgg;
 }
 
+double Process::P1C1ConvF(int pid, double x, double muF) {
+    double uplim = 1.0;
+    double dnlim = x;
+
+    auto boundC1P1xF = std::function<double(double)>(std::bind(&Process::P1xC1xF,this,pid,x,muF,std::placeholders::_1));
+    Integrate C1xP1xF(boundC1P1xF);
+
+    double c1 = C1xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8,0);
+    double c2 = 0.5*H1()*P1ConvF(pid,x,muF);
+
+    return c1+c2;
+}
+
+double Process::P1xC1xF(int pid, double x, double mu, double z) {
+    double y =x/z;
+    double fqIn = pdf -> Apdf(pid,y,mu), fg = pdf -> Apdf(0,y,mu);
+    double PqqCqq, PqqCqg, PqgCgq, PqgCgg;
+    int nf = pdf -> NFL(mu);
+    double beta0 = (11*CA-2*nf)/6.0;
+
+    PqqCqq = 0.5*CF*CF*(1-z)*(2*log(1-z)-log(z)-0.5)*fqIn/z;
+    PqqCqg = CF*((z-z*z)*log(1-z)+(z*z-0.5*z)*log(z)-z/4.0+0.25)*fg/z;
+    double fall = 0;
+//    for(int i = -5; i <= 5; i++) {
+//        if(i==0) continue;
+//        double fpdf = pdf -> Apdf(i,y,mu);
+//        fall += fpdf;
+//        PqgCgq = CF*(-z*z/3.0-0.25*z+1/(3*z)+(z/2.0+0.5)*log(z)+0.25)*fpdf/z;
+//    }
+//    PqgCgg = CA*(z*z/6.0-z/2.0+1/(3*z)+log(z)/2.0)*fg/z;
+
+    PqgCgq = 0; PqgCgg = 0;
+    return PqqCqq + PqqCqg + PqgCgq + PqgCgg;
+}
+
 double Process::C1P1P1ConvF(int pid, double x, double muF) {
     double uplim = 1.0;
     double dnlim = x;
