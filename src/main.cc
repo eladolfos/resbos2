@@ -173,9 +173,9 @@ int main(int argv, char* argc[]) {
         elapsedTime = end-start;
         std::cout << "C^(2)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
         process -> testAsym();
-        exit(-1);
         process -> testFixedOrder();
-//        process -> WriteGrid(settings,1);
+        process -> WriteGrid(settings,2);
+        exit(-1);
 
         // Generate CxFGrid to improve calculation speed later
         std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;

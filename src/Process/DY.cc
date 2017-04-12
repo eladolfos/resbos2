@@ -164,30 +164,30 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
     int nf = pdf->NFL(amu);
 
     for(int i = 1; i < 6; i = i+2){
-        d_db += (C11(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ+C10(i,-i,nf,x1,x2,amu,amu,amu));
-        db_d += (C11(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ+C10(-i,i,nf,x1,x2,amu,amu,amu));
+        d_db += (C11(i,-i,nf,x1,x2,amu)*dlnQ+C10(i,-i,nf,x1,x2,amu));
+        db_d += (C11(-i,i,nf,x1,x2,amu)*dlnQ+C10(-i,i,nf,x1,x2,amu));
         if(AOrder > 1) {
-            d_db += (C23(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
-                    +C22(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
-                    +C21(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ
-                    +C20(i,-i,nf,x1,x2,amu,amu,amu))*pdf->Alpi(amu);
-            db_d += (C23(-i,i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
-                    +C22(-i,i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
-                    +C21(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ
-                    +C20(-i,i,nf,x1,x2,amu,amu,amu))*pdf->Alpi(amu);
+            d_db += (C23(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
+                    +C22(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
+                    +C21(i,-i,nf,x1,x2,amu)*dlnQ
+                    +C20(i,-i,nf,x1,x2,amu))*pdf->Alpi(amu);
+            db_d += (C23(-i,i,nf,x1,x2,amu)*pow(dlnQ,3)
+                    +C22(-i,i,nf,x1,x2,amu)*pow(dlnQ,2)
+                    +C21(-i,i,nf,x1,x2,amu)*dlnQ
+                    +C20(-i,i,nf,x1,x2,amu))*pdf->Alpi(amu);
             if(AOrder > 2) {
-                d_db += (C35(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,5)
-                        +C34(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,4)
-                        +C33(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
-                        +C32(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
-                        +C31(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ
-                        +C30(i,-i,nf,x1,x2,amu,amu,amu))*pow(pdf->Alpi(amu),2);
-                db_d += (C35(-i,i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,5)
-                        +C34(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,4)
-                        +C33(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
-                        +C32(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
-                        +C31(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ
-                        +C30(-i,i,nf,x1,x2,amu,amu,amu))*pow(pdf->Alpi(amu),2);
+                d_db += (C35(i,-i,nf,x1,x2,amu)*pow(dlnQ,5)
+                        +C34(i,-i,nf,x1,x2,amu)*pow(dlnQ,4)
+                        +C33(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
+                        +C32(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
+                        +C31(i,-i,nf,x1,x2,amu)*dlnQ
+                        +C30(i,-i,nf,x1,x2,amu))*pow(pdf->Alpi(amu),2);
+                db_d += (C35(-i,i,nf,x1,x2,amu)*pow(dlnQ,5)
+                        +C34(i,-i,nf,x1,x2,amu)*pow(dlnQ,4)
+                        +C33(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
+                        +C32(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
+                        +C31(-i,i,nf,x1,x2,amu)*dlnQ
+                        +C30(-i,i,nf,x1,x2,amu))*pow(pdf->Alpi(amu),2);
             }
         }
     }
@@ -439,30 +439,30 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
     int nf = pdf->NFL(amu);
 
     for(int i = 2; i < 5; i = i+2){
-        u_ub += (C11(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ+C10(i,-i,nf,x1,x2,amu,amu,amu));
-        ub_u += (C11(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ+C10(-i,i,nf,x1,x2,amu,amu,amu));
+        u_ub += (C11(i,-i,nf,x1,x2,amu)*dlnQ+C10(i,-i,nf,x1,x2,amu));
+        ub_u += (C11(-i,i,nf,x1,x2,amu)*dlnQ+C10(-i,i,nf,x1,x2,amu));
         if(AOrder > 1) {
-            u_ub += (C23(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
-                    +C22(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
-                    +C21(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ
-                    +C20(i,-i,nf,x1,x2,amu,amu,amu))*pdf->Alpi(amu);
-            ub_u += (C23(-i,i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
-                    +C22(-i,i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
-                    +C21(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ
-                    +C20(-i,i,nf,x1,x2,amu,amu,amu))*pdf->Alpi(amu);
+            u_ub += (C23(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
+                    +C22(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
+                    +C21(i,-i,nf,x1,x2,amu)*dlnQ
+                    +C20(i,-i,nf,x1,x2,amu))*pdf->Alpi(amu);
+            ub_u += (C23(-i,i,nf,x1,x2,amu)*pow(dlnQ,3)
+                    +C22(-i,i,nf,x1,x2,amu)*pow(dlnQ,2)
+                    +C21(-i,i,nf,x1,x2,amu)*dlnQ
+                    +C20(-i,i,nf,x1,x2,amu))*pdf->Alpi(amu);
             if(AOrder > 2) {
-                u_ub += (C35(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,5)
-                        +C34(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,4)
-                        +C33(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
-                        +C32(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
-                        +C31(i,-i,nf,x1,x2,amu,amu,amu)*dlnQ
-                        +C30(i,-i,nf,x1,x2,amu,amu,amu))*pow(pdf->Alpi(amu),2);
-                ub_u += (C35(-i,i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,5)
-                        +C34(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,4)
-                        +C33(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,3)
-                        +C32(i,-i,nf,x1,x2,amu,amu,amu)*pow(dlnQ,2)
-                        +C31(-i,i,nf,x1,x2,amu,amu,amu)*dlnQ
-                        +C30(-i,i,nf,x1,x2,amu,amu,amu))*pow(pdf->Alpi(amu),2);
+                u_ub += (C35(i,-i,nf,x1,x2,amu)*pow(dlnQ,5)
+                        +C34(i,-i,nf,x1,x2,amu)*pow(dlnQ,4)
+                        +C33(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
+                        +C32(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
+                        +C31(i,-i,nf,x1,x2,amu)*dlnQ
+                        +C30(i,-i,nf,x1,x2,amu))*pow(pdf->Alpi(amu),2);
+                ub_u += (C35(-i,i,nf,x1,x2,amu)*pow(dlnQ,5)
+                        +C34(i,-i,nf,x1,x2,amu)*pow(dlnQ,4)
+                        +C33(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
+                        +C32(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
+                        +C31(-i,i,nf,x1,x2,amu)*dlnQ
+                        +C30(-i,i,nf,x1,x2,amu))*pow(pdf->Alpi(amu),2);
             }
         }
     }

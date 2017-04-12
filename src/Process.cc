@@ -6,6 +6,7 @@
 #include "CxFGrid.hh"
 #include "SudGrid.hh"
 #include "TVector3.h"
+#include "Grid3D.hh"
 
 #include <iomanip>
 #include <future>
@@ -86,6 +87,10 @@ std::vector<double> GetGridVector(std::string filename) {
     return result;
 }
 
+Grid3D Process::GenerateGrid(Settings *s, int lto) {
+
+}
+
 void Process::WriteGrid(Settings *s, int lto) {
     std::string qGrid = s -> GetSetting<std::string>("qGrid");
     std::string qtGrid = s -> GetSetting<std::string>("qtGrid");
@@ -99,6 +104,8 @@ void Process::WriteGrid(Settings *s, int lto) {
     std::vector<double> yGridVec = GetGridVector(yGrid);
 
     WriteHeader(outFile, lto);
+
+    std::cout << AOrder << std::endl;
 
     for(auto q : qGridVec) {
         for(auto y : yGridVec) {
@@ -276,10 +283,6 @@ void Process::InitSudGrid() {
     }
 }
 
-bool is_ready(std::future<std::vector<CxFGrid*>> const &f){
-    return f.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
-}
-
 void Process::InitCxFGrid() {
     std::vector<std::future<std::vector<CxFGrid*>>> futures(5);
     auto boundGrid = [this](int k){ return ParallelCxFGrid(k); };
@@ -289,27 +292,34 @@ void Process::InitCxFGrid() {
 //        cxfGrid[k+1] = cxf[0];
 //        cxfGrid[-k-1] = cxf[1];
         futures[k] = std::async(std::launch::async,boundGrid,k+1);
-  }
-
-    std::chrono::milliseconds span(500);
-//    while(futures[0].wait_for(span) == std::future_status::timeout
-//            || futures[1].wait_for(span) == std::future_status::timeout
-//            || futures[2].wait_for(span) == std::future_status::timeout
-//            || futures[3].wait_for(span) == std::future_status::timeout
-//            || futures[4].wait_for(span) == std::future_status::timeout){
-    while(progress != 5*(nX-1)*nB) {
-        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
-        std::this_thread::sleep_for(std::chrono::milliseconds(200));
-//        std::cout << progress << "\t" << 5*(nX-1)*nB << "\t" << is_ready(futures[0])<< "\t" << is_ready(futures[1])<< "\t" << is_ready(futures[2])<< "\t" << is_ready(futures[3])<< "\t" << is_ready(futures[4]) << std::endl;
     }
+
+    // WaitAll: wait and process futures in the order they complete
+    size_t cur = 0;
+    size_t running = futures.size();
+
+    while(running > 1) { //poll vector of futures for one that is ready
+        std::future<std::vector<CxFGrid*>> &f = futures[cur];
+
+        auto status = f.wait_for(std::chrono::milliseconds(10));
+        if(status == std::future_status::ready) {
+            std::vector<CxFGrid*> cxf = f.get();
+            cxfGrid[cxf[0]->GetFlavor()] = cxf[0];
+            cxfGrid[cxf[1]->GetFlavor()] = cxf[1];
+
+            running--;
+            futures.erase(futures.begin() + cur);
+        }
+
+        cur++; if(cur >= running) cur = 0;
+        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
+    }
+
+    std::vector<CxFGrid*> cxf = futures[0].get(); //must wait for the last one
+    cxfGrid[cxf[0]->GetFlavor()] = cxf[0];
+    cxfGrid[cxf[1]->GetFlavor()] = cxf[1];
 
     std::cout << std::endl << std::setprecision(6) << std::scientific;
-
-    for(int k = 0; k < 5; k++) {
-        std::vector<CxFGrid*> cxf = futures[k].get();
-        cxfGrid[k+1] = cxf[0];
-        cxfGrid[-k-1] = cxf[1];
-    }
 
     double x = 0.01, b = 0.03733056573857667;
     double bs = bStar(b);
@@ -342,6 +352,8 @@ std::mutex testMutex;
 std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     CxFGrid *cxfPlus = new CxFGrid();
     CxFGrid *cxfMinus = new CxFGrid();
+    cxfPlus -> SetFlavor(k);
+    cxfMinus -> SetFlavor(-k);
 //    double nbGrid = 40;
 //    double bHigh = 1.0, bLow = 0.0;
 //    double deltab = (bHigh-bLow)/(double)nB;
@@ -386,6 +398,8 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     std::vector<CxFGrid*> cxf;
     cxf.push_back(cxfPlus);
     cxf.push_back(cxfMinus);
+    delete cxfPlus;
+    delete cxfMinus;
     return cxf;
 }
 

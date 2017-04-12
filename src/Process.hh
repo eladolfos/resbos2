@@ -27,6 +27,7 @@
 #include "Grid.hh"
 
 class CxFGrid;
+class Grid3D;
 class OctTree;
 class OctNode;
 
@@ -273,20 +274,28 @@ class Process{
         virtual double ASud(double mu, double qt);
 
         
-        double C11(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-        double C10(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C11(int i, int j, int nf, double x1, double x2, double Q);
+        double C10(int i, int j, int nf, double x1, double x2, double Q);
 
-        double C23(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-        double C22(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-        double C21(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-        double C20(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C23(int i, int j, int nf, double x1, double x2, double Q);
+        double C22(int i, int j, int nf, double x1, double x2, double Q);
+        double C21(int i, int j, int nf, double x1, double x2, double Q);
+        double C20(int i, int j, int nf, double x1, double x2, double Q);
 
-        double C35(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-        double C34(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-        double C33(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-        double C32(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-        double C31(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
-        double C30(int i, int j, int nf, double x1, double x2, double amu, double Q, double muF);
+        double C35(int i, int j, int nf, double x1, double x2, double Q);
+        double C34(int i, int j, int nf, double x1, double x2, double Q);
+        double C33(int i, int j, int nf, double x1, double x2, double Q);
+        double C32(int i, int j, int nf, double x1, double x2, double Q);
+        double C31(int i, int j, int nf, double x1, double x2, double Q);
+        double C30(int i, int j, int nf, double x1, double x2, double Q);
+
+        // Scale Dependent pieces of Asymptotic piece
+        double C21Log(int i, int j, int nf, double x1, double x2, double Q, double muR, double muF);
+        double C20Log(int i, int j, int nf, double x1, double x2, double Q, double muR, double muF);
+        double C33Log(int i, int j, int nf, double x1, double x2, double Q, double muR, double muF);
+        double C32Log(int i, int j, int nf, double x1, double x2, double Q, double muR, double muF);
+        double C31Log(int i, int j, int nf, double x1, double x2, double Q, double muR, double muF);
+        double C30Log(int i, int j, int nf, double x1, double x2, double Q, double muR, double muF);
 
         //Fixed Order Functions
         std::vector<double> FixedOrder(std::vector<double> Point);
@@ -384,6 +393,9 @@ class Process{
 
         Grid grid;
         bool incY;
+
+        // Grid Generation
+        Grid3D GenerateGrid(Settings *s, int lto);
 
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);

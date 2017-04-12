@@ -22,10 +22,13 @@ class CxFGrid {
         void WriteGrid(std::string filename);
         void ReadGrid(std::string filename);
         bool GridFile();
+        int GetFlavor() {return flavor;};
+        void SetFlavor(int k) {flavor = k;};
     private:
         bool gridFile;
         Grid2D CxFGrid;
         double Polint(std::vector<double> _x, std::vector<double> _y, int n, double x);
+        int flavor;
 };
 
 #endif

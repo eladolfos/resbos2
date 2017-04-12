@@ -127,21 +127,34 @@ void Process::InitC2xFGrid() {
     progress = 0;
     for(int k = 0; k < 5; k++) {
         futures[k] = std::async(std::launch::async,boundGrid,k+1);
-  }
-
-    std::chrono::milliseconds span(500);
-    while(progress != 5*(nX-1)*nB) {
-        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
-        std::this_thread::sleep_for(std::chrono::milliseconds(200));
     }
+
+    // WaitAll: wait and process futures in the order they complete
+    size_t cur = 0;
+    size_t running = futures.size();
+
+    while(running > 1) { //poll vector of futures for one that is ready
+        std::future<std::vector<CxFGrid*>> &f = futures[cur];
+
+        auto status = f.wait_for(std::chrono::milliseconds(10));
+        if(status == std::future_status::ready) {
+            std::vector<CxFGrid*> cxf = f.get();
+            c2xfGrid[cxf[0]->GetFlavor()] = cxf[0];
+            c2xfGrid[cxf[1]->GetFlavor()] = cxf[1];
+
+            running--;
+            futures.erase(futures.begin() + cur);
+        }
+
+        cur++; if(cur >= running) cur = 0;
+        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
+    }
+
+    std::vector<CxFGrid*> cxf = futures[0].get(); //must wait for the last one
+    c2xfGrid[cxf[0]->GetFlavor()] = cxf[0];
+    c2xfGrid[cxf[1]->GetFlavor()] = cxf[1];
 
     std::cout << std::endl << std::setprecision(6) << std::scientific;
-
-    for(int k = 0; k < 5; k++) {
-        std::vector<CxFGrid*> cxf = futures[k].get();
-        c2xfGrid[k+1] = cxf[0];
-        c2xfGrid[-k-1] = cxf[1];
-    }
 
     double x = 0.01, b = 0.03733056573857667;
     double bs = bStar(b);
@@ -161,6 +174,8 @@ void Process::InitC2xFGrid() {
 std::vector<CxFGrid*> Process::ParallelC2xFGrid(int k){
     CxFGrid *cxfPlus = new CxFGrid();
     CxFGrid *cxfMinus = new CxFGrid();
+    cxfPlus -> SetFlavor(k);
+    cxfMinus -> SetFlavor(-k);
     double A = 3.0;
     double xMin = 1E-8;
     double zMin = pow(xMin,1/A);
@@ -191,6 +206,8 @@ std::vector<CxFGrid*> Process::ParallelC2xFGrid(int k){
     std::vector<CxFGrid*> cxf;
     cxf.push_back(cxfPlus);
     cxf.push_back(cxfMinus);
+    delete cxfPlus;
+    delete cxfMinus;
     return cxf;
 }
 
