@@ -45,7 +45,7 @@ std::vector<double> ReadInput(std::string name) {
 
     return result;
 }
-        
+
 void Process::CheckScheme() {
     if(HasJet) {
         throw std::runtime_error("ERROR: CSS not implemented for jet processes!");
@@ -62,20 +62,20 @@ void Process::TestQt() {
     std::vector<double> pt = {60,4.071,0}; 
     std::vector<double> qtList = {0.09106,0.1006,0.1112,0.1229,0.1358,0.1501,0.1659,0.1834,0.2027,0.224,0.2475,0.2736,0.3023,0.3341,0.3693,0.4081,0.451,0.4985,0.5509,0.6088,0.6729,0.7436,0.8218,0.9083,1.004,1.109,1.226,1.355,1.497,1.655,1.829,2.021,2.234,2.469,2.729,3.016,3.333,3.683,4.071,4.499,4.972,5.495,6.073,6.711,7.417,8.197,9.059,10.01,11.06,12.23,13.51,14.94,16.51,18.24,19.56,20.16,21.73,22.28,23.87,24.63,25.49,26.34,26.8,27.22,28.0,28.45,29.0,29.56,29.75,30.08,30.75,31.48,32.0,32.46,32.75,33.24,34,34.5,35,36.74,37.25,38,39,40.6,41,42,43,44.87,45,46,47,48,49.59,50,51,52,53,54.81,56,58,60.57,66.94,73.98,81.76,90.36,99.86,110.4,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300};
     std::cout << std::setprecision(6) << std::fixed;
-//    for(int i = 0; i < qtList.size(); i++) {
-        pt[1] = 3;//qtList[i];
-        std::vector<double> resum = Resum(pt);
-        std::vector<double> pert = Pert(pt);
-        std::vector<double> asym = Asym(pt);
-        std::cout << 3 /*qtList[i]*/ << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
-//    }
-        pt[1] = 5;//qtList[i];
-        resum = Resum(pt);
-        pert = Pert(pt);
-        asym = Asym(pt);
-        std::cout << 5 /*qtList[i]*/ << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
-//    std::vector<double> resum = Resum(pt);
-//    std::cout << resum[0] << std::endl;
+    //    for(int i = 0; i < qtList.size(); i++) {
+    pt[1] = 3;//qtList[i];
+    std::vector<double> resum = Resum(pt);
+    std::vector<double> pert = Pert(pt);
+    std::vector<double> asym = Asym(pt);
+    std::cout << 3 /*qtList[i]*/ << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
+    //    }
+    pt[1] = 5;//qtList[i];
+    resum = Resum(pt);
+    pert = Pert(pt);
+    asym = Asym(pt);
+    std::cout << 5 /*qtList[i]*/ << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
+    //    std::vector<double> resum = Resum(pt);
+    //    std::cout << resum[0] << std::endl;
 }
 
 std::vector<double> GetGridVector(std::string filename) {
@@ -88,7 +88,7 @@ std::vector<double> GetGridVector(std::string filename) {
     return result;
 }
 
-Grid3D Process::GenerateGrid(Settings *s, int lto) {
+std::vector<Grid3D*> Process::GenerateGrid(Settings *s, int lto) {
     std::string qGrid = s -> GetSetting<std::string>("qGrid");
     std::string qtGrid = s -> GetSetting<std::string>("qtGrid");
     std::string yGrid = s -> GetSetting<std::string>("yGrid");
@@ -97,8 +97,24 @@ Grid3D Process::GenerateGrid(Settings *s, int lto) {
     std::vector<double> qtGridVec = GetGridVector(qtGrid);
     std::vector<double> yGridVec = GetGridVector(yGrid);
 
-    Grid3D *grid = new Grid3D(qGridVec.size(), yGridVec.size(), qtGridVec.size()); 
-    grid -> InitGrid(qGridVec, yGridVec, qtGridVec);
+    std::vector<Grid3D*> grids;
+    int nGrids;
+    if(lto == 0)
+        nGrids = nModesResum;
+    else if(lto == 1)
+        nGrids = nModesAsym;
+    else if(lto == 2)
+        nGrids = nModesAsym;
+    else if(lto == 3)
+        nGrids = nModesPert;
+    else
+        throw std::runtime_error("Process: Invalid grid option");
+
+    for(int i = 0; i < nGrids; i++) {
+        Grid3D *grid = new Grid3D(qGridVec.size(), yGridVec.size(), qtGridVec.size()); 
+        grid -> InitGrid(qGridVec, yGridVec, qtGridVec);
+        grids.push_back(grid);
+    }
 
     // For testing purposes, will be moved to the configuration file or as a command line argument
     int nThreads = 4;
@@ -112,32 +128,36 @@ Grid3D Process::GenerateGrid(Settings *s, int lto) {
                 std::vector<double> point = {q,qt,y};
                 if(lto == 0) {
                     results.emplace_back(
-                            pool.enqueue([this, point, grid] {
+                            pool.enqueue([this, point, grids, nGrids] {
                                 std::vector<double> result = this -> Resum(point);
-                                grid -> AddPoint(point[0], point[2], point[1], result[0]); 
-                            })
-                    );
+                                for(int i = 0; i < nGrids; i++) 
+                                    grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
+                                })
+                            );
                 } else if(lto == 1) {
                     results.emplace_back(
-                            pool.enqueue([this, point, grid] {
+                            pool.enqueue([this, point, grids, nGrids] {
                                 std::vector<double> result = this -> FixedOrder(point);
-                                grid -> AddPoint(point[0], point[2], point[1], result[0]); 
-                            })
-                    );
+                                for(int i = 0; i < nGrids; i++) 
+                                    grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
+                                })
+                            );
                 } else if (lto == 2) { 
                     results.emplace_back(
-                            pool.enqueue([this, point, grid] {
+                            pool.enqueue([this, point, grids, nGrids] {
                                 std::vector<double> result = this -> Asym(point);
-                                grid -> AddPoint(point[0], point[2], point[1], result[0]); 
-                            })
-                    );
+                                for(int i = 0; i < nGrids; i++) 
+                                    grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
+                                })
+                            );
                 } else if(lto == 3) {
                     results.emplace_back(
-                            pool.enqueue([this, point, grid] {
+                            pool.enqueue([this, point, grids, nGrids] {
                                 std::vector<double> result = this -> Pert(point);
-                                grid -> AddPoint(point[0], point[2], point[1], result[0]); 
-                            })
-                    );
+                                for(int i = 0; i < nGrids; i++) 
+                                    grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
+                                })
+                            );
                 } else {
                     throw std::runtime_error("Process: Invalid grid generation option");
                 }
@@ -165,41 +185,31 @@ Grid3D Process::GenerateGrid(Settings *s, int lto) {
     }
 
     results[0].get(); //must wait for the last one
+
+    return grids;
 }
 
-void Process::WriteGrid(Settings *s, int lto) {
+void Process::WriteGrid(Settings *s, std::vector<Grid3D*> grids, int lto) {
     std::string qGrid = s -> GetSetting<std::string>("qGrid");
     std::string qtGrid = s -> GetSetting<std::string>("qtGrid");
     std::string yGrid = s -> GetSetting<std::string>("yGrid");
-
-    std::string outFilename = s -> GetSetting<std::string>("gridName");
-    ofstream outFile(outFilename);
 
     std::vector<double> qGridVec = GetGridVector(qGrid);
     std::vector<double> qtGridVec = GetGridVector(qtGrid);
     std::vector<double> yGridVec = GetGridVector(yGrid);
 
-    WriteHeader(outFile, lto);
+    std::string outFilename = s -> GetSetting<std::string>("gridName");
+    ofstream outFile(outFilename);
 
-    std::cout << AOrder << std::endl;
+    WriteHeader(outFile, lto);
 
     for(auto q : qGridVec) {
         for(auto y : yGridVec) {
             for(auto qt : qtGridVec) {
-                if(lto == 0) {
-                    std::vector<double> Point = {q,qt,y};
-                    std::vector<double> resum = Resum(Point);
-                    std::vector<double> asym = Asym(Point);
-                    outFile << q << "\t" << qt << "\t" << y << "\t" << resum[0] << "\t" << resum[1] << "\t" << asym[0] <<"\t" << asym[1] << std::endl;
-                } else if(lto == 1) {
-                    std::vector<double> Point = {q,qt,y};
-                    std::vector<double> FO = FixedOrder(Point);
-                    outFile << q << "\t" << qt << "\t" << y << "\t" << FO[0] << "\t" << FO[1] << "\t" << std::endl;
-                } else if(lto == 2) {
-                    std::vector<double> Point = {q,qt,y};
-                    std::vector<double> asym = Asym(Point);
-                    outFile << q << "\t" << qt << "\t" << y << "\t" << asym[0] << "\t" << asym[1] << "\t" << std::endl;
-                }
+                outFile << q << "\t" << qt << "\t" << y << "\t";
+                for(auto grid : grids)
+                    std::cout << grid -> FindPoint(q, qt, y) << "\t";
+                std::cout << std::endl;
             }
         }
     }
@@ -218,6 +228,197 @@ void Process::WriteHeader(ofstream &outFile, int lto) {
     outFile << mB << "\t" << B0 << "\t" << A1Coeff << "\n" << A2Coeff[2] << "\t" << B1Coeff[2] << "\t" << B2Coeff[2] << std::endl;
     outFile << 5 << "\t" << A << "\t" << B << "\t" << C << "\t" << FSR << "\t" << R << std::endl;
     outFile << "  Q,qT,y, CSS L0, CSS A3, ASY L0, ASY A3" << std::endl;
+}
+
+std::vector<Grid3D*> Process::ReadGrid(Settings *s, int lto) {
+    std::string inFilename = s -> GetSetting<std::string>("gridName");
+    ifstream inFile(inFilename);
+    if(!inFile.is_open()) throw std::runtime_error("Process: " + inFilename + " does not exist");
+    CheckHeader(inFile, s);
+    std::vector<int> gridInfo = CheckSum(inFile, inFilename);
+    gridInfo.push_back(lto);
+    return ReadIn(inFile, gridInfo);
+}
+
+std::vector<int> Process::CheckSum(ifstream &inFile, std::string filename) {
+    std::cout << "Checking consistency of " <<  filename << std::endl;
+
+    int headerLength =  15;
+    int nColumns = GetNColumns(inFile, headerLength);
+    int fileLength =  GetFileLength(inFile, headerLength);
+
+    // Determine number of Q points
+    int nQ = Sample(inFile, headerLength, nColumns, fileLength, 1);
+
+    // Determine number of y points
+    fileLength /= nQ;
+    int nY = Sample(inFile, headerLength, nColumns, fileLength, 3);
+
+    // Determine number of qT points 
+    fileLength /= nY;
+    int nQT = Sample(inFile, headerLength, nColumns, fileLength, 2);
+
+    // Check to ensure that the number of grid points is consistent with the filelength
+    if(fileLength == nQ*nY*nQT) {
+        std::cout << "File checksum: OK" << std::endl;
+        std::vector<int> gridSize = {nQ, nY, nQT, nColumns, headerLength};
+        return gridSize;
+    } else throw std::runtime_error("Grid: File checksum is BAD. The grid file is corrupt");
+}
+
+int GetNColumns(ifstream &inFile, int headerLength) {
+    double A[20];
+    std::string line;
+
+    inFile.clear();
+    inFile.seekg(std::ios::beg);
+    for(int i = 0; i < headerLength; i++) {
+        std::getline(inFile,line);
+    }
+
+    inFile >> line;
+    A[0] = std::atof(line.c_str());
+    for(int i=1; i < 20; i++) {
+        inFile >> line;
+        A[i] = std::atof(line.c_str());
+        if(A[i] == A[0]) {
+           inFile.clear();
+           inFile.seekg(0, std::ios::beg);
+           return i;
+        }
+    }
+    throw std::runtime_error("Grid: Cannot find the length of the column, ensure the grid file is not corrupt");
+}
+
+int Process::GetFileLength(ifstream &inFile, int headerLength) {
+    std::string line;
+    int length = 0;
+
+    for(int i = 0; i < headerLength; i++) std::getline(inFile,line);
+    while(std::getline(inFile,line)) {
+        ++length;
+    }
+
+    inFile.clear();
+    inFile.seekg(0, std::ios::beg);
+
+    return length;
+}
+
+int Process::Sample(ifstream &inFile, int headerLength, int nColumns, int length, int mode) {
+    double A[nColumns], D=-100.0, Q;
+    int number = 0;
+
+    std::string line;
+
+    // Skip over header
+    inFile.clear();
+    inFile.seekg(0, std::ios::beg);
+    for(int i = 0; i < headerLength; i++) std::getline(inFile, line);
+
+    for(int i = 0; i < length; i++) {
+        for(int j = 0; j < nColumns; j++) {
+            inFile >> line;
+            A[j] = std::atof(line.c_str());
+            Q = A[0];
+        }
+        if(A[mode-1] > D) {
+            D = A[mode-1];
+            number++;
+        }
+    }
+    if(mode == 3) {
+        for(int j = 0; j < nColumns; j++) {
+            inFile >> line;
+            A[j] = std::atof(line.c_str());
+            if(A[0] == Q) throw std::runtime_error("Grid: File checksum is BAD. Grid is corrupt.");
+        }
+    }
+    return number;
+}
+
+std::vector<Grid3D*> Process::ReadIn(ifstream &inFile, std::vector<int> gridInfo) {
+    // Skip over header
+    inFile.clear();
+    inFile.seekg(0, std::ios::beg);
+    std::string line;
+    for(int i = 0; i < gridInfo[3]; i++) std::getline(inFile, line);
+
+    std::vector<Grid3D*> grids;
+    int lto = gridInfo[5];
+    if(lto == 0) grids.reserve(nModesResum);
+    else if(lto == 1 || lto == 2) grids.reserve(nModesAsym);
+    else if(lto == 3) grids.reserve(nModesPert);
+    else throw std::runtime_error("Process: Invalid grid request");
+
+    for(int i = 0; i < grids.size(); i++) grids[i] = new Grid3D(gridInfo[0], gridInfo[1], gridInfo[2]);
+
+    std::cout << "Reading in grid...";
+
+    double Q_V = -10.0;
+    int iq = -1;
+    double A[gridInfo[4]];
+
+    std::vector<double> Q(gridInfo[0]), y(gridInfo[1]), qT(gridInfo[2]);
+    for(unsigned int i = 0; i < Q.size(); i++) {
+        for(unsigned int j = 0; j < y.size(); j++) {
+            for(unsigned int k = 0; k < qT.size(); k++) {
+                for(int n = 0; n < gridInfo[4]; i++) {
+                    inFile >> A[n];
+                }
+                Q[i] = A[0];
+                y[j] = A[2];
+                qT[k] = A[1];
+                for(int m = 0; m < grids.size(); m++) 
+                    grids[m] -> AddPoint(i,j,k,A[3+m]);
+            }
+        }
+    }
+
+    return grids;
+}
+
+void Process::CheckHeader(ifstream &inFile, Settings *s) {
+    std::string line;
+    std::getline(inFile, line);
+    double ecmIn, fractNIn, C1In, C2In, C3In, C4In, mtIn, mwIn, mzIn, mhIn, maIn, bMaxIn, Q0In, RIn;
+    int iBeamIn, ltoIn, iProcIn, iSetIn, iNonPertIn, iCFlagsIn, kinCorrIn, AIn, BIn, CIn, FSRIn, schemeIn;
+    int fCxFCxFIn, fCxFIn, fIPMAIn, nfMaxIn;
+    std::string ProcessNameIn;
+    std::vector<double> gIn(3);
+    inFile >> ecmIn >> iBeamIn >> ltoIn >> iProcIn >> schemeIn >> fractNIn >> fCxFCxFIn >> fCxFIn >> fIPMAIn;
+    if(GetECM() != ecmIn) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file ECM value");
+    if(GetiBeam() != iBeamIn) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file iBeam value");
+    if(iProcIn != iProc) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file iProc value");
+    if(fractNIn != fractN) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file fractN value");
+    std::getline(inFile, line);
+    inFile >> iSetIn >> iNonPertIn >> iCFlagsIn >> C1In >> C2In >> C3In >> C4In >> kinCorrIn;
+    if(iNonPertIn != iNonPert) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file iNonPert value");
+    if(iCFlagsIn != iCFlags) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file iCFlags value");
+    if(kinCorrIn != kinCorr) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file kinCorr value");
+    std::getline(inFile,line);
+    inFile >> mtIn >> mwIn >> mzIn >> mhIn >> maIn;
+    if(mtIn != mt) std::cerr << "Warning: Process: Grid file mt does not match resbos.config, using that from resbos.config" << std::endl;
+    if(mwIn != mw) std::cerr << "Warning: Process: Grid file mw does not match resbos.config, using that from resbos.config" << std::endl;
+    if(mzIn != mz) std::cerr << "Warning: Process: Grid file mz does not match resbos.config, using that from resbos.config" << std::endl;
+    if(mhIn != mh) std::cerr << "Warning: Process: Grid file mh does not match resbos.config, using that from resbos.config" << std::endl;
+    std::getline(inFile, line); // Need to deal with process name
+    std::getline(inFile, line); // Need to deal with non-pert parameters 
+    std::getline(inFile, line);
+    std::getline(inFile, line); // This line is not needed, since it gets checked by other checks 
+    inFile >> nfMaxIn >> AIn >> BIn >> CIn >> FSRIn >> RIn;
+    // These only need to be checked for lto = 0 (resummed calculation, the others are determined by the order which is currently not stored in the grid
+    if(ltoIn == 0){
+        if(AIn != A) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file AOrder value");
+        if(BIn != B) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file BOrder value");
+        if(CIn != C) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file COrder value");
+    }
+// These two are process dependent and should only be checked if using a process that cares about these values
+//    if(FSRIn != FSR) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file FSR value");
+//    if(RIn != R) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file R value");
+
+    // Read last line at the end to ensure grid readin starts at the correct line 
+    std::getline(inFile, line);
 }
 
 
@@ -364,9 +565,9 @@ void Process::InitCxFGrid() {
     auto boundGrid = [this](int k){ return ParallelCxFGrid(k); };
     progress = 0;
     for(int k = 0; k < 5; k++) {
-//        std::vector<CxFGrid*> cxf = ParallelCxFGrid(k+1);
-//        cxfGrid[k+1] = cxf[0];
-//        cxfGrid[-k-1] = cxf[1];
+        //        std::vector<CxFGrid*> cxf = ParallelCxFGrid(k+1);
+        //        cxfGrid[k+1] = cxf[0];
+        //        cxfGrid[-k-1] = cxf[1];
         futures[k] = std::async(std::launch::async,boundGrid,k+1);
     }
 
@@ -430,11 +631,11 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     CxFGrid *cxfMinus = new CxFGrid();
     cxfPlus -> SetFlavor(k);
     cxfMinus -> SetFlavor(-k);
-//    double nbGrid = 40;
-//    double bHigh = 1.0, bLow = 0.0;
-//    double deltab = (bHigh-bLow)/(double)nB;
-//    double arvar = deltab/2;
-//    double xMin = Qmin/ECM/exp(yMax);
+    //    double nbGrid = 40;
+    //    double bHigh = 1.0, bLow = 0.0;
+    //    double deltab = (bHigh-bLow)/(double)nB;
+    //    double arvar = deltab/2;
+    //    double xMin = Qmin/ECM/exp(yMax);
     double A = 3.0;
     double xMin = 1E-8;
     double zMin = pow(xMin,1/A);
@@ -442,28 +643,28 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
     double dtt = 1.5/(double)nB;
     double qBase = 0.1;
     for(int i = 0; i < nX-1; i++) {
-//        double x = pow(10,log10(xMin)*i/(double)nX);
+        //        double x = pow(10,log10(xMin)*i/(double)nX);
         double z = zMin + i*dz;
         double x = pow(z,A);
         for(int j = 0; j < nB; j++) {
             double tt = 1.0+j*dtt;
-//            double b = C3*bMax*exp(-exp(tt))/(qBase*sqrt(bMax*bMax-pow(C3*exp(-exp(tt))/qBase,2)));
-//            double b = tan(M_PI*(arvar+deltab*j)/2.0)/nbGrid;
-//            double bs = bStar(b);
-//            double mu = C3/bs;
+            //            double b = C3*bMax*exp(-exp(tt))/(qBase*sqrt(bMax*bMax-pow(C3*exp(-exp(tt))/qBase,2)));
+            //            double b = tan(M_PI*(arvar+deltab*j)/2.0)/nbGrid;
+            //            double bs = bStar(b);
+            //            double mu = C3/bs;
             double amu = qBase*exp(exp(tt));
             int nfEff = pdf -> NFL(amu); 
-       
+
             if(k==5&&amu<mb) {
                 progress++;
                 continue;
             }
             double conv = Conv(k,x,amu,nfEff);
             cxfPlus->AddEntry(x,amu,conv);
-//            testMutex.lock();
-//            std::cout << std::setprecision(6) << std::scientific;
-//            if(k==5&&std::abs(x-0.644186)<0.001) std::cout << x << "\t" << b << "\t" << x*conv << std::endl;
-//            testMutex.unlock();
+            //            testMutex.lock();
+            //            std::cout << std::setprecision(6) << std::scientific;
+            //            if(k==5&&std::abs(x-0.644186)<0.001) std::cout << x << "\t" << b << "\t" << x*conv << std::endl;
+            //            testMutex.unlock();
             if(k!=0){
                 if(k==1||k==2) cxfMinus->AddEntry(x,amu,Conv(-k,x,amu,nfEff));
                 else cxfMinus -> AddEntry(x,amu,conv);
@@ -599,13 +800,13 @@ std::function<double(double*,double)> Process::GetXSect() {
 std::mutex PhaseSpaceLock;
 
 double Process::XSect(double *x, double wgt) {
-//    PhaseSpaceLock.lock();
+    //    PhaseSpaceLock.lock();
     std::vector<double> Point;
     std::vector<TLorentzVector> momenta;
     double PSwt = ps.Wresph(x,gamB, Point, momenta);
-//    std::vector<double> Point = ps.GetPSPoint();
-//    std::vector<TLorentzVector> momenta = ps.GetMomentum(); 
-//    PhaseSpaceLock.unlock();
+    //    std::vector<double> Point = ps.GetPSPoint();
+    //    std::vector<TLorentzVector> momenta = ps.GetMomentum(); 
+    //    PhaseSpaceLock.unlock();
 
     if(YMaximum(Point[0],Point[1]) < std::abs(Point[2])) return 0;
     std::vector<double> PointCalc = {Point[0], Point[1], Point[2]};
@@ -614,22 +815,22 @@ double Process::XSect(double *x, double wgt) {
     pert = Pert(PointCalc);
     double wgt2[7];
 
-//    if(crossingGrid -> GetPoint(Point[0],Point[2],4,4) < Point[1]) {
-//        wgt2[0] = 0;
-//        wgt2[1] = 0;
-//        wgt2[2] = pert[0];
-//        wgt2[5] = pert[1];
-//    } else {
-        resum = Resum(PointCalc);
-        asym = Asym(PointCalc);
-        wgt2[0] = resum[0];
-        wgt2[1] = resum[1];
-//        wgt2[2] = pert[0]-asym[0];
-//        wgt2[3] = pert[2];
-//        wgt2[4] = pert[3];
-//        wgt2[5] = pert[1]-asym[1];
-//        wgt2[6] = pert[4];
-//    }
+    //    if(crossingGrid -> GetPoint(Point[0],Point[2],4,4) < Point[1]) {
+    //        wgt2[0] = 0;
+    //        wgt2[1] = 0;
+    //        wgt2[2] = pert[0];
+    //        wgt2[5] = pert[1];
+    //    } else {
+    resum = Resum(PointCalc);
+    asym = Asym(PointCalc);
+    wgt2[0] = resum[0];
+    wgt2[1] = resum[1];
+    //        wgt2[2] = pert[0]-asym[0];
+    //        wgt2[3] = pert[2];
+    //        wgt2[4] = pert[3];
+    //        wgt2[5] = pert[1]-asym[1];
+    //        wgt2[6] = pert[4];
+    //    }
 
 
     double PointME[3] = {Point[0],Point[3],Point[4]};

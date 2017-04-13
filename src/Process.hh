@@ -158,8 +158,18 @@ class Process{
         virtual std::vector<double> GetRangeHigh(Settings* s) {std::vector<double> x; return x;};
         std::function<double(double*,double)> GetXSect();
 
-        void WriteGrid(Settings *s, int lto);
+
+        // Grid Generation and I/O
+        std::vector<Grid3D*> GenerateGrid(Settings *s, int lto);
+        void WriteGrid(Settings *s, std::vector<Grid3D*> grids, int lto);
         void WriteHeader(ofstream &outFile, int lto);
+        std::vector<Grid3D*> ReadGrid(Settings *s, int lto);
+        void CheckHeader(ifstream &infile, Settings *s);
+        std::vector<int> CheckSum(ifstream &inFile, std::string filename);
+        int GetNColumns(ifstream &inFile, int headerLength);
+        int GetFileLength(ifstream &inFile, int headerLength);
+        int Sample(ifstream &inFile, int headerLength, int nColumns, int length, int mode);
+        std::vector<Grid3D*> ReadIn(ifstream &inFile, std::vector<int> gridInfo);
 
         virtual double PS(double * momentum) =0;
         virtual double ME(double *args, double *wgts) =0;
@@ -393,9 +403,6 @@ class Process{
 
         Grid grid;
         bool incY;
-
-        // Grid Generation
-        Grid3D GenerateGrid(Settings *s, int lto);
 
         double SearchSudMap(double Q, double b);
         double SearchCxFMap(int i, double x, double mu, int nf);
