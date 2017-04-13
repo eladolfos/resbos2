@@ -391,7 +391,6 @@ double Process::CxF(int pid, double x, double mu, int nf, double z){
 
     double t1=1.0/z;
     double t2=0.5*CF*(1-y);
-    double t3=0;
 //    if(C > 1 ){
 //        t3 = CA*CF*((1.0+y*y)/(1-y)*(-xLi(3,1-y)/2.0+xLi(3,y)-xLi(2,y)*log(y)/2.0-0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
 //           +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
@@ -415,7 +414,6 @@ double Process::CxF(int pid, double x, double mu, int nf, double z){
     fpdf = pdf -> Apdf(0,z,mu);
 
     t2=0.5*y*(1-y);
-    t3=0;
 //    if(C > 1) {
 //        t3 = CA*(-1/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)+(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8+pow(log(1-y),3)/48)
 //           + (2*y*y+2*y+1)*(3*xLi(3,-y)/8+xLi(3,1/(1+y))/4.0-xLi(2,-y)*log(y)/8-pow(log(1+y),3)/24+pow(log(y),2)*log(1+y)/16.0+pi2/48*log(1+y))

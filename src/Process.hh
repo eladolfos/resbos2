@@ -142,8 +142,10 @@ class Process{
         void Initialize(Settings* s);
         void InitCxFGrid();
         void InitC2xFGrid();
+        void InitC2xP1xFGrid();
         std::vector<CxFGrid*> ParallelCxFGrid(int k);
         std::vector<CxFGrid*> ParallelC2xFGrid(int k);
+        std::vector<CxFGrid*> ParallelC2xP1xFGrid(int k);
         void InitSudGrid();
         void InitCrossingGrid(Settings *settings);
         void InitGrid(std::vector<double> Q, std::vector<double> Qt, std::vector<double> y);
@@ -336,6 +338,7 @@ class Process{
         double C2ConvF(int i, double x, double muF);
         double C2xF(int i, double x, double muF, double z);
         double GetC2ConvF(int pid, double x, double muF);
+        double GetC2P1ConvF(int pid, double x, double muF);
 
         double C1P1ConvF(int i, double x, double muF);
         double P1C1ConvF(int i, double x, double muF);
@@ -397,6 +400,7 @@ class Process{
 
         std::map<int,CxFGrid*> cxfGrid;
         std::map<int,CxFGrid*> c2xfGrid;
+        std::map<int,CxFGrid*> c2xP1xfGrid;
         const int nX = 161, nB = 36;
         CxFGrid *crossingGrid;
         const int nQ = 30, nY = 50;

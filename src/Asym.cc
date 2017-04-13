@@ -246,8 +246,8 @@ double Process::C31(int i, int j, int nf, double x1, double x2, double Q) {
     double P1P1P1Fj = P1P1P1ConvF(j,x2,Q);
     double C1Fi = C1ConvF(i,x1,Q);
     double C1Fj = C1ConvF(j,x2,Q);
-    double C2Fi = C2ConvF(i,x1,Q);
-    double C2Fj = C2ConvF(j,x2,Q);
+    double C2Fi = GetC2ConvF(i,x1,Q);
+    double C2Fj = GetC2ConvF(j,x2,Q);
     double C1P1Fi = C1P1ConvF(i,x1,Q);
     double C1P1Fj = C1P1ConvF(j,x2,Q);
     double C1P1P1Fi = C1P1P1ConvF(i,x1,Q);
@@ -286,14 +286,14 @@ double Process::C30(int i, int j, int nf, double x1, double x2, double Q) {
     double P1P1P1Fj = P1P1P1ConvF(j,x2,Q);
     double C1Fi = C1ConvF(i,x1,Q);
     double C1Fj = C1ConvF(j,x2,Q);
-    double C2Fi = C2ConvF(i,x1,Q);
-    double C2Fj = C2ConvF(j,x2,Q);
+    double C2Fi = GetC2ConvF(i,x1,Q);
+    double C2Fj = GetC2ConvF(j,x2,Q);
     double C1P1Fi = C1P1ConvF(i,x1,Q);
     double C1P1Fj = C1P1ConvF(j,x2,Q);
     double C1P2Fi = C1P2ConvF(i,x1,Q);
     double C1P2Fj = C1P2ConvF(j,x2,Q);
-    double C2P1Fi = C2P1ConvF(i,x1,Q);
-    double C2P1Fj = C2P1ConvF(j,x2,Q);
+    double C2P1Fi = GetC2P1ConvF(i,x1,Q);
+    double C2P1Fj = GetC2P1ConvF(j,x2,Q);
     double C1P1P1Fi = C1P1P1ConvF(i,x1,Q);
     double C1P1P1Fj = C1P1P1ConvF(j,x2,Q);
 

@@ -118,32 +118,43 @@ int main(int argv, char* argc[]) {
         // Make sure it only runs when it is needed
         std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
         std::chrono::duration<double> elapsedTime;
-        if(process->NeedC2(2)) {
+        int lto = 2;
+        if(process->NeedC2(lto)) {
             std::cout << "Generating the C^(2)xFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
             start = std::chrono::system_clock::now();
             process -> InitC2xFGrid();
             end = std::chrono::system_clock::now();
             elapsedTime = end-start;
             std::cout << "C^(2)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+            if(lto == 0) {
+                // Generate CxFGrid to improve calculation speed later
+                std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
+                start = std::chrono::system_clock::now();
+                process -> InitCxFGrid();
+                end = std::chrono::system_clock::now();
+                elapsedTime = end-start;
+                std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+
+            } else if (lto == 2) {
+                std::cout << "Generating the C^(2)xP^(1)xFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
+                start = std::chrono::system_clock::now();
+                process -> InitC2xP1xFGrid();
+                end = std::chrono::system_clock::now();
+                elapsedTime = end-start;
+                std::cout << "C^(2)xP^(1)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+            }
         }
         //process -> testAsym();
         //process -> testFixedOrder();
         std::cout << "Generating the Grid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
         start = std::chrono::system_clock::now();
-        std::vector<Grid3D*> grids = process -> GenerateGrid(settings,2);
+        std::vector<Grid3D*> grids = process -> GenerateGrid(settings,lto);
         end = std::chrono::system_clock::now();
         elapsedTime = end-start;
-        process -> WriteGrid(settings, grids, 2);
+        process -> WriteGrid(settings, grids, lto);
         std::cout << "Grid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
         exit(-1);
 
-        // Generate CxFGrid to improve calculation speed later
-        std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
-        start = std::chrono::system_clock::now();
-        process -> InitCxFGrid();
-        end = std::chrono::system_clock::now();
-        elapsedTime = end-start;
-        std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
         process -> TestQt();
 
         // For printing out a test grid in Q, q_T and y

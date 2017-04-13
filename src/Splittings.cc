@@ -507,3 +507,86 @@ double Process::C1xP2xF(int pid, double x, double muF, double z) {
 
     return t1*t2*fpdfg+C1P2qq;
 }
+
+void Process::InitC2xP1xFGrid() {
+    std::vector<std::future<std::vector<CxFGrid*>>> futures(5);
+    auto boundGrid = [this](int k){ return ParallelC2xP1xFGrid(k); };
+    progress = 0;
+    for(int k = 0; k < 5; k++) {
+        futures[k] = std::async(std::launch::async,boundGrid,k+1);
+    }
+
+    // WaitAll: wait and process futures in the order they complete
+    size_t cur = 0;
+    size_t running = futures.size();
+
+    while(running > 1) { //poll vector of futures for one that is ready
+        std::future<std::vector<CxFGrid*>> &f = futures[cur];
+
+        auto status = f.wait_for(std::chrono::milliseconds(10));
+        if(status == std::future_status::ready) {
+            std::vector<CxFGrid*> cxf = f.get();
+            c2xP1xfGrid[cxf[0]->GetFlavor()] = cxf[0];
+            c2xP1xfGrid[cxf[1]->GetFlavor()] = cxf[1];
+
+            running--;
+            futures.erase(futures.begin() + cur);
+        }
+
+        cur++; if(cur >= running) cur = 0;
+        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
+    }
+
+    std::vector<CxFGrid*> cxf = futures[0].get(); //must wait for the last one
+    ProgressBar(1);
+    std::cout << std::endl;
+    c2xP1xfGrid[cxf[0]->GetFlavor()] = cxf[0];
+    c2xP1xfGrid[cxf[1]->GetFlavor()] = cxf[1];
+
+    std::cout << std::setprecision(6) << std::scientific;
+}
+
+std::vector<CxFGrid*> Process::ParallelC2xP1xFGrid(int k){
+    CxFGrid *cxfPlus = new CxFGrid();
+    CxFGrid *cxfMinus = new CxFGrid();
+    cxfPlus -> SetFlavor(k);
+    cxfMinus -> SetFlavor(-k);
+    double A = 3.0;
+    double xMin = 1E-8;
+    double zMin = pow(xMin,1/A);
+    double dz = (1-zMin)/nX;
+    double dtt = 1.5/(double)nB;
+    double qBase = 0.1;
+    for(int i = 0; i < nX-1; i++) {
+        double z = zMin + i*dz;
+        double x = pow(z,A);
+        for(int j = 0; j < nB; j++) {
+            double tt = 1.0+j*dtt;
+            double amu = qBase*exp(exp(tt));
+            int nfEff = pdf -> NFL(amu); 
+       
+            if(k==5&&amu<mb) {
+                progress++;
+                continue;
+            }
+            double conv = C2P1ConvF(k,x,amu);
+            cxfPlus->AddEntry(x,amu,conv);
+            if(k!=0){
+                if(k==1||k==2) cxfMinus->AddEntry(x,amu,C2P1ConvF(-k,x,amu));
+                else cxfMinus -> AddEntry(x,amu,conv);
+            }
+            progress++;
+        }
+    }
+    std::vector<CxFGrid*> cxf;
+    cxf.push_back(cxfPlus);
+    cxf.push_back(cxfMinus);
+    delete cxfPlus;
+    delete cxfMinus;
+    return cxf;
+}
+
+double Process::GetC2P1ConvF(int pid, double x, double muF) {
+    return c2xP1xfGrid[pid] -> GetPoint(x,muF,3,3);
+}
+

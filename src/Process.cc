@@ -590,10 +590,12 @@ void Process::InitCxFGrid() {
     }
 
     std::vector<CxFGrid*> cxf = futures[0].get(); //must wait for the last one
+    ProgressBar(1);
+    std::cout << std::endl;
     cxfGrid[cxf[0]->GetFlavor()] = cxf[0];
     cxfGrid[cxf[1]->GetFlavor()] = cxf[1];
 
-    std::cout << std::endl << std::setprecision(6) << std::scientific;
+    std::cout << std::setprecision(6) << std::scientific;
 
     double x = 0.01, b = 0.03733056573857667;
     double bs = bStar(b);
