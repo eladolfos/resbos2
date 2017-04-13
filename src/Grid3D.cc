@@ -68,6 +68,19 @@ double Grid3D::Interpolate(double x, double y, double z, int xOrder, int yOrder,
     while(std::distance(z_.begin(),itZ) < zOrder/2) itZ++;
     while(std::distance(itZ,z_.end()) < zOrder/2+zOrder%2) itZ--;
     std::vector<double> zInterp(itZ-zOrder/2,itZ+zOrder/2+zOrder%2); 
+
+    std::vector<double> tmp(zOrder), tmp2(yOrder), tmp3(xOrder);
+
+    for(int i = 0; i < xOrder; i++) {
+        for(int j = 0; j < yOrder; j++) {
+            for(int k = 0; k < zOrder; k++) {
+                tmp[k] = grid[FindPointLocation(xInterp[i],yInterp[j],zInterp[k])];
+            }
+            tmp2[j] = Polint(zInterp,tmp,zOrder,z);
+        }
+        tmp3[i] = Polint(yInterp,tmp2,yOrder,y);
+    }
+    return Polint(xInterp,tmp3,xOrder,x);
 }
 
 double Grid3D::Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) const {

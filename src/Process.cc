@@ -7,6 +7,7 @@
 #include "SudGrid.hh"
 #include "TVector3.h"
 #include "Grid3D.hh"
+#include "ThreadPool.hh"
 
 #include <iomanip>
 #include <future>
@@ -88,7 +89,82 @@ std::vector<double> GetGridVector(std::string filename) {
 }
 
 Grid3D Process::GenerateGrid(Settings *s, int lto) {
+    std::string qGrid = s -> GetSetting<std::string>("qGrid");
+    std::string qtGrid = s -> GetSetting<std::string>("qtGrid");
+    std::string yGrid = s -> GetSetting<std::string>("yGrid");
 
+    std::vector<double> qGridVec = GetGridVector(qGrid);
+    std::vector<double> qtGridVec = GetGridVector(qtGrid);
+    std::vector<double> yGridVec = GetGridVector(yGrid);
+
+    Grid3D *grid = new Grid3D(qGridVec.size(), yGridVec.size(), qtGridVec.size()); 
+    grid -> InitGrid(qGridVec, yGridVec, qtGridVec);
+
+    // For testing purposes, will be moved to the configuration file or as a command line argument
+    int nThreads = 4;
+
+    ThreadPool pool(nThreads);
+
+    std::vector<std::future<void>> results;
+    for(auto q : qGridVec) {
+        for(auto y : yGridVec) {
+            for(auto qt : qtGridVec) {
+                std::vector<double> point = {q,qt,y};
+                if(lto == 0) {
+                    results.emplace_back(
+                            pool.enqueue([this, point, grid] {
+                                std::vector<double> result = this -> Resum(point);
+                                grid -> AddPoint(point[0], point[2], point[1], result[0]); 
+                            })
+                    );
+                } else if(lto == 1) {
+                    results.emplace_back(
+                            pool.enqueue([this, point, grid] {
+                                std::vector<double> result = this -> FixedOrder(point);
+                                grid -> AddPoint(point[0], point[2], point[1], result[0]); 
+                            })
+                    );
+                } else if (lto == 2) { 
+                    results.emplace_back(
+                            pool.enqueue([this, point, grid] {
+                                std::vector<double> result = this -> Asym(point);
+                                grid -> AddPoint(point[0], point[2], point[1], result[0]); 
+                            })
+                    );
+                } else if(lto == 3) {
+                    results.emplace_back(
+                            pool.enqueue([this, point, grid] {
+                                std::vector<double> result = this -> Pert(point);
+                                grid -> AddPoint(point[0], point[2], point[1], result[0]); 
+                            })
+                    );
+                } else {
+                    throw std::runtime_error("Process: Invalid grid generation option");
+                }
+            }
+        }
+    }
+
+    // WaitAll: wait and process futures in the order they complete
+    size_t cur = 0;
+    size_t running = results.size();
+
+    while(running > 1) { //poll vector of futures for one that is ready
+        std::future<void> &f = results[cur];
+
+        auto status = f.wait_for(std::chrono::milliseconds(10));
+        if(status == std::future_status::ready) {
+            f.get();
+
+            running--;
+            results.erase(results.begin() + cur);
+        }
+
+        cur++; if(cur >= running) cur = 0;
+        ProgressBar((double)(qGridVec.size()*qtGridVec.size()*yGridVec.size()-running)/(double)(qGridVec.size()*qtGridVec.size()*yGridVec.size()));
+    }
+
+    results[0].get(); //must wait for the last one
 }
 
 void Process::WriteGrid(Settings *s, int lto) {
