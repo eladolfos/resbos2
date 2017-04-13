@@ -46,6 +46,13 @@ std::vector<double> ReadInput(std::string name) {
     return result;
 }
 
+bool Process::NeedC2(int lto) {
+    if(C==2 && lto == 0) return true;
+    else if(AOrder==3 && lto == 2) return true;
+    else if(FOrder==2 && lto == 1) return true;
+    else return false;
+}
+
 void Process::CheckScheme() {
     if(HasJet) {
         throw std::runtime_error("ERROR: CSS not implemented for jet processes!");
@@ -124,44 +131,32 @@ std::vector<Grid3D*> Process::GenerateGrid(Settings *s, int lto) {
     std::vector<std::future<void>> results;
     for(auto q : qGridVec) {
         for(auto y : yGridVec) {
-            for(auto qt : qtGridVec) {
-                std::vector<double> point = {q,qt,y};
-                if(lto == 0) {
-                    results.emplace_back(
-                            pool.enqueue([this, point, grids, nGrids] {
+            results.emplace_back(
+                    pool.enqueue([this, grids, nGrids, qtGridVec, lto, q, y] {
+                        for(auto qt : qtGridVec) {
+                            std::vector<double> point = {q,qt,y};
+                            if(lto == 0) {
                                 std::vector<double> result = this -> Resum(point);
                                 for(int i = 0; i < nGrids; i++) 
                                     grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
-                                })
-                            );
-                } else if(lto == 1) {
-                    results.emplace_back(
-                            pool.enqueue([this, point, grids, nGrids] {
+                            } else if(lto == 1) {
                                 std::vector<double> result = this -> FixedOrder(point);
-                                for(int i = 0; i < nGrids; i++) 
+                                for(int i = 0; i < nGrids; i++)
                                     grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
-                                })
-                            );
-                } else if (lto == 2) { 
-                    results.emplace_back(
-                            pool.enqueue([this, point, grids, nGrids] {
+                            } else if(lto == 2) {
                                 std::vector<double> result = this -> Asym(point);
-                                for(int i = 0; i < nGrids; i++) 
+                                for(int i = 0; i < nGrids; i++)
                                     grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
-                                })
-                            );
-                } else if(lto == 3) {
-                    results.emplace_back(
-                            pool.enqueue([this, point, grids, nGrids] {
+                            } else if(lto == 3) {
                                 std::vector<double> result = this -> Pert(point);
-                                for(int i = 0; i < nGrids; i++) 
+                                for(int i = 0; i < nGrids; i++)
                                     grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
-                                })
-                            );
-                } else {
-                    throw std::runtime_error("Process: Invalid grid generation option");
-                }
-            }
+                            } else {
+                                throw std::runtime_error("Process: Invalid grid generation option");
+                            }
+                        }
+                    })
+            );
         }
     }
 
@@ -181,10 +176,12 @@ std::vector<Grid3D*> Process::GenerateGrid(Settings *s, int lto) {
         }
 
         cur++; if(cur >= running) cur = 0;
-        ProgressBar((double)(qGridVec.size()*qtGridVec.size()*yGridVec.size()-running)/(double)(qGridVec.size()*qtGridVec.size()*yGridVec.size()));
+        ProgressBar((double)(qGridVec.size()*yGridVec.size()-running)/(double)(qGridVec.size()*yGridVec.size()));
     }
 
     results[0].get(); //must wait for the last one
+    ProgressBar(1);
+    std::cout << std::endl;
 
     return grids;
 }
@@ -208,8 +205,8 @@ void Process::WriteGrid(Settings *s, std::vector<Grid3D*> grids, int lto) {
             for(auto qt : qtGridVec) {
                 outFile << q << "\t" << qt << "\t" << y << "\t";
                 for(auto grid : grids)
-                    std::cout << grid -> FindPoint(q, qt, y) << "\t";
-                std::cout << std::endl;
+                    outFile << grid -> FindPoint(q, qt, y) << "\t";
+                outFile << std::endl;
             }
         }
     }
@@ -266,7 +263,7 @@ std::vector<int> Process::CheckSum(ifstream &inFile, std::string filename) {
     } else throw std::runtime_error("Grid: File checksum is BAD. The grid file is corrupt");
 }
 
-int GetNColumns(ifstream &inFile, int headerLength) {
+int Process::GetNColumns(ifstream &inFile, int headerLength) {
     double A[20];
     std::string line;
 
@@ -282,9 +279,9 @@ int GetNColumns(ifstream &inFile, int headerLength) {
         inFile >> line;
         A[i] = std::atof(line.c_str());
         if(A[i] == A[0]) {
-           inFile.clear();
-           inFile.seekg(0, std::ios::beg);
-           return i;
+            inFile.clear();
+            inFile.seekg(0, std::ios::beg);
+            return i;
         }
     }
     throw std::runtime_error("Grid: Cannot find the length of the column, ensure the grid file is not corrupt");
@@ -413,9 +410,9 @@ void Process::CheckHeader(ifstream &inFile, Settings *s) {
         if(BIn != B) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file BOrder value");
         if(CIn != C) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file COrder value");
     }
-// These two are process dependent and should only be checked if using a process that cares about these values
-//    if(FSRIn != FSR) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file FSR value");
-//    if(RIn != R) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file R value");
+    // These two are process dependent and should only be checked if using a process that cares about these values
+    //    if(FSRIn != FSR) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file FSR value");
+    //    if(RIn != R) throw std::runtime_error("Process: Grid file being read in does not match resbos.config file R value");
 
     // Read last line at the end to ensure grid readin starts at the correct line 
     std::getline(inFile, line);

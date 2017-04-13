@@ -46,6 +46,7 @@
 #include "Vegas.hh"
 #include "LevinMethod.hh"
 #include "HoppetInterface.hh"
+#include "Grid3D.hh"
 
 #include "Fit.hh"
 
@@ -113,68 +114,27 @@ int main(int argv, char* argc[]) {
         // Initialize Hoppet for the convolutions with the splitting kernels
 		HoppetStart(process);
 
-// For testing Hoppet
-//        std::map<int,double > f111,f12,f21,f3;
-//		f111 = GetConvolution(91.18,0.01,1,1,1);
-//		std::cout << f111[0] << std::endl;
-//		f12 = GetConvolution(91.18,0.01,0,1,2);
-//		f21 = GetConvolution(91.18,0.01,0,2,1);
-//		f3 = GetConvolution(91.18,0.01,0,0,3);
-//        for(int i = -6; i < 7; i++) {
-//		    std::cout << f12[i] << "\t" << f21[i] << "\t" << f3[i] << std::endl;
-//        }
-        auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,process,2,0.01,90,std::placeholders::_1));
-        Integrate SxFInt(boundSxF);
-        double alpi = process -> pdf -> Alpi(90);
-        std::cout << SxFInt.AdaptiveIntegrate(0.01, 1,1E-16,1E-4,0)/alpi/alpi+log(1-0.01)*process->pdf->Apdf(2,0.01,90) << std::endl;
-        std::cout << process -> P1ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P1P1ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P1P1ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P2ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P2ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P1P1P1ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P1P1P1ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C1ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C1ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C1P1ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C1P1ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C1P1P1ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C1P1P1ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P2P1ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P2P1ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P1P2ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P1P2ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C2ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C2ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P3ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> P3ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C2P1ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C2P1ConvF(-2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C1P2ConvF(2,0.01139852499,90.00) << std::endl;
-        std::cout << process -> C1P2ConvF(-2,0.01139852499,90.00) << std::endl;
-        double fpdf=0;
-        double z=0.01139852499;
-        int pid = 2;
-        double muF = 90;
-        for(int i = -5; i <= 5; i++){
-            if(std::abs(i) == std::abs(pid) || i == 0) continue;
-            fpdf += process -> P1ConvF(i,z,muF);
-        }
-        std::cout << fpdf << std::endl;
-
-// For testing Asymptotic and Fixed Order Piece
-        // Generate C^(2)xFGrid to improve calculation speed for Asymptotic and Fixed Order Pieces
-        std::cout << "Generating the C^(2)xFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
+        // Generate C^(2)xFGrid to improve calculation speed for Asymptotic, Fixed Order, and Resummed Pieces
+        // Make sure it only runs when it is needed
         std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
         std::chrono::duration<double> elapsedTime;
+        if(process->NeedC2(2)) {
+            std::cout << "Generating the C^(2)xFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
+            start = std::chrono::system_clock::now();
+            process -> InitC2xFGrid();
+            end = std::chrono::system_clock::now();
+            elapsedTime = end-start;
+            std::cout << "C^(2)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+        }
+        //process -> testAsym();
+        //process -> testFixedOrder();
+        std::cout << "Generating the Grid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
         start = std::chrono::system_clock::now();
-        process -> InitC2xFGrid();
+        std::vector<Grid3D*> grids = process -> GenerateGrid(settings,2);
         end = std::chrono::system_clock::now();
         elapsedTime = end-start;
-        std::cout << "C^(2)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
-        process -> testAsym();
-        process -> testFixedOrder();
-        process -> WriteGrid(settings,2);
+        process -> WriteGrid(settings, grids, 2);
+        std::cout << "Grid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
         exit(-1);
 
         // Generate CxFGrid to improve calculation speed later
@@ -186,8 +146,9 @@ int main(int argv, char* argc[]) {
         std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
         process -> TestQt();
 
-// For printing out a test grid in Q, q_T and y
-        process -> WriteGrid(settings,0);
+        // For printing out a test grid in Q, q_T and y
+        grids = process -> GenerateGrid(settings,0);
+        process -> WriteGrid(settings, grids, 0);
         exit(-1);
 
 

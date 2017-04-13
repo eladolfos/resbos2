@@ -109,6 +109,7 @@ class Process{
         inline double GetMT() {return mt;};
         inline double GetMZ() {return mz;};
         inline double GetNb() {return nB;};
+        bool NeedC2(int lto);
 
         //Setters
         virtual void SetProcessType() = 0;
@@ -157,7 +158,6 @@ class Process{
         virtual std::vector<double> GetRangeLow(Settings* s) {std::vector<double> x; return x;};
         virtual std::vector<double> GetRangeHigh(Settings* s) {std::vector<double> x; return x;};
         std::function<double(double*,double)> GetXSect();
-
 
         // Grid Generation and I/O
         std::vector<Grid3D*> GenerateGrid(Settings *s, int lto);
