@@ -3,9 +3,9 @@
 #include "Error.hh"
 #include "Crossing.hh"
 #include "Utility.hh"
-#include "CxFGrid.hh"
 #include "SudGrid.hh"
 #include "TVector3.h"
+#include "Grid2D.hh"
 #include "Grid3D.hh"
 #include "ThreadPool.hh"
 
@@ -558,7 +558,7 @@ void Process::InitSudGrid() {
 }
 
 void Process::InitCxFGrid() {
-    std::vector<std::future<std::vector<CxFGrid*>>> futures(5);
+    std::vector<std::future<std::vector<Grid2D*>>> futures(5);
     auto boundGrid = [this](int k){ return ParallelCxFGrid(k); };
     progress = 0;
     for(int k = 0; k < 5; k++) {
@@ -573,11 +573,11 @@ void Process::InitCxFGrid() {
     size_t running = futures.size();
 
     while(running > 1) { //poll vector of futures for one that is ready
-        std::future<std::vector<CxFGrid*>> &f = futures[cur];
+        std::future<std::vector<Grid2D*>> &f = futures[cur];
 
         auto status = f.wait_for(std::chrono::milliseconds(10));
         if(status == std::future_status::ready) {
-            std::vector<CxFGrid*> cxf = f.get();
+            std::vector<Grid2D*> cxf = f.get();
             cxfGrid[cxf[0]->GetFlavor()] = cxf[0];
             cxfGrid[cxf[1]->GetFlavor()] = cxf[1];
 
@@ -589,7 +589,7 @@ void Process::InitCxFGrid() {
         ProgressBar((double)progress/(double)(5*(nX-1)*nB));
     }
 
-    std::vector<CxFGrid*> cxf = futures[0].get(); //must wait for the last one
+    std::vector<Grid2D*> cxf = futures[0].get(); //must wait for the last one
     ProgressBar(1);
     std::cout << std::endl;
     cxfGrid[cxf[0]->GetFlavor()] = cxf[0];
@@ -625,9 +625,9 @@ void Process::InitCxFGrid() {
 
 std::mutex testMutex;
 
-std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
-    CxFGrid *cxfPlus = new CxFGrid();
-    CxFGrid *cxfMinus = new CxFGrid();
+std::vector<Grid2D*> Process::ParallelCxFGrid(int k){
+    CxFGrid *cxfPlus = new Grid2D();
+    CxFGrid *cxfMinus = new Grid2D();
     cxfPlus -> SetFlavor(k);
     cxfMinus -> SetFlavor(-k);
     //    double nbGrid = 40;
@@ -671,7 +671,7 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
             progress++;
         }
     }
-    std::vector<CxFGrid*> cxf;
+    std::vector<Grid2D*> cxf;
     cxf.push_back(cxfPlus);
     cxf.push_back(cxfMinus);
     delete cxfPlus;
@@ -680,7 +680,7 @@ std::vector<CxFGrid*> Process::ParallelCxFGrid(int k){
 }
 
 void Process::InitCrossingGrid(Settings *settings) {
-    crossingGrid = new CxFGrid();
+    crossingGrid = new Grid2D();
     for(int i = 0; i < nQ; i++) {
         double Q = settings -> GetSetting<double>("Qmin")-10+(settings->GetSetting<double>("Qmax")-settings->GetSetting<double>("Qmin")+20)/nQ*i;
         for(int j = 0; j < nY; j++) {
