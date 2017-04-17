@@ -55,7 +55,7 @@ void GridGenMatched(Process *process, Settings *settings) {
     std::cout << "Crossing point generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
 
     // Writing out matched grid if asked for
-    if(settings -> GetSetting<bool>("WriteGrid")) process -> WriteMatched(settings);
+    if(settings -> GetSetting<bool>("SaveGrid")) process -> WriteMatched(settings);
 }
 
 void GridGenResum(Process *process, Settings *settings) {
@@ -87,7 +87,7 @@ void GridGenResum(Process *process, Settings *settings) {
     process -> SetMatched(grids);
 
     // Writing out matched grid if asked for
-    if(settings -> GetSetting<bool>("WriteGrid")) process -> WriteMatched(settings);
+    if(settings -> GetSetting<bool>("SaveGrid")) process -> WriteMatched(settings);
 }
 
 void GridGenAsym(Process *process, Settings *settings) {
@@ -118,7 +118,7 @@ void GridGenAsym(Process *process, Settings *settings) {
     process -> SetMatched(grids);
 
     // Writing out matched grid if asked for
-    if(settings -> GetSetting<bool>("WriteGrid")) process -> WriteMatched(settings);
+    if(settings -> GetSetting<bool>("SaveGrid")) process -> WriteMatched(settings);
 }
 
 void GridGenSingular(Process *process, Settings *settings) {
@@ -143,5 +143,5 @@ void GridGenSingular(Process *process, Settings *settings) {
     process -> SetMatched(grids);
 
     // Writing out matched grid if asked for
-    if(settings -> GetSetting<bool>("WriteGrid")) process -> WriteMatched(settings);
+    if(settings -> GetSetting<bool>("SaveGrid")) process -> WriteMatched(settings);
 }
