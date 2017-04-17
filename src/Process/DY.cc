@@ -183,7 +183,7 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
                         +C32(nf,Convs1)*pow(dlnQ,2)
                         +C31(nf,Convs1)*dlnQ
                         +C30(nf,Convs1))*pow(pdf->Alpi(amu),2);
-                d_db += (C35(Convs2)*pow(dlnQ,5)
+                db_d += (C35(Convs2)*pow(dlnQ,5)
                         +C34(nf,Convs2)*pow(dlnQ,4)
                         +C33(nf,Convs2)*pow(dlnQ,3)
                         +C32(nf,Convs2)*pow(dlnQ,2)
@@ -460,7 +460,7 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
                         +C32(nf,Convs1)*pow(dlnQ,2)
                         +C31(nf,Convs1)*dlnQ
                         +C30(nf,Convs1))*pow(pdf->Alpi(amu),2);
-                u_ub += (C35(Convs2)*pow(dlnQ,5)
+                ub_u += (C35(Convs2)*pow(dlnQ,5)
                         +C34(nf,Convs2)*pow(dlnQ,4)
                         +C33(nf,Convs2)*pow(dlnQ,3)
                         +C32(nf,Convs2)*pow(dlnQ,2)

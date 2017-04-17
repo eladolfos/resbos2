@@ -73,7 +73,7 @@ double Process::testAsym() {
     std::cout << P2ConvF(3, 0.011398524999, 91.19) << std::endl;
     std::cout << P2ConvF(4, 0.011398524999, 91.19) << std::endl;
     std::cout << P2ConvF(5, 0.011398524999, 91.19) << std::endl;
-    std::vector<double> Convs = CalcConvolutionTerms(2, -2, x, x, 90.00);
+    std::vector<double> Convs = CalcConvolutionTerms(2, -2, x, x, 91.19);
     double Fi = Convs[nFi];
     double Fj = Convs[nFj];
     double P1Fi = Convs[nP1Fi];
@@ -90,8 +90,9 @@ double Process::testAsym() {
     double C1P1Fj = Convs[nC1P1Fj];
     std::cout << Fi << "\t" << Fj << "\t" << P1Fi << "\t" << P1Fj << "\t" << P2Fi << "\t" << P2Fj << std::endl;
     std::cout << P1P1Fi << "\t" << P1P1Fj << "\t" << P1P1P1Fi << "\t" << P1P1P1Fj << "\t" << C1Fi << "\t" << C1Fj << "\t" << C1P1Fi << "\t" << C1P1Fj << std::endl;
-    std::cout << pdf->Apdf(2,x,90) << "\t" << pdf->Apdf(-2,x,90) << "\t" << P1ConvF(2,x,90) << "\t" << P1ConvF(-2,x,90) << "\t" << P2ConvF(2,x,90) << "\t" << P2ConvF(-2,x,90) << std::endl;
-    std::cout << P1P1ConvF(2,x,90) << "\t" << P1P1ConvF(-2,x,90) << "\t" << P1P1P1ConvF(2,x,90) << "\t" << P1P1P1ConvF(-2,x,90) << "\t" << C1ConvF(2,x,90) << "\t" << C1ConvF(-2,x,90) << "\t" << C1P1ConvF(2,x,90) << "\t" << C1P1ConvF(-2,x,90) << std::endl;
+    std::cout << pdf->Apdf(2,x,91.19) << "\t" << pdf->Apdf(-2,x,91.19) << "\t" << P1ConvF(2,x,91.19) << "\t" << P1ConvF(-2,x,91.19) << "\t" << P2ConvF(2,x,91.19) << "\t" << P2ConvF(-2,x,91.19) << std::endl;
+    std::cout << P1P1ConvF(2,x,91.19) << "\t" << P1P1ConvF(-2,x,91.19) << "\t" << P1P1P1ConvF(2,x,91.19) << "\t" << P1P1P1ConvF(-2,x,91.19) << "\t" << C1ConvF(2,x,91.19) << "\t" << C1ConvF(-2,x,91.19) << "\t" << C1P1ConvF(2,x,91.19) << "\t" << C1P1ConvF(-2,x,91.19) << std::endl;
+    Convs = CalcConvolutionTerms(2, -2, xTest, xTest, 91.19);
     std::cout << "1C1: " << C11(Convs) << std::endl;
     std::cout << "1C0: " << C10(5,Convs) << std::endl;
     std::cout << "2C3: " << C23(Convs) << std::endl;
@@ -190,8 +191,8 @@ double Process::C22(int nf, std::vector<double> Convs) {
     double beta0 = (11*CA-2*nf)/12.0;
     double Fi = Convs[nFi];
     double Fj = Convs[nFj];
-    double P1Fi = Convs[P1Fi];
-    double P1Fj = Convs[P1Fj];
+    double P1Fi = Convs[nP1Fi];
+    double P1Fj = Convs[nP1Fj];
 
     return -3*A1Coeff*B1Coeff[nf-3]*Fi*Fj + 2*A1Coeff*beta0*Fi*Fj - (3*A1Coeff*Fj*P1Fi)/2. - (3*A1Coeff*Fi*P1Fj)/2.;
 }
