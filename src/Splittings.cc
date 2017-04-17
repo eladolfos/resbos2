@@ -198,7 +198,9 @@ void Process::ParallelC2xFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMinus)
         double amu = cxfPlus -> GetY(j);
         int nfEff = pdf -> NFL(amu); 
     
-        if(k==5&&amu<mb) {
+        if(fabs(k)>nfEff) {
+            cxfPlus -> AddPoint(x,amu,0);
+            cxfMinus -> AddPoint(x,amu,0);
             progress++;
             continue;
         }
@@ -586,7 +588,9 @@ void Process::ParallelC2xP1xFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMin
         double amu = cxfPlus -> GetY(j);
         int nfEff = pdf -> NFL(amu); 
     
-        if(k==5&&amu<mb) {
+        if(fabs(k)>nfEff) {
+            cxfPlus -> AddPoint(x,amu,0);
+            cxfMinus -> AddPoint(x,amu,0);
             progress++;
             continue;
         }

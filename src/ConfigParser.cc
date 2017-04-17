@@ -3,7 +3,16 @@
 // Templated function to convert a string to another format
 template <> std::string Convert::StringtoT<std::string>(std::string const &val) {
     return val;
-};
+}
+
+// Templated function to convert a string to a bool
+template <> bool Convert::StringtoT<bool>(std::string const &val) {
+    std::string input = val;
+    std::transform(input.begin(), input.end(), input.begin(), ::tolower);
+    if(val=="true") return true;
+    else if(val=="false") return false;
+    else throw std::runtime_error("ConfigParser: Config File has an invalid type. Please check the Config File format");
+}
 
 ConfigParser::ConfigParser(const std::string &fName) {
     // Class initializer for configuration file parser

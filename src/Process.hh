@@ -168,13 +168,16 @@ class Process{
         std::vector<Grid3D*> GenerateGrid(Settings *s, int lto);
         void WriteGrid(Settings *s, std::vector<Grid3D*> grids, int lto);
         void WriteHeader(ofstream &outFile, int lto);
-        std::vector<Grid3D*> ReadGrid(Settings *s, int lto);
+        void ReadGrid(Settings *s, int lto);
         void CheckHeader(ifstream &infile, Settings *s);
         std::vector<int> CheckSum(ifstream &inFile, std::string filename);
         int GetNColumns(ifstream &inFile, int headerLength);
         int GetFileLength(ifstream &inFile, int headerLength);
         int Sample(ifstream &inFile, int headerLength, int nColumns, int length, int mode);
         std::vector<Grid3D*> ReadIn(ifstream &inFile, std::vector<int> gridInfo);
+        void MatchGrids(std::vector<Grid3D*> gridResum, std::vector<Grid3D*> gridAsym);
+        void WriteMatched(Settings *s);
+        void SetMatched(std::vector<Grid3D*> grids) {gridMatched = grids;};
 
         virtual double PS(double * momentum) =0;
         virtual double ME(double *args, double *wgts) =0;
@@ -412,6 +415,7 @@ class Process{
         const int nX = 161, nB = 36;
         Grid2D *crossingGrid;
         const int nQ = 30, nY = 50;
+        std::vector<Grid3D*> gridMatched;
 
         Grid grid;
         bool incY;

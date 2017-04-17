@@ -18,6 +18,11 @@ class Grid3D {
         void AddPoint(unsigned int i, unsigned int j, unsigned int k, double value);
         void AddPoint(double x, double y, double z, double value);
 
+        // Getters 
+        std::vector<double> GetXAxis() {return x_;};
+        std::vector<double> GetYAxis() {return y_;};
+        std::vector<double> GetZAxis() {return z_;};
+
         // Find... Finds the nearest point to the value input
         std::vector<double>::const_iterator FindX(double x) const; 
         std::vector<double>::const_iterator FindY(double y) const; 

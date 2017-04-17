@@ -47,6 +47,7 @@
 #include "LevinMethod.hh"
 #include "HoppetInterface.hh"
 #include "Grid3D.hh"
+#include "GridGen.hh"
 
 #include "Fit.hh"
 
@@ -106,61 +107,29 @@ int main(int argv, char* argc[]) {
 
         process -> Initialize(settings);
         process -> SetProcessType();
-        process -> ABSetup();
-        process -> InitSudGrid();
-        process -> SetPDF(pdf);
-        process -> SetWriteGridCxF(false);
+        if(!settings -> GetSetting<bool> ("ReadGrid")) {
+            process -> ABSetup();
+            process -> InitSudGrid();
+            process -> SetPDF(pdf);
+            process -> SetWriteGridCxF(false);
 
-        // Initialize Hoppet for the convolutions with the splitting kernels
-		HoppetStart(process);
+            // Initialize Hoppet for the convolutions with the splitting kernels
+		    HoppetStart(process);
 
-        // Generate C^(2)xFGrid to improve calculation speed for Asymptotic, Fixed Order, and Resummed Pieces
-        // Make sure it only runs when it is needed
-        std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
-        std::chrono::duration<double> elapsedTime;
-        int lto = 2;
-        if(process->NeedC2(lto)) {
-            std::cout << "Generating the C^(2)xFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
-            start = std::chrono::system_clock::now();
-            process -> InitC2xFGrid();
-            end = std::chrono::system_clock::now();
-            elapsedTime = end-start;
-            std::cout << "C^(2)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
-            if(lto == 0) {
-                // Generate CxFGrid to improve calculation speed later
-                std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
-                start = std::chrono::system_clock::now();
-                process -> InitCxFGrid();
-                end = std::chrono::system_clock::now();
-                elapsedTime = end-start;
-                std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
-
-            } else if (lto == 2) {
-                std::cout << "Generating the C^(2)xP^(1)xFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
-                start = std::chrono::system_clock::now();
-                process -> InitC2xP1xFGrid();
-                end = std::chrono::system_clock::now();
-                elapsedTime = end-start;
-                std::cout << "C^(2)xP^(1)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
-            }
+            if(settings -> GetSetting<std::string>("XSec") == "total" ) GridGenMatched(process, settings);
+            else if(settings -> GetSetting<std::string>("XSec") == "resum" ) GridGenResum(process, settings);
+            else if(settings -> GetSetting<std::string>("XSec") == "asym" ) GridGenAsym(process, settings);
+            else if(settings -> GetSetting<std::string>("XSec") == "singular" ) GridGenSingular(process, settings);
+            else throw std::runtime_error("Process: Type of calculation is not valid. Options are total, resum, asym, singular.");
+        } else {
+            int lto;
+            if(settings -> GetSetting<std::string>("XSec") == "total" ) lto = 6;
+            else if(settings -> GetSetting<std::string>("XSec") == "resum" ) lto = 0;
+            else if(settings -> GetSetting<std::string>("XSec") == "asym" ) lto = 2;
+            else if(settings -> GetSetting<std::string>("XSec") == "singular" ) lto = 1;
+            else throw std::runtime_error("Process: Type of calculation is not valid. Options are total, resum, asym, singular.");
+            process -> ReadGrid(settings, lto);
         }
-        //process -> testAsym();
-        //process -> testFixedOrder();
-        std::cout << "Generating the Grid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
-        start = std::chrono::system_clock::now();
-        std::vector<Grid3D*> grids = process -> GenerateGrid(settings,lto);
-        end = std::chrono::system_clock::now();
-        elapsedTime = end-start;
-        process -> WriteGrid(settings, grids, lto);
-        std::cout << "Grid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
-        exit(-1);
-
-        process -> TestQt();
-
-        // For printing out a test grid in Q, q_T and y
-        grids = process -> GenerateGrid(settings,0);
-        process -> WriteGrid(settings, grids, 0);
-        exit(-1);
 
 
         // Initialize particles for storage of output (WILL BE CHANGED!!)
