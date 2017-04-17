@@ -966,3 +966,35 @@ double xLi(int n, double x){
         return L;
     }
 }
+
+double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) {
+    // Function to preform a polynomial interpolation of order n
+    int ns=0;
+    double diff, dift, dif;
+    diff = fabs(x-x_[0]);
+    std::vector<double> c(n), d(n);
+    for(int i = 0; i < n; i++) {
+        if((dift=fabs(x-x_[i])) < dif) {
+            ns=i;
+            dif=dift;
+        }
+        c[i] = y_[i];
+        d[i] = y_[i];
+    }
+    double y = y_[ns--];
+    double ho,hp,w,den;
+    for(int m = 1; m < n; m++) {
+        for(int i = 0; i <= n-m-1; i++) {
+            ho = x_[i]-x;
+            hp = x_[i+m]-x;
+            w = c[i+1]-d[i];
+            if((den=ho-hp) == 0) throw std::runtime_error("Polint: Error in interpolation routine");
+            den = w/den;
+            d[i] = hp*den;
+            c[i] = ho*den;
+        }
+        y += (2*ns < (n-m) ? c[ns+1] : d[ns--]);
+    }
+    return y;
+}
+

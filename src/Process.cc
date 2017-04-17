@@ -5,9 +5,6 @@
 #include "Utility.hh"
 #include "SudGrid.hh"
 #include "TVector3.h"
-#include "Grid2D.hh"
-#include "Grid3D.hh"
-#include "ThreadPool.hh"
 
 #include <iomanip>
 #include <future>
@@ -123,16 +120,11 @@ std::vector<Grid3D*> Process::GenerateGrid(Settings *s, int lto) {
         grids.push_back(grid);
     }
 
-    // For testing purposes, will be moved to the configuration file or as a command line argument
-    int nThreads = 4;
-
-    ThreadPool pool(nThreads);
-
     std::vector<std::future<void>> results;
     for(auto q : qGridVec) {
         for(auto y : yGridVec) {
             results.emplace_back(
-                    pool.enqueue([this, grids, nGrids, qtGridVec, lto, q, y] {
+                    pool->enqueue([this, grids, nGrids, qtGridVec, lto, q, y] {
                         for(auto qt : qtGridVec) {
                             std::vector<double> point = {q,qt,y};
                             if(lto == 0) {
@@ -205,7 +197,7 @@ void Process::WriteGrid(Settings *s, std::vector<Grid3D*> grids, int lto) {
             for(auto qt : qtGridVec) {
                 outFile << q << "\t" << qt << "\t" << y << "\t";
                 for(auto grid : grids)
-                    outFile << grid -> FindPoint(q, qt, y) << "\t";
+                    outFile << grid -> FindPoint(q, y, qt) << "\t";
                 outFile << std::endl;
             }
         }
@@ -418,7 +410,6 @@ void Process::CheckHeader(ifstream &inFile, Settings *s) {
     std::getline(inFile, line);
 }
 
-
 void Process::Initialize(Settings *s){
     SetProcess(s->GetSetting<std::string>("process")); 
     SetPDFInfo(s->GetSetting<std::string>("pdf")); 
@@ -558,14 +549,40 @@ void Process::InitSudGrid() {
 }
 
 void Process::InitCxFGrid() {
-    std::vector<std::future<std::vector<Grid2D*>>> futures(5);
-    auto boundGrid = [this](int k){ return ParallelCxFGrid(k); };
+    // Initialize the Grid2D objects
+    std::vector<double> xVec, qVec;
+    for(int i = 0; i < nX; i++) {
+        double A = 3.0;
+        double xMin = 1E-8;
+        double zMin = pow(xMin,1/A);
+        double dz = (1-zMin)/nX;
+        double z = zMin + i*dz;
+        xVec.push_back(pow(z,A));
+    }
+    for(int j = 0; j < nB; j++) {
+        double dtt = 1.5/(double)nB;
+        double qBase = 0.1;
+        double tt = 1.0+j*dtt;
+        qVec.push_back(qBase*exp(exp(tt)));
+    }
+    for(int i = 1; i < 6; i++) {
+        cxfGrid[i] = new Grid2D(nX,nB);
+        cxfGrid[i] -> InitGrid(xVec,qVec);
+        cxfGrid[-i] = new Grid2D(nX,nB);
+        cxfGrid[-i] -> InitGrid(xVec,qVec);
+    }
+
+    // Generate grids
+    std::vector<std::future<void>> futures;
     progress = 0;
-    for(int k = 0; k < 5; k++) {
-        //        std::vector<CxFGrid*> cxf = ParallelCxFGrid(k+1);
-        //        cxfGrid[k+1] = cxf[0];
-        //        cxfGrid[-k-1] = cxf[1];
-        futures[k] = std::async(std::launch::async,boundGrid,k+1);
+    for(int k = 1; k <= 5; k++) {
+        for(int iX = 0; iX < nX; iX++) {
+            futures.emplace_back(
+                    pool->enqueue([this, k, iX] {
+                        ParallelCxFGrid(k, iX, cxfGrid[k], cxfGrid[-k]);
+                    })
+            );
+        }
     }
 
     // WaitAll: wait and process futures in the order they complete
@@ -573,13 +590,11 @@ void Process::InitCxFGrid() {
     size_t running = futures.size();
 
     while(running > 1) { //poll vector of futures for one that is ready
-        std::future<std::vector<Grid2D*>> &f = futures[cur];
+        std::future<void> &f = futures[cur];
 
         auto status = f.wait_for(std::chrono::milliseconds(10));
         if(status == std::future_status::ready) {
-            std::vector<Grid2D*> cxf = f.get();
-            cxfGrid[cxf[0]->GetFlavor()] = cxf[0];
-            cxfGrid[cxf[1]->GetFlavor()] = cxf[1];
+            f.get();
 
             running--;
             futures.erase(futures.begin() + cur);
@@ -589,11 +604,9 @@ void Process::InitCxFGrid() {
         ProgressBar((double)progress/(double)(5*(nX-1)*nB));
     }
 
-    std::vector<Grid2D*> cxf = futures[0].get(); //must wait for the last one
+    futures[0].get(); //must wait for the last one
     ProgressBar(1);
     std::cout << std::endl;
-    cxfGrid[cxf[0]->GetFlavor()] = cxf[0];
-    cxfGrid[cxf[1]->GetFlavor()] = cxf[1];
 
     std::cout << std::setprecision(6) << std::scientific;
 
@@ -603,8 +616,8 @@ void Process::InitCxFGrid() {
     std::cout << C3 << "\t" << B0 << "\t" << 1.0/B0 << "\t" <<  mu << "\t" << pdf->Alpi(mu) << std::endl;
     int nf = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[-i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
     x = 0.000083;
     b = 0.9;
@@ -613,74 +626,40 @@ void Process::InitCxFGrid() {
     nf = pdf -> NFL(mu);
     std::cout << mu << "\t" << mb << std::endl;
     for(int i = 1; i <= nf; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[-i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
     x = 0.675128;
     for(int i = 1; i <= nf; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[-i] -> GetPoint(x,mu,3,3) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[-i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
 }
 
 std::mutex testMutex;
 
-std::vector<Grid2D*> Process::ParallelCxFGrid(int k){
-    CxFGrid *cxfPlus = new Grid2D();
-    CxFGrid *cxfMinus = new Grid2D();
-    cxfPlus -> SetFlavor(k);
-    cxfMinus -> SetFlavor(-k);
-    //    double nbGrid = 40;
-    //    double bHigh = 1.0, bLow = 0.0;
-    //    double deltab = (bHigh-bLow)/(double)nB;
-    //    double arvar = deltab/2;
-    //    double xMin = Qmin/ECM/exp(yMax);
-    double A = 3.0;
-    double xMin = 1E-8;
-    double zMin = pow(xMin,1/A);
-    double dz = (1-zMin)/nX;
-    double dtt = 1.5/(double)nB;
-    double qBase = 0.1;
-    for(int i = 0; i < nX-1; i++) {
-        //        double x = pow(10,log10(xMin)*i/(double)nX);
-        double z = zMin + i*dz;
-        double x = pow(z,A);
-        for(int j = 0; j < nB; j++) {
-            double tt = 1.0+j*dtt;
-            //            double b = C3*bMax*exp(-exp(tt))/(qBase*sqrt(bMax*bMax-pow(C3*exp(-exp(tt))/qBase,2)));
-            //            double b = tan(M_PI*(arvar+deltab*j)/2.0)/nbGrid;
-            //            double bs = bStar(b);
-            //            double mu = C3/bs;
-            double amu = qBase*exp(exp(tt));
-            int nfEff = pdf -> NFL(amu); 
+void Process::ParallelCxFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMinus){
+    double x = cxfPlus -> GetX(iX);
+    for(int j = 0; j < nB; j++) {
+        double amu = cxfPlus -> GetY(nB);
+        int nfEff = pdf -> NFL(amu); 
 
-            if(k==5&&amu<mb) {
-                progress++;
-                continue;
-            }
-            double conv = Conv(k,x,amu,nfEff);
-            cxfPlus->AddEntry(x,amu,conv);
-            //            testMutex.lock();
-            //            std::cout << std::setprecision(6) << std::scientific;
-            //            if(k==5&&std::abs(x-0.644186)<0.001) std::cout << x << "\t" << b << "\t" << x*conv << std::endl;
-            //            testMutex.unlock();
-            if(k!=0){
-                if(k==1||k==2) cxfMinus->AddEntry(x,amu,Conv(-k,x,amu,nfEff));
-                else cxfMinus -> AddEntry(x,amu,conv);
-            }
+        if(k==5&&amu<mb) {
             progress++;
+            continue;
         }
+        double conv = Conv(k,x,amu,nfEff);
+        cxfPlus->AddPoint(x,amu,conv);
+        if(k!=0){
+            if(k==1||k==2) cxfMinus->AddPoint(x,amu,Conv(-k,x,amu,nfEff));
+            else cxfMinus -> AddPoint(x,amu,conv);
+        }
+        progress++;
     }
-    std::vector<Grid2D*> cxf;
-    cxf.push_back(cxfPlus);
-    cxf.push_back(cxfMinus);
-    delete cxfPlus;
-    delete cxfMinus;
-    return cxf;
 }
 
 void Process::InitCrossingGrid(Settings *settings) {
-    crossingGrid = new Grid2D();
+    Grid2D* crossingGrid = new Grid2D(nQ, nY);
     for(int i = 0; i < nQ; i++) {
         double Q = settings -> GetSetting<double>("Qmin")-10+(settings->GetSetting<double>("Qmax")-settings->GetSetting<double>("Qmin")+20)/nQ*i;
         for(int j = 0; j < nY; j++) {
@@ -695,7 +674,7 @@ void Process::InitCrossingGrid(Settings *settings) {
             } catch(const std::runtime_error& error) {
                 qtCross = settings -> GetSetting<double>("qtMax");
             }
-            crossingGrid -> AddEntry(Q,y, qtCross);
+            crossingGrid -> AddPoint(Q,y, qtCross);
             ProgressBar((double)(i*nY+j)/(double)(nQ*nY));
         }
     }

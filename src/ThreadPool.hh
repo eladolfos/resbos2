@@ -66,16 +66,4 @@ auto ThreadPool::enqueue(T&& t, Args&&... args) -> std::future<typename std::res
     return result;
 }
 
-ThreadPool::~ThreadPool() {
-    {
-        std::unique_lock<std::mutex> lock(queueMutex);
-        stop = true;
-    }
-
-    condition.notify_all();
-    // Join the threads
-    for(size_t i = 0; i < workers.size(); i++) 
-        workers[i].join();
-}
-
 #endif

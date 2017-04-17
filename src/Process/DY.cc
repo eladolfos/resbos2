@@ -1,5 +1,4 @@
 #include "../Process.hh"
-#include "../CxFGrid.hh"
 #include <mutex>
 
 double DY::CAA[2], DY::CZZ[2], DY::CZA[2];
@@ -164,30 +163,32 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
     int nf = pdf->NFL(amu);
 
     for(int i = 1; i < 6; i = i+2){
-        d_db += (C11(i,-i,nf,x1,x2,amu)*dlnQ+C10(i,-i,nf,x1,x2,amu));
-        db_d += (C11(-i,i,nf,x1,x2,amu)*dlnQ+C10(-i,i,nf,x1,x2,amu));
+        std::vector<double> Convs1 = CalcConvolutionTerms(i, -i, x1, x2, amu);
+        std::vector<double> Convs2 = CalcConvolutionTerms(-i, i, x1, x2, amu);
+        d_db += (C11(Convs1)*dlnQ+C10(nf,Convs1));
+        db_d += (C11(Convs2)*dlnQ+C10(nf,Convs2));
         if(AOrder > 1) {
-            d_db += (C23(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
-                    +C22(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
-                    +C21(i,-i,nf,x1,x2,amu)*dlnQ
-                    +C20(i,-i,nf,x1,x2,amu))*pdf->Alpi(amu);
-            db_d += (C23(-i,i,nf,x1,x2,amu)*pow(dlnQ,3)
-                    +C22(-i,i,nf,x1,x2,amu)*pow(dlnQ,2)
-                    +C21(-i,i,nf,x1,x2,amu)*dlnQ
-                    +C20(-i,i,nf,x1,x2,amu))*pdf->Alpi(amu);
+            d_db += (C23(Convs1)*pow(dlnQ,3)
+                    +C22(nf,Convs1)*pow(dlnQ,2)
+                    +C21(nf,Convs1)*dlnQ
+                    +C20(nf,Convs1))*pdf->Alpi(amu);
+            db_d += (C23(Convs2)*pow(dlnQ,3)
+                    +C22(nf,Convs2)*pow(dlnQ,2)
+                    +C21(nf,Convs2)*dlnQ
+                    +C20(nf,Convs2))*pdf->Alpi(amu);
             if(AOrder > 2) {
-                d_db += (C35(i,-i,nf,x1,x2,amu)*pow(dlnQ,5)
-                        +C34(i,-i,nf,x1,x2,amu)*pow(dlnQ,4)
-                        +C33(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
-                        +C32(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
-                        +C31(i,-i,nf,x1,x2,amu)*dlnQ
-                        +C30(i,-i,nf,x1,x2,amu))*pow(pdf->Alpi(amu),2);
-                db_d += (C35(-i,i,nf,x1,x2,amu)*pow(dlnQ,5)
-                        +C34(i,-i,nf,x1,x2,amu)*pow(dlnQ,4)
-                        +C33(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
-                        +C32(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
-                        +C31(-i,i,nf,x1,x2,amu)*dlnQ
-                        +C30(-i,i,nf,x1,x2,amu))*pow(pdf->Alpi(amu),2);
+                d_db += (C35(Convs1)*pow(dlnQ,5)
+                        +C34(nf,Convs1)*pow(dlnQ,4)
+                        +C33(nf,Convs1)*pow(dlnQ,3)
+                        +C32(nf,Convs1)*pow(dlnQ,2)
+                        +C31(nf,Convs1)*dlnQ
+                        +C30(nf,Convs1))*pow(pdf->Alpi(amu),2);
+                d_db += (C35(Convs2)*pow(dlnQ,5)
+                        +C34(nf,Convs2)*pow(dlnQ,4)
+                        +C33(nf,Convs2)*pow(dlnQ,3)
+                        +C32(nf,Convs2)*pow(dlnQ,2)
+                        +C31(nf,Convs2)*dlnQ
+                        +C30(nf,Convs2))*pow(pdf->Alpi(amu),2);
             }
         }
     }
@@ -255,10 +256,10 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
 //                    convPart2[-i] = 0;
 //                    continue;
 //                }
-                convPart1[i] = cxfGrid[i]->GetPoint(x1,amu,3,3);//SearchCxFMap(i,x1,mu,nfEff);
-                convPart1[-i] = cxfGrid[-i]->GetPoint(x1,amu,3,3);//SearchCxFMap(-i,x1,mu,nfEff);
-                convPart2[i] = cxfGrid[i]->GetPoint(x2,amu,3,3);//SearchCxFMap(i,x2,mu,nfEff);
-                convPart2[-i] = cxfGrid[-i]->GetPoint(x2,amu,3,3);//SearchCxFMap(-i,x2,mu,nfEff);
+                convPart1[i] = cxfGrid[i]  ->Interpolate(x1,amu);//SearchCxFMap(i,x1,mu,nfEff);
+                convPart1[-i] = cxfGrid[-i]->Interpolate(x1,amu);//SearchCxFMap(-i,x1,mu,nfEff);
+                convPart2[i] = cxfGrid[i]  ->Interpolate(x2,amu);//SearchCxFMap(i,x2,mu,nfEff);
+                convPart2[-i] = cxfGrid[-i]->Interpolate(x2,amu);//SearchCxFMap(-i,x2,mu,nfEff);
             } catch(std::runtime_error &error) {
                 convPart1[i] = SearchCxFMap(i,x1,amu,nfEff);
                 convPart1[-i] = SearchCxFMap(-i,x1,amu,nfEff);
@@ -439,30 +440,32 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
     int nf = pdf->NFL(amu);
 
     for(int i = 2; i < 5; i = i+2){
-        u_ub += (C11(i,-i,nf,x1,x2,amu)*dlnQ+C10(i,-i,nf,x1,x2,amu));
-        ub_u += (C11(-i,i,nf,x1,x2,amu)*dlnQ+C10(-i,i,nf,x1,x2,amu));
+        std::vector<double> Convs1 = CalcConvolutionTerms(i, -i, x1, x2, amu);
+        std::vector<double> Convs2 = CalcConvolutionTerms(-i, i, x1, x2, amu);
+        u_ub += (C11(Convs1)*dlnQ+C10(nf,Convs1));
+        ub_u += (C11(Convs2)*dlnQ+C10(nf,Convs2));
         if(AOrder > 1) {
-            u_ub += (C23(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
-                    +C22(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
-                    +C21(i,-i,nf,x1,x2,amu)*dlnQ
-                    +C20(i,-i,nf,x1,x2,amu))*pdf->Alpi(amu);
-            ub_u += (C23(-i,i,nf,x1,x2,amu)*pow(dlnQ,3)
-                    +C22(-i,i,nf,x1,x2,amu)*pow(dlnQ,2)
-                    +C21(-i,i,nf,x1,x2,amu)*dlnQ
-                    +C20(-i,i,nf,x1,x2,amu))*pdf->Alpi(amu);
+            u_ub += (C23(Convs1)*pow(dlnQ,3)
+                    +C22(nf,Convs1)*pow(dlnQ,2)
+                    +C21(nf,Convs1)*dlnQ
+                    +C20(nf,Convs1))*pdf->Alpi(amu);
+            ub_u += (C23(Convs2)*pow(dlnQ,3)
+                    +C22(nf,Convs2)*pow(dlnQ,2)
+                    +C21(nf,Convs2)*dlnQ
+                    +C20(nf,Convs2))*pdf->Alpi(amu);
             if(AOrder > 2) {
-                u_ub += (C35(i,-i,nf,x1,x2,amu)*pow(dlnQ,5)
-                        +C34(i,-i,nf,x1,x2,amu)*pow(dlnQ,4)
-                        +C33(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
-                        +C32(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
-                        +C31(i,-i,nf,x1,x2,amu)*dlnQ
-                        +C30(i,-i,nf,x1,x2,amu))*pow(pdf->Alpi(amu),2);
-                ub_u += (C35(-i,i,nf,x1,x2,amu)*pow(dlnQ,5)
-                        +C34(i,-i,nf,x1,x2,amu)*pow(dlnQ,4)
-                        +C33(i,-i,nf,x1,x2,amu)*pow(dlnQ,3)
-                        +C32(i,-i,nf,x1,x2,amu)*pow(dlnQ,2)
-                        +C31(-i,i,nf,x1,x2,amu)*dlnQ
-                        +C30(-i,i,nf,x1,x2,amu))*pow(pdf->Alpi(amu),2);
+                u_ub += (C35(Convs1)*pow(dlnQ,5)
+                        +C34(nf,Convs1)*pow(dlnQ,4)
+                        +C33(nf,Convs1)*pow(dlnQ,3)
+                        +C32(nf,Convs1)*pow(dlnQ,2)
+                        +C31(nf,Convs1)*dlnQ
+                        +C30(nf,Convs1))*pow(pdf->Alpi(amu),2);
+                u_ub += (C35(Convs2)*pow(dlnQ,5)
+                        +C34(nf,Convs2)*pow(dlnQ,4)
+                        +C33(nf,Convs2)*pow(dlnQ,3)
+                        +C32(nf,Convs2)*pow(dlnQ,2)
+                        +C31(nf,Convs2)*dlnQ
+                        +C30(nf,Convs2))*pow(pdf->Alpi(amu),2);
             }
         }
     }
@@ -524,10 +527,10 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
     for(int i = 2; i < 6; i=i+2) {
         if(!fitting) {
             try{
-                convPart1[i] = cxfGrid[i]->GetPoint(x1,amu,3,3);//SearchCxFMap(i,x1,mu,nfEff);
-                convPart1[-i] = cxfGrid[-i]->GetPoint(x1,amu,3,3);//SearchCxFMap(-i,x1,mu,nfEff);
-                convPart2[i] = cxfGrid[i]->GetPoint(x2,amu,3,3);//SearchCxFMap(i,x2,mu,nfEff);
-                convPart2[-i] = cxfGrid[-i]->GetPoint(x2,amu,3,3);//SearchCxFMap(-i,x2,mu,nfEff);
+                convPart1[i] = cxfGrid[i]  ->Interpolate(x1,amu);//SearchCxFMap(i,x1,mu,nfEff);
+                convPart1[-i] = cxfGrid[-i]->Interpolate(x1,amu);//SearchCxFMap(-i,x1,mu,nfEff);
+                convPart2[i] = cxfGrid[i]  ->Interpolate(x2,amu);//SearchCxFMap(i,x2,mu,nfEff);
+                convPart2[-i] = cxfGrid[-i]->Interpolate(x2,amu);//SearchCxFMap(-i,x2,mu,nfEff);
             } catch(std::runtime_error &error) {
                 convPart1[i] = SearchCxFMap(i,x1,amu,nfEff);
                 convPart1[-i] = SearchCxFMap(-i,x1,amu,nfEff);

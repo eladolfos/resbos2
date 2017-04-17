@@ -23,10 +23,12 @@
 #include "TLorentzVector.h"
 #include "Settings.hh"
 #include "Root.hh"
+#include "ThreadPool.hh"
+#include "Grid2D.hh"
+#include "Grid3D.hh"
 
 #include "Grid.hh"
 
-class CxFGrid;
 class Grid3D;
 class OctTree;
 class OctNode;
@@ -81,7 +83,8 @@ typedef std::unordered_map<const key_cxf,double,CxFHash,CxFEqual> mapCxF;
 
 class Process{
     public:
-        Process() : ps() {};
+        Process() : ps() {pool = new ThreadPool(nThreads);};
+        Process(int nThreads) : ps(), nThreads{nThreads} {pool = new ThreadPool(nThreads);};
 
         //Testing
         void TestQt();
@@ -143,9 +146,9 @@ class Process{
         void InitCxFGrid();
         void InitC2xFGrid();
         void InitC2xP1xFGrid();
-        std::vector<CxFGrid*> ParallelCxFGrid(int k);
-        std::vector<CxFGrid*> ParallelC2xFGrid(int k);
-        std::vector<CxFGrid*> ParallelC2xP1xFGrid(int k);
+        void ParallelCxFGrid(int k, int iX, Grid2D* plus, Grid2D* minus);
+        void ParallelC2xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus);
+        void ParallelC2xP1xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus);
         void InitSudGrid();
         void InitCrossingGrid(Settings *settings);
         void InitGrid(std::vector<double> Q, std::vector<double> Qt, std::vector<double> y);
@@ -286,20 +289,21 @@ class Process{
         virtual double ASud(double mu, double qt);
 
         
-        double C11(int i, int j, int nf, double x1, double x2, double Q);
-        double C10(int i, int j, int nf, double x1, double x2, double Q);
+        std::vector<double> CalcConvolutionTerms(int i, int j, double x1, double x2, double Q);
+        double C11(std::vector<double> C);
+        double C10(int nf, std::vector<double> C);
 
-        double C23(int i, int j, int nf, double x1, double x2, double Q);
-        double C22(int i, int j, int nf, double x1, double x2, double Q);
-        double C21(int i, int j, int nf, double x1, double x2, double Q);
-        double C20(int i, int j, int nf, double x1, double x2, double Q);
+        double C23(std::vector<double> C);
+        double C22(int nf, std::vector<double> C);
+        double C21(int nf, std::vector<double> C);
+        double C20(int nf, std::vector<double> C);
 
-        double C35(int i, int j, int nf, double x1, double x2, double Q);
-        double C34(int i, int j, int nf, double x1, double x2, double Q);
-        double C33(int i, int j, int nf, double x1, double x2, double Q);
-        double C32(int i, int j, int nf, double x1, double x2, double Q);
-        double C31(int i, int j, int nf, double x1, double x2, double Q);
-        double C30(int i, int j, int nf, double x1, double x2, double Q);
+        double C35(std::vector<double> C);
+        double C34(int nf, std::vector<double> C);
+        double C33(int nf, std::vector<double> C);
+        double C32(int nf, std::vector<double> C);
+        double C31(int nf, std::vector<double> C);
+        double C30(int nf, std::vector<double> C);
 
         // Scale Dependent pieces of Asymptotic piece
         double C21Log(int i, int j, int nf, double x1, double x2, double Q, double muR, double muF);
@@ -362,9 +366,13 @@ class Process{
         bool fitting = false;
         std::string RunMode;
 
-        const unsigned int MaxThreads = std::thread::hardware_concurrency();
         PDF* pdf;
     protected:
+        //Thread Pool
+        const unsigned int MaxThreads = std::thread::hardware_concurrency();
+        int nThreads = MaxThreads;
+        ThreadPool *pool;
+
         // Scheme Dependent parameters
         std::string scheme;
         std::string mode;
@@ -398,11 +406,11 @@ class Process{
         std::vector<OctNode*> testGrid;
         std::atomic<int> progress;
 
-        std::map<int,CxFGrid*> cxfGrid;
-        std::map<int,CxFGrid*> c2xfGrid;
-        std::map<int,CxFGrid*> c2xP1xfGrid;
+        std::map<int,Grid2D*> cxfGrid;
+        std::map<int,Grid2D*> c2xfGrid;
+        std::map<int,Grid2D*> c2xP1xfGrid;
         const int nX = 161, nB = 36;
-        CxFGrid *crossingGrid;
+        Grid2D *crossingGrid;
         const int nQ = 30, nY = 50;
 
         Grid grid;

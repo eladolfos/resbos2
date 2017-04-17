@@ -2,7 +2,6 @@
 #include "Utility.hh"
 #include "SudGrid.hh"
 #include "TVector3.h"
-#include "CxFGrid.hh"
 #include "LevinMethod.hh"
 
 #include <chrono>

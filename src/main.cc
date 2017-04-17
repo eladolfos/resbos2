@@ -144,7 +144,7 @@ int main(int argv, char* argc[]) {
                 std::cout << "C^(2)xP^(1)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
             }
         }
-        //process -> testAsym();
+        process -> testAsym();
         //process -> testFixedOrder();
         std::cout << "Generating the Grid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
         start = std::chrono::system_clock::now();
