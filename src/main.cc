@@ -105,6 +105,10 @@ int main(int argv, char* argc[]) {
         process -> fitting = false;
         process -> RunMode = "MCFull";
 
+        // Start thread pool
+        if(settings -> KeyExisits("nThreads")) process -> StartThreadPool(settings->GetSetting<int>("nThreads"));
+        else process -> StartThreadPool();
+
         process -> Initialize(settings);
         process -> SetProcessType();
         if(!settings -> GetSetting<bool> ("ReadGrid")) {

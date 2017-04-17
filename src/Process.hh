@@ -83,8 +83,15 @@ typedef std::unordered_map<const key_cxf,double,CxFHash,CxFEqual> mapCxF;
 
 class Process{
     public:
-        Process() : ps() {pool = new ThreadPool(nThreads);};
+        Process() : ps() {};
         Process(int nThreads) : ps(), nThreads{nThreads} {pool = new ThreadPool(nThreads);};
+        void StartThreadPool(int nThreads = 0) {
+            if(nThreads==0) pool = new ThreadPool(MaxThreads);
+            else {
+                pool = new ThreadPool(nThreads);
+                this -> nThreads = nThreads;
+            }
+        }
 
         //Testing
         void TestQt();
