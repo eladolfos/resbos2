@@ -1,8 +1,11 @@
 #include "Grid2D.hh"
+#include "Utility.hh"
 
-void Grid2D::InitGrid(std::vector<double> x_, std::vector<double> y_) {
-    this -> x_=x_;
-    this -> y_=y_; 
+template class std::vector<double>;
+
+void Grid2D::InitGrid(std::vector<double> x, std::vector<double> y) {
+    x_=x;
+    y_=y; 
 }
 
 void Grid2D::AddPoint(unsigned int i, unsigned int j, double value) {
@@ -38,7 +41,7 @@ unsigned int Grid2D::FindPointLocation(double x, double y) const {
 }
 
 
-double Grid2D::Interpolate(double x, double y, int xOrder, int yOrder) const{
+double Grid2D::Interpolate(double x, double y, int xOrder, int yOrder){
     // Find location of point
     unsigned location = FindPointLocation(x,y);
 
@@ -46,13 +49,13 @@ double Grid2D::Interpolate(double x, double y, int xOrder, int yOrder) const{
     // Begin with the x direction
     // 1) Check if it is within xOrder/2 of an edge (if the order is odd, add additional point to the end)
     // 2) Fill with the surrounding xOrder elements
-    std::vector<double>::const_iterator itX = std::lower_bound(x_.begin(), x_.end(), x);
+    std::vector<double>::iterator itX = std::lower_bound(x_.begin(), x_.end(), x);
     while(std::distance(x_.begin(),itX) < xOrder/2) itX++;
     while(std::distance(itX,x_.end()) < xOrder/2+xOrder%2) itX--;
     std::vector<double> xInterp(itX-xOrder/2,itX+xOrder/2+xOrder%2); 
 
     // Repeat for y direction
-    std::vector<double>::const_iterator itY = std::lower_bound(y_.begin(), y_.end(), y);
+    std::vector<double>::iterator itY = std::lower_bound(y_.begin(), y_.end(), y);
     while(std::distance(y_.begin(),itY) < yOrder/2) itY++;
     while(std::distance(itY,y_.end()) < yOrder/2+yOrder%2) itY--;
     std::vector<double> yInterp(itY-yOrder/2,itY+yOrder/2+yOrder%2); 
@@ -68,34 +71,4 @@ double Grid2D::Interpolate(double x, double y, int xOrder, int yOrder) const{
     return Polint(xInterp,tmp2,xOrder,x);
 }
 
-double Grid2D::Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) const {
-    // Function to preform a polynomial interpolation of order n
-    int ns=0;
-    double diff, dift, dif;
-    diff = fabs(x-x_[0]);
-    std::vector<double> c(n), d(n);
-    for(int i = 0; i < n; i++) {
-        if((dift=fabs(x-x_[i])) < dif) {
-            ns=i;
-            dif=dift;
-        }
-        c[i] = y_[i];
-        d[i] = y_[i];
-    }
-    double y = y_[ns--];
-    double ho,hp,w,den;
-    for(int m = 1; m < n; m++) {
-        for(int i = 0; i <= n-m-1; i++) {
-            ho = x_[i]-x;
-            hp = x_[i+m]-x;
-            w = c[i+1]-d[i];
-            if((den=ho-hp) == 0) throw std::runtime_error("Polint: Error in interpolation routine");
-            den = w/den;
-            d[i] = hp*den;
-            c[i] = ho*den;
-        }
-        y += (2*ns < (n-m) ? c[ns+1] : d[ns--]);
-    }
-    return y;
-}
 

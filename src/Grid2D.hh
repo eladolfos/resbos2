@@ -24,9 +24,13 @@ class Grid2D {
         double FindPoint(double x, double y) const;
         unsigned int FindPointLocation(double x, double y) const;
 
+        //Get returns point at a given grid point
+        double GetX(int i) {return x_[i];};
+        double GetY(int i) {return y_[i];};
+
         // Preforms a 3D interpolation of the grid to find the result at the desired input point
-        double Interpolate(double x, double y, int xOrder=4, int yOrder=4) const;
-        double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) const;
+        double Interpolate(double x, double y, int xOrder=4, int yOrder=4);
+//        double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) const;
     private:
         std::vector<double> grid, x_, y_;
         unsigned int xSize, ySize;
