@@ -1,6 +1,9 @@
+#include "debug.hh"
+
 #include "Utility.hh"
 
 #include <iomanip>
+#include <mutex>
 
 typedef std::function<double(double,double,double&)> Integrator;
 
@@ -76,6 +79,8 @@ double Integrate::Integral(double a, double b, double tolerance) {
     }
 }
 
+std::mutex integrateMutex;
+
 double Integrate::AdaptiveIntegrate(double a, double b, double aerr, double rerr,int mode) {
     double err;
     double integral = Integrators[mode](a, b, err);
@@ -146,6 +151,7 @@ double Integrate::AdaptiveIntegrate(double a, double b, double aerr, double rerr
     integral = 0;
 
     for(int k = 0; k < nSubintervals; ++k) {
+        std::lock_guard<std::mutex> lock(integrateMutex);
         integral += integralList[k];
     }
 

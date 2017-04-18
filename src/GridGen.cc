@@ -1,3 +1,5 @@
+#include "debug.hh"
+
 #include "Process.hh"
 #include "Settings.hh"
 #include "GridGen.hh"

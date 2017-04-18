@@ -1,3 +1,5 @@
+#include "debug.hh"
+
 #include "Process.hh"
 #include "HoppetInterface.hh"
 #include "SingularTerms.hh"
@@ -18,7 +20,7 @@
 #define ZETA5 1.0369277551433699263
 #define B0 2.0*exp(-EULER)
 
-std::mutex hoppetMutex;
+//std::mutex hoppetMutex;
 
 double Process::P1ConvF(int pid, double x, double muF) {
     //std::lock_guard<std::mutex> lock(hoppetMutex);

@@ -1,8 +1,11 @@
+#include "debug.hh"
+
 #include <functional>
 #include "../include/hoppet_v1.h"
 #include "HoppetInterface.hh"
 #include "Process.hh"
 #include "Pdf.hh"
+#include <mutex>
 
 PDF* Instance;
 
@@ -25,11 +28,14 @@ void HoppetStart(Process *p) {
     hoppetAssign(LHAsub); 
 }
 
+std::mutex hoppetMutex;
 std::map<int, double> GetConvolution(double Q, double x, int i, int j, int k) {
     int nf = Instance -> NFL(Q);
     int nloop = 100*i+10*j+k;
     double f[13];
     std::map<int,double> result;
+    
+    std::lock_guard<std::mutex> lock(hoppetMutex);
     hoppetEvalSplit(x,Q,nloop,nf,f);
     for(int i = 0; i < 13; i++) result[i-6] = f[i];
     return result;

@@ -1,3 +1,5 @@
+#include "debug.hh"
+
 #include "Process.hh"
 #include "Grid.hh"
 #include "Error.hh"
@@ -631,8 +633,18 @@ void Process::InitCxFGrid() {
     std::cout << C3 << "\t" << B0 << "\t" << 1.0/B0 << "\t" <<  mu << "\t" << pdf->Alpi(mu) << std::endl;
     int nf = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[-i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t";
+        for(int j = 3; j < 10; j++) {
+            std::cout << fabs(1-cxfGrid[i] -> Interpolate(x,mu,j)/SearchCxFMap(i,x,mu,nf)) << "\t";
+        }
+        //std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << std::endl;
+        std::cout << -i << "\t";
+        for(int j = 3; j < 10; j++) {
+            std::cout << fabs(1-cxfGrid[-i] -> Interpolate(x,mu,j)/SearchCxFMap(-i,x,mu,nf)) << "\t";
+        }
+        //std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << std::endl;
     }
     x = 0.000083;
     b = 0.9;
@@ -641,14 +653,33 @@ void Process::InitCxFGrid() {
     nf = pdf -> NFL(mu);
     std::cout << mu << "\t" << mb << std::endl;
     for(int i = 1; i <= nf; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[-i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t";
+        for(int j = 3; j < 10; j++) {
+            std::cout << fabs(1-cxfGrid[i] -> Interpolate(x,mu,j)/SearchCxFMap(i,x,mu,nf)) << "\t";
+        }
+        std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t";
+        for(int j = 3; j < 10; j++) {
+            std::cout << fabs(1-cxfGrid[-i] -> Interpolate(x,mu,j)/SearchCxFMap(-i,x,mu,nf)) << "\t";
+        }
+        //std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << std::endl;
     }
     x = 0.675128;
     for(int i = 1; i <= nf; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[-i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t";
+        for(int j = 3; j < 10; j++) {
+            std::cout << fabs(1-cxfGrid[i] -> Interpolate(x,mu,j)/SearchCxFMap(i,x,mu,nf)) << "\t";
+        }
+        std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t";
+        for(int j = 3; j < 10; j++) {
+            std::cout << fabs(1-cxfGrid[-i] -> Interpolate(x,mu,j)/SearchCxFMap(-i,x,mu,nf)) << "\t";
+        }
+        //std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << std::endl;
     }
+    exit(-1);
 }
 
 std::mutex testMutex;
@@ -701,7 +732,9 @@ void Process::MatchGrids(std::vector<Grid3D*> gridResum, std::vector<Grid3D*> gr
                         double matched = gridResum[i] -> FindPoint(Q,y,qT) - gridAsym[i] -> FindPoint(Q,y,qT);
                         gridMatched[i] -> AddPoint(Q,y,qT,matched);
                         if(matched*matchedPrev[i] < 0) crossing[i]++;
-                        matchedPrev[i] = matched;
+                        if(crossing[i] == 2) 
+                            gridMatched[i] -> AddPoint(Q,y,qT,0);
+                        else matchedPrev[i] = matched;
                     } else {
                         gridMatched[i] -> AddPoint(Q,y,qT,0);
                     }
