@@ -1,12 +1,11 @@
-#include "debug.hh"
-
 #include "Error.hh"
 #include "Pdf.hh"
 #include "Settings.hh"
 
 #include <mutex>
+#include <thread>
 
-std::mutex pdfMutex, alphasMutex;
+std::mutex pdfMutex, alphasMutex, nfMutex;
 
 PDF::PDF(Settings *s) {
 	InitPDF(s);
@@ -109,6 +108,7 @@ void PDF::AXpdfVec(const double &x, const double &Q, double *res) {
 }
 
 int PDF::NFL(double Q) {
+    std::lock_guard<std::mutex> lock(nfMutex);
 	int nf = as.numFlavorsQ(Q);
 	if(nf > 5) nf = 5;
 	return nf;

@@ -1,5 +1,3 @@
-#include "debug.hh"
-
 #include "Process.hh"
 #include "Grid.hh"
 #include "Error.hh"
@@ -582,46 +580,48 @@ void Process::InitCxFGrid() {
         double tt = 1.0+j*dtt;
         qVec.push_back(qBase*exp(exp(tt)));
     }
+    std::cout << xVec[0] << "\t" << qVec[0] << std::endl;
+    cxfGrid.resize(12);
     for(int i = 1; i < 6; i++) {
         cxfGrid[i] = new Grid2D(nX,nB);
         cxfGrid[i] -> InitGrid(xVec,qVec);
-        cxfGrid[-i] = new Grid2D(nX,nB);
-        cxfGrid[-i] -> InitGrid(xVec,qVec);
+        cxfGrid[i+5] = new Grid2D(nX,nB);
+        cxfGrid[i+5] -> InitGrid(xVec,qVec);
     }
 
     // Generate grids
-    std::vector<std::future<void>> futures;
+//    std::vector<std::future<void>> futures;
     progress = 0;
     for(int k = 1; k <= 5; k++) {
         for(int iX = 0; iX < nX; iX++) {
-            futures.emplace_back(
-                    pool->enqueue([this, k, iX] {
-                        ParallelCxFGrid(k, iX, cxfGrid[k], cxfGrid[-k]);
-                    })
-            );
+//            futures.emplace_back(
+//                    pool->enqueue([this, k, iX] {
+                        ParallelCxFGrid(k, iX, cxfGrid[k], cxfGrid[k+5]);
+//                    })
+//            );
         }
     }
 
     // WaitAll: wait and process futures in the order they complete
-    size_t cur = 0;
-    size_t running = futures.size();
-
-    while(running > 1) { //poll vector of futures for one that is ready
-        std::future<void> &f = futures[cur];
-
-        auto status = f.wait_for(std::chrono::milliseconds(10));
-        if(status == std::future_status::ready) {
-            f.get();
-
-            running--;
-            futures.erase(futures.begin() + cur);
-        }
-
-        cur++; if(cur >= running) cur = 0;
-        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
-    }
-
-    futures[0].get(); //must wait for the last one
+//    size_t cur = 0;
+//    size_t running = futures.size();
+//
+//    while(running > 1) { //poll vector of futures for one that is ready
+//        std::future<void> &f = futures[cur];
+//
+//        auto status = f.wait_for(std::chrono::milliseconds(10));
+//        if(status == std::future_status::ready) {
+//            f.get();
+//
+//            running--;
+//            futures.erase(futures.begin() + cur);
+//        }
+//
+//        cur++; if(cur >= running) cur = 0;
+//        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
+//    }
+//
+//    futures[0].get(); //must wait for the last one
     ProgressBar(1);
     std::cout << std::endl;
 
@@ -641,7 +641,7 @@ void Process::InitCxFGrid() {
         std::cout << std::endl;
         std::cout << -i << "\t";
         for(int j = 3; j < 10; j++) {
-            std::cout << fabs(1-cxfGrid[-i] -> Interpolate(x,mu,j)/SearchCxFMap(-i,x,mu,nf)) << "\t";
+            std::cout << fabs(1-cxfGrid[i+5] -> Interpolate(x,mu,j)/SearchCxFMap(-i,x,mu,nf)) << "\t";
         }
         //std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
         std::cout << std::endl;
@@ -655,12 +655,12 @@ void Process::InitCxFGrid() {
     for(int i = 1; i <= nf; i++) {
         std::cout << i << "\t";
         for(int j = 3; j < 10; j++) {
-            std::cout << fabs(1-cxfGrid[i] -> Interpolate(x,mu,j)/SearchCxFMap(i,x,mu,nf)) << "\t";
+            std::cout << fabs(1-cxfGrid[i] -> Interpolate(x,mu,j)/Conv(i,x,mu,nf)) << "\t";
         }
-        std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << Conv(i,x,mu,nf) << std::endl;
         std::cout << -i << "\t";
         for(int j = 3; j < 10; j++) {
-            std::cout << fabs(1-cxfGrid[-i] -> Interpolate(x,mu,j)/SearchCxFMap(-i,x,mu,nf)) << "\t";
+            std::cout << fabs(1-cxfGrid[i+5] -> Interpolate(x,mu,j)/Conv(-i,x,mu,nf)) << "\t";
         }
         //std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
         std::cout << std::endl;
@@ -669,17 +669,18 @@ void Process::InitCxFGrid() {
     for(int i = 1; i <= nf; i++) {
         std::cout << i << "\t";
         for(int j = 3; j < 10; j++) {
-            std::cout << fabs(1-cxfGrid[i] -> Interpolate(x,mu,j)/SearchCxFMap(i,x,mu,nf)) << "\t";
+            std::cout << fabs(1-cxfGrid[i] -> Interpolate(x,mu,j)/Conv(i,x,mu,nf)) << "\t";
         }
-        std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << Conv(i,x,mu,nf) << std::endl;
         std::cout << -i << "\t";
         for(int j = 3; j < 10; j++) {
-            std::cout << fabs(1-cxfGrid[-i] -> Interpolate(x,mu,j)/SearchCxFMap(-i,x,mu,nf)) << "\t";
+            std::cout << fabs(1-cxfGrid[i+5] -> Interpolate(x,mu,j)/Conv(-i,x,mu,nf)) << "\t";
         }
         //std::cout << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
         std::cout << std::endl;
     }
-    exit(-1);
+
+//    cxfGrid[2] -> PrintGrid();
 }
 
 std::mutex testMutex;

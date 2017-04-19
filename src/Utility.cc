@@ -1,5 +1,3 @@
-#include "debug.hh"
-
 #include "Utility.hh"
 
 #include <iomanip>
@@ -17,6 +15,8 @@ Integrate::Integrate(std::function<double(double)> func) {
     count = 0;
     scaleFac = 0;
 }
+
+std::mutex intMutex;
 
 double Integrate::GetFunctionValue(double x) {
     std::map<double,double>::iterator it = functionGrid.find(x);
@@ -151,7 +151,6 @@ double Integrate::AdaptiveIntegrate(double a, double b, double aerr, double rerr
     integral = 0;
 
     for(int k = 0; k < nSubintervals; ++k) {
-        std::lock_guard<std::mutex> lock(integrateMutex);
         integral += integralList[k];
     }
 

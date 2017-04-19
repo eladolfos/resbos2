@@ -31,6 +31,8 @@ class Grid2D {
         // Preforms a 3D interpolation of the grid to find the result at the desired input point
         double Interpolate(double x, double y, int xOrder=4, int yOrder=4);
 //        double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) const;
+
+        void PrintGrid();
     private:
         std::vector<double> grid, x_, y_;
         unsigned int xSize, ySize;

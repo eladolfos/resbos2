@@ -112,7 +112,8 @@ double Process::GetM(int nf, double as) {
 }
 
 double Process::Conv(int pid, double x, double amu, int nf) {
-    if(x == 1) return 0;
+    if(x >= 1) return 0;
+    if(x < 0) return 0;
     if(std::abs(pid)==5&&amu<mb) return 0;
     switch(PType){
         case PartType::qq:
@@ -166,7 +167,7 @@ double Process::QConv(int pid, double x, double amu,int nf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxF,this,pid,x,amu,nf,std::placeholders::_1));
         Integrate CxFInt(boundCxF);
-        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,0);
+        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-16,2);
 //        testH2.lock();
 //        std::cout << C1ConvF(pid,x,amu)*alpi << "\t" << c1 << "\t" << C1ConvF(pid,x,amu)*alpi-c1 << std::endl;
 //        testH2.unlock();
@@ -213,6 +214,7 @@ double Process::QConv(int pid, double x, double amu,int nf) {
     }
 }
 
+std::mutex integralMutex;
 double Process::QConvQ(int pid, double x, double amu,int nf) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);

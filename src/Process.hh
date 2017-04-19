@@ -416,9 +416,9 @@ class Process{
         std::vector<OctNode*> testGrid;
         std::atomic<int> progress;
 
-        std::map<int,Grid2D*> cxfGrid;
-        std::map<int,Grid2D*> c2xfGrid;
-        std::map<int,Grid2D*> c2xP1xfGrid;
+        std::vector<Grid2D*> cxfGrid;
+        std::vector<Grid2D*> c2xfGrid;
+        std::vector<Grid2D*> c2xP1xfGrid;
         const int nX = 161, nB = 36;
         Grid2D *crossingGrid;
         const int nQ = 30, nY = 50;
@@ -450,7 +450,7 @@ class Process{
         std::atomic<int> A, B, C;
         int beam, kinCorr,  HOrder, FSR;
         int iNonPert, iCFlags, iProc, ngag;
-        int iNptCut, lepasy, nf, iPert;
+        int iNptCut, lepasy, iPert;
         double fractN, ECM, R, bMax, Q0;
 
         std::vector<double> g;

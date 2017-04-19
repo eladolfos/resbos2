@@ -71,4 +71,10 @@ double Grid2D::Interpolate(double x, double y, int xOrder, int yOrder){
     return Polint(xInterp,tmp2,xOrder,x);
 }
 
-
+void Grid2D::PrintGrid() {
+    for(unsigned int i = 0; i < xSize; i++) {
+        for(unsigned int j = 0; j < ySize; j++) {
+            std::cout << x_[i] << "\t" << y_[j] << "\t" << FindPoint(i,j) << std::endl;
+        }
+    }
+}

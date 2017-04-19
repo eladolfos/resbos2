@@ -1,5 +1,3 @@
-#include "debug.hh"
-
 #include <functional>
 #include "../include/hoppet_v1.h"
 #include "HoppetInterface.hh"
@@ -35,7 +33,7 @@ std::map<int, double> GetConvolution(double Q, double x, int i, int j, int k) {
     double f[13];
     std::map<int,double> result;
     
-    std::lock_guard<std::mutex> lock(hoppetMutex);
+    //std::lock_guard<std::mutex> lock(hoppetMutex);
     hoppetEvalSplit(x,Q,nloop,nf,f);
     for(int i = 0; i < 13; i++) result[i-6] = f[i];
     return result;

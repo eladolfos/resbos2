@@ -1,5 +1,3 @@
-#include "debug.hh"
-
 #include "Process.hh"
 #include "Settings.hh"
 #include "GridGen.hh"
@@ -38,6 +36,7 @@ void GridGenMatched(Process *process, Settings *settings) {
             end = std::chrono::system_clock::now();
             elapsedTime = end-start;
             std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+            exit(-1);
         }
         std::cout << "Generating the Grid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
         start = std::chrono::system_clock::now();

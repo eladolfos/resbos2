@@ -1,5 +1,3 @@
-#include "debug.hh"
-
 #include "Process.hh"
 #include "HoppetInterface.hh"
 #include "SingularTerms.hh"
