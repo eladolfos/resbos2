@@ -35,10 +35,6 @@ void Process::SetPDFThreaded(Settings *s) {
     for(int i = 0; i < nThreads; i++) {
         futures[i].wait();
     }
-    std::cout << pdfThreaded.size() << std::endl;
-    for(auto m : pdfThreaded) {
-        std::cout << m.first << std::endl;
-    }
 }
 
 void ProgressBar(double progress) {

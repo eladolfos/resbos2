@@ -167,7 +167,7 @@ double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxF,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
-        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-16,2);
+        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
 //        testH2.lock();
 //        std::cout << C1ConvF(pid,x,amu)*alpi << "\t" << c1 << "\t" << C1ConvF(pid,x,amu)*alpi-c1 << std::endl;
 //        testH2.unlock();
@@ -207,7 +207,7 @@ double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf) {
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1,pdf));
         Integrate SxFInt(boundSxF);
-        c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)+log(1-x)*fpdf*alpi*alpi);
+        c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2)+log(1-x)*fpdf*alpi*alpi);
         return c0+c1+c2+c3;
     } else {
         throw std::runtime_error("Process: Invalid C order");
@@ -225,7 +225,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf, PDF *pdf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQ,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
-        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
         if(scheme == "CSS") {
             if(C == 1) {
                 c1 += 0.5*fpdf*H1()*alpi;
@@ -258,7 +258,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf, PDF *pdf) {
         if(C == 1) return c0+c1+c2+c3;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1,pdf));
         Integrate SxFInt(boundSxF);
-        c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)+log(1-x)*fpdf*alpi*alpi);
+        c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2)+log(1-x)*fpdf*alpi*alpi);
         return c0+c1+c2+c3;
     } else {
         throw std::runtime_error("Process: Invalid C order");
@@ -273,7 +273,7 @@ double Process::QConvG(int pid, double x, double amu,int nf,PDF* pdf) {
         double alpi = pdf -> Alpi(amu);
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQG,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
-        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
@@ -286,7 +286,7 @@ double Process::QConvGG(int pid, double x, double amu,int nf, PDF* pdf) {
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG2,this,pid,x,amu,nf,std::placeholders::_1,pdf));
     Integrate CxFInt(boundCxF);
-    return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+    return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
 }
 
 double Process::QConvQQ(int pid, double x, double amu, int nf, PDF *pdf) {
@@ -296,7 +296,7 @@ double Process::QConvQQ(int pid, double x, double amu, int nf, PDF *pdf) {
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQB,this,pid,x,amu,nf,std::placeholders::_1,pdf));
     Integrate CxFInt(boundCxF);
-    return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+    return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
 }
 
 double Process::QConvQQP(int pid, double x, double amu,int nf, PDF *pdf) {
@@ -306,7 +306,7 @@ double Process::QConvQQP(int pid, double x, double amu,int nf, PDF *pdf) {
     double dnlim = x;
     auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQP,this,pid,x,amu,nf,std::placeholders::_1,pdf));
     Integrate CxFInt(boundCxF);
-    return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+    return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
 }
 
 double Process::GConvQ(int pid, double x, double amu,int nf,PDF *pdf) {
@@ -318,7 +318,7 @@ double Process::GConvQ(int pid, double x, double amu,int nf,PDF *pdf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGQ,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
-        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
@@ -335,11 +335,11 @@ double Process::GConvG(int pid, double x, double amu, int nf, PDF *pdf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
-        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+        c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
         if(C == 1) return c0+c1;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1,pdf));
         Integrate SxFInt(boundSxF);
-        c1 += ((-101.0/27.0+3.5*ZETA3)*CA*CA+14.0/27.0*CA*nf)*SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+        c1 += ((-101.0/27.0+3.5*ZETA3)*CA*CA+14.0/27.0*CA*nf)*SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
         return c0+c1; 
     } else {
         throw std::runtime_error("Process: Invalid C order");
@@ -355,7 +355,7 @@ double Process::GConvG1G(int pid, double x, double amu, int nf, PDF *pdf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGG,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
-        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
@@ -370,7 +370,7 @@ double Process::GConvG1Q(int pid, double x, double amu,int nf,PDF *pdf) {
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGQ,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
-        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
+        return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }
@@ -623,11 +623,11 @@ double Process::Split(int pid, double x, double mu) {
     if(pid==0){
         auto boundSplitG = std::function<double(double)>(std::bind(&Process::SplitQG,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitGInt(boundSplitG);
-        return SplitGInt.AdaptiveIntegrate(x, 1.0,1E-16,1E-4,0);
+        return SplitGInt.AdaptiveIntegrate(x, 1.0,1E-16,1E-8,2);
     } else {
         auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitQQ,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitQInt(boundSplitQ);
-        return SplitQInt.AdaptiveIntegrate(x, 1.0,1E-16,1E-4,0)-pdf->Apdf(pid,x,mu)*SplitQQ2(x);
+        return SplitQInt.AdaptiveIntegrate(x, 1.0,1E-16,1E-8,2)-pdf->Apdf(pid,x,mu)*SplitQQ2(x);
     }
 }
 
@@ -638,12 +638,12 @@ double Process::Split2(int pid, double x, double mu) {
         Integrate SplitGInt(boundSplitG);
         auto boundSplitG2 = std::function<double(double)>(std::bind(&Process::SplitGG2,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitGInt2(boundSplitG2);
-        return 6.0*(SplitGInt.AdaptiveIntegrate(x, 1.0,1E-16,1E-4,0)+pdf->Apdf(pid,x,mu)*log(1-x))+SplitGInt2.AdaptiveIntegrate(x,1.0,1E-16,1E-4,0)
+        return 6.0*(SplitGInt.AdaptiveIntegrate(x, 1.0,1E-16,1E-8,2)+pdf->Apdf(pid,x,mu)*log(1-x))+SplitGInt2.AdaptiveIntegrate(x,1.0,1E-16,1E-8,2)
             +2.0*pdf->Apdf(pid,x,mu)*(33.0-2.0*nf)/12.0;
     } else {
         auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitGQ,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitQInt(boundSplitQ);
-        return SplitQInt.AdaptiveIntegrate(x, 1.0,1E-16,1E-4,0);
+        return SplitQInt.AdaptiveIntegrate(x, 1.0,1E-16,1E-8,2);
     }
 }
 

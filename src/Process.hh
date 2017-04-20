@@ -155,7 +155,7 @@ class Process{
         void InitC2xFGrid();
         void InitC2xP1xFGrid();
         void ParallelCxFGrid(int k, int iX, Grid2D* plus, Grid2D* minus, PDF* pdf);
-        void ParallelC2xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus);
+        void ParallelC2xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus, PDF *pdf);
         void ParallelC2xP1xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus);
         void InitSudGrid();
         void InitCrossingGrid(Settings *settings);
@@ -350,8 +350,8 @@ class Process{
         double C1ConvF(int i, double x, double muF);
         double C1xFqq(int pid, double x, double muF, double z);
         double C1xFqg(int pid, double x, double muF, double z);
-        double C2ConvF(int i, double x, double muF);
-        double C2xF(int i, double x, double muF, double z);
+        double C2ConvF(int i, double x, double muF, PDF *pdf);
+        double C2xF(int i, double x, double muF, double z, PDF *pdf);
         double GetC2ConvF(int pid, double x, double muF);
         double GetC2P1ConvF(int pid, double x, double muF);
 
