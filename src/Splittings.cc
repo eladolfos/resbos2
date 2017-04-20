@@ -114,7 +114,7 @@ double Process::C2ConvF(int pid, double x, double muF) {
     if(scheme == "CSS" || mode == "FO" || mode == "Asym") {
         c1 += 0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf; 
     }
-    auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,muF,std::placeholders::_1));
+    auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,muF,std::placeholders::_1,pdf));
     Integrate SxFInt(boundSxF);
     c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
     return c1+c2+c3;

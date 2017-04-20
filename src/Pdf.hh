@@ -27,6 +27,7 @@ class PDF{
         std::vector<double> ApdfSet(int pid, double x, double Q);
         int NFL(double Q);
         void InitPDF(Settings* settings);
+        void InitPDF(std::string name, int iSet);
         int GetNPDFs() {if(pdfType < 3) return 1; else return pdfSet.size();};
         void AXpdfVec(const double &x, const double &Q, double *res);
     private:

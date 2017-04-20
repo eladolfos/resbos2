@@ -1,4 +1,5 @@
 #include "ThreadPool.hh"
+#include <iostream>
 
 ThreadPool::~ThreadPool() {
     {
@@ -11,4 +12,3 @@ ThreadPool::~ThreadPool() {
     for(size_t i = 0; i < workers.size(); i++) 
         workers[i].join();
 }
-

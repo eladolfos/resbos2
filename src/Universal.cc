@@ -111,7 +111,7 @@ double Process::GetM(int nf, double as) {
     return as*MCoeff;
 }
 
-double Process::Conv(int pid, double x, double amu, int nf) {
+double Process::Conv(int pid, double x, double amu, int nf, PDF *pdf) {
     if(x >= 1) return 0;
     if(x < 0) return 0;
     if(std::abs(pid)==5&&amu<mb) return 0;
@@ -119,18 +119,18 @@ double Process::Conv(int pid, double x, double amu, int nf) {
         case PartType::qq:
             if(pid == 0) throw std::runtime_error("Process: Invalid pid in convolution");
             if(iProc == 0) {
-                return QConv(pid, x, amu, nf);
+                return QConv(pid, x, amu, nf, pdf);
 //                return QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
             } else if(iProc == 1) {
-                return QConvQ(pid, x, amu,nf);
+                return QConvQ(pid, x, amu,nf, pdf);
             } else if(iProc == 2) {
-                return QConvG(0, x, amu,nf);
+                return QConvG(0, x, amu,nf, pdf);
             } else if(iProc == 3) {
-                return QConvGG(0, x, amu,nf);
+                return QConvGG(0, x, amu,nf, pdf);
             } else if(iProc == 4) {
-                return QConvQQ(-pid, x, amu,nf);
+                return QConvQQ(-pid, x, amu,nf, pdf);
             } else if(iProc == 5) {
-                return QConvQQP(pid, x, amu,nf);
+                return QConvQQP(pid, x, amu,nf, pdf);
             } else {
                 throw std::runtime_error("Invalid iProc");
             }
@@ -138,15 +138,15 @@ double Process::Conv(int pid, double x, double amu, int nf) {
         case PartType::gg:
             if(pid != 0) throw std::runtime_error("Process: Invalid pid in convolution");
             if(iProc == 0) {
-                return GConvG(0, x, amu,nf) + GConvG1G(0, x, amu,nf) + GConvG1Q(0,x,amu,nf) + GConvG1G(0,x,amu,nf);
+                return GConvG(0, x, amu,nf, pdf) + GConvG1G(0, x, amu,nf, pdf) + GConvG1Q(0,x,amu,nf, pdf) + GConvG1G(0,x,amu,nf, pdf);
             } else if(iProc == 1) {
-                return GConvQ(0,x,amu,nf);
+                return GConvQ(0,x,amu,nf, pdf);
             } else if(iProc == 2) {
-                return GConvG(0, x, amu,nf);
+                return GConvG(0, x, amu,nf,pdf);
             } else if(iProc == 3) {
-                return GConvG1G(0, x, amu,nf);
+                return GConvG1G(0, x, amu,nf,pdf);
             } else if(iProc == 4) {
-                return GConvG1Q(0,x,amu,nf);
+                return GConvG1Q(0,x,amu,nf,pdf);
             } else {
                 throw std::runtime_error("Process: Invalid iProc");
             }
@@ -156,7 +156,7 @@ double Process::Conv(int pid, double x, double amu, int nf) {
 
 std::mutex testlock;
 
-double Process::QConv(int pid, double x, double amu,int nf) {
+double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);
     nf = pdf -> NFL(amu);
@@ -165,7 +165,7 @@ double Process::QConv(int pid, double x, double amu,int nf) {
         double c0 = fpdf, c1 = 0, c2 = 0, c3 = 0;
         double uplim = 1.0;
         double dnlim = x;
-        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxF,this,pid,x,amu,nf,std::placeholders::_1));
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxF,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
         c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-16,2);
 //        testH2.lock();
@@ -205,7 +205,7 @@ double Process::QConv(int pid, double x, double amu,int nf) {
             }
         }
         if(C == 1) return c0+c1+c2+c3;
-        auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
+        auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1,pdf));
         Integrate SxFInt(boundSxF);
         c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)+log(1-x)*fpdf*alpi*alpi);
         return c0+c1+c2+c3;
@@ -215,7 +215,7 @@ double Process::QConv(int pid, double x, double amu,int nf) {
 }
 
 std::mutex integralMutex;
-double Process::QConvQ(int pid, double x, double amu,int nf) {
+double Process::QConvQ(int pid, double x, double amu,int nf, PDF *pdf) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);
     if(C == 0) return fpdf;
@@ -223,7 +223,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
         double c0 = fpdf, c1 = 0, c2 = 0, c3 = 0;
         double uplim = 1.0;
         double dnlim = x;
-        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQ,this,pid,x,amu,nf,std::placeholders::_1));
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQ,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
         c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
         if(scheme == "CSS") {
@@ -256,7 +256,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
             }
         }
         if(C == 1) return c0+c1+c2+c3;
-        auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
+        auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1,pdf));
         Integrate SxFInt(boundSxF);
         c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0)+log(1-x)*fpdf*alpi*alpi);
         return c0+c1+c2+c3;
@@ -265,13 +265,13 @@ double Process::QConvQ(int pid, double x, double amu,int nf) {
     }
 }
 
-double Process::QConvG(int pid, double x, double amu,int nf) {
+double Process::QConvG(int pid, double x, double amu,int nf,PDF* pdf) {
     if(C == 0) return 0;
     else if(C > 0) {
         double uplim = 1.0;
         double dnlim = x;
         double alpi = pdf -> Alpi(amu);
-        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQG,this,pid,x,amu,nf,std::placeholders::_1));
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQG,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
         return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
     } else {
@@ -279,44 +279,44 @@ double Process::QConvG(int pid, double x, double amu,int nf) {
     }
 }
 
-double Process::QConvGG(int pid, double x, double amu,int nf) {
+double Process::QConvGG(int pid, double x, double amu,int nf, PDF* pdf) {
     if(C < 2) return 0;
     else if(C > 3) throw std::runtime_error("Process: Invalid C order");
     double uplim = 1.0;
     double dnlim = x;
-    auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG2,this,pid,x,amu,nf,std::placeholders::_1));
+    auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG2,this,pid,x,amu,nf,std::placeholders::_1,pdf));
     Integrate CxFInt(boundCxF);
     return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
 }
 
-double Process::QConvQQ(int pid, double x, double amu, int nf) {
+double Process::QConvQQ(int pid, double x, double amu, int nf, PDF *pdf) {
     if(C < 2) return 0;
     else if(C > 3) throw std::runtime_error("Process: Invalid C order");
     double uplim = 1.0;
     double dnlim = x;
-    auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQB,this,pid,x,amu,nf,std::placeholders::_1));
+    auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQB,this,pid,x,amu,nf,std::placeholders::_1,pdf));
     Integrate CxFInt(boundCxF);
     return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
 }
 
-double Process::QConvQQP(int pid, double x, double amu,int nf) {
+double Process::QConvQQP(int pid, double x, double amu,int nf, PDF *pdf) {
     if(C < 2) return 0;
     else if(C > 3) throw std::runtime_error("Process: Invalid C order");
     double uplim = 1.0;
     double dnlim = x;
-    auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQP,this,pid,x,amu,nf,std::placeholders::_1));
+    auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFQQP,this,pid,x,amu,nf,std::placeholders::_1,pdf));
     Integrate CxFInt(boundCxF);
     return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
 }
 
-double Process::GConvQ(int pid, double x, double amu,int nf) {
+double Process::GConvQ(int pid, double x, double amu,int nf,PDF *pdf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
         double fpdf = pdf -> Apdf(pid, x, amu);
         double alpi = pdf -> Alpi(amu);
         double uplim = 1.0;
         double dnlim = x;
-        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGQ,this,pid,x,amu,nf,std::placeholders::_1));
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGQ,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
         return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
     } else {
@@ -324,7 +324,7 @@ double Process::GConvQ(int pid, double x, double amu,int nf) {
     }
 }
 
-double Process::GConvG(int pid, double x, double amu, int nf) {
+double Process::GConvG(int pid, double x, double amu, int nf, PDF *pdf) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);
     if(C == 0) return fpdf;
@@ -333,11 +333,11 @@ double Process::GConvG(int pid, double x, double amu, int nf) {
         c0 = fpdf;
         double uplim = 1.0;
         double dnlim = x;
-        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG,this,pid,x,amu,nf,std::placeholders::_1));
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::CxFGG,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
         c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
         if(C == 1) return c0+c1;
-        auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1));
+        auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1,pdf));
         Integrate SxFInt(boundSxF);
         c1 += ((-101.0/27.0+3.5*ZETA3)*CA*CA+14.0/27.0*CA*nf)*SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
         return c0+c1; 
@@ -346,14 +346,14 @@ double Process::GConvG(int pid, double x, double amu, int nf) {
     }
 }
 
-double Process::GConvG1G(int pid, double x, double amu, int nf) {
+double Process::GConvG1G(int pid, double x, double amu, int nf, PDF *pdf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
         double fpdf = pdf -> Apdf(pid, x, amu);
         double alpi = pdf -> Alpi(amu);
         double uplim = 1.0;
         double dnlim = x;
-        auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGG,this,pid,x,amu,nf,std::placeholders::_1));
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGG,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
         return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
     } else {
@@ -361,14 +361,14 @@ double Process::GConvG1G(int pid, double x, double amu, int nf) {
     }
 }
 
-double Process::GConvG1Q(int pid, double x, double amu,int nf) {
+double Process::GConvG1Q(int pid, double x, double amu,int nf,PDF *pdf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
         double fpdf = pdf -> Apdf(pid, x, amu);
         double alpi = pdf -> Alpi(amu);
         double uplim = 1.0;
         double dnlim = x;
-        auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGQ,this,pid,x,amu,nf,std::placeholders::_1));
+        auto boundCxF = std::function<double(double)>(std::bind(&Process::GxFGQ,this,pid,x,amu,nf,std::placeholders::_1,pdf));
         Integrate CxFInt(boundCxF);
         return CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,0);
     } else {
@@ -376,7 +376,7 @@ double Process::GConvG1Q(int pid, double x, double amu,int nf) {
     }
 }
 
-double Process::SxF(int pid, double x, double mu, double z){
+double Process::SxF(int pid, double x, double mu, double z, PDF *pdf){
     double alpi = pdf -> Alphas(mu)/pi;
     double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
     double t1 = fpdf1/z-fpdf2;
@@ -385,7 +385,7 @@ double Process::SxF(int pid, double x, double mu, double z){
     return t1*t2*pow(alpi,2);
 }
 
-double Process::CxF(int pid, double x, double mu, int nf, double z){
+double Process::CxF(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double fpdf = pdf -> Apdf(pid,z,mu);
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -471,7 +471,7 @@ double Process::CxF(int pid, double x, double mu, int nf, double z){
 ////    return CxFQQ + CxFQG + CxFQQB + CxFQQP; 
 }
 
-double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
+double Process::CxFQQ(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double fpdf = pdf -> Apdf(pid,z,mu);
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -488,7 +488,7 @@ double Process::CxFQQ(int pid, double x, double mu, int nf, double z){
     return t1*t2*alpi*fpdf;
 }
 
-double Process::CxFQG(int pid, double x, double mu, int nf, double z){
+double Process::CxFQG(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
     double fpdf = pdf -> Apdf(pid,z,mu);
@@ -503,7 +503,7 @@ double Process::CxFQG(int pid, double x, double mu, int nf, double z){
     return t1*t2*alpi*fpdf;
 }
 
-double Process::CxFGG(int pid, double x, double mu, int nf, double z){
+double Process::CxFGG(int pid, double x, double mu, int nf, double z, PDF *pdf){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -516,7 +516,7 @@ double Process::CxFGG(int pid, double x, double mu, int nf, double z){
 
 }
 
-double Process::CxFGG2(int pid, double x, double mu, int nf, double z){
+double Process::CxFGG2(int pid, double x, double mu, int nf, double z, PDF *pdf){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -529,7 +529,7 @@ double Process::CxFGG2(int pid, double x, double mu, int nf, double z){
 
 }
 
-double Process::CxFGQ(int pid, double x, double mu, int nf, double z){
+double Process::CxFGQ(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
     double fpdf = 0;
@@ -549,7 +549,7 @@ double Process::CxFGQ(int pid, double x, double mu, int nf, double z){
     return t1*t2*alpi*fpdf;
 }
 
-double Process::CxFQQB(int pid, double x, double mu, int nf, double z){
+double Process::CxFQQB(int pid, double x, double mu, int nf, double z, PDF *pdf){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -561,7 +561,7 @@ double Process::CxFQQB(int pid, double x, double mu, int nf, double z){
     return t1*t2*pow(alpi,2)*fpdf;
 }
 
-double Process::CxFQQP(int pid, double x, double mu, int nf, double z){
+double Process::CxFQQP(int pid, double x, double mu, int nf, double z, PDF *pdf){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
@@ -577,7 +577,7 @@ double Process::CxFQQP(int pid, double x, double mu, int nf, double z){
     return t1*t2*pow(alpi,2)*fpdf;
 }
 
-double Process::GxFGQ(int pid, double x, double mu, int nf, double z){
+double Process::GxFGQ(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
     double fpdf = 0;
@@ -592,7 +592,7 @@ double Process::GxFGQ(int pid, double x, double mu, int nf, double z){
     return t1*t2*fpdf*alpi;
 }
 
-double Process::GxFGG(int pid, double x, double mu, int nf, double z){
+double Process::GxFGG(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
     double fpdf = pdf -> Apdf(pid,z,mu);

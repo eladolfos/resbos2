@@ -115,6 +115,7 @@ int main(int argv, char* argc[]) {
             process -> ABSetup();
             process -> InitSudGrid();
             process -> SetPDF(pdf);
+            process -> SetPDFThreaded(settings);
             process -> SetWriteGridCxF(false);
 
             // Initialize Hoppet for the convolutions with the splitting kernels

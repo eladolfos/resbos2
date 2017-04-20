@@ -139,6 +139,7 @@ class Process{
         inline void SetQ0(double q) {Q0 = q;};
         inline void SetFractN(double f) {fractN = f;};
         inline void SetPDF(PDF* pdfIn){pdf = pdfIn;};
+        void SetPDFThreaded(Settings *s);
         inline void SetC1C4();
         inline void SetMz(double mz) { this -> mz = mz;};
         virtual void SetNDim() =0;
@@ -153,7 +154,7 @@ class Process{
         void InitCxFGrid();
         void InitC2xFGrid();
         void InitC2xP1xFGrid();
-        void ParallelCxFGrid(int k, int iX, Grid2D* plus, Grid2D* minus);
+        void ParallelCxFGrid(int k, int iX, Grid2D* plus, Grid2D* minus, PDF* pdf);
         void ParallelC2xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus);
         void ParallelC2xP1xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus);
         void InitSudGrid();
@@ -221,30 +222,30 @@ class Process{
         std::vector<double> FISSet(double b,double x1, double x2,double s, double qt, int mode, double Pj=0, double t=0, double u=0);
         
         // Convolution Functions Single PDF
-        double Conv(int pid, double x, double amu, int nf);
-        double QConv(int pid, double x, double amu, int nf);
-        double QConvQ(int pid, double x, double amu, int nf);
-        double QConvG(int pid, double x, double amu, int nf);
-        double QConvGG(int pid, double x, double amu, int nf);
-        double QConvQQ(int pid, double x, double amu, int nf);
-        double QConvQQP(int pid, double x, double amu, int nf);
-        double GConvQ(int pid, double x, double amu, int nf);
-        double GConvG(int pid, double x, double amu, int nf);
-        double GConvG1Q(int pid, double x, double amu, int nf);
-        double GConvG1G(int pid, double x, double amu, int nf);
-        double CxF(int pid, double x, double mu, int nf, double z);
-        double CxFQQ(int pid, double x, double mu, int nf, double z);
-        double CxFQG(int pid, double x, double mu, int nf, double z);
-        double CxPxFQQ(int pid, double x, double mu, int nf, double z);
-        double CxPxFQG(int pid, double x, double mu, int nf, double z);
-        double CxFGQ(int pid, double x, double mu, int nf, double z);
-        double CxFGG(int pid, double x, double mu, int nf, double z);
-        double CxFGG2(int pid, double x, double mu, int nf, double z);
-        double CxFQQP(int pid, double x, double mu, int nf, double z);
-        double CxFQQB(int pid, double x, double mu, int nf, double z);
-        double GxFGQ(int pid, double x, double mu, int nf, double z);
-        double GxFGG(int pid, double x, double mu, int nf, double z);
-        double SxF(int pid, double x, double mu, double z);
+        double Conv(int pid, double x, double amu, int nf, PDF* pdf);
+        double QConv(int pid, double x, double amu, int nf, PDF* pdf);
+        double QConvQ(int pid, double x, double amu, int nf, PDF* pdf);
+        double QConvG(int pid, double x, double amu, int nf, PDF* pdf);
+        double QConvGG(int pid, double x, double amu, int nf, PDF* pdf);
+        double QConvQQ(int pid, double x, double amu, int nf, PDF* pdf);
+        double QConvQQP(int pid, double x, double amu, int nf, PDF* pdf);
+        double GConvQ(int pid, double x, double amu, int nf, PDF* pdf);
+        double GConvG(int pid, double x, double amu, int nf, PDF* pdf);
+        double GConvG1Q(int pid, double x, double amu, int nf, PDF* pdf);
+        double GConvG1G(int pid, double x, double amu, int nf, PDF* pdf);
+        double CxF(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double CxFQQ(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double CxFQG(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double CxPxFQQ(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double CxPxFQG(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double CxFGQ(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double CxFGG(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double CxFGG2(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double CxFQQP(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double CxFQQB(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double GxFGQ(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double GxFGG(int pid, double x, double mu, int nf, double z, PDF* pdf);
+        double SxF(int pid, double x, double mu, double z, PDF* pdf);
         double SxFC2P1(int pid, double x, double mu, double z);
         double PxPxF(int pid, double x, double mu);
         double P2xF(int pid, double x, double mu);
@@ -377,6 +378,7 @@ class Process{
         std::string RunMode;
 
         PDF* pdf;
+        std::map<std::thread::id,PDF*> pdfThreaded;
     protected:
         //Thread Pool
         const unsigned int MaxThreads = std::thread::hardware_concurrency();
