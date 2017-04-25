@@ -159,7 +159,6 @@ void chi2kFactor(int &npar, double *deriv, double &f, double par[], int flag) {
     for(int i = 1; i < binEdges.size(); i++) {
         chi2 += pow((a3[i]+par[0]*(binEdges[i]-binEdges[i-1])+par[1]*pow(binEdges[i]-binEdges[i-1],3)/3.0)/(a2[i]+par[2]*(binEdges[i]-binEdges[i-1])+par[3]*pow(binEdges[i]-binEdges[i-1],3)/3.0)-kFactor[i-1],2);
     }
-    std::cout << chi2 << std::endl;
     f = chi2;
 }
 
@@ -178,8 +177,8 @@ void Process::FitKFactor() {
     for(int i = 0; i < nparms; i++) {
         par[i] = 1;
         stepSize[i] = 0.1;
-        minVal[i] = 0;
-        maxVal[i] = 999;
+        minVal[i] = -999999;
+        maxVal[i] = 999999;
         parName[i] = "param" + i;
     }
 
@@ -200,6 +199,11 @@ void Process::FitKFactor() {
     for(int i = 0; i < nparms; i++) {
         minuit.GetParameter(i, output[i], err[i]);
         std::cout << parName[i] << "\t" << output[i] << " +/- " << err[i] << std::endl;
+    }
+    std::vector<double> binEdges = {2,4,6,8,10,13,16,20,25,30,37,45,55,65,75,85,105,150,200,900};
+    std::vector<double> kFactor = {0.273435,0.698842,0.815167,0.888203,0.942259,0.991114,1.01233,1.04393,1.05822,1.06559,1.06611,1.07351,1.06705,1.07777,1.06778,1.07852,1.07928,1.08352,1.08637};
+    for(int i = 1; i < binEdges.size(); i++) {
+        std::cout << binEdges[i-1] << "\t" << binEdges[i] << "\t" << (a3[i]+output[0]*(binEdges[i]-binEdges[i-1])+output[1]*pow(binEdges[i]-binEdges[i-1],3)/3.0)/(a2[i]+output[2]*(binEdges[i]-binEdges[i-1])+output[3]*pow(binEdges[i]-binEdges[i-1],3)/3.0) << "\t" << kFactor[i-1] << std::endl;
     }
 };
 
