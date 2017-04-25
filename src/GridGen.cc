@@ -116,6 +116,9 @@ void GridGenAsym(Process *process, Settings *settings) {
     elapsedTime = end-start;
     std::cout << "Grid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
 
+    process -> testAsym();
+    exit(-1);
+
     process -> SetMatched(grids);
 
     // Writing out matched grid if asked for

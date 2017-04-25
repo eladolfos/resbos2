@@ -53,6 +53,8 @@
 
 #include "Utility.hh"
 
+std::mutex mainLock;
+
 #define ZETA3 1.2020569031595942854
 int main(int argv, char* argc[]) {
     // I/O Variables

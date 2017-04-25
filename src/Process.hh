@@ -385,6 +385,10 @@ class Process{
         int nThreads = MaxThreads;
         ThreadPool *pool;
 
+
+        //Testing
+        double AsymTest(double qt);
+
         // Scheme Dependent parameters
         std::string scheme;
         std::string mode;

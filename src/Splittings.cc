@@ -68,11 +68,11 @@ double Process::C1ConvF(int pid, double x, double muF) {
 
     auto boundCxFqq = std::function<double(double)>(std::bind(&Process::C1xFqq,this,pid,x,muF,std::placeholders::_1));
     Integrate CxFqqInt(boundCxFqq);
-    double cqq = CxFqqInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
+    double cqq = CxFqqInt.AdaptiveIntegrate(dnlim, uplim,1E-8,1E-4,0);
 
     auto boundCxFqg = std::function<double(double)>(std::bind(&Process::C1xFqg,this,pid,x,muF,std::placeholders::_1));
     Integrate CxFqgInt(boundCxFqg);
-    double cqg = CxFqgInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
+    double cqg = CxFqgInt.AdaptiveIntegrate(dnlim, uplim,1E-8,1E-4,0);
 
     return cqq + cqg + pdf->Apdf(pid,x,muF)*0.5*H1();
 }
@@ -110,14 +110,14 @@ double Process::C2ConvF(int pid, double x, double muF, PDF *pdf) {
 
     auto boundC2xF = std::function<double(double)>(std::bind(&Process::C2xF,this,pid,x,muF,std::placeholders::_1,pdf));
     Integrate C2xF(boundC2xF);
-    double c1 = C2xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 2);
+    double c1 = C2xF.AdaptiveIntegrate(dnlim, uplim, 1E-8, 1E-4, 0);
     double c2 = 0, c3 = 0, c4 = 0;
     if(scheme == "CSS" || mode == "FO" || mode == "Asym") {
         c1 += 0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf; 
     }
     auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,muF,std::placeholders::_1,pdf));
     Integrate SxFInt(boundSxF);
-    c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
+    c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-8,1E-4,0)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
     return c1+c2+c3;
 }
 
@@ -189,6 +189,21 @@ void Process::InitC2xFGrid() {
     int nf = pdf -> NFL(mu);
     std::cout << scheme << std::endl;
     for(int i = 1; i < 6; i++) {
+        std::cout << i << "\t" << c2xfGrid[i] -> Interpolate(x,mu) << "\t" << C2ConvF(i,x,mu,pdf) << std::endl;
+        std::cout << -i << "\t" << c2xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2ConvF(-i,x,mu,pdf) << std::endl;
+    }
+    x = 0.000083;
+    b = 0.4;
+    bs = bStar(b);
+    mu = C3/bs;
+    nf = pdf -> NFL(mu);
+    std::cout << mu << "\t" << mb << std::endl;
+    for(int i = 1; i <= nf; i++) {
+        std::cout << i << "\t" << c2xfGrid[i] -> Interpolate(x,mu) << "\t" << C2ConvF(i,x,mu,pdf) << std::endl;
+        std::cout << -i << "\t" << c2xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2ConvF(-i,x,mu,pdf) << std::endl;
+    }
+    x = 0.675128;
+    for(int i = 1; i <= nf; i++) {
         std::cout << i << "\t" << c2xfGrid[i] -> Interpolate(x,mu) << "\t" << C2ConvF(i,x,mu,pdf) << std::endl;
         std::cout << -i << "\t" << c2xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2ConvF(-i,x,mu,pdf) << std::endl;
     }
@@ -299,7 +314,7 @@ double Process::C1P1ConvF(int pid, double x, double muF) {
     auto boundC1P1xF = std::function<double(double)>(std::bind(&Process::C1xP1xF,this,pid,x,muF,std::placeholders::_1));
     Integrate C1xP1xF(boundC1P1xF);
 
-    double c1 = C1xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8,2);
+    double c1 = C1xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-8, 1E-4,0);
     double c2 = 0.5*H1()*P1ConvF(pid,x,muF);
 
     return c1+c2;
@@ -334,7 +349,7 @@ double Process::P1C1ConvF(int pid, double x, double muF) {
     auto boundC1P1xF = std::function<double(double)>(std::bind(&Process::P1xC1xF,this,pid,x,muF,std::placeholders::_1));
     Integrate C1xP1xF(boundC1P1xF);
 
-    double c1 = C1xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8,2);
+    double c1 = C1xP1xF.AdaptiveIntegrate(dnlim, uplim, 1E-8, 1E-4,0);
     double c2 = 0.5*H1()*P1ConvF(pid,x,muF);
 
     return c1+c2;
@@ -368,7 +383,7 @@ double Process::C1P1P1ConvF(int pid, double x, double muF) {
 
     auto boundCxF = std::function<double(double)>(std::bind(&Process::C1xP1xP1xF,this,pid,x,muF,std::placeholders::_1));
     Integrate CxFInt(boundCxF);
-    double c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-8,2);
+    double c1 = CxFInt.AdaptiveIntegrate(dnlim, uplim,1E-8,1E-4,0);
 
     return c1+ P1P1ConvF(pid,x,muF)*0.5*H1();
 }
@@ -394,14 +409,14 @@ double Process::C2P1ConvF(int pid, double x, double muF) {
 
     auto boundC2xF = std::function<double(double)>(std::bind(&Process::C2xP1xF,this,pid,x,muF,std::placeholders::_1));
     Integrate C2xF(boundC2xF);
-    double c1 = C2xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 2);
+    double c1 = C2xF.AdaptiveIntegrate(dnlim, uplim, 1E-8, 1E-4, 0);
     double c2 = 0, c3 = 0, c4 = 0;
     if(scheme == "CSS" || mode == "FO" || mode == "Asym") {
         c1 += 0.5*(H2(nf)-0.25*pow(H1(),2))*fpdf; 
     }
     auto boundSxF = std::function<double(double)>(std::bind(&Process::SxFC2P1,this,pid,x,muF,std::placeholders::_1));
     Integrate SxFInt(boundSxF);
-    c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-16,1E-4,2)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
+    c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-8,1E-4,0)/pow(pdf->Alpi(muF),2)+log(1-x)*fpdf);
     return c1+c2+c3;
 }
 
@@ -497,7 +512,7 @@ double Process::C1P2ConvF(int pid, double x, double muF) {
     auto boundC1xP2xF = std::function<double(double)>(std::bind(&Process::C1xP2xF,this,pid,x,muF,std::placeholders::_1));
     Integrate IntC1xP2xF(boundC1xP2xF);
 
-    return IntC1xP2xF.AdaptiveIntegrate(dnlim, uplim, 1E-16, 1E-8, 2)+0.5*P2ConvF(pid,x,muF)*H1();
+    return IntC1xP2xF.AdaptiveIntegrate(dnlim, uplim, 1E-8, 1E-4, 0)+0.5*P2ConvF(pid,x,muF)*H1();
 }
 
 double Process::C1xP2xF(int pid, double x, double muF, double z) {
@@ -581,7 +596,7 @@ void Process::InitC2xP1xFGrid() {
     int nf = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
         std::cout << i << "\t" << c2xP1xfGrid[i] -> Interpolate(x,mu) << "\t" << C2P1ConvF(i,x,mu) << std::endl;
-        std::cout << -i << "\t" << c2xP1xfGrid[-i] -> Interpolate(x,mu) << "\t" << C2P1ConvF(-i,x,mu) << std::endl;
+        std::cout << -i << "\t" << c2xP1xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2P1ConvF(-i,x,mu) << std::endl;
     }
 }
 

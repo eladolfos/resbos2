@@ -74,6 +74,7 @@ std::vector<double> PDF::ApdfSet(int pid, double x, double Q) {
 }
 
 double PDF::Apdf(int pid, double x, double Q) {
+    if(x > 1) return 0;
 //  std::lock_guard<std::mutex> lock(pdfMutex);
 	if(pdfType == 0) {
 		if(pid == 1) pid = 2;

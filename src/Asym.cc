@@ -61,6 +61,12 @@ std::vector<double> Process::Asym(std::vector<double> Point) {
     return asym;
 }
 
+double Process::AsymTest(double qt) {
+    std::vector<double> Point = {90, qt, 0};
+    std::vector<double> result = Asym(Point);
+    return result[0];
+}
+
 double Process::testAsym() {
     mode = "Asym";
     double x = 0.011398524999;
@@ -129,6 +135,15 @@ double Process::testAsym() {
         AOrder = 3;
         std::vector<double> NNLO = Asym(Point);
         std::cout << Point[1] << "\t" << LO[0] << "\t" << NLO[0] << "\t" << NNLO[0] << "\t" << NLO[0]/LO[0] << "\t" << NNLO[0]/NLO[0] << std::endl;
+    }
+    std::vector<double> binEdges = {2,4,6,8,10,13,16,20,25,30,37,45,55,65,75,85,105,150,200,900};
+    auto boundAsym = std::function<double(double)>(std::bind(&Process::AsymTest,this,std::placeholders::_1));
+    Integrate intAsym(boundAsym);
+    for(int i = 1; i < binEdges.size(); i++) {
+        AOrder = 2;
+        double a2 = intAsym.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0);
+        AOrder = 3;
+        double a3 = intAsym.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0);
     }
     AOrder = temp;
 }

@@ -20,20 +20,20 @@
 #define ZETA3 1.2020569032
 #define B0 (2.0*exp(-EULER))
 
-std::mutex pdfThreadMutex;
+static std::mutex pdfThreadMutex;
 
 void Process::SetPDFThreaded(Settings *s) {
     std::vector<std::future<void>> futures;
     for(int i = 0; i < nThreads; i++) {
         futures.emplace_back(
                 pool -> enqueue([this,s] {
-                    PDF *pdfNew = new PDF(s);
                     std::lock_guard<std::mutex> lock(pdfThreadMutex);
+                    PDF *pdfNew = new PDF(s);
                     pdfThreaded[std::this_thread::get_id()] = pdfNew;
                     }));
     }
     for(int i = 0; i < nThreads; i++) {
-        futures[i].wait();
+        futures[i].get();
     }
 }
 
