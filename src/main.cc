@@ -121,7 +121,8 @@ int main(int argv, char* argc[]) {
             process -> SetWriteGridCxF(false);
 
             // Initialize Hoppet for the convolutions with the splitting kernels
-		    HoppetStart(process);
+		    process -> HoppetStart();
+            process -> SetHoppetThreaded();
 
             if(settings -> GetSetting<std::string>("XSec") == "total" ) GridGenMatched(process, settings);
             else if(settings -> GetSetting<std::string>("XSec") == "resum" ) GridGenResum(process, settings);

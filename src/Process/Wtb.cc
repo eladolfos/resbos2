@@ -86,7 +86,7 @@ double Wtb::CxfCxf(double b, double x1, double x2, int mode) {
     else return d_ub-ub_d;
 }
 
-std::vector<double> Wtb::GetAsym(double x1, double x2, double amu, double Qt){
+std::vector<double> Wtb::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
 

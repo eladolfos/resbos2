@@ -2,6 +2,7 @@
 #include "ProcessFactory.hh"
 #include "Process.hh"
 #include "Pdf.hh"
+#include "HoppetInterface.hh"
 
 #include <future>
 
@@ -211,6 +212,7 @@ void Experiment::CalcShift() {
 }
 
 void Experiment::CalcTheory() {
+    Hoppet *hoppet = new Hoppet(p);
     // Function to calculate the theory prediction for each experiment, based off the type of experiment
     for(int i = 0; i < dataPt.size(); i++) {
         std::vector<double> dsig, dsigb;
@@ -237,7 +239,7 @@ void Experiment::CalcTheory() {
                 SigW = p -> Resum(Point);
                 std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
                 if(it == yPiece.end()) {
-                    SigA = p -> Asym(Point);
+                    SigA = p -> Asym(Point, hoppet);
                     SigP = p -> Pert(Point);
                     SigY = SigP[0] - SigA[0];
                     yPiece[Point] = SigY;
@@ -267,7 +269,7 @@ void Experiment::CalcTheory() {
                     SigW = p -> Resum(Point);
                     std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
                     if(it == yPiece.end()) {
-                        SigA = p -> Asym(Point);
+                        SigA = p -> Asym(Point, hoppet);
                         SigP = p -> Pert(Point);
                         SigY = SigP[0] - SigA[0];
                         yPiece[Point] = SigY;
@@ -295,7 +297,7 @@ void Experiment::CalcTheory() {
                 SigW = p -> Resum(Point);
                 std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
                 if(it == yPiece.end()) {
-                    SigA = p -> Asym(Point);
+                    SigA = p -> Asym(Point, hoppet);
                     SigP = p -> Pert(Point);
                     SigY = SigP[0] - SigA[0];
                     yPiece[Point] = SigY;
@@ -335,7 +337,7 @@ void Experiment::CalcTheory() {
                     SigW = p -> Resum(Point);
                     std::map<std::vector<double>,double>::iterator it = yPiece.find(Point);
                     if(it == yPiece.end()) {
-                        SigA = p -> Asym(Point);
+                        SigA = p -> Asym(Point,hoppet);
                         SigP = p -> Pert(Point);
                         SigY = SigP[0] - SigA[0];
                         yPiece[Point] = SigY;

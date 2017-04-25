@@ -17,7 +17,7 @@ enum Convolution {nFi=0,nFj,
                   nP1P2Fi,nP1P2Fj};
 
 // Driver code for preforming the asymptotic calculation piece
-std::vector<double> Process::Asym(std::vector<double> Point) {
+std::vector<double> Process::Asym(std::vector<double> Point, Hoppet *h) {
     std::vector<double> asym(nModesAsym);
     double Q, Qt, y, y2, Pj;
 
@@ -54,7 +54,7 @@ std::vector<double> Process::Asym(std::vector<double> Point) {
 
     double amu = C4*Q;
 
-    asym = GetAsym(x1,x2,amu,Qt);
+    asym = GetAsym(x1,x2,amu,Qt,h);
     SetCoupling(Q);
     for(int i = 0; i < nModesAsym; i++) asym[i] *= hbarc2*pdf->Alpi(amu)/Qt/ECM/ECM*coupl;
     if(nModesAsym > 1 && std::abs(asym[1]/asym[0]) < 1E-16) asym[1] = 0; // Set asym[1] to 0 if numerical calculation results in a very small non-zero result
@@ -72,14 +72,14 @@ double Process::testAsym() {
     double x = 0.011398524999;
     double xTest = 1.125E-2;
     double amu=90;
-    std::cout << pdf -> Apdf(2,xTest,amu) << " " << P2ConvF(2,xTest,amu) << " " << P1P1ConvF(2,xTest,amu) << " " << C1P1ConvF(2,xTest,amu) << " " << C1ConvF(2,xTest,amu) << " " << P1ConvF(2,xTest,amu) << std::endl;
+    std::cout << pdf -> Apdf(2,xTest,amu) << " " << P2ConvF(2,xTest,amu,hoppet) << " " << P1P1ConvF(2,xTest,amu,hoppet) << " " << C1P1ConvF(2,xTest,amu,hoppet) << " " << C1ConvF(2,xTest,amu) << " " << P1ConvF(2,xTest,amu,hoppet) << std::endl;
     double dlnQ = 2*log(90.00/10);
-    std::cout << P2ConvF(1, 0.011398524999, 91.19) << std::endl;
-    std::cout << P2ConvF(2, 0.011398524999, 91.19) << std::endl;
-    std::cout << P2ConvF(3, 0.011398524999, 91.19) << std::endl;
-    std::cout << P2ConvF(4, 0.011398524999, 91.19) << std::endl;
-    std::cout << P2ConvF(5, 0.011398524999, 91.19) << std::endl;
-    std::vector<double> Convs = CalcConvolutionTerms(2, -2, x, x, 91.19);
+    std::cout << P2ConvF(1, 0.011398524999, 91.19, hoppet) << std::endl;
+    std::cout << P2ConvF(2, 0.011398524999, 91.19, hoppet) << std::endl;
+    std::cout << P2ConvF(3, 0.011398524999, 91.19, hoppet) << std::endl;
+    std::cout << P2ConvF(4, 0.011398524999, 91.19, hoppet) << std::endl;
+    std::cout << P2ConvF(5, 0.011398524999, 91.19, hoppet) << std::endl;
+    std::vector<double> Convs = CalcConvolutionTerms(2, -2, x, x, 91.19,hoppet);
     double Fi = Convs[nFi];
     double Fj = Convs[nFj];
     double P1Fi = Convs[nP1Fi];
@@ -96,9 +96,9 @@ double Process::testAsym() {
     double C1P1Fj = Convs[nC1P1Fj];
     std::cout << Fi << "\t" << Fj << "\t" << P1Fi << "\t" << P1Fj << "\t" << P2Fi << "\t" << P2Fj << std::endl;
     std::cout << P1P1Fi << "\t" << P1P1Fj << "\t" << P1P1P1Fi << "\t" << P1P1P1Fj << "\t" << C1Fi << "\t" << C1Fj << "\t" << C1P1Fi << "\t" << C1P1Fj << std::endl;
-    std::cout << pdf->Apdf(2,x,91.19) << "\t" << pdf->Apdf(-2,x,91.19) << "\t" << P1ConvF(2,x,91.19) << "\t" << P1ConvF(-2,x,91.19) << "\t" << P2ConvF(2,x,91.19) << "\t" << P2ConvF(-2,x,91.19) << std::endl;
-    std::cout << P1P1ConvF(2,x,91.19) << "\t" << P1P1ConvF(-2,x,91.19) << "\t" << P1P1P1ConvF(2,x,91.19) << "\t" << P1P1P1ConvF(-2,x,91.19) << "\t" << C1ConvF(2,x,91.19) << "\t" << C1ConvF(-2,x,91.19) << "\t" << C1P1ConvF(2,x,91.19) << "\t" << C1P1ConvF(-2,x,91.19) << std::endl;
-    Convs = CalcConvolutionTerms(2, -2, xTest, xTest, 91.19);
+    std::cout << pdf->Apdf(2,x,91.19) << "\t" << pdf->Apdf(-2,x,91.19) << "\t" << P1ConvF(2,x,91.19,hoppet) << "\t" << P1ConvF(-2,x,91.19,hoppet) << "\t" << P2ConvF(2,x,91.19,hoppet) << "\t" << P2ConvF(-2,x,91.19,hoppet) << std::endl;
+    std::cout << P1P1ConvF(2,x,91.19,hoppet) << "\t" << P1P1ConvF(-2,x,91.19,hoppet) << "\t" << P1P1P1ConvF(2,x,91.19,hoppet) << "\t" << P1P1P1ConvF(-2,x,91.19,hoppet) << "\t" << C1ConvF(2,x,91.19) << "\t" << C1ConvF(-2,x,91.19) << "\t" << C1P1ConvF(2,x,91.19,hoppet) << "\t" << C1P1ConvF(-2,x,91.19,hoppet) << std::endl;
+    Convs = CalcConvolutionTerms(2, -2, xTest, xTest, 91.19,hoppet);
     std::cout << "1C1: " << C11(Convs) << std::endl;
     std::cout << "1C0: " << C10(5,Convs) << std::endl;
     std::cout << "2C3: " << C23(Convs) << std::endl;
@@ -129,11 +129,11 @@ double Process::testAsym() {
     for(int i = 0; i < qtList.size(); i++) {
         Point[1] = qtList[i];
         AOrder = 1;
-        std::vector<double> LO = Asym(Point);
+        std::vector<double> LO = Asym(Point,hoppet);
         AOrder = 2;
-        std::vector<double> NLO = Asym(Point);
+        std::vector<double> NLO = Asym(Point,hoppet);
         AOrder = 3;
-        std::vector<double> NNLO = Asym(Point);
+        std::vector<double> NNLO = Asym(Point,hoppet);
         std::cout << Point[1] << "\t" << LO[0] << "\t" << NLO[0] << "\t" << NNLO[0] << "\t" << NLO[0]/LO[0] << "\t" << NNLO[0]/NLO[0] << std::endl;
     }
     std::vector<double> binEdges = {2,4,6,8,10,13,16,20,25,30,37,45,55,65,75,85,105,150,200,900};
@@ -148,38 +148,38 @@ double Process::testAsym() {
     AOrder = temp;
 }
 
-std::vector<double> Process::CalcConvolutionTerms(int i, int j, double x1, double x2, double Q) {
+std::vector<double> Process::CalcConvolutionTerms(int i, int j, double x1, double x2, double Q, Hoppet *h) {
     std::vector<double> results;
     results.push_back(pdf -> Apdf(i,x1,Q));
     results.push_back(pdf -> Apdf(j,x2,Q));
-    results.push_back(P1ConvF(i,x1,Q));
-    results.push_back(P1ConvF(j,x2,Q));
+    results.push_back(P1ConvF(i,x1,Q,h));
+    results.push_back(P1ConvF(j,x2,Q,h));
     if(AOrder > 1) {
         results.push_back(C1ConvF(i,x1,Q));
         results.push_back(C1ConvF(j,x2,Q));
-        results.push_back(P2ConvF(i,x1,Q));
-        results.push_back(P2ConvF(j,x2,Q));
-        results.push_back(P1P1ConvF(i,x1,Q));
-        results.push_back(P1P1ConvF(j,x2,Q));
-        results.push_back(C1P1ConvF(i,x1,Q));
-        results.push_back(C1P1ConvF(j,x2,Q));
+        results.push_back(P2ConvF(i,x1,Q,h));
+        results.push_back(P2ConvF(j,x2,Q,h));
+        results.push_back(P1P1ConvF(i,x1,Q,h));
+        results.push_back(P1P1ConvF(j,x2,Q,h));
+        results.push_back(C1P1ConvF(i,x1,Q,h));
+        results.push_back(C1P1ConvF(j,x2,Q,h));
         if(AOrder > 2) {
-            results.push_back(P1P1P1ConvF(i,x1,Q));
-            results.push_back(P1P1P1ConvF(j,x2,Q));
-            results.push_back(C1P1P1ConvF(i,x1,Q));
-            results.push_back(C1P1P1ConvF(j,x2,Q));
+            results.push_back(P1P1P1ConvF(i,x1,Q,h));
+            results.push_back(P1P1P1ConvF(j,x2,Q,h));
+            results.push_back(C1P1P1ConvF(i,x1,Q,h));
+            results.push_back(C1P1P1ConvF(j,x2,Q,h));
             results.push_back(GetC2ConvF(i,x1,Q));
             results.push_back(GetC2ConvF(j,x2,Q));
-            results.push_back(C1P2ConvF(i,x1,Q));
-            results.push_back(C1P2ConvF(j,x2,Q));
+            results.push_back(C1P2ConvF(i,x1,Q,h));
+            results.push_back(C1P2ConvF(j,x2,Q,h));
             results.push_back(GetC2P1ConvF(i,x1,Q));
             results.push_back(GetC2P1ConvF(j,x2,Q));
-            results.push_back(P3ConvF(i,x1,Q));
-            results.push_back(P3ConvF(j,x2,Q));
-            results.push_back(P2P1ConvF(i,x1,Q));
-            results.push_back(P2P1ConvF(j,x2,Q));
-            results.push_back(P1P2ConvF(i,x1,Q));
-            results.push_back(P1P2ConvF(j,x2,Q));
+            results.push_back(P3ConvF(i,x1,Q,h));
+            results.push_back(P3ConvF(j,x2,Q,h));
+            results.push_back(P2P1ConvF(i,x1,Q,h));
+            results.push_back(P2P1ConvF(j,x2,Q,h));
+            results.push_back(P1P2ConvF(i,x1,Q,h));
+            results.push_back(P1P2ConvF(j,x2,Q,h));
         }
     }
 
@@ -397,8 +397,8 @@ double Process::C21Log(int i, int j, int nf, double x1, double x2, double Q, dou
     double beta0 = (11*CA-2*nf)/12.0;
     double Fi = pdf -> Apdf(i,x1,muF);
     double Fj = pdf -> Apdf(j,x2,muF);
-    double P1Fi = P1ConvF(i,x1,muF);
-    double P1Fj = P1ConvF(j,x2,muF);
+    double P1Fi = P1ConvF(i,x1,muF,hoppet);
+    double P1Fj = P1ConvF(j,x2,muF,hoppet);
     double lnMuR = 2*log(Q/muR);
     double lnMuF = 2*log(Q/muF);
 
@@ -411,10 +411,10 @@ double Process::C20Log(int i, int j, int nf, double x1, double x2, double Q, dou
     double beta0 = (11*CA-2*nf)/12.0;
     double Fi = pdf -> Apdf(i,x1,Q);
     double Fj = pdf -> Apdf(j,x2,Q);
-    double P1Fi = P1ConvF(i,x1,Q);
-    double P1Fj = P1ConvF(j,x2,Q);
-    double P1P1Fi = P1P1ConvF(i,x1,Q);
-    double P1P1Fj = P1P1ConvF(j,x2,Q);
+    double P1Fi = P1ConvF(i,x1,Q,hoppet);
+    double P1Fj = P1ConvF(j,x2,Q,hoppet);
+    double P1P1Fi = P1P1ConvF(i,x1,Q,hoppet);
+    double P1P1Fj = P1P1ConvF(j,x2,Q,hoppet);
     double lnMuR = 2*log(Q/muR);
     double lnMuF = 2*log(Q/muF);
 
@@ -426,8 +426,8 @@ double Process::C33Log(int i, int j, int nf, double x1, double x2, double Q, dou
     double beta0 = (11*CA-2*nf)/12.0;
     double Fi = pdf -> Apdf(i,x1,Q);
     double Fj = pdf -> Apdf(j,x2,Q);
-    double P1Fi = P1ConvF(i,x1,Q);
-    double P1Fj = P1ConvF(j,x2,Q);
+    double P1Fi = P1ConvF(i,x1,Q,hoppet);
+    double P1Fj = P1ConvF(j,x2,Q,hoppet);
     double lnMuR = 2*log(Q/muR);
     double lnMuF = 2*log(Q/muF);
 
@@ -443,10 +443,10 @@ double Process::C32Log(int i, int j, int nf, double x1, double x2, double Q, dou
     double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/24.0;
     double Fi = pdf -> Apdf(i,x1,Q);
     double Fj = pdf -> Apdf(j,x2,Q);
-    double P1Fi = P1ConvF(i,x1,Q);
-    double P1Fj = P1ConvF(j,x2,Q);
-    double P1P1Fi = P1P1ConvF(i,x1,Q);
-    double P1P1Fj = P1P1ConvF(j,x2,Q);
+    double P1Fi = P1ConvF(i,x1,Q,hoppet);
+    double P1Fj = P1ConvF(j,x2,Q,hoppet);
+    double P1P1Fi = P1P1ConvF(i,x1,Q,hoppet);
+    double P1P1Fj = P1P1ConvF(j,x2,Q,hoppet);
     double lnMuR = 2*log(Q/muR);
     double lnMuF = 2*log(Q/muF);
 
@@ -463,18 +463,18 @@ double Process::C31Log(int i, int j, int nf, double x1, double x2, double Q, dou
     double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/24.0;
     double Fi = pdf -> Apdf(i,x1,Q);
     double Fj = pdf -> Apdf(j,x2,Q);
-    double P1Fi = P1ConvF(i,x1,Q);
-    double P1Fj = P1ConvF(j,x2,Q);
-    double P2Fi = P2ConvF(i,x1,Q);
-    double P2Fj = P2ConvF(j,x2,Q);
-    double P1P1Fi = P1P1ConvF(i,x1,Q);
-    double P1P1Fj = P1P1ConvF(j,x2,Q);
-    double P1P1P1Fi = P1P1P1ConvF(i,x1,Q);
-    double P1P1P1Fj = P1P1P1ConvF(j,x2,Q);
+    double P1Fi = P1ConvF(i,x1,Q,hoppet);
+    double P1Fj = P1ConvF(j,x2,Q,hoppet);
+    double P2Fi = P2ConvF(i,x1,Q,hoppet);
+    double P2Fj = P2ConvF(j,x2,Q,hoppet);
+    double P1P1Fi = P1P1ConvF(i,x1,Q,hoppet);
+    double P1P1Fj = P1P1ConvF(j,x2,Q,hoppet);
+    double P1P1P1Fi = P1P1P1ConvF(i,x1,Q,hoppet);
+    double P1P1P1Fj = P1P1P1ConvF(j,x2,Q,hoppet);
     double C1Fi = C1ConvF(i,x1,Q);
     double C1Fj = C1ConvF(j,x2,Q);
-    double C1P1Fi = C1P1ConvF(i,x1,Q);
-    double C1P1Fj = C1P1ConvF(j,x2,Q);
+    double C1P1Fi = C1P1ConvF(i,x1,Q,hoppet);
+    double C1P1Fj = C1P1ConvF(j,x2,Q,hoppet);
     double lnMuR = 2*log(Q/muR);
     double lnMuF = 2*log(Q/muF);
 
@@ -496,24 +496,24 @@ double Process::C30Log(int i, int j, int nf, double x1, double x2, double Q, dou
     double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/24.0;
     double Fi = pdf -> Apdf(i,x1,Q);
     double Fj = pdf -> Apdf(j,x2,Q);
-    double P1Fi = P1ConvF(i,x1,Q);
-    double P1Fj = P1ConvF(j,x2,Q);
-    double P2Fi = P2ConvF(i,x1,Q);
-    double P2Fj = P2ConvF(j,x2,Q);
-    double P1P1Fi = P1P1ConvF(i,x1,Q);
-    double P1P1Fj = P1P1ConvF(j,x2,Q);
-    double P1P2Fi = P1P2ConvF(i,x1,Q);
-    double P1P2Fj = P1P2ConvF(j,x2,Q);
-    double P2P1Fi = P2P1ConvF(i,x1,Q);
-    double P2P1Fj = P2P1ConvF(j,x2,Q);
-    double P1P1P1Fi = P1P1P1ConvF(i,x1,Q);
-    double P1P1P1Fj = P1P1P1ConvF(j,x2,Q);
+    double P1Fi = P1ConvF(i,x1,Q,hoppet);
+    double P1Fj = P1ConvF(j,x2,Q,hoppet);
+    double P2Fi = P2ConvF(i,x1,Q,hoppet);
+    double P2Fj = P2ConvF(j,x2,Q,hoppet);
+    double P1P1Fi = P1P1ConvF(i,x1,Q,hoppet);
+    double P1P1Fj = P1P1ConvF(j,x2,Q,hoppet);
+    double P1P2Fi = P1P2ConvF(i,x1,Q,hoppet);
+    double P1P2Fj = P1P2ConvF(j,x2,Q,hoppet);
+    double P2P1Fi = P2P1ConvF(i,x1,Q,hoppet);
+    double P2P1Fj = P2P1ConvF(j,x2,Q,hoppet);
+    double P1P1P1Fi = P1P1P1ConvF(i,x1,Q,hoppet);
+    double P1P1P1Fj = P1P1P1ConvF(j,x2,Q,hoppet);
     double C1Fi = C1ConvF(i,x1,Q);
     double C1Fj = C1ConvF(j,x2,Q);
-    double C1P1Fi = C1P1ConvF(i,x1,Q);
-    double C1P1Fj = C1P1ConvF(j,x2,Q);
-    double C1P1P1Fi = C1P1P1ConvF(i,x1,Q);
-    double C1P1P1Fj = C1P1P1ConvF(j,x2,Q);
+    double C1P1Fi = C1P1ConvF(i,x1,Q,hoppet);
+    double C1P1Fj = C1P1ConvF(j,x2,Q,hoppet);
+    double C1P1P1Fi = C1P1P1ConvF(i,x1,Q,hoppet);
+    double C1P1P1Fj = C1P1P1ConvF(j,x2,Q,hoppet);
     double lnMuR = 2*log(Q/muR);
     double lnMuF = 2*log(Q/muF);
 

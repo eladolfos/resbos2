@@ -1,5 +1,6 @@
 #include "Crossing.hh"
 #include "Process.hh"
+#include "HoppetInterface.hh"
 
 double Brent::CalcRoot(double a, double b) {
     double fa = GetFunctionValue(a), fb = GetFunctionValue(b), fc;
@@ -43,12 +44,13 @@ double Brent::CalcRoot(double a, double b) {
 }
 
 double Brent::GetFunctionValue(double a) {
+    Hoppet *hoppet = new Hoppet(p);
     std::map<double, double>::iterator it = functionGrid.find(a);
     double fa;
     if(it == functionGrid.end()) {
         std::vector<double> Point = {Q,a,y};
         std::vector<double> resum = p -> Resum(Point);
-        std::vector<double> asym = p -> Asym(Point);
+        std::vector<double> asym = p -> Asym(Point,hoppet);
         fa = resum[0] - asym[0];
     } else {
         fa = it -> second;

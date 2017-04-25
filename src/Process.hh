@@ -32,6 +32,7 @@
 class Grid3D;
 class OctTree;
 class OctNode;
+class Hoppet;
 
 void ProgressBar(double progress);
 std::vector<double> ReadInput(std::string name);
@@ -140,6 +141,7 @@ class Process{
         inline void SetFractN(double f) {fractN = f;};
         inline void SetPDF(PDF* pdfIn){pdf = pdfIn;};
         void SetPDFThreaded(Settings *s);
+        void SetHoppetThreaded();
         inline void SetC1C4();
         inline void SetMz(double mz) { this -> mz = mz;};
         virtual void SetNDim() =0;
@@ -149,14 +151,15 @@ class Process{
         virtual inline void SetPID(std::vector<int> PID) { this -> PID = PID;};
         inline void SetWriteGridCxF(bool b) { bWriteOutCxF = b; };
         inline void SetReadGridCxF(bool b) { bReadInCxF = b; };
+        void HoppetStart(); 
 
         void Initialize(Settings* s);
         void InitCxFGrid();
         void InitC2xFGrid();
         void InitC2xP1xFGrid();
-        void ParallelCxFGrid(int k, int iX, Grid2D* plus, Grid2D* minus, PDF* pdf);
+        void ParallelCxFGrid(int k, int iX, Grid2D* plus, Grid2D* minus, PDF* pdf, Hoppet *h);
         void ParallelC2xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus, PDF *pdf);
-        void ParallelC2xP1xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus);
+        void ParallelC2xP1xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus,Hoppet *h);
         void InitSudGrid();
         void InitCrossingGrid(Settings *settings);
         void InitGrid(std::vector<double> Q, std::vector<double> Qt, std::vector<double> y);
@@ -222,9 +225,9 @@ class Process{
         std::vector<double> FISSet(double b,double x1, double x2,double s, double qt, int mode, double Pj=0, double t=0, double u=0);
         
         // Convolution Functions Single PDF
-        double Conv(int pid, double x, double amu, int nf, PDF* pdf);
-        double QConv(int pid, double x, double amu, int nf, PDF* pdf);
-        double QConvQ(int pid, double x, double amu, int nf, PDF* pdf);
+        double Conv(int pid, double x, double amu, int nf, PDF* pdf, Hoppet *h);
+        double QConv(int pid, double x, double amu, int nf, PDF* pdf, Hoppet *h);
+        double QConvQ(int pid, double x, double amu, int nf, PDF* pdf, Hoppet *h);
         double QConvG(int pid, double x, double amu, int nf, PDF* pdf);
         double QConvGG(int pid, double x, double amu, int nf, PDF* pdf);
         double QConvQQ(int pid, double x, double amu, int nf, PDF* pdf);
@@ -246,7 +249,7 @@ class Process{
         double GxFGQ(int pid, double x, double mu, int nf, double z, PDF* pdf);
         double GxFGG(int pid, double x, double mu, int nf, double z, PDF* pdf);
         double SxF(int pid, double x, double mu, double z, PDF* pdf);
-        double SxFC2P1(int pid, double x, double mu, double z);
+        double SxFC2P1(int pid, double x, double mu, double z, Hoppet *h);
         double PxPxF(int pid, double x, double mu);
         double P2xF(int pid, double x, double mu);
 
@@ -285,9 +288,9 @@ class Process{
         std::vector<double> Amp2GQ(double sh, double th, double uh, double Q, double Qt);
 
         //Asymptotic Functions
-        std::vector<double> Asym(std::vector<double> Point);
+        std::vector<double> Asym(std::vector<double> Point, Hoppet *h);
         double testAsym();
-        virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt) = 0;
+        virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h) = 0;
         double SplitSud(int pid, double x, double mu, double qt);
         double Split(int pid, double x, double mu);
         double Split2(int pid, double x, double mu);
@@ -300,7 +303,7 @@ class Process{
         virtual double ASud(double mu, double qt);
 
         
-        std::vector<double> CalcConvolutionTerms(int i, int j, double x1, double x2, double Q);
+        std::vector<double> CalcConvolutionTerms(int i, int j, double x1, double x2, double Q, Hoppet *h);
         double C11(std::vector<double> C);
         double C10(int nf, std::vector<double> C);
 
@@ -337,15 +340,15 @@ class Process{
         double P21(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
         double P20(int i, int j, int nf, double x1, double x2, double muR, double Q, double muF);
 
-        double P1ConvF(int i, double x, double muF);
-        double P2ConvF(int i, double x, double muF);
-        double P3ConvF(int i, double x, double muF);
+        double P1ConvF(int i, double x, double muF, Hoppet *h);
+        double P2ConvF(int i, double x, double muF, Hoppet *h);
+        double P3ConvF(int i, double x, double muF, Hoppet *h);
 
-        double P1P1ConvF(int i, double x, double muF);
-        double P2P1ConvF(int i, double x, double muF);
-        double P1P2ConvF(int i, double x, double muF);
+        double P1P1ConvF(int i, double x, double muF, Hoppet *h);
+        double P2P1ConvF(int i, double x, double muF, Hoppet *h);
+        double P1P2ConvF(int i, double x, double muF, Hoppet *h);
 
-        double P1P1P1ConvF(int i, double x, double muF);
+        double P1P1P1ConvF(int i, double x, double muF, Hoppet *h);
 
         double C1ConvF(int i, double x, double muF);
         double C1xFqq(int pid, double x, double muF, double z);
@@ -355,19 +358,19 @@ class Process{
         double GetC2ConvF(int pid, double x, double muF);
         double GetC2P1ConvF(int pid, double x, double muF);
 
-        double C1P1ConvF(int i, double x, double muF);
+        double C1P1ConvF(int i, double x, double muF,Hoppet *h);
         double P1C1ConvF(int i, double x, double muF);
-        double C1P2ConvF(int i, double x, double muF);
-        double C2P1ConvF(int i, double x, double muF);
+        double C1P2ConvF(int i, double x, double muF,Hoppet *h);
+        double C2P1ConvF(int i, double x, double muF,Hoppet *h);
 
-        double C1P1P1ConvF(int i, double x, double muF);
+        double C1P1P1ConvF(int i, double x, double muF,Hoppet *h);
 
         double C1xP1xF(int pid, double x, double mu, double z);
         double P1xC1xF(int pid, double x, double mu, double z);
-        double C2xP1xF(int pid, double x, double mu, double z);
-        double C1xP1xP1xF(int pid, double x, double mu, double z);
+        double C2xP1xF(int pid, double x, double mu, double z, Hoppet *h);
+        double C1xP1xP1xF(int pid, double x, double mu, double z, Hoppet *h);
         double SLogxF(int pid, double x, double mu, double z);
-        double C1xP2xF(int pid, double x, double muF, double z);
+        double C1xP2xF(int pid, double x, double muF, double z, Hoppet *h);
 
         double ResumAsy(double sB);
 
@@ -379,6 +382,8 @@ class Process{
 
         PDF* pdf;
         std::map<std::thread::id,PDF*> pdfThreaded;
+        Hoppet *hoppet;
+        std::map<std::thread::id,Hoppet*> hoppetThreaded;
     protected:
         //Thread Pool
         const unsigned int MaxThreads = std::thread::hardware_concurrency();
@@ -500,7 +505,7 @@ class DY : public Process{
         virtual std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode)=0;
         virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
-        virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt)=0;
+        virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h)=0;
         double PS(double * momentum) {return 0;};
         virtual double ME(double *args, double *wgts);
         static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
@@ -527,7 +532,7 @@ class ZU : virtual public DY{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
         std::vector<double> GetFO(double x1,double x2, double amu,double Qt);
@@ -540,7 +545,7 @@ class ZD : virtual public DY{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
         std::vector<double> GetFO(double x1,double x2, double amu,double Qt);
@@ -553,7 +558,7 @@ class Z0 : public ZD, public ZU{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q);
@@ -570,7 +575,7 @@ class A0 : public ZD, public ZU{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
         void SetCoupling(double Q);
@@ -585,7 +590,7 @@ class Wpm : public DY{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         virtual std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
         virtual std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt)=0;
-        virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt)=0;
+        virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h)=0;
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts);
         double METest(){return 0;};
@@ -602,7 +607,7 @@ class Wp : public Wpm{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
         std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
@@ -615,7 +620,7 @@ class Wm : public Wpm{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double PS(double * momentum) {return 0;};
         double METest(){return 0;};
         std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
@@ -629,7 +634,7 @@ class H0 : public Process{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt);
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts);
         void SetNDim() {return;};
@@ -659,7 +664,7 @@ class HJ : public Process{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double HJet(const double mu, const double Pj, const double s, const double t, const double u);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts);
@@ -682,7 +687,7 @@ class AA : public Process{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h){std::vector<double> x; return x;};
         double H(const double mu, const double s, const double t, const double u);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
@@ -712,7 +717,7 @@ class AG : public Process{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
         void SetNDim() {return;};
@@ -730,7 +735,7 @@ class ZZ : public Process{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
         void SetNDim() {return;};
@@ -748,7 +753,7 @@ class ZG : public Process{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
         void SetNDim() {return;};
@@ -766,7 +771,7 @@ class WW : public Process{
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt){std::vector<double> x; return x;};
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h){std::vector<double> x; return x;};
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts){return 0;};
         void SetNDim() {return;};
@@ -786,7 +791,7 @@ class Wtb : public Process{
         std::vector<double> Pert(std::vector<double> Point);
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;};
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt);
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double PS(double * momentum) {return 0;};
         double ME(double *args, double *wgts);
         void SetNDim() {return;};

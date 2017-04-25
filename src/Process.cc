@@ -5,6 +5,7 @@
 #include "Utility.hh"
 #include "SudGrid.hh"
 #include "TVector3.h"
+#include "HoppetInterface.hh"
 
 #include <iomanip>
 #include <future>
@@ -21,6 +22,7 @@
 #define B0 (2.0*exp(-EULER))
 
 static std::mutex pdfThreadMutex;
+static std::mutex hoppetThreadMutex;
 
 void Process::SetPDFThreaded(Settings *s) {
     std::vector<std::future<void>> futures;
@@ -34,6 +36,25 @@ void Process::SetPDFThreaded(Settings *s) {
     }
     for(int i = 0; i < nThreads; i++) {
         futures[i].get();
+    }
+}
+
+void Process::HoppetStart() {
+    hoppet = new Hoppet(this);
+}
+
+void Process::SetHoppetThreaded() {
+    std::vector<std::future<void>> futures;
+    for(int i = 0; i < nThreads; i++) {
+        futures.emplace_back(
+                pool -> enqueue([this] {
+                    std::lock_guard<std::mutex> lock(hoppetThreadMutex);
+                    Hoppet *hNew = new Hoppet(this);
+                    hoppetThreaded[std::this_thread::get_id()] = hNew;
+                    }));
+    }
+    for(int i = 0; i < nThreads; i++) {
+        futures[i].wait();
     }
 }
 
@@ -87,13 +108,13 @@ void Process::TestQt() {
     pt[1] = 3;//qtList[i];
     std::vector<double> resum = Resum(pt);
     std::vector<double> pert = Pert(pt);
-    std::vector<double> asym = Asym(pt);
+    std::vector<double> asym = Asym(pt,hoppet);
     std::cout << 3 /*qtList[i]*/ << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
     //    }
     pt[1] = 5;//qtList[i];
     resum = Resum(pt);
     pert = Pert(pt);
-    asym = Asym(pt);
+    asym = Asym(pt,hoppet);
     std::cout << 5 /*qtList[i]*/ << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
     //    std::vector<double> resum = Resum(pt);
     //    std::cout << resum[0] << std::endl;
@@ -153,7 +174,7 @@ std::vector<Grid3D*> Process::GenerateGrid(Settings *s, int lto) {
                                 for(int i = 0; i < nGrids; i++)
                                     grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
                             } else if(lto == 2) {
-                                std::vector<double> result = this -> Asym(point);
+                                std::vector<double> result = this -> Asym(point,hoppetThreaded[std::this_thread::get_id()]);
                                 for(int i = 0; i < nGrids; i++)
                                     grids[i] -> AddPoint(point[0], point[2], point[1], result[i]);
                             } else if(lto == 3) {
@@ -612,7 +633,7 @@ void Process::InitCxFGrid() {
         for(int iX = 0; iX < nX; iX++) {
             futures.emplace_back(
                     pool->enqueue([this, k, iX] {
-                        ParallelCxFGrid(k, iX, cxfGrid[k], cxfGrid[k+5], pdfThreaded[std::this_thread::get_id()]);
+                        ParallelCxFGrid(k, iX, cxfGrid[k], cxfGrid[k+5], pdfThreaded[std::this_thread::get_id()], hoppetThreaded[std::this_thread::get_id()]);
 //                        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
                     })
             );
@@ -674,7 +695,7 @@ void Process::InitCxFGrid() {
 
 std::mutex testMutex;
 
-void Process::ParallelCxFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMinus, PDF* pdf){
+void Process::ParallelCxFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMinus, PDF* pdf, Hoppet *h){
     double x = cxfPlus -> GetX(iX);
     for(int j = 0; j < nB; j++) {
         double amu = cxfPlus -> GetY(j);
@@ -686,10 +707,10 @@ void Process::ParallelCxFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMinus, 
             progress++;
             continue;
         }
-        double conv = Conv(k,x,amu,nfEff,pdf);
+        double conv = Conv(k,x,amu,nfEff,pdf,h);
         cxfPlus->AddPoint(x,amu,conv);
         if(k!=0){
-            if(k==1||k==2) cxfMinus->AddPoint(x,amu,Conv(-k,x,amu,nfEff,pdf));
+            if(k==1||k==2) cxfMinus->AddPoint(x,amu,Conv(-k,x,amu,nfEff,pdf,h));
             else cxfMinus -> AddPoint(x,amu,conv);
         }
         progress++;
@@ -789,7 +810,7 @@ void Process::InitGrid(std::vector<double> _Q, std::vector<double> _Qt, std::vec
                 std::vector<double> point = {Q,Qt,y};
                 values = Resum(point);
                 if(incY) {
-                    std::vector<double> asym = Asym(point);
+                    std::vector<double> asym = Asym(point,hoppet);
                     std::vector<double> pert = Pert(point);
                     for(auto a : asym) values.push_back(a);
                     for(auto p : pert) values.push_back(p);
@@ -960,7 +981,7 @@ double Process::SearchCxFMap(int i, double xin, double mu, int nf) {
     auto it = CxFMap.find(x);
     double fx;
     if(it == CxFMap.end()) {
-        fx = Conv(i,xin,mu,nf,pdf);
+        fx = Conv(i,xin,mu,nf,pdf,hoppet);
         CxFMap[x] = fx;
     } else {
         fx = it->second;

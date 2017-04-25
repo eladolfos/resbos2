@@ -5,7 +5,10 @@
 
 class Process;
 
-void HoppetStart(Process *p);
-std::map<int,double> GetConvolution(double Q, double x, int i, int j, int k);
+class Hoppet{
+    public:
+        Hoppet(Process *p);
+        std::map<int,double> GetConvolution(double Q, double x, int i, int j, int k);
+};
 
 #endif

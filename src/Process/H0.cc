@@ -72,7 +72,7 @@ double H0::ME(double *args, double *wgts) {
     return Enfs(Q)*(SigS+SigY)/Prop*32.0*M_PI*Q*gamh*2.0*Q*Q/2;
 }
 
-std::vector<double> H0::GetAsym(double x1, double x2, double amu, double Qt){
+std::vector<double> H0::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h){
     std::map<int,double> apdf1, apdf2;
 
     apdf1[0] = pdf->Apdf(0,x1,amu);

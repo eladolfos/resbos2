@@ -113,7 +113,7 @@ double HJ::CxfCxf(double b, double x1, double x2, int mode) {
     }
 }
 
-std::vector<double> HJ::GetAsym(double x1, double x2, double amu, double Qt) {
+std::vector<double> HJ::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h) {
     std::map<int,double> apdf1, apdf2;
     apdf1[0] = pdf->Apdf(0,x1,amu);
     apdf2[0] = pdf->Apdf(0,x2,amu);
