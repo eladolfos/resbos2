@@ -69,6 +69,7 @@ double Process::AsymTest(double qt, int order) {
     return result[0];
 }
 
+std::vector<double> a2, a3;
 double Process::testAsym() {
     mode = "Asym";
     double x = 0.011398524999;
@@ -138,23 +139,25 @@ double Process::testAsym() {
         std::vector<double> NNLO = Asym(Point,hoppet);
         std::cout << Point[1] << "\t" << LO[0] << "\t" << NLO[0] << "\t" << NNLO[0] << "\t" << NLO[0]/LO[0] << "\t" << NNLO[0]/NLO[0] << std::endl;
     }
+    auto boundAsym = std::function<double(double)>(std::bind(&Process::AsymTest,this,std::placeholders::_1,2));
+    Integrate intAsym(boundAsym);
+    auto boundAsym2 = std::function<double(double)>(std::bind(&Process::AsymTest,this,std::placeholders::_1,3));
+    Integrate intAsym2(boundAsym2);
+    std::vector<double> binEdges = {2,4,6,8,10,13,16,20,25,30,37,45,55,65,75,85,105,150,200,900};
+    for(int i = 1; i < binEdges.size(); i++) {
+        a2.push_back(intAsym.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0));
+        a3.push_back(intAsym2.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0));
+    }
     FitKFactor();
     AOrder = temp;
 }
 
-Process *processFit;
 void chi2kFactor(int &npar, double *deriv, double &f, double par[], int flag) {
     std::vector<double> binEdges = {2,4,6,8,10,13,16,20,25,30,37,45,55,65,75,85,105,150,200,900};
     std::vector<double> kFactor = {0.273435,0.698842,0.815167,0.888203,0.942259,0.991114,1.01233,1.04393,1.05822,1.06559,1.06611,1.07351,1.06705,1.07777,1.06778,1.07852,1.07928,1.08352,1.08637};
-    auto boundAsym = std::function<double(double)>(std::bind(&Process::AsymTest,processFit,std::placeholders::_1,2));
-    Integrate intAsym(boundAsym);
-    auto boundAsym2 = std::function<double(double)>(std::bind(&Process::AsymTest,processFit,std::placeholders::_1,3));
-    Integrate intAsym2(boundAsym2);
     double chi2 = 0;
     for(int i = 1; i < binEdges.size(); i++) {
-        double a2 = intAsym.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0);
-        double a3 = intAsym2.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0);
-        chi2 += pow((a3+par[0]*(binEdges[i]-binEdges[i-1])+par[1]*pow(binEdges[i]-binEdges[i-1],3)/3.0)/(a2+par[2]*(binEdges[i]-binEdges[i-1])+par[3]*pow(binEdges[i]-binEdges[i-1],3)/3.0)-kFactor[i-1],2);
+        chi2 += pow((a3[i]+par[0]*(binEdges[i]-binEdges[i-1])+par[1]*pow(binEdges[i]-binEdges[i-1],3)/3.0)/(a2[i]+par[2]*(binEdges[i]-binEdges[i-1])+par[3]*pow(binEdges[i]-binEdges[i-1],3)/3.0)-kFactor[i-1],2);
     }
     std::cout << chi2 << std::endl;
     f = chi2;
@@ -164,7 +167,6 @@ void Process::FitKFactor() {
     int nparms = 4;
     TMinuit minuit(nparms);
     minuit.SetFCN(chi2kFactor);
-    processFit = this;
 
     double par[nparms];
     double stepSize[nparms];
