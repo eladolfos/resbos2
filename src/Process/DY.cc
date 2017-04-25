@@ -96,7 +96,7 @@ double DY::ME(double *args, double *wgts) {
     return 2.0*(M_PI/3.0)*(4.0*2.0)*(coeffEven*fEven+coeffOdd*fOdd);
 }
         
-std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
+std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h){
 //    std::map<int,double> splitSud1, splitSud2;
 //    std::map<int,double> apdf1, apdf2;
 //    double d_db, d_db_2, db_d, db_d_2;
@@ -163,8 +163,8 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
     int nf = pdf->NFL(amu);
 
     for(int i = 1; i < 6; i = i+2){
-        std::vector<double> Convs1 = CalcConvolutionTerms(i, -i, x1, x2, amu);
-        std::vector<double> Convs2 = CalcConvolutionTerms(-i, i, x1, x2, amu);
+        std::vector<double> Convs1 = CalcConvolutionTerms(i, -i, x1, x2, amu,h);
+        std::vector<double> Convs2 = CalcConvolutionTerms(-i, i, x1, x2, amu,h);
         d_db += (C11(Convs1)*dlnQ+C10(nf,Convs1));
         db_d += (C11(Convs2)*dlnQ+C10(nf,Convs2));
         if(AOrder > 1) {
@@ -373,7 +373,7 @@ std::vector<double> ZD::PLumi2(double x1, double x2, double sh, double th, doubl
 
 }
 
-std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
+std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h){
 //    std::map<int,double> splitSud1, splitSud2;
 //    std::map<int,double> apdf1, apdf2;
 //    double u_ub, u_ub_2, ub_u, ub_u_2;
@@ -440,8 +440,8 @@ std::vector<double> ZU::GetAsym(double x1, double x2, double amu, double Qt){
     int nf = pdf->NFL(amu);
 
     for(int i = 2; i < 5; i = i+2){
-        std::vector<double> Convs1 = CalcConvolutionTerms(i, -i, x1, x2, amu);
-        std::vector<double> Convs2 = CalcConvolutionTerms(-i, i, x1, x2, amu);
+        std::vector<double> Convs1 = CalcConvolutionTerms(i, -i, x1, x2, amu, h);
+        std::vector<double> Convs2 = CalcConvolutionTerms(-i, i, x1, x2, amu, h);
         u_ub += (C11(Convs1)*dlnQ+C10(nf,Convs1));
         ub_u += (C11(Convs2)*dlnQ+C10(nf,Convs2));
         if(AOrder > 1) {
@@ -630,10 +630,10 @@ std::vector<double> ZU::PLumi2(double x1, double x2, double sh, double th, doubl
 
 }
 
-std::vector<double> Z0::GetAsym(double x1, double x2, double amu, double Qt){
+std::vector<double> Z0::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h){
     SetFlavorCoupling();
-    std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt);
-    std::vector<double> asymZD = ZD::GetAsym(x1,x2,amu,Qt);
+    std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt,h);
+    std::vector<double> asymZD = ZD::GetAsym(x1,x2,amu,Qt,h);
     std::vector<double> asym(2);
     for(int i = 0; i < 2; i++){
         asym[i] = zeff[0]*asymZU[i]+zeff[1]*asymZD[i];
@@ -690,10 +690,10 @@ void Z0::SetCoupling(double Q) {
 
 }
 
-std::vector<double> A0::GetAsym(double x1, double x2, double amu, double Qt){
+std::vector<double> A0::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h){
     aeff[0] = pow(2.0/3.0,2); aeff[1] = pow(1.0/3.0,2);
-    std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt);
-    std::vector<double> asymZD = ZD::GetAsym(x1,x2,amu,Qt);
+    std::vector<double> asymZU = ZU::GetAsym(x1,x2,amu,Qt,h);
+    std::vector<double> asymZD = ZD::GetAsym(x1,x2,amu,Qt,h);
     std::vector<double> asym(2);
     for(int i = 0; i < 2; i++){
         asym[i] = aeff[0]*asymZU[i]+aeff[1]*asymZD[i];

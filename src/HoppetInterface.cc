@@ -11,7 +11,7 @@ void LHAsub(const double& x, const double& Q, double *res) {
     Instance -> AXpdfVec(x, Q, res);
 }
 
-void HoppetStart(Process *p) {
+Hoppet::Hoppet(Process *p) {
     double ymax = log(1E8);
     double dy = 0.1;
     double Qmin = 1.3;
@@ -26,8 +26,8 @@ void HoppetStart(Process *p) {
     hoppetAssign(LHAsub); 
 }
 
-std::mutex hoppetMutex;
-std::map<int, double> GetConvolution(double Q, double x, int i, int j, int k) {
+//std::mutex hoppetMutex;
+std::map<int, double> Hoppet::GetConvolution(double Q, double x, int i, int j, int k) {
     int nf = Instance -> NFL(Q);
     int nloop = 100*i+10*j+k;
     double f[13];

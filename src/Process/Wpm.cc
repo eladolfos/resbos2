@@ -31,7 +31,7 @@ double Wpm::ME(double *args, double *wgts) {
     return 4*pow(Q,4)*(fEven+sign*fOdd)/Prop;
 }
 
-std::vector<double> Wp::GetAsym(double x1, double x2, double amu, double Qt){
+std::vector<double> Wp::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
 
@@ -231,7 +231,7 @@ std::vector<double> Wp::PLumi2(double x1, double x2, double sh, double th, doubl
 
 }
 
-std::vector<double> Wm::GetAsym(double x1, double x2, double amu, double Qt){
+std::vector<double> Wm::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h){
     std::map<int,double> splitSud1, splitSud2;
     std::map<int,double> apdf1, apdf2;
 

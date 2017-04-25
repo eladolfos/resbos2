@@ -111,7 +111,7 @@ double Process::GetM(int nf, double as) {
     return as*MCoeff;
 }
 
-double Process::Conv(int pid, double x, double amu, int nf, PDF *pdf) {
+double Process::Conv(int pid, double x, double amu, int nf, PDF *pdf, Hoppet *h) {
     if(x >= 1) return 0;
     if(x < 0) return 0;
     if(std::abs(pid)==5&&amu<mb) return 0;
@@ -119,10 +119,10 @@ double Process::Conv(int pid, double x, double amu, int nf, PDF *pdf) {
         case PartType::qq:
             if(pid == 0) throw std::runtime_error("Process: Invalid pid in convolution");
             if(iProc == 0) {
-                return QConv(pid, x, amu, nf, pdf);
+                return QConv(pid, x, amu, nf, pdf, h);
 //                return QConvQ(pid, x, amu,nf) + QConvG(0, x, amu,nf) + QConvGG(0, x, amu,nf) + QConvQQ(-pid, x, amu,nf) + QConvQQP(pid, x, amu,nf);
             } else if(iProc == 1) {
-                return QConvQ(pid, x, amu,nf, pdf);
+                return QConvQ(pid, x, amu,nf, pdf, h);
             } else if(iProc == 2) {
                 return QConvG(0, x, amu,nf, pdf);
             } else if(iProc == 3) {
@@ -156,7 +156,7 @@ double Process::Conv(int pid, double x, double amu, int nf, PDF *pdf) {
 
 std::mutex testlock;
 
-double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf) {
+double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf, Hoppet *h) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);
     nf = pdf -> NFL(amu);
@@ -187,7 +187,7 @@ double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf) {
         if(iCFlags > 4) {
             double logTerm = log(pow(B0*C2/C1,2));
             c2 = (-0.25*A1Coeff*pow(logTerm,2)+0.5*B1c[nf-3]*logTerm)*fpdf*alpi;
-            c3 = -log(C3/B0)*P1ConvF(pid,x,amu)*alpi;
+            c3 = -log(C3/B0)*P1ConvF(pid,x,amu,h)*alpi;
             if(C == 2) {
                 double beta0 = (11*CA-2*nf)/6.0;
                 double L = 1.0/32.0*pow(A1Coeff*logTerm*logTerm,2)-1.0/8.0*A1Coeff*beta0*log(pow(C3/B0,2))*pow(logTerm,2)
@@ -197,9 +197,9 @@ double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf) {
                 if(scheme == "CSS") {
                     L += (-1.0/4.0*A1Coeff*pow(logTerm,2)+1.0/2.0*B1c[nf-3]*logTerm)*0.5*H1();
                 }
-                double c4 = beta0/2.0*C1ConvF(pid,x,amu)-C1P1ConvF(pid,x,amu)-P2ConvF(pid,x,amu);
+                double c4 = beta0/2.0*C1ConvF(pid,x,amu)-C1P1ConvF(pid,x,amu,h)-P2ConvF(pid,x,amu,h);
                 c4 *= log(C3/B0);
-                c4 += 0.5*P1P1ConvF(pid,x,amu)*pow(log(C3/B0),2);
+                c4 += 0.5*P1P1ConvF(pid,x,amu,h)*pow(log(C3/B0),2);
                 c4 += L*fpdf;
                 c3 += c4*alpi*alpi;
             }
@@ -215,7 +215,7 @@ double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf) {
 }
 
 std::mutex integralMutex;
-double Process::QConvQ(int pid, double x, double amu,int nf, PDF *pdf) {
+double Process::QConvQ(int pid, double x, double amu,int nf, PDF *pdf, Hoppet *h) {
     double fpdf = pdf -> Apdf(pid, x, amu);
     double alpi = pdf -> Alpi(amu);
     if(C == 0) return fpdf;
@@ -238,7 +238,7 @@ double Process::QConvQ(int pid, double x, double amu,int nf, PDF *pdf) {
         if(iCFlags > 4) {
             double logTerm = log(pow(B0*C2/C1,2));
             c2 = (-0.25*A1Coeff*pow(logTerm,2)+0.5*B1c[nf-3]*logTerm)*fpdf*alpi;
-            c3 = -log(C3/B0)*P1ConvF(pid,x,amu)*alpi;
+            c3 = -log(C3/B0)*P1ConvF(pid,x,amu,h)*alpi;
             if(C == 2) {
                 double beta0 = (11*CA-2*nf)/6.0;
                 double L = 1.0/32.0*pow(A1Coeff*logTerm*logTerm,2)-1.0/8.0*A1Coeff*beta0*log(pow(C3/B0,2))*pow(logTerm,2)
@@ -248,9 +248,9 @@ double Process::QConvQ(int pid, double x, double amu,int nf, PDF *pdf) {
                 if(scheme == "CSS") {
                     L += (-1.0/4.0*A1Coeff*pow(logTerm,2)+1.0/2.0*B1c[nf-3]*logTerm)*0.5*H1();
                 }
-                double c4 = beta0/2.0*C1ConvF(pid,x,amu)-C1P1ConvF(pid,x,amu)-P2ConvF(pid,x,amu);
+                double c4 = beta0/2.0*C1ConvF(pid,x,amu)-C1P1ConvF(pid,x,amu,h)-P2ConvF(pid,x,amu,h);
                 c4 *= log(C3/B0);
-                c4 += 0.5*P1P1ConvF(pid,x,amu)*pow(log(C3/B0),2);
+                c4 += 0.5*P1P1ConvF(pid,x,amu,h)*pow(log(C3/B0),2);
                 c4 += L*fpdf;
                 c3 += c4*alpi*alpi;
             }
