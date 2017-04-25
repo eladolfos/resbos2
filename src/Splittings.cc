@@ -589,6 +589,21 @@ void Process::InitC2xP1xFGrid() {
         std::cout << i << "\t" << c2xP1xfGrid[i] -> Interpolate(x,mu) << "\t" << C2P1ConvF(i,x,mu,hoppet) << std::endl;
         std::cout << -i << "\t" << c2xP1xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2P1ConvF(-i,x,mu,hoppet) << std::endl;
     }
+    x = 0.000083;
+    b = 0.4;
+    bs = bStar(b);
+    mu = C3/bs;
+    nf = pdf -> NFL(mu);
+    std::cout << mu << "\t" << mb << std::endl;
+    for(int i = 1; i <= nf; i++) {
+        std::cout << i << "\t" << c2xP1xfGrid[i] -> Interpolate(x,mu) << "\t" << C2P1ConvF(i,x,mu,hoppet) << std::endl;
+        std::cout << -i << "\t" << c2xP1xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2P1ConvF(-i,x,mu,hoppet) << std::endl;
+    }
+    x = 0.675128;
+    for(int i = 1; i <= nf; i++) {
+        std::cout << i << "\t" << c2xP1xfGrid[i] -> Interpolate(x,mu) << "\t" << C2P1ConvF(i,x,mu,hoppet) << std::endl;
+        std::cout << -i << "\t" << c2xP1xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2P1ConvF(-i,x,mu,hoppet) << std::endl;
+    }
 }
 
 void Process::ParallelC2xP1xFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMinus, Hoppet *h){
@@ -614,6 +629,7 @@ void Process::ParallelC2xP1xFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMin
 }
 
 double Process::GetC2P1ConvF(int pid, double x, double muF) {
+    if(pid < 0) return c2xP1xfGrid[std::abs(pid)+5] -> Interpolate(x,muF);
     return c2xP1xfGrid[pid] -> Interpolate(x,muF);
 }
 

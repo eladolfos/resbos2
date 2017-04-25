@@ -109,15 +109,15 @@ void GridGenAsym(Process *process, Settings *settings) {
         elapsedTime = end-start;
         std::cout << "C^(2)xP^(1)xFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
     }
+    process -> testAsym();
+    exit(-1);
+
     std::cout << "Generating the Grid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
     start = std::chrono::system_clock::now();
     std::vector<Grid3D*> grids = process -> GenerateGrid(settings,2);
     end = std::chrono::system_clock::now();
     elapsedTime = end-start;
     std::cout << "Grid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
-
-    process -> testAsym();
-    exit(-1);
 
     process -> SetMatched(grids);
 

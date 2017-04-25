@@ -1,5 +1,6 @@
 #include "Process.hh"
 #include "Utility.hh"
+#include "TMinuit.h"
 
 enum Convolution {nFi=0,nFj,
                   nP1Fi,nP1Fj,
@@ -61,24 +62,25 @@ std::vector<double> Process::Asym(std::vector<double> Point, Hoppet *h) {
     return asym;
 }
 
-double Process::AsymTest(double qt) {
+double Process::AsymTest(double qt, int order) {
+    AOrder = order;
     std::vector<double> Point = {90, qt, 0};
-    std::vector<double> result = Asym(Point);
+    std::vector<double> result = Asym(Point,hoppet);
     return result[0];
 }
 
 double Process::testAsym() {
     mode = "Asym";
     double x = 0.011398524999;
-    double xTest = 1.125E-2;
-    double amu=90;
-    std::cout << pdf -> Apdf(2,xTest,amu) << " " << P2ConvF(2,xTest,amu,hoppet) << " " << P1P1ConvF(2,xTest,amu,hoppet) << " " << C1P1ConvF(2,xTest,amu,hoppet) << " " << C1ConvF(2,xTest,amu) << " " << P1ConvF(2,xTest,amu,hoppet) << std::endl;
-    double dlnQ = 2*log(90.00/10);
-    std::cout << P2ConvF(1, 0.011398524999, 91.19, hoppet) << std::endl;
-    std::cout << P2ConvF(2, 0.011398524999, 91.19, hoppet) << std::endl;
-    std::cout << P2ConvF(3, 0.011398524999, 91.19, hoppet) << std::endl;
-    std::cout << P2ConvF(4, 0.011398524999, 91.19, hoppet) << std::endl;
-    std::cout << P2ConvF(5, 0.011398524999, 91.19, hoppet) << std::endl;
+    //double xTest = 1.125E-2;
+    //double amu=90;
+    //std::cout << pdf -> Apdf(2,xTest,amu) << " " << P2ConvF(2,xTest,amu,hoppet) << " " << P1P1ConvF(2,xTest,amu,hoppet) << " " << C1P1ConvF(2,xTest,amu,hoppet) << " " << C1ConvF(2,xTest,amu) << " " << P1ConvF(2,xTest,amu,hoppet) << std::endl;
+    //double dlnQ = 2*log(90.00/10);
+    //std::cout << P2ConvF(1, 0.011398524999, 91.19, hoppet) << std::endl;
+    //std::cout << P2ConvF(2, 0.011398524999, 91.19, hoppet) << std::endl;
+    //std::cout << P2ConvF(3, 0.011398524999, 91.19, hoppet) << std::endl;
+    //std::cout << P2ConvF(4, 0.011398524999, 91.19, hoppet) << std::endl;
+    //std::cout << P2ConvF(5, 0.011398524999, 91.19, hoppet) << std::endl;
     std::vector<double> Convs = CalcConvolutionTerms(2, -2, x, x, 91.19,hoppet);
     double Fi = Convs[nFi];
     double Fj = Convs[nFj];
@@ -94,34 +96,34 @@ double Process::testAsym() {
     double C1Fj = Convs[nC1Fj];
     double C1P1Fi = Convs[nC1P1Fi];
     double C1P1Fj = Convs[nC1P1Fj];
-    std::cout << Fi << "\t" << Fj << "\t" << P1Fi << "\t" << P1Fj << "\t" << P2Fi << "\t" << P2Fj << std::endl;
-    std::cout << P1P1Fi << "\t" << P1P1Fj << "\t" << P1P1P1Fi << "\t" << P1P1P1Fj << "\t" << C1Fi << "\t" << C1Fj << "\t" << C1P1Fi << "\t" << C1P1Fj << std::endl;
-    std::cout << pdf->Apdf(2,x,91.19) << "\t" << pdf->Apdf(-2,x,91.19) << "\t" << P1ConvF(2,x,91.19,hoppet) << "\t" << P1ConvF(-2,x,91.19,hoppet) << "\t" << P2ConvF(2,x,91.19,hoppet) << "\t" << P2ConvF(-2,x,91.19,hoppet) << std::endl;
-    std::cout << P1P1ConvF(2,x,91.19,hoppet) << "\t" << P1P1ConvF(-2,x,91.19,hoppet) << "\t" << P1P1P1ConvF(2,x,91.19,hoppet) << "\t" << P1P1P1ConvF(-2,x,91.19,hoppet) << "\t" << C1ConvF(2,x,91.19) << "\t" << C1ConvF(-2,x,91.19) << "\t" << C1P1ConvF(2,x,91.19,hoppet) << "\t" << C1P1ConvF(-2,x,91.19,hoppet) << std::endl;
-    Convs = CalcConvolutionTerms(2, -2, xTest, xTest, 91.19,hoppet);
-    std::cout << "1C1: " << C11(Convs) << std::endl;
-    std::cout << "1C0: " << C10(5,Convs) << std::endl;
-    std::cout << "2C3: " << C23(Convs) << std::endl;
-    std::cout << "2C2: " << C22(5,Convs) << std::endl;
-    std::cout << "2C1: " << C21(5,Convs) << std::endl;
-    std::cout << "2C0: " << C20(5,Convs) << std::endl;
-    std::cout << "3C5: " << C35(Convs) << std::endl;
-    std::cout << "3C4: " << C34(5,Convs) << std::endl;
-    std::cout << "3C3: " << C33(5,Convs) << std::endl;
-    std::cout << "3C2: " << C32(5,Convs) << std::endl;
-    std::cout << "3C1: " << C31(5,Convs) << std::endl;
-    std::cout << "3C0: " << C30(5,Convs) << std::endl;
-    std::cout << "a_s tot: " << (C11(Convs)*dlnQ+C10(5,Convs))*pdf->Alpi(90.00) << std::endl;
-    std::cout << "a_s^2 tot: " << (C23(Convs)*pow(dlnQ,3)
-                                  +C22(5,Convs)*pow(dlnQ,2)
-                                  +C21(5,Convs)*dlnQ
-                                  +C20(5,Convs))*pow(pdf->Alpi(90.00),2) << std::endl;
-    std::cout << "a_s^3 tot: " << (C35(Convs)*pow(dlnQ,5)
-                                  +C34(5,Convs)*pow(dlnQ,4)
-                                  +C33(5,Convs)*pow(dlnQ,3)
-                                  +C32(5,Convs)*pow(dlnQ,2)
-                                  +C31(5,Convs)*dlnQ
-                                  +C30(5,Convs))*pow(pdf->Alpi(90.00),3) << std::endl;
+    //std::cout << Fi << "\t" << Fj << "\t" << P1Fi << "\t" << P1Fj << "\t" << P2Fi << "\t" << P2Fj << std::endl;
+    //std::cout << P1P1Fi << "\t" << P1P1Fj << "\t" << P1P1P1Fi << "\t" << P1P1P1Fj << "\t" << C1Fi << "\t" << C1Fj << "\t" << C1P1Fi << "\t" << C1P1Fj << std::endl;
+    //std::cout << pdf->Apdf(2,x,91.19) << "\t" << pdf->Apdf(-2,x,91.19) << "\t" << P1ConvF(2,x,91.19,hoppet) << "\t" << P1ConvF(-2,x,91.19,hoppet) << "\t" << P2ConvF(2,x,91.19,hoppet) << "\t" << P2ConvF(-2,x,91.19,hoppet) << std::endl;
+    //std::cout << P1P1ConvF(2,x,91.19,hoppet) << "\t" << P1P1ConvF(-2,x,91.19,hoppet) << "\t" << P1P1P1ConvF(2,x,91.19,hoppet) << "\t" << P1P1P1ConvF(-2,x,91.19,hoppet) << "\t" << C1ConvF(2,x,91.19) << "\t" << C1ConvF(-2,x,91.19) << "\t" << C1P1ConvF(2,x,91.19,hoppet) << "\t" << C1P1ConvF(-2,x,91.19,hoppet) << std::endl;
+    //Convs = CalcConvolutionTerms(2, -2, xTest, xTest, 91.19,hoppet);
+    //std::cout << "1C1: " << C11(Convs) << std::endl;
+    //std::cout << "1C0: " << C10(5,Convs) << std::endl;
+    //std::cout << "2C3: " << C23(Convs) << std::endl;
+    //std::cout << "2C2: " << C22(5,Convs) << std::endl;
+    //std::cout << "2C1: " << C21(5,Convs) << std::endl;
+    //std::cout << "2C0: " << C20(5,Convs) << std::endl;
+    //std::cout << "3C5: " << C35(Convs) << std::endl;
+    //std::cout << "3C4: " << C34(5,Convs) << std::endl;
+    //std::cout << "3C3: " << C33(5,Convs) << std::endl;
+    //std::cout << "3C2: " << C32(5,Convs) << std::endl;
+    //std::cout << "3C1: " << C31(5,Convs) << std::endl;
+    //std::cout << "3C0: " << C30(5,Convs) << std::endl;
+    //std::cout << "a_s tot: " << (C11(Convs)*dlnQ+C10(5,Convs))*pdf->Alpi(90.00) << std::endl;
+    //std::cout << "a_s^2 tot: " << (C23(Convs)*pow(dlnQ,3)
+    //                              +C22(5,Convs)*pow(dlnQ,2)
+    //                              +C21(5,Convs)*dlnQ
+    //                              +C20(5,Convs))*pow(pdf->Alpi(90.00),2) << std::endl;
+    //std::cout << "a_s^3 tot: " << (C35(Convs)*pow(dlnQ,5)
+    //                              +C34(5,Convs)*pow(dlnQ,4)
+    //                              +C33(5,Convs)*pow(dlnQ,3)
+    //                              +C32(5,Convs)*pow(dlnQ,2)
+    //                              +C31(5,Convs)*dlnQ
+    //                              +C30(5,Convs))*pow(pdf->Alpi(90.00),3) << std::endl;
     std::vector<double> Point {90.00, 1.004, 0};
     std::vector<double> qtList = {0.09106,0.1006,0.1112,0.1229,0.1358,0.1501,0.1659,0.1834,0.2027,0.224,0.2475,0.2736,0.3023,0.3341,0.3693,0.4081,0.451,0.4985,0.5509,0.6088,0.6729,0.7436,0.8218,0.9083,1.004,1.109,1.226,1.355,1.497,1.655,1.829,2.021,2.234,2.469,2.729,3.016,3.333,3.683,4.071,4.499,4.972,5.495,6.073,6.711,7.417,8.197,9.059,10.01,11.06,12.23,13.51,14.94,16.51,18.24,19.56,20.16,21.73,22.28,23.87,24.63,25.49,26.34,26.8,27.22,28.0,28.45,29.0,29.56,29.75,30.08,30.75,31.48,32.0,32.46,32.75,33.24,34,34.5,35,36.74,37.25,38,39,40.6,41,42,43,44.87,45,46,47,48,49.59,50,51,52,53,54.81,56,58,60.57,66.94,73.98,81.76,90.36,99.86,110.4,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300};
     std::cout << std::setprecision(6) << std::fixed;
@@ -136,17 +138,68 @@ double Process::testAsym() {
         std::vector<double> NNLO = Asym(Point,hoppet);
         std::cout << Point[1] << "\t" << LO[0] << "\t" << NLO[0] << "\t" << NNLO[0] << "\t" << NLO[0]/LO[0] << "\t" << NNLO[0]/NLO[0] << std::endl;
     }
-    std::vector<double> binEdges = {2,4,6,8,10,13,16,20,25,30,37,45,55,65,75,85,105,150,200,900};
-    auto boundAsym = std::function<double(double)>(std::bind(&Process::AsymTest,this,std::placeholders::_1));
-    Integrate intAsym(boundAsym);
-    for(int i = 1; i < binEdges.size(); i++) {
-        AOrder = 2;
-        double a2 = intAsym.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0);
-        AOrder = 3;
-        double a3 = intAsym.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0);
-    }
+    FitKFactor();
     AOrder = temp;
 }
+
+Process *processFit;
+void chi2kFactor(int &npar, double *deriv, double &f, double par[], int flag) {
+    std::vector<double> binEdges = {2,4,6,8,10,13,16,20,25,30,37,45,55,65,75,85,105,150,200,900};
+    std::vector<double> kFactor = {0.273435,0.698842,0.815167,0.888203,0.942259,0.991114,1.01233,1.04393,1.05822,1.06559,1.06611,1.07351,1.06705,1.07777,1.06778,1.07852,1.07928,1.08352,1.08637};
+    auto boundAsym = std::function<double(double)>(std::bind(&Process::AsymTest,processFit,std::placeholders::_1,2));
+    Integrate intAsym(boundAsym);
+    auto boundAsym2 = std::function<double(double)>(std::bind(&Process::AsymTest,processFit,std::placeholders::_1,3));
+    Integrate intAsym2(boundAsym2);
+    double chi2 = 0;
+    for(int i = 1; i < binEdges.size(); i++) {
+        double a2 = intAsym.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0);
+        double a3 = intAsym2.AdaptiveIntegrate(binEdges[i-1], binEdges[i],1E-16,1E-8,0);
+        chi2 += pow((a3+par[0]*(binEdges[i]-binEdges[i-1])+par[1]*pow(binEdges[i]-binEdges[i-1],3)/3.0)/(a2+par[2]*(binEdges[i]-binEdges[i-1])+par[3]*pow(binEdges[i]-binEdges[i-1],3)/3.0)-kFactor[i-1],2);
+    }
+    std::cout << chi2 << std::endl;
+    f = chi2;
+}
+
+void Process::FitKFactor() {
+    int nparms = 4;
+    TMinuit minuit(nparms);
+    minuit.SetFCN(chi2kFactor);
+    processFit = this;
+
+    double par[nparms];
+    double stepSize[nparms];
+    double minVal[nparms];
+    double maxVal[nparms];
+    std::string parName[nparms];
+
+    std::cout << "Initializing minuit" << std::endl;
+    for(int i = 0; i < nparms; i++) {
+        par[i] = 1;
+        stepSize[i] = 0.1;
+        minVal[i] = 0;
+        maxVal[i] = 999;
+        parName[i] = "param" + i;
+    }
+
+    for(int i = 0; i < nparms; i++) {
+        minuit.DefineParameter(i, parName[i].c_str(),
+                par[i], stepSize[i], minVal[i], maxVal[i]);
+    }
+
+    std::cout << "Fitting..." << std::endl;
+    do {
+        minuit.Migrad();
+        std::cout << minuit.GetStatus() << std::endl;
+    } while(minuit.GetStatus() == 4);
+
+    std::cout << "Fitting complete" << std::endl;
+    double output[nparms], err[nparms];
+
+    for(int i = 0; i < nparms; i++) {
+        minuit.GetParameter(i, output[i], err[i]);
+        std::cout << parName[i] << "\t" << output[i] << " +/- " << err[i] << std::endl;
+    }
+};
 
 std::vector<double> Process::CalcConvolutionTerms(int i, int j, double x1, double x2, double Q, Hoppet *h) {
     std::vector<double> results;

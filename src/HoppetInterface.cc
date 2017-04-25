@@ -33,7 +33,6 @@ std::map<int, double> Hoppet::GetConvolution(double Q, double x, int i, int j, i
     double f[13];
     std::map<int,double> result;
     
-    std::lock_guard<std::mutex> lock(hoppetMutex);
     hoppetEvalSplit(x,Q,nloop,nf,f);
     for(int i = 0; i < 13; i++) result[i-6] = f[i];
     return result;

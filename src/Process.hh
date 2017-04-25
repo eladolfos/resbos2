@@ -384,6 +384,11 @@ class Process{
         std::map<std::thread::id,PDF*> pdfThreaded;
         Hoppet *hoppet;
         std::map<std::thread::id,Hoppet*> hoppetThreaded;
+
+        // K-Factor Fitting
+        void FitKFactor();
+        //Testing
+        double AsymTest(double qt, int order);
     protected:
         //Thread Pool
         const unsigned int MaxThreads = std::thread::hardware_concurrency();
@@ -391,8 +396,6 @@ class Process{
         ThreadPool *pool;
 
 
-        //Testing
-        double AsymTest(double qt);
 
         // Scheme Dependent parameters
         std::string scheme;
