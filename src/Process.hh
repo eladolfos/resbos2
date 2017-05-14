@@ -93,6 +93,9 @@ class Process{
                 this -> nThreads = nThreads;
             }
         }
+        void EndThreadPool() {
+            delete pool;
+        }
 
         //Testing
         void TestQt();
@@ -395,8 +398,6 @@ class Process{
         int nThreads = MaxThreads;
         ThreadPool *pool;
 
-
-
         // Scheme Dependent parameters
         std::string scheme;
         std::string mode;
@@ -526,6 +527,29 @@ class DY : public Process{
         static std::vector<double> angle, CM;
         double H1();
         double H2(const int nf);
+};
+
+class DYTot : public Process{
+    public:
+        static Process* Create() { return new DYTot(); }
+        void SetProcessType() {PType = PartType::qq;mB=mz;gamB=gamZNLO;nModesResum=4;nModesPert=5;nModesAsym=2;HasJet=false;};
+        double CxfCxf(double sB, double x1, double x2, int mode) {return 0;}
+        std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
+        std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;}
+        std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;}
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h)  {std::vector<double> x; return x;}
+        double PS(double * momentum) {return 0;}
+        double ME(double *args, double *wgts) {return 0;}
+        void SetNDim() {return;}
+        int GetNDim() {return 0;}
+        double METest() {return 0;}
+        double H(const double mu) {return 0;}
+        static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
+        void SetCoupling(double Q) {return;};
+        std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
+    protected:
+        double H1() {return 0;}
+        double H2(const int nf) {return 0;}
 };
 
 class ZU : virtual public DY{

@@ -96,7 +96,9 @@ int main(int argv, char* argc[]) {
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     settings = new Settings(cfgFiles);
 
-    ATLAS a(settings);
+    ATLAS *a = new ATLAS(settings);
+    Fit(a, settings);
+    exit(-1);
 
     // Determine if we are preforming the non-perturbative fit or not
     if(settings -> GetSetting<std::string>("Mode") == "MCFull"){

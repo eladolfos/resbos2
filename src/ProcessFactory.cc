@@ -16,7 +16,7 @@ ProcessFactory::ProcessFactory(){
   Register("ZG", &ZG::Create);
   Register("WW", &WW::Create);
   Register("Wtb", &Wtb::Create);
-  Register("ATLAS", &ATLAS::Create);
+  Register("DYTot", &DYTot::Create);
 }
 
 void ProcessFactory::Register(const std::string &ProcessName, CreateProcessFn pfnCreate)

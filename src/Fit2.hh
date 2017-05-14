@@ -17,26 +17,28 @@
 class Process;
 class PDF;
 class Settings;
+class ATLAS;
+
+void Fit(ATLAS*,Settings*);
 
 class ATLAS {
     public:
         ATLAS(Settings *s); 
-        void CalcChi2();
+        double CalcChi2();
         void CalcTheory();
         void SetG(double g1New, double g2New, double g3New);
         inline void SetNorm(double Norm) { N = Norm; };
-        inline double GetChi2() { return chi2; };
         void SetupProcess(Settings *s);
         std::function<double(double*,double)> GetXSect();
     private:
         PhaseSpace ps;
         double XSect(double *x, double wgt);
         void CalcShift();
-        std::vector<double> Qmin, Qmax, pT, dataPt, statError, sysError, err, Pert, theory, corrErr, Asym;
+        std::vector<double> Qmin, Qmax, pT, dataPt, statError, sysError, err, Pert, theory, corrErr, Asym, YPiece;
         std::map<double,double> CxfCxf, PertSud;
         double ecm;
-        double chi2, g1, g2, g3, N, Q0;
-        double A, B, rk;
+        double g1, g2, g3, N, Q0;
+        double A, B, rk, mz, mw;
         int AOrder, BOrder, COrder, HOrder;
         PDF *pdf;
         Process *p;
@@ -44,6 +46,10 @@ class ATLAS {
         bool first, writeHist;
         TH1D *theoryHist;
         double ME(double*,double*);
+        const double GMU=1.1663787E-5;
+        double CAA_E[2], CAA_O[2];
+        double CZA_E[2], CZA_O[2];
+        double CZZ_E[2], CZZ_O[2];
 };
 
 void FitATLAS(const int nparm, Settings *s, std::vector<double> parms, std::vector<double> step,
