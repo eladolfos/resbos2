@@ -50,6 +50,7 @@
 #include "GridGen.hh"
 
 #include "Fit.hh"
+#include "Fit2.hh"
 
 #include "Utility.hh"
 
@@ -94,6 +95,8 @@ int main(int argv, char* argc[]) {
     // Initialize the settings class based on the user input files
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     settings = new Settings(cfgFiles);
+
+    ATLAS a(settings);
 
     // Determine if we are preforming the non-perturbative fit or not
     if(settings -> GetSetting<std::string>("Mode") == "MCFull"){
