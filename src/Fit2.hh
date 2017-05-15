@@ -18,6 +18,7 @@ class Process;
 class PDF;
 class Settings;
 class ATLAS;
+class Vegas;
 
 void Fit(ATLAS*,Settings*);
 
@@ -31,6 +32,7 @@ class ATLAS {
         void SetupProcess(Settings *s);
         std::function<double(double*,double)> GetXSect();
     private:
+        Vegas *v;
         PhaseSpace ps;
         double XSect(double *x, double wgt);
         void CalcShift();

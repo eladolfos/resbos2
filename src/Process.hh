@@ -204,8 +204,8 @@ class Process{
         virtual double H2(const int nf) {return 0;}; // Add here to be called in the CSS scheme pieces
 
         // Resummation Functions for Single PDF
-        std::vector<double> Resum(std::vector<double> Point);
-        double Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj=0, double t=0, double u=0);
+        virtual std::vector<double> Resum(std::vector<double> Point);
+        virtual double Zjsudnpt(double z, double Q, double Qt, double x1, double x2, int mode, double Pj=0, double t=0, double u=0);
         double NonPert(double sB, double Q, double xa, double xb);
         double Sudakov(double b, double Q, double Pj=0, double t=0, double u=0);
         double SudInt(double dlmu2, double Q, double Pj=0, double t=0, double u=0);
@@ -427,13 +427,13 @@ class Process{
         CKM VKM;
         mapSud SudMap;
         mapCxF CxFMap;
-        std::vector<OctTree*> sudGrid;
         std::vector<OctNode*> testGrid;
         std::atomic<int> progress;
 
         std::vector<Grid2D*> cxfGrid;
         std::vector<Grid2D*> c2xfGrid;
         std::vector<Grid2D*> c2xP1xfGrid;
+        Grid2D *sudGrid;
         const int nX = 161, nB = 36;
         Grid2D *crossingGrid;
         const int nQ = 30, nY = 50;
@@ -533,7 +533,9 @@ class DYTot : public Process{
     public:
         static Process* Create() { return new DYTot(); }
         void SetProcessType() {PType = PartType::qq;mB=mz;gamB=gamZNLO;nModesResum=4;nModesPert=5;nModesAsym=2;HasJet=false;};
-        double CxfCxf(double sB, double x1, double x2, int mode) {return 0;}
+        double CxfCxf(double sB, double x1, double x2, int mode);
+        std::vector<double> Resum(std::vector<double>);
+        std::vector<double> Zjsudnpt(double eta, double qt, double Q, double x1, double x2);
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;}
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;}
@@ -543,13 +545,13 @@ class DYTot : public Process{
         void SetNDim() {return;}
         int GetNDim() {return 0;}
         double METest() {return 0;}
-        double H(const double mu) {return 0;}
+        double H(const double mu);
         static constexpr double CF=4.0/3.0,CA=3.0,ZETA3=1.2020569031595942854;
         void SetCoupling(double Q) {return;};
         std::vector<double> GetFO(double x1,double x2, double amu,double Qt){std::vector<double> x; return x;};
     protected:
-        double H1() {return 0;}
-        double H2(const int nf) {return 0;}
+        double H1();
+        double H2(const int nf);
 };
 
 class ZU : virtual public DY{

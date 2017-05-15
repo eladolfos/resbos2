@@ -9,6 +9,140 @@
 #include "TMinuit.h"
 #include "TGraph.h"
 
+std::mutex testLockResum;
+std::vector<double> DYTot::Resum(std::vector<double> Point) {
+    std::vector<double> total(nModesResum);
+    double Q, Qt, y, eta;
+
+
+    Q = Point[0];
+    Qt = Point[1];
+    y = Point[2];
+    eta = Point[3]*Qt;
+
+    double x1, x2;
+
+    x1 = Q/ECM*exp(y);
+    x2 = Q/ECM/exp(y);
+
+    if(x1 > 1 || x2 > 1) return total;
+
+    total = Zjsudnpt(eta,Q,Qt,x1,x2);
+
+    double HardPart;
+    double mu = C2*Q;
+
+    if(scheme == "CFG") {
+        HardPart = H(mu);
+    } else if(scheme == "CSS") {
+        HardPart = 1.0;
+    }
+
+    for(int j = 0; j < nModesResum; j++) {
+        SetCoupling(Q);
+        total[j] = total[j]*coupl*hbarc2/ECM/ECM*2*Qt*HardPart/(2*Qt*Qt);
+    }
+
+    return total;
+
+}
+
+std::mutex cfcfDYLock;
+std::vector<double> DYTot::Zjsudnpt(double eta, double Q, double Qt, double x1, double x2) {
+    double sB = eta/Qt;
+    double nonPert = NonPert(sB,Q,x1,x2);
+
+    double sud = sudGrid -> Interpolate(sB,Q);
+
+    std::vector<double> result(4);
+    double bessel = BesJ0(eta);
+    cfcfDYLock.lock();
+    for(int i = 0; i < 4; i++) {
+        result[i] = CxfCxf(sB,x1,x2,i)*eta*sud*nonPert*bessel;
+    }
+    cfcfDYLock.unlock();
+
+    return result;
+}
+
+double DYTot::CxfCxf(double b, double x1, double x2, int mode) {
+    static double bOld;
+    static double d_db, db_d;
+    static double u_ub, ub_u;
+    if(bOld != b) {
+        std::map<int,double> convPart1, convPart2;
+        double bs=bStar(b);
+        double amu=C3/bs;
+        int nfEff = pdf -> NFL(amu);
+
+        bOld = b;
+        d_db = db_d = u_ub = ub_u = 0;
+        for(int i = 1; i <= nfEff; i++) {
+            try{
+                convPart1[i] = cxfGrid[i]  ->Interpolate(x1,amu);
+                convPart1[-i] = cxfGrid[i+5]->Interpolate(x1,amu);
+                convPart2[i] = cxfGrid[i]  ->Interpolate(x2,amu);
+                convPart2[-i] = cxfGrid[i+5]->Interpolate(x2,amu);
+            } catch(std::runtime_error &error) {
+                convPart1[i] = SearchCxFMap(i,x1,amu,nfEff);
+                convPart1[-i] = SearchCxFMap(-i,x1,amu,nfEff);
+                convPart2[i] = SearchCxFMap(i,x2,amu,nfEff);
+                convPart2[-i] = SearchCxFMap(-i,x2,amu,nfEff);
+            }
+        }
+
+        if(beam == -1) {
+            d_db = convPart1[1]*convPart2[1]+convPart1[3]*convPart2[3]+convPart1[5]*convPart2[5];
+            db_d = convPart2[-1]*convPart1[-1]+convPart2[-3]*convPart1[-3]+convPart2[-5]*convPart1[-5];
+        } else if(beam == 1) {
+            d_db = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
+            db_d = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
+            if(fractN != 0) {
+                d_db = (1-fractN)*d_db+fractN*(convPart1[1]*convPart2[-2]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5]);
+                db_d = (1-fractN)*db_d+fractN*(convPart2[2]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5]);
+            }
+        } else {
+            throw std::runtime_error("Process: Invalid beam option");
+        }
+
+        if(beam == -1) {
+            u_ub = convPart1[2]*convPart2[2]+convPart1[4]*convPart2[4];
+            ub_u = convPart2[-2]*convPart1[-2]+convPart2[-4]*convPart1[-4];
+        } else if(beam == 1) {
+            u_ub = convPart1[2]*convPart2[-2]+convPart1[4]*convPart2[-4];
+            ub_u = convPart2[2]*convPart1[-2]+convPart2[4]*convPart1[-4];
+            if(fractN != 0) {
+                u_ub = (1-fractN)*u_ub+fractN*(convPart1[2]*convPart2[-1]+convPart1[4]*convPart2[-4]);
+                ub_u = (1-fractN)*ub_u+fractN*(convPart2[1]*convPart1[-2]+convPart2[4]*convPart1[-4]);
+            }
+        } else {
+            throw std::runtime_error("Process: Invalid beam option");
+        }
+    }
+
+    if(mode == 0) return u_ub+ub_u;
+    else if(mode == 1) return u_ub-ub_u;
+    else if(mode == 2) return d_db+db_d;
+    else if(mode == 3) return d_db-db_d;
+}
+
+double DYTot::H(const double mu) {
+    int nf = pdf -> NFL(mu);
+    if(HOrder==0) return 1;
+    else if(HOrder==1) return 1+pdf->Alpi(mu)*H1();
+    else if(HOrder==2) return 1+pdf->Alpi(mu)*(H1()+pdf->Alpi(mu)*H2(nf));
+    else throw std::runtime_error("Process: Invalid HOrder value");
+}
+
+double DYTot::H1() {
+    return 4.0/3.0*(M_PI*M_PI/2-4);
+}
+
+double DYTot::H2(const int nf) {
+    return CF*CA*(59*ZETA3/18.0-1535/192.0+215*M_PI*M_PI/216.0-pow(M_PI,4)/240.0)+0.25*CF*CF*(-15*ZETA3+511.0/16.0-67*M_PI*M_PI/12.0+17*pow(M_PI,4)/45.0)
+        +CF*nf/864.0*(192*ZETA3+1143-152*M_PI*M_PI);
+}
+
 ATLAS *InstanceATLAS;
 
 void fcn2(int &npar, double *deriv, double &f, double par[], int flag) {
@@ -105,10 +239,11 @@ ATLAS::ATLAS(Settings *s) {
     statError = {0.2,0.1,0.1,0.1,0.1,0.1,0.2,0.2,0.2,0.2};
     sysError = {0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1};
     corrErr = {3.5,3.3,3.3,3.3,3.3,3.3,3.3,3.3,3.3,3.3};
-    Pert = {0.000,1.3581E2,9.7111E1,6.7023E1,4.9754E1,3.8228E1,3.0599E1,2.5228E1,2.0729E1,1.71819E1};
+    Pert = {0.000,6.9646E1,4.7255E1,3.3370E1,2.4909E1,1.9307E1,1.5298E1,1.2466E1,1.0329E1,8.799E0};
     Asym = {0.000,3.6524E1,3.7839E1,3.0364E1,2.4223E1,1.9446E1,1.5982E1,1.3299E1,1.1106E1,9.44896};
     theory.resize(dataPt.size());
     YPiece.resize(dataPt.size());
+    err.resize(dataPt.size());
 
     std::vector<double> kFac = {0.0000,0.3456,0.7009,0.8214,0.8882,0.9395,0.9479,0.9964,1.0010,1.0170};
     for(unsigned int i = 0; i < Pert.size(); i++) {
@@ -132,6 +267,11 @@ void ATLAS::SetupProcess(Settings *s) {
     p -> ABSetup();
     p -> SetPDF(pdf);
     p -> HoppetStart();
+    // VEGAS Initialization
+    v = new Vegas(6, 123456789, 10, 2000000);
+    std::vector<double> low = {0,0,0,0,0,0};
+    std::vector<double> high = {1,1,1,1,1,1};
+    v->SetRange(low, high);
     // Start thread pool
     if(s -> KeyExisits("nThreads")) p -> StartThreadPool(s->GetSetting<int>("nThreads"));
     else p -> StartThreadPool();
@@ -155,6 +295,7 @@ void ATLAS::SetupProcess(Settings *s) {
     double acoupl=2.0*M_PI*aem;
     double zcoupl=M_PI*aem/sws/cws;
     double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
+    p -> InitSudGrid();
 
     ps.SetECM(ecm);
     ps.SetNPrimaryPart(2);
@@ -234,22 +375,18 @@ void ATLAS::CalcShift() {
 }
 
 void ATLAS::CalcTheory() {
-    // VEGAS Initialization
-    static Vegas v(6, s -> GetSetting<int>("iseed"), s -> GetSetting<int>("itmax1"), s -> GetSetting<int>("ncall1"));
-    std::vector<double> low = {0,0,0,0,0,0};
-    std::vector<double> high = {1,1,1,1,1,1};
     if(first) {
-        v.SetRange(low, high);
-        v.VEGAS(GetXSect()); 
+        v->VEGAS(GetXSect()); 
         writeHist = true;
         first = false;
-        v.init = 1;
+        v->init = 1;
     }
-    v.itmx = s -> GetSetting<int>("itmax2");
-    v.SetNCalls(s -> GetSetting<int>("ncall2"));
-    v.VEGAS(GetXSect());
+    v->itmx = 4;
+    v->SetNCalls(1000000);
+    v->VEGAS(GetXSect());
     for(int i = 1; i <= theoryHist -> GetNbinsX(); i++) {
         theory[i-1] = theoryHist -> GetBinContent(i);
+        std::cout << theory[i-1] << std::endl;
     }
 }
 
@@ -259,25 +396,29 @@ std::function<double(double*,double)> ATLAS::GetXSect() {
 }
 
 double ATLAS::XSect(double *x, double wgt) {
-    std::vector<double> Point;
+    std::vector<double> Point(6);
     std::vector<TLorentzVector> momenta;
     double PSwt = ps.Wresph(x,2.5, Point, momenta);
+//    Point[5] = tan(M_PI*(x[5]/2.0)/10*1.5;
+    Point[5] = 10*(x[5]);
+    double wgtB = 10;
+    std::vector<double> PointResum = {Point[0], Point[1], Point[2], Point[5]};
 
     if(2.4 < std::fabs(Point[2])) return 0;
     if(momenta[1].Pt() < 20 || momenta[2].Pt() < 20) return 0;
     if(fabs(momenta[1].Rapidity()) > 2.4 || fabs(momenta[2].Rapidity()) > 2.4) return 0;
     if(PSwt == 0) return 0;
-    double wgt2[2];
-    std::vector<double> resum = p -> Resum(Point); 
+    double wgt2[4];
+    std::vector<double> resum = p -> Resum(PointResum); 
     wgt2[0] = resum[0];
     wgt2[1] = resum[1];
     wgt2[2] = resum[2];
     wgt2[3] = resum[3];
 
     double PointME[3] = {Point[0],Point[3],Point[4]};
-    double MEwt = ME(PointME,wgt2);
+    double MEwt = ME(PointME,wgt2)*wgtB;
 
-    if(writeHist) theoryHist -> Fill(Point[1],MEwt*PSwt);
+    if(writeHist) theoryHist -> Fill(Point[1],MEwt*PSwt*wgt/(4));
 
     return MEwt*PSwt;
 }
@@ -286,7 +427,7 @@ double ATLAS::ME(double *point, double *wgts) {
     const double EW_ALFA = 1.0/137.0359895;
     double Q_V = point[0], gamZ = 2.5;
     double Propagator = pow(Q_V*Q_V-mz*mz,2)+pow(Q_V,4)*pow(gamZ/mz,2);
-    
+
     double ZZ_PROP = pow(Q_V,4)/Propagator;
     double AA_PROP = 1.0;
     double ZA_PROP = Q_V*Q_V*(Q_V*Q_V-mz*mz)/Propagator;
@@ -297,7 +438,7 @@ double ATLAS::ME(double *point, double *wgts) {
 
     double SigS[2] = {wgts[0],wgts[2]};
     double SigA[2] = {wgts[1],wgts[3]};
-    double the_sta = point[2];
+    double the_sta = point[1];
 
     double ANGFUNC_ODD[2], ANGFUNC_EVEN[2];
     ANGFUNC_EVEN[0] = (1.0 + pow(cos(the_sta),2))*(SigS[0]);
@@ -315,6 +456,6 @@ double ATLAS::ME(double *point, double *wgts) {
     double FACTOR=2.0*(M_PI/3.0)*(4.0*2.0);
 
     return FACTOR*(( COEFF_EVEN[0]*ANGFUNC_EVEN[0] + COEFF_ODD[0]*ANGFUNC_ODD[0])+
-                   ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
+            ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
 }
 

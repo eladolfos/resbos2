@@ -587,17 +587,33 @@ void Process::Initialize(Settings *s){
 }
 
 void Process::InitSudGrid() {
-    TVector3 min(66,0,-6), max(116,300,6);
-    TVector3 mid = max+min;
-    mid *= 0.5;
-    TVector3 step = max-min;
-    step *= 0.5;
-    for(int i = 0; i < nModesResum; i++) {
-        OctNode root(mid,step);
-        OctNode *r = new OctNode(mid,step);
-        OctTree *grid = new OctTree(root);
-        sudGrid.push_back(grid);
-        testGrid.push_back(r);
+    // Initialize the Grid2D objects
+    std::vector<double> xVec, qVec;
+    for(int i = 0; i < nX; i++) {
+        double xMin = 66;
+        double xMax = 116;
+        double mz = 91.18;
+        double x = (double)i/(double)nX;
+        double yMinQ = (pow(xMin,2)-mz*mz)/(mz*2.5);
+        double yMaxQ = (pow(xMax,2)-mz*mz)/(mz*2.5);
+        double yVar = atan(yMaxQ)*x+(1-x)*atan(yMinQ);
+        double yNorm = atan(yMaxQ)-atan(yMinQ);
+        double Q2 = mz*mz+mz*2.5*tan(yVar);
+        xVec.push_back(sqrt(Q2));
+    }
+    for(int j = 0; j < nB; j++) {
+        double dtt = 1.5/(double)nB;
+        double qBase = 0.1;
+        double tt = 1.0+j*dtt;
+        double b = C2/(qBase*exp(exp(tt)));;
+        qVec.push_back(b);
+    }
+    sudGrid = new Grid2D(nB, nX);
+    sudGrid -> InitGrid(qVec,xVec);
+    for(unsigned int i = 0; i < nX; i++) {
+        for(unsigned int j = 0; j < nB; j++) {
+            sudGrid -> AddPoint(j,i,Sudakov(qVec[j],xVec[i]));
+        }
     }
 }
 
