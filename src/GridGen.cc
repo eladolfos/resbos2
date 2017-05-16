@@ -78,6 +78,8 @@ void GridGenResum(Process *process, Settings *settings) {
     end = std::chrono::system_clock::now();
     elapsedTime = end-start;
     std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+    process -> TestQt();
+    exit(-1);
     std::cout << "Generating the Grid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
     start = std::chrono::system_clock::now();
     std::vector<Grid3D*> grids = process -> GenerateGrid(settings,0);

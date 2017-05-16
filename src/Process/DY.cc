@@ -257,9 +257,9 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
 //                    continue;
 //                }
                 convPart1[i] = cxfGrid[i]  ->Interpolate(x1,amu);//SearchCxFMap(i,x1,mu,nfEff);
-                convPart1[-i] = cxfGrid[-i]->Interpolate(x1,amu);//SearchCxFMap(-i,x1,mu,nfEff);
+                convPart1[-i] = cxfGrid[i+5]->Interpolate(x1,amu);//SearchCxFMap(-i,x1,mu,nfEff);
                 convPart2[i] = cxfGrid[i]  ->Interpolate(x2,amu);//SearchCxFMap(i,x2,mu,nfEff);
-                convPart2[-i] = cxfGrid[-i]->Interpolate(x2,amu);//SearchCxFMap(-i,x2,mu,nfEff);
+                convPart2[-i] = cxfGrid[i+5]->Interpolate(x2,amu);//SearchCxFMap(-i,x2,mu,nfEff);
             } catch(std::runtime_error &error) {
                 convPart1[i] = SearchCxFMap(i,x1,amu,nfEff);
                 convPart1[-i] = SearchCxFMap(-i,x1,amu,nfEff);
@@ -528,9 +528,9 @@ double ZU::CxfCxf(double b, double x1, double x2, int mode) {
         if(!fitting) {
             try{
                 convPart1[i] = cxfGrid[i]  ->Interpolate(x1,amu);//SearchCxFMap(i,x1,mu,nfEff);
-                convPart1[-i] = cxfGrid[-i]->Interpolate(x1,amu);//SearchCxFMap(-i,x1,mu,nfEff);
+                convPart1[-i] = cxfGrid[i+5]->Interpolate(x1,amu);//SearchCxFMap(-i,x1,mu,nfEff);
                 convPart2[i] = cxfGrid[i]  ->Interpolate(x2,amu);//SearchCxFMap(i,x2,mu,nfEff);
-                convPart2[-i] = cxfGrid[-i]->Interpolate(x2,amu);//SearchCxFMap(-i,x2,mu,nfEff);
+                convPart2[-i] = cxfGrid[i+5]->Interpolate(x2,amu);//SearchCxFMap(-i,x2,mu,nfEff);
             } catch(std::runtime_error &error) {
                 convPart1[i] = SearchCxFMap(i,x1,amu,nfEff);
                 convPart1[-i] = SearchCxFMap(-i,x1,amu,nfEff);

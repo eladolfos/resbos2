@@ -22,6 +22,7 @@ Vegas::Vegas(int dim, int seed, int itmax, int calls) noexcept{ ///Vegas initial
     init = 0;
     mds = 1;
     itmx = itmax;
+    nprn = 0;
 }
 
 void Vegas::SetRange(std::vector<double> low, std::vector<double> high){ ///Set the range of the variables to integrate over

@@ -12,13 +12,13 @@
 std::mutex testLockResum;
 std::vector<double> DYTot::Resum(std::vector<double> Point) {
     std::vector<double> total(nModesResum);
-    double Q, Qt, y, eta;
+    double Q, Qt, y, sB;
 
 
     Q = Point[0];
     Qt = Point[1];
     y = Point[2];
-    eta = Point[3]*Qt;
+    sB = Point[3];
 
     double x1, x2;
 
@@ -27,7 +27,7 @@ std::vector<double> DYTot::Resum(std::vector<double> Point) {
 
     if(x1 > 1 || x2 > 1) return total;
 
-    total = Zjsudnpt(eta,Q,Qt,x1,x2);
+    total = Zjsudnpt(sB,Q,Qt,x1,x2);
 
     double HardPart;
     double mu = C2*Q;
@@ -40,7 +40,7 @@ std::vector<double> DYTot::Resum(std::vector<double> Point) {
 
     for(int j = 0; j < nModesResum; j++) {
         SetCoupling(Q);
-        total[j] = total[j]*coupl*hbarc2/ECM/ECM*2*Qt*HardPart/(2*Qt*Qt);
+        total[j] = total[j]*coupl*hbarc2/ECM/ECM*HardPart;
     }
 
     return total;
@@ -48,82 +48,82 @@ std::vector<double> DYTot::Resum(std::vector<double> Point) {
 }
 
 std::mutex cfcfDYLock;
-std::vector<double> DYTot::Zjsudnpt(double eta, double Q, double Qt, double x1, double x2) {
-    double sB = eta/Qt;
+std::vector<double> DYTot::Zjsudnpt(double sB, double Q, double Qt, double x1, double x2) {
+    std::vector<double> result(4,0);
+    double eta = sB*Qt;
     double nonPert = NonPert(sB,Q,x1,x2);
+    if(nonPert < 1E-16) return result;
 
-    double sud = sudGrid -> Interpolate(sB,Q);
+    double sud = Sudakov(sB,Q);
 
-    std::vector<double> result(4);
     double bessel = BesJ0(eta);
-    cfcfDYLock.lock();
+    std::vector<double> cxfcxf = CxfCxf(sB,x1,x2);
+//    cfcfDYLock.lock();
+//    std::cout << "Sudakov: " << sB << "  " << Q << "  " << sud << std::endl;
+//    std::cout << "NonPert: " << sB << "  " << Q << "  " << x1 << "  " << x2 << "  " << nonPert << std::endl;
+//    std::cout << "Bessel:  " << sB << "  " << Qt << " " << bessel << std::endl;
     for(int i = 0; i < 4; i++) {
-        result[i] = CxfCxf(sB,x1,x2,i)*eta*sud*nonPert*bessel;
+        result[i] = cxfcxf[i]*eta*sud*nonPert*bessel;
+//        std::cout << "CxFCxF:  " << sB << "  " << x1 << "  " << x2 << "  " << i << "  " << CxfCxf(sB,x1,x2,i) << std::endl;
+//        std::cout << "Total:   " << result[i] << "  " << hbarc2 << "  " << ECM << "  " << result[i]/ECM/ECM*hbarc2*0.5 << std::endl;
     }
-    cfcfDYLock.unlock();
+//    cfcfDYLock.unlock();
 
     return result;
 }
 
-double DYTot::CxfCxf(double b, double x1, double x2, int mode) {
-    static double bOld;
-    static double d_db, db_d;
-    static double u_ub, ub_u;
-    if(bOld != b) {
-        std::map<int,double> convPart1, convPart2;
-        double bs=bStar(b);
-        double amu=C3/bs;
-        int nfEff = pdf -> NFL(amu);
+std::vector<double> DYTot::CxfCxf(double b, double x1, double x2) {
+    std::map<int,double> convPart1, convPart2;
+    double bs=bStar(b);
+    double amu=C3/bs;
+    int nfEff = pdf -> NFL(amu);
 
-        bOld = b;
-        d_db = db_d = u_ub = ub_u = 0;
-        for(int i = 1; i <= nfEff; i++) {
-            try{
-                convPart1[i] = cxfGrid[i]  ->Interpolate(x1,amu);
-                convPart1[-i] = cxfGrid[i+5]->Interpolate(x1,amu);
-                convPart2[i] = cxfGrid[i]  ->Interpolate(x2,amu);
-                convPart2[-i] = cxfGrid[i+5]->Interpolate(x2,amu);
-            } catch(std::runtime_error &error) {
-                convPart1[i] = SearchCxFMap(i,x1,amu,nfEff);
-                convPart1[-i] = SearchCxFMap(-i,x1,amu,nfEff);
-                convPart2[i] = SearchCxFMap(i,x2,amu,nfEff);
-                convPart2[-i] = SearchCxFMap(-i,x2,amu,nfEff);
-            }
-        }
-
-        if(beam == -1) {
-            d_db = convPart1[1]*convPart2[1]+convPart1[3]*convPart2[3]+convPart1[5]*convPart2[5];
-            db_d = convPart2[-1]*convPart1[-1]+convPart2[-3]*convPart1[-3]+convPart2[-5]*convPart1[-5];
-        } else if(beam == 1) {
-            d_db = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
-            db_d = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
-            if(fractN != 0) {
-                d_db = (1-fractN)*d_db+fractN*(convPart1[1]*convPart2[-2]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5]);
-                db_d = (1-fractN)*db_d+fractN*(convPart2[2]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5]);
-            }
-        } else {
-            throw std::runtime_error("Process: Invalid beam option");
-        }
-
-        if(beam == -1) {
-            u_ub = convPart1[2]*convPart2[2]+convPart1[4]*convPart2[4];
-            ub_u = convPart2[-2]*convPart1[-2]+convPart2[-4]*convPart1[-4];
-        } else if(beam == 1) {
-            u_ub = convPart1[2]*convPart2[-2]+convPart1[4]*convPart2[-4];
-            ub_u = convPart2[2]*convPart1[-2]+convPart2[4]*convPart1[-4];
-            if(fractN != 0) {
-                u_ub = (1-fractN)*u_ub+fractN*(convPart1[2]*convPart2[-1]+convPart1[4]*convPart2[-4]);
-                ub_u = (1-fractN)*ub_u+fractN*(convPart2[1]*convPart1[-2]+convPart2[4]*convPart1[-4]);
-            }
-        } else {
-            throw std::runtime_error("Process: Invalid beam option");
+    double d_db,db_d,u_ub,ub_u;
+    for(int i = 1; i <= nfEff; i++) {
+        try{
+            convPart1[i] = cxfGrid[i]  ->Interpolate(x1,amu)/x1;
+            convPart1[-i] = cxfGrid[i+5]->Interpolate(x1,amu)/x1;
+            convPart2[i] = cxfGrid[i]  ->Interpolate(x2,amu)/x2;
+            convPart2[-i] = cxfGrid[i+5]->Interpolate(x2,amu)/x2;
+        } catch(std::runtime_error &error) {
+          convPart1[i] = SearchCxFMap(i,x1,amu,nfEff);
+          convPart1[-i] = SearchCxFMap(-i,x1,amu,nfEff);
+          convPart2[i] = SearchCxFMap(i,x2,amu,nfEff);
+          convPart2[-i] = SearchCxFMap(-i,x2,amu,nfEff);
         }
     }
 
-    if(mode == 0) return u_ub+ub_u;
-    else if(mode == 1) return u_ub-ub_u;
-    else if(mode == 2) return d_db+db_d;
-    else if(mode == 3) return d_db-db_d;
+    if(beam == -1) {
+        d_db = convPart1[1]*convPart2[1]+convPart1[3]*convPart2[3]+convPart1[5]*convPart2[5];
+        db_d = convPart2[-1]*convPart1[-1]+convPart2[-3]*convPart1[-3]+convPart2[-5]*convPart1[-5];
+    } else if(beam == 1) {
+        d_db = convPart1[1]*convPart2[-1]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5];
+        db_d = convPart2[1]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5];
+        if(fractN != 0) {
+            d_db = (1-fractN)*d_db+fractN*(convPart1[1]*convPart2[-2]+convPart1[3]*convPart2[-3]+convPart1[5]*convPart2[-5]);
+            db_d = (1-fractN)*db_d+fractN*(convPart2[2]*convPart1[-1]+convPart2[3]*convPart1[-3]+convPart2[5]*convPart1[-5]);
+        }
+    } else {
+        throw std::runtime_error("Process: Invalid beam option");
+    }
+
+    if(beam == -1) {
+        u_ub = convPart1[2]*convPart2[2]+convPart1[4]*convPart2[4];
+        ub_u = convPart2[-2]*convPart1[-2]+convPart2[-4]*convPart1[-4];
+    } else if(beam == 1) {
+        u_ub = convPart1[2]*convPart2[-2]+convPart1[4]*convPart2[-4];
+        ub_u = convPart2[2]*convPart1[-2]+convPart2[4]*convPart1[-4];
+        if(fractN != 0) {
+            u_ub = (1-fractN)*u_ub+fractN*(convPart1[2]*convPart2[-1]+convPart1[4]*convPart2[-4]);
+            ub_u = (1-fractN)*ub_u+fractN*(convPart2[1]*convPart1[-2]+convPart2[4]*convPart1[-4]);
+        }
+    } else {
+        throw std::runtime_error("Process: Invalid beam option");
+    }
+
+    std::vector<double> results = {u_ub+ub_u,u_ub-ub_u,d_db+db_d,d_db-db_d};
+
+    return results;
 }
 
 double DYTot::H(const double mu) {
@@ -253,35 +253,50 @@ ATLAS::ATLAS(Settings *s) {
         sysError[i] *= dataPt[i]/100.0;
         corrErr[i] *= dataPt[i]/100.0;
         err[i] = sqrt(pow(statError[i],2)+pow(sysError[i],2));
+//        std::cout << YPiece[i] << std::endl;
     }
+//        exit(-1);
 
     SetupProcess(s);
     first = true;
 }
 
+void outputPlot(Process *p) {
+    ofstream outfile("CxfCxf.txt");
+    for(int i = 0; i < 3; i++) {
+        double y = i;
+        for(int j = 0; j < 5000; j++) {
+            double b = 0.001*j+0.001;
+            double x1 = 90.0/8000.0*exp(y);
+            double x2 = 90.0/8000.0*exp(-y);
+            double CxfCxf = p -> CxfCxf(b,x1,x2,0) + p -> CxfCxf(b,x1,x2,3);
+            outfile << y << "  " << b << "  " << CxfCxf << std::endl;
+        }
+    }
+    exit(-1);
+}
+
 void ATLAS::SetupProcess(Settings *s) {
     p -> SetScheme(s -> GetSetting<std::string>("Scheme"));
     p -> Initialize(s);
-    p -> fitting = true;
+//    p -> fitting = true;
     p -> SetProcessType();
     p -> ABSetup();
     p -> SetPDF(pdf);
     p -> HoppetStart();
-    // VEGAS Initialization
-    v = new Vegas(6, 123456789, 10, 2000000);
-    std::vector<double> low = {0,0,0,0,0,0};
-    std::vector<double> high = {1,1,1,1,1,1};
-    v->SetRange(low, high);
-    // Start thread pool
-    if(s -> KeyExisits("nThreads")) p -> StartThreadPool(s->GetSetting<int>("nThreads"));
-    else p -> StartThreadPool();
-    p -> SetPDFThreaded(s);
     p -> SetiBeam(1);
     p -> SetECM(ecm);
     p -> SetFractN(0.0);
-    p -> InitC2xFGrid();
-    p -> InitCxFGrid();
-    p -> EndThreadPool();
+    // Start thread pool
+    //if(s -> KeyExisits("nThreads")) p -> StartThreadPool(s->GetSetting<int>("nThreads"));
+    //else p -> StartThreadPool();
+    //p -> SetPDFThreaded(s);
+    //p -> InitC2xFGrid();
+    //p -> InitCxFGrid();
+    //p -> EndThreadPool();
+//    outputPlot(p);
+    p -> LoadCxF("CxfCxfGrid.txt");
+    std::cout << "here" << std::endl;
     const int nBins = 10;
     const double bins[nBins+1] = {0,2,4,6,8,10,12,14,16,18,20};
     theoryHist = new TH1D("","",nBins,bins);
@@ -291,11 +306,11 @@ void ATLAS::SetupProcess(Settings *s) {
     mw = s -> GetSetting<double>("MW");
     double cws = mw*mw/mz/mz;
     double sws = 1 - cws;
-    double aem = sqrt(2)*mw*mw*GMU*sws/M_PI;
+    double aem = sqrt(2.0)*mw*mw*GMU*sws/M_PI;
     double acoupl=2.0*M_PI*aem;
     double zcoupl=M_PI*aem/sws/cws;
     double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
-    p -> InitSudGrid();
+    //p -> InitSudGrid();
 
     ps.SetECM(ecm);
     ps.SetNPrimaryPart(2);
@@ -361,6 +376,7 @@ double ATLAS::CalcChi2() {
         //        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << N*theory[i] << "\t" << err[i] << "\t" << pow((N*theory[i]-dataPt[i])/err[i],2) << std::endl;
     }
 
+    std::cout << chi2 << std::endl;
     return chi2;
 }
 
@@ -375,18 +391,23 @@ void ATLAS::CalcShift() {
 }
 
 void ATLAS::CalcTheory() {
-    if(first) {
-        v->VEGAS(GetXSect()); 
-        writeHist = true;
-        first = false;
-        v->init = 1;
-    }
-    v->itmx = 4;
+    std::cout << std::setprecision(2) << std::fixed;
+
+    // VEGAS Initialization
+    v = new Vegas(6, 123456789, 20, 1000000);
+    std::vector<double> low = {0,0,0,0,0,0};
+    std::vector<double> high = {1,1,1,1,1,1};
+    v->SetRange(low, high);
+    v->VEGAS(GetXSect()); 
+    writeHist = true;
+    v->init = 1;
+    v->itmx = 8;
     v->SetNCalls(1000000);
     v->VEGAS(GetXSect());
     for(int i = 1; i <= theoryHist -> GetNbinsX(); i++) {
-        theory[i-1] = theoryHist -> GetBinContent(i);
+        theory[i-1] = theoryHist -> GetBinContent(i) + YPiece[i-1];
         std::cout << theory[i-1] << std::endl;
+        theoryHist -> SetBinContent(i,0);
     }
 }
 
@@ -399,8 +420,10 @@ double ATLAS::XSect(double *x, double wgt) {
     std::vector<double> Point(6);
     std::vector<TLorentzVector> momenta;
     double PSwt = ps.Wresph(x,2.5, Point, momenta);
-//    Point[5] = tan(M_PI*(x[5]/2.0)/10*1.5;
-    Point[5] = 10*(x[5]);
+//    Point[5] = tan(M_PI*(x[5]/2.0))/20.0;
+    Point[5] = 10*x[5];
+//    Point[5] = -0.2*log(x[5]);
+//    double wgtB = M_PI/40.0/pow(cos(M_PI*x[5]/2.0),2);
     double wgtB = 10;
     std::vector<double> PointResum = {Point[0], Point[1], Point[2], Point[5]};
 
@@ -416,11 +439,15 @@ double ATLAS::XSect(double *x, double wgt) {
     wgt2[3] = resum[3];
 
     double PointME[3] = {Point[0],Point[3],Point[4]};
-    double MEwt = ME(PointME,wgt2)*wgtB;
+    double MEwt = ME(PointME,wgt2);
+    //testLockResum.lock();
+    //std::cout << "PS Point: " << Point[0] << "  " << Point[1] << "  " << Point[2] << "  " << Point[3] << "  " << Point[4] << "  " << Point[5] << std::endl;
+    //std::cout << "weights: " << PSwt << "  " << MEwt << "  " << wgt2[0] << "  " << wgt2[1] << "  " << wgt2[3] << std::endl;
+    //testLockResum.unlock();
 
-    if(writeHist) theoryHist -> Fill(Point[1],MEwt*PSwt*wgt/(4));
+    if(writeHist) theoryHist -> Fill(Point[1],MEwt*PSwt*wgt*wgtB/(8)/2);
 
-    return MEwt*PSwt;
+    return MEwt*PSwt*wgtB;
 }
 
 double ATLAS::ME(double *point, double *wgts) {

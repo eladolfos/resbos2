@@ -120,14 +120,13 @@ int main(int argv, char* argc[]) {
         process -> SetProcessType();
         if(!settings -> GetSetting<bool> ("ReadGrid")) {
             process -> ABSetup();
-            process -> InitSudGrid();
             process -> SetPDF(pdf);
             process -> SetPDFThreaded(settings);
             process -> SetWriteGridCxF(false);
 
             // Initialize Hoppet for the convolutions with the splitting kernels
 		    process -> HoppetStart();
-            process -> SetHoppetThreaded();
+            //process -> SetHoppetThreaded();
 
             if(settings -> GetSetting<std::string>("XSec") == "total" ) GridGenMatched(process, settings);
             else if(settings -> GetSetting<std::string>("XSec") == "resum" ) GridGenResum(process, settings);
@@ -263,7 +262,6 @@ int main(int argv, char* argc[]) {
         process -> Initialize(settings);
         process -> SetProcessType();
         process -> ABSetup();
-        process -> InitSudGrid();
         process -> SetPDF(pdf);
 
         // Check if the grid is to be read in, and if so what the name of the grid is

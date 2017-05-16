@@ -210,6 +210,8 @@ class Process{
         double Sudakov(double b, double Q, double Pj=0, double t=0, double u=0);
         double SudInt(double dlmu2, double Q, double Pj=0, double t=0, double u=0);
         virtual double CxfCxf(double sB, double x1, double x2, int mode)=0;
+        void LoadCxF(std::string);
+        virtual std::vector<double> CxfCxf(double sB, double x1, double x2){std::vector<double> x; return x;}
         double ResumAsy(double b, double x1, double x2, double s, double qt, int mode, double Pj=0, double t=0, double u=0);
         std::vector<double> FICIS(double b,double x1, double x2, double s, double qt, int mode, double Pj=0, double t=0, double u=0);
         double FIC(double b,double x1, double x2,double s, double qt, int mode, double Pj=0, double t=0, double u=0);
@@ -533,7 +535,8 @@ class DYTot : public Process{
     public:
         static Process* Create() { return new DYTot(); }
         void SetProcessType() {PType = PartType::qq;mB=mz;gamB=gamZNLO;nModesResum=4;nModesPert=5;nModesAsym=2;HasJet=false;};
-        double CxfCxf(double sB, double x1, double x2, int mode);
+        double CxfCxf(double sB, double x1, double x2, int mode){return 0;}
+        std::vector<double> CxfCxf(double sB, double x1, double x2);
         std::vector<double> Resum(std::vector<double>);
         std::vector<double> Zjsudnpt(double eta, double qt, double Q, double x1, double x2);
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};

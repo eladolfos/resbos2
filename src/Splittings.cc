@@ -98,8 +98,8 @@ double Process::C1xFqg(int pid, double x, double mu, double z) {
 }
 
 double Process::GetC2ConvF(int pid, double x, double muF) {
-    if(pid < 0) return c2xfGrid[std::abs(pid)+5] -> Interpolate(x,muF);
-    else return c2xfGrid[pid] -> Interpolate(x,muF);
+    if(pid < 0) return c2xfGrid[std::abs(pid)+5] -> Interpolate(x,muF)/x;
+    else return c2xfGrid[pid] -> Interpolate(x,muF)/x;
 }
 
 double Process::C2ConvF(int pid, double x, double muF, PDF *pdf) {
@@ -189,8 +189,8 @@ void Process::InitC2xFGrid() {
     int nf = pdf -> NFL(mu);
     std::cout << scheme << std::endl;
     for(int i = 1; i < 6; i++) {
-        std::cout << i << "\t" << c2xfGrid[i] -> Interpolate(x,mu) << "\t" << C2ConvF(i,x,mu,pdf) << std::endl;
-        std::cout << -i << "\t" << c2xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2ConvF(-i,x,mu,pdf) << std::endl;
+        std::cout << i << "\t" << c2xfGrid[i] -> Interpolate(x,mu)/x << "\t" << C2ConvF(i,x,mu,pdf) << std::endl;
+        std::cout << -i << "\t" << c2xfGrid[i+5] -> Interpolate(x,mu)/x << "\t" << C2ConvF(-i,x,mu,pdf) << std::endl;
     }
     x = 0.000083;
     b = 0.4;
@@ -199,13 +199,13 @@ void Process::InitC2xFGrid() {
     nf = pdf -> NFL(mu);
     std::cout << mu << "\t" << mb << std::endl;
     for(int i = 1; i <= nf; i++) {
-        std::cout << i << "\t" << c2xfGrid[i] -> Interpolate(x,mu) << "\t" << C2ConvF(i,x,mu,pdf) << std::endl;
-        std::cout << -i << "\t" << c2xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2ConvF(-i,x,mu,pdf) << std::endl;
+        std::cout << i << "\t" << c2xfGrid[i] -> Interpolate(x,mu)/x << "\t" << C2ConvF(i,x,mu,pdf) << std::endl;
+        std::cout << -i << "\t" << c2xfGrid[i+5] -> Interpolate(x,mu)/x << "\t" << C2ConvF(-i,x,mu,pdf) << std::endl;
     }
     x = 0.675128;
     for(int i = 1; i <= nf; i++) {
-        std::cout << i << "\t" << c2xfGrid[i] -> Interpolate(x,mu) << "\t" << C2ConvF(i,x,mu,pdf) << std::endl;
-        std::cout << -i << "\t" << c2xfGrid[i+5] -> Interpolate(x,mu) << "\t" << C2ConvF(-i,x,mu,pdf) << std::endl;
+        std::cout << i << "\t" << c2xfGrid[i] -> Interpolate(x,mu)/x << "\t" << C2ConvF(i,x,mu,pdf) << std::endl;
+        std::cout << -i << "\t" << c2xfGrid[i+5] -> Interpolate(x,mu)/x << "\t" << C2ConvF(-i,x,mu,pdf) << std::endl;
     }
 }
 
@@ -222,10 +222,10 @@ void Process::ParallelC2xFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMinus,
             continue;
         }
         double conv = C2ConvF(k,x,amu, pdf);
-        cxfPlus->AddPoint(x,amu,conv);
+        cxfPlus->AddPoint(x,amu,conv*x);
         if(k!=0){
-            if(k==1||k==2) cxfMinus->AddPoint(x,amu,C2ConvF(-k,x,amu,pdf));
-            else cxfMinus -> AddPoint(x,amu,conv);
+            if(k==1||k==2) cxfMinus->AddPoint(x,amu,C2ConvF(-k,x,amu,pdf)*x);
+            else cxfMinus -> AddPoint(x,amu,conv*x);
         }
         progress++;
     }

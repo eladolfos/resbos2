@@ -2,6 +2,7 @@
 #define PDF_H
 
 #include <cmath>
+#include <mutex>
 
 #include "LHAPDF/LHAPDF.h"
 #include "LHAPDF/AlphaS.h"
@@ -40,6 +41,7 @@ class PDF{
         std::vector<LHAPDF::PDF*> pdfSet;
 		LHAPDF::AlphaS_ODE as;
 
+        std::mutex alphasLock;
         double xmin, qini, qmax, nloops, nf;
 };
 

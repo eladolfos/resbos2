@@ -101,21 +101,34 @@ constexpr double guessFunc(const double Q, const double y) {
 }
 
 void Process::TestQt() {
-    std::vector<double> pt = {60,4.071,0}; 
-    std::vector<double> qtList = {0.09106,0.1006,0.1112,0.1229,0.1358,0.1501,0.1659,0.1834,0.2027,0.224,0.2475,0.2736,0.3023,0.3341,0.3693,0.4081,0.451,0.4985,0.5509,0.6088,0.6729,0.7436,0.8218,0.9083,1.004,1.109,1.226,1.355,1.497,1.655,1.829,2.021,2.234,2.469,2.729,3.016,3.333,3.683,4.071,4.499,4.972,5.495,6.073,6.711,7.417,8.197,9.059,10.01,11.06,12.23,13.51,14.94,16.51,18.24,19.56,20.16,21.73,22.28,23.87,24.63,25.49,26.34,26.8,27.22,28.0,28.45,29.0,29.56,29.75,30.08,30.75,31.48,32.0,32.46,32.75,33.24,34,34.5,35,36.74,37.25,38,39,40.6,41,42,43,44.87,45,46,47,48,49.59,50,51,52,53,54.81,56,58,60.57,66.94,73.98,81.76,90.36,99.86,110.4,120,130,140,150,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300};
+    std::vector<double> pt = {90,4.071,1.2}; 
     std::cout << std::setprecision(6) << std::fixed;
-    //    for(int i = 0; i < qtList.size(); i++) {
-    pt[1] = 3;//qtList[i];
-    std::vector<double> resum = Resum(pt);
-    std::vector<double> pert = Pert(pt);
-    std::vector<double> asym = Asym(pt,hoppet);
-    std::cout << 3 /*qtList[i]*/ << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
-    //    }
-    pt[1] = 5;//qtList[i];
-    resum = Resum(pt);
-    pert = Pert(pt);
-    asym = Asym(pt,hoppet);
-    std::cout << 5 /*qtList[i]*/ << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
+    for(int i = 0; i < 200; i++) {
+        pt[0] = 66;
+        pt[2] = 0;
+        pt[1] = 3.5+i*0.01;
+        std::vector<double> resum = Resum(pt);
+        pt[2] = 2.4;
+        std::vector<double> resum2 = Resum(pt);
+        pt[0] = 91;
+        pt[2] = 0;
+        std::vector<double> resum3 = Resum(pt);
+        pt[2] = 2.4;
+        std::vector<double> resum4 = Resum(pt);
+        pt[0] = 116;
+        pt[2] = 0;
+        std::vector<double> resum5 = Resum(pt);
+        pt[2] = 2.4;
+        std::vector<double> resum6 = Resum(pt);
+        //std::vector<double> pert = Pert(pt);
+        //std::vector<double> asym = Asym(pt,hoppet);
+        std::cout << pt[1] << "\t" << resum[0] << "\t" << resum2[0] << "\t" << resum3[0] << "\t" << resum4[0] << "\t" << resum5[0] << "\t" << resum6[0] << std::endl;// << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
+    }
+    //pt[1] = 5;//qtList[i];
+    //resum = Resum(pt);
+    //pert = Pert(pt);
+    //asym = Asym(pt,hoppet);
+    //std::cout << 5 /*qtList[i]*/ << "\t" << resum[0] << "\t" << pert[0]-asym[0] << "\t" << pert[0] << std::endl;
     //    std::vector<double> resum = Resum(pt);
     //    std::cout << resum[0] << std::endl;
 }
@@ -672,7 +685,7 @@ void Process::InitCxFGrid() {
         }
 
         cur++; if(cur >= running) cur = 0;
-        ProgressBar((double)progress/(double)(5*(nX-1)*nB));
+        ProgressBar((double)progress/(double)(5*(nX)*nB));
     }
 
     futures[0].get(); //must wait for the last one
@@ -687,8 +700,8 @@ void Process::InitCxFGrid() {
     std::cout << C3 << "\t" << B0 << "\t" << 1.0/B0 << "\t" <<  mu << "\t" << pdf->Alpi(mu) << std::endl;
     int nf = pdf -> NFL(mu);
     for(int i = 1; i < 6; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[i+5] -> Interpolate(x,mu) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu)/x << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[i+5] -> Interpolate(x,mu)/x << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
     x = 0.000083;
     b = 0.4;
@@ -697,16 +710,73 @@ void Process::InitCxFGrid() {
     nf = pdf -> NFL(mu);
     std::cout << mu << "\t" << mb << std::endl;
     for(int i = 1; i <= nf; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[i+5] -> Interpolate(x,mu) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu)/x << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[i+5] -> Interpolate(x,mu)/x << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
     x = 0.675128;
     for(int i = 1; i <= nf; i++) {
-        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu) << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
-        std::cout << -i << "\t" << cxfGrid[i+5] -> Interpolate(x,mu) << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
+        std::cout << i << "\t" << cxfGrid[i] -> Interpolate(x,mu)/x << "\t" << SearchCxFMap(i,x,mu,nf) << std::endl;
+        std::cout << -i << "\t" << cxfGrid[i+5] -> Interpolate(x,mu)/x << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
 
-//    cxfGrid[2] -> PrintGrid();
+    ofstream output("CxfCxfGrid.txt");
+    for(unsigned int i = 0; i < nX; i++) {
+        for(unsigned int j = 0; j < nB; j++) {
+            output << cxfGrid[1] -> GetX(i) << "  " << cxfGrid[1] -> GetY(j) << "  ";
+            for(int k = 1; k < 11; k++) {
+                output << cxfGrid[k] -> FindPoint(i,j) << "  ";
+            }
+            output << std::endl;
+        }
+    }
+    exit(-1);
+}
+
+void Process::LoadCxF(std::string filename) {
+    ifstream input(filename);
+    std::vector<double> xVec, qVec;
+    for(int i = 0; i < nX; i++) {
+        double A = 3.0;
+        double xMin = 1E-8;
+        double zMin = pow(xMin,1/A);
+        double dz = (1-zMin)/nX;
+        double z = zMin + i*dz;
+        xVec.push_back(pow(z,A));
+    }
+    for(int j = 0; j < nB; j++) {
+        double dtt = 1.5/(double)nB;
+        double qBase = 0.1;
+        double tt = 1.0+j*dtt;
+        qVec.push_back(qBase*exp(exp(tt)));
+    }
+    cxfGrid.resize(11);
+    for(int i = 1; i < 6; i++) {
+        cxfGrid[i] = new Grid2D(nX,nB);
+        cxfGrid[i] -> InitGrid(xVec,qVec);
+        cxfGrid[i+5] = new Grid2D(nX,nB);
+        cxfGrid[i+5] -> InitGrid(xVec,qVec);
+    }
+
+    double x, amu, u, d, c, s, b, ub, db, cb, sb, bb;
+    std::string dummy;
+    for(unsigned int i = 0; i < nX; i++) {
+        for(unsigned int j = 0; j < nB; j++) {
+            input >> x >> amu >> d >> u >> s >> c >> b >> db >> ub >> sb >> cb >> bb;
+            std::getline(input,dummy);
+            cxfGrid[1]  -> AddPoint(i,j,d);
+            cxfGrid[2]  -> AddPoint(i,j,u);
+            cxfGrid[3]  -> AddPoint(i,j,s);
+            cxfGrid[4]  -> AddPoint(i,j,c);
+            cxfGrid[5]  -> AddPoint(i,j,b);
+            cxfGrid[6]  -> AddPoint(i,j,db);
+            cxfGrid[7]  -> AddPoint(i,j,ub);
+            cxfGrid[8]  -> AddPoint(i,j,sb);
+            cxfGrid[9]  -> AddPoint(i,j,cb);
+            cxfGrid[10] -> AddPoint(i,j,bb);
+        }
+    }
+    input.close();
+    return;
 }
 
 std::mutex testMutex;
@@ -724,10 +794,10 @@ void Process::ParallelCxFGrid(int k, int iX, Grid2D* cxfPlus, Grid2D* cxfMinus, 
             continue;
         }
         double conv = Conv(k,x,amu,nfEff,pdf,h);
-        cxfPlus->AddPoint(x,amu,conv);
+        cxfPlus->AddPoint(x,amu,conv*x);
         if(k!=0){
-            if(k==1||k==2) cxfMinus->AddPoint(x,amu,Conv(-k,x,amu,nfEff,pdf,h));
-            else cxfMinus -> AddPoint(x,amu,conv);
+            if(k==1||k==2) cxfMinus->AddPoint(x,amu,Conv(-k,x,amu,nfEff,pdf,h)*x);
+            else cxfMinus -> AddPoint(x,amu,conv*x);
         }
         progress++;
     }

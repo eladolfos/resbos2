@@ -162,7 +162,7 @@ double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf, Hoppet *h) 
     nf = pdf -> NFL(amu);
     if(C == 0) return fpdf;
     else if(C > 0 && C < 3) {
-        double c0 = fpdf, c1 = 0, c2 = 0, c3 = 0;
+        double c0 = fpdf, c1 = 0, c2 = 0, cScale;
         double uplim = 1.0;
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxF,this,pid,x,amu,nf,std::placeholders::_1,pdf));
@@ -172,43 +172,33 @@ double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf, Hoppet *h) 
 //        std::cout << C1ConvF(pid,x,amu)*alpi << "\t" << c1 << "\t" << C1ConvF(pid,x,amu)*alpi-c1 << std::endl;
 //        testH2.unlock();
         if(scheme == "CSS") {
-            if(C == 1) {
                 c1 += 0.5*fpdf*H1()*alpi;
-            } else if (C == 2) {
-                c1 += 0.5*fpdf*H1()*alpi;
-                c1 += GetC2ConvF(pid,x,amu)*alpi*alpi;
-            }
-        } else {
-            if(C == 2) {
-                c1 += GetC2ConvF(pid,x,amu)*alpi*alpi;
-            }
+        } 
+        
+        if(C == 2) {
+            c2 += GetC2ConvF(pid,x,amu)*alpi*alpi;
         }
         double err;
         if(iCFlags > 4) {
             double logTerm = log(pow(B0*C2/C1,2));
-            c2 = (-0.25*A1Coeff*pow(logTerm,2)+0.5*B1c[nf-3]*logTerm)*fpdf*alpi;
-            c3 = -log(C3/B0)*P1ConvF(pid,x,amu,h)*alpi;
+            cScale = (-0.25*A1Coeff*pow(logTerm,2)+0.5*B1c[nf-3]*logTerm)*fpdf*alpi;
+            cScale += -log(C3/B0)*P1ConvF(pid,x,amu,h)*alpi;
             if(C == 2) {
-                double beta0 = (11*CA-2*nf)/6.0;
-                double L = 1.0/32.0*pow(A1Coeff*logTerm*logTerm,2)-1.0/8.0*A1Coeff*beta0*log(pow(C3/B0,2))*pow(logTerm,2)
-                         - 1.0/8.0*A1Coeff*B1c[nf-3]*pow(logTerm,3)-1.0/24.0*A1Coeff*beta0*pow(logTerm,3)-0.25*A2c[nf-3]*pow(logTerm,2)
-                         + 1.0/4.0*beta0*B1c[nf-3]*log(pow(C3/B0,2))*logTerm+1.0/8.0*pow(B1c[nf-3]*logTerm,2)+1.0/8.0*beta0*B1c[nf-3]*pow(logTerm,2)
-                         + 1.0/2.0*B2c[nf-3]*logTerm;
-                if(scheme == "CSS") {
-                    L += (-1.0/4.0*A1Coeff*pow(logTerm,2)+1.0/2.0*B1c[nf-3]*logTerm)*0.5*H1();
-                }
-                double c4 = beta0/2.0*C1ConvF(pid,x,amu)-C1P1ConvF(pid,x,amu,h)-P2ConvF(pid,x,amu,h);
-                c4 *= log(C3/B0);
-                c4 += 0.5*P1P1ConvF(pid,x,amu,h)*pow(log(C3/B0),2);
-                c4 += L*fpdf;
-                c3 += c4*alpi*alpi;
+                double beta0 = (11*CA-2*nf)/12.0;
+                cScale += (-1.0/4.0*beta0*A1Coeff*pow(logTerm,2)*2*log(C3/B0)+0.5*beta0*B1c[nf]*logTerm*2*log(C3/B0)+1.0/32.0*pow(A1Coeff,2)*pow(logTerm,4)
+                    -1.0/12.0*beta0*A1Coeff*pow(logTerm,3)-1.0/8.0*A1Coeff*B1c[nf]*pow(logTerm,3)+1.0/2.0*B2c[nf]*logTerm
+                    -1.0/4.0*A2Coeff[nf]*pow(logTerm,2)+1.0/8.0*pow(B1c[nf],2)*pow(logTerm,2)+1.0/4*beta0*B1c[nf]*pow(logTerm,2))*fpdf*alpi*alpi;
+                cScale += (1.0/2.0*B1c[nf]*c1*logTerm-1.0/4.0*A1Coeff*c1*pow(logTerm,2)
+                    +(beta0*c1-1.0/2.0*C1P1ConvF(pid,x,amu,h)-1.0/4.0*P2ConvF(pid,x,amu,h))*2*log(C3/B0)
+                    +1.0/8.0*A1Coeff*P1P1ConvF(pid,x,amu,h)*pow(2*log(C3/B0),2)-1.0/4.0*B1c[nf]*P1ConvF(pid,x,amu,h)*logTerm*2*log(C3/B0)
+                    +1.0/8.0*A1Coeff*P1ConvF(pid,x,amu,h)*pow(logTerm,2)*2*log(C3/B0)-beta0/4*P1ConvF(pid,x,amu,h)*pow(2*log(C3/B0),2))*alpi*alpi;
             }
         }
-        if(C == 1) return c0+c1+c2+c3;
+        if(C == 1) return c0+c1+cScale;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1,pdf));
         Integrate SxFInt(boundSxF);
         c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-8,1E-4,0)+log(1-x)*fpdf*alpi*alpi);
-        return c0+c1+c2+c3;
+        return c0+c1+c2+cScale;
     } else {
         throw std::runtime_error("Process: Invalid C order");
     }

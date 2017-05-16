@@ -5,8 +5,6 @@
 #include <mutex>
 #include <thread>
 
-std::mutex pdfMutex, alphasMutex, nfMutex;
-
 PDF::PDF(Settings *s) {
 	InitPDF(s);
 }
@@ -54,7 +52,7 @@ void PDF::InitCTPDF(int i, std::string file){
 }
 
 double PDF::Alphas(double Q){
-//    std::lock_guard<std::mutex> lock(alphasMutex);
+    std::lock_guard<std::mutex> lock(alphasLock);
 	if(pdfType == 0) return ct14alphas_(Q);
 	else if(pdfType == 1) return pdf -> alphasQ(Q);
 	else throw std::runtime_error("PDF: Grid already contains alphas and should not be called");
