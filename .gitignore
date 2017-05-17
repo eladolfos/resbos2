@@ -29,3 +29,5 @@ tmp/
 *.mod
 inp/*
 *.mc
+resbos.config
+aclocal.m4
