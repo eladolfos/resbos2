@@ -12,7 +12,10 @@
 #include <cstdlib>
 
 #include "TH1.h"
+#include "TCanvas.h"
 #include "PhaseSpace.hh"
+#include "TGraphAsymmErrors.h"
+#include "TTree.h"
 
 class Process;
 class PDF;
@@ -46,7 +49,14 @@ class ATLAS {
         Process *p;
         Settings *s;
         bool first, writeHist;
-        TH1D *theoryHist;
+        TFile *outputFile;
+        TH1D *theoryHist, *bHist, *qtHist, *QHist, *phiHist, *thetaHist, *yHist, *phiStarHist;
+        TGraphAsymmErrors* dataGraph;
+        TTree *events;
+        TLorentzVector *em, *ep, *Z;
+        static const int kMaxWeights = 58;
+        int nwgts;
+        double rewgts[kMaxWeights];
         double ME(double*,double*);
         const double GMU=1.1663787E-5;
         double CAA_E[2], CAA_O[2];

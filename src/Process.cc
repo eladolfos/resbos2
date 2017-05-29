@@ -631,6 +631,7 @@ void Process::InitSudGrid() {
 }
 
 void Process::InitCxFGrid() {
+    std::cout << "Initializing CxFGrid for set: " << set << std::endl;
     // Initialize the Grid2D objects
     std::vector<double> xVec, qVec;
     for(int i = 0; i < nX; i++) {
@@ -719,7 +720,12 @@ void Process::InitCxFGrid() {
         std::cout << -i << "\t" << cxfGrid[i+5] -> Interpolate(x,mu)/x << "\t" << SearchCxFMap(-i,x,mu,nf) << std::endl;
     }
 
-    ofstream output("CxfCxfGrid.txt");
+    std::string CxfCxfGridFile = "CxfGrids/CGrid_";
+    CxfCxfGridFile += Convert::TtoString(iCFlags);
+    CxfCxfGridFile += "_";
+    CxfCxfGridFile += Convert::TtoString(set);
+    CxfCxfGridFile += ".txt";
+    ofstream output(CxfCxfGridFile);
     for(unsigned int i = 0; i < nX; i++) {
         for(unsigned int j = 0; j < nB; j++) {
             output << cxfGrid[1] -> GetX(i) << "  " << cxfGrid[1] -> GetY(j) << "  ";
@@ -729,11 +735,16 @@ void Process::InitCxFGrid() {
             output << std::endl;
         }
     }
-    exit(-1);
+}
+        
+void Process::SwitchSet(int i) {
+    set = i; 
+    hoppet -> SwitchSet(this,i);
 }
 
 void Process::LoadCxF(std::string filename) {
     ifstream input(filename);
+    if(!input.is_open()) throw std::runtime_error("LoadCxF: File does not exist!");
     std::vector<double> xVec, qVec;
     for(int i = 0; i < nX; i++) {
         double A = 3.0;
@@ -773,6 +784,294 @@ void Process::LoadCxF(std::string filename) {
             cxfGrid[8]  -> AddPoint(i,j,sb);
             cxfGrid[9]  -> AddPoint(i,j,cb);
             cxfGrid[10] -> AddPoint(i,j,bb);
+        }
+    }
+    input.close();
+    return;
+}
+
+void Process::LoadC2xF(std::string filename) {
+    ifstream input(filename);
+    if(!input.is_open()) throw std::runtime_error("LoadC2xF: File does not exist!");
+    std::vector<double> xVec, qVec;
+    for(int i = 0; i < nX; i++) {
+        double A = 3.0;
+        double xMin = 1E-8;
+        double zMin = pow(xMin,1/A);
+        double dz = (1-zMin)/nX;
+        double z = zMin + i*dz;
+        xVec.push_back(pow(z,A));
+    }
+    for(int j = 0; j < nB; j++) {
+        double dtt = 1.5/(double)nB;
+        double qBase = 0.1;
+        double tt = 1.0+j*dtt;
+        qVec.push_back(qBase*exp(exp(tt)));
+    }
+    c2xfGrid.resize(11);
+    for(int i = 1; i < 6; i++) {
+        c2xfGrid[i] = new Grid2D(nX,nB);
+        c2xfGrid[i] -> InitGrid(xVec,qVec);
+        c2xfGrid[i+5] = new Grid2D(nX,nB);
+        c2xfGrid[i+5] -> InitGrid(xVec,qVec);
+    }
+
+    double x, amu, u, d, c, s, b, ub, db, cb, sb, bb;
+    std::string dummy;
+    for(unsigned int i = 0; i < nX; i++) {
+        for(unsigned int j = 0; j < nB; j++) {
+            input >> x >> amu >> d >> u >> s >> c >> b >> db >> ub >> sb >> cb >> bb;
+            std::getline(input,dummy);
+            c2xfGrid[1]  -> AddPoint(i,j,d);
+            c2xfGrid[2]  -> AddPoint(i,j,u);
+            c2xfGrid[3]  -> AddPoint(i,j,s);
+            c2xfGrid[4]  -> AddPoint(i,j,c);
+            c2xfGrid[5]  -> AddPoint(i,j,b);
+            c2xfGrid[6]  -> AddPoint(i,j,db);
+            c2xfGrid[7]  -> AddPoint(i,j,ub);
+            c2xfGrid[8]  -> AddPoint(i,j,sb);
+            c2xfGrid[9]  -> AddPoint(i,j,cb);
+            c2xfGrid[10] -> AddPoint(i,j,bb);
+        }
+    }
+    input.close();
+    return;
+}
+
+void Process::LoadC2xP1xF(std::string filename) {
+    ifstream input(filename);
+    if(!input.is_open()) throw std::runtime_error("LoadC2xP1xF: File does not exist!");
+    std::vector<double> xVec, qVec;
+    for(int i = 0; i < nX; i++) {
+        double A = 3.0;
+        double xMin = 1E-8;
+        double zMin = pow(xMin,1/A);
+        double dz = (1-zMin)/nX;
+        double z = zMin + i*dz;
+        xVec.push_back(pow(z,A));
+    }
+    for(int j = 0; j < nB; j++) {
+        double dtt = 1.5/(double)nB;
+        double qBase = 0.1;
+        double tt = 1.0+j*dtt;
+        qVec.push_back(qBase*exp(exp(tt)));
+    }
+    c2xP1xfGrid.resize(11);
+    for(int i = 1; i < 6; i++) {
+        c2xP1xfGrid[i] = new Grid2D(nX,nB);
+        c2xP1xfGrid[i] -> InitGrid(xVec,qVec);
+        c2xP1xfGrid[i+5] = new Grid2D(nX,nB);
+        c2xP1xfGrid[i+5] -> InitGrid(xVec,qVec);
+    }
+
+    double x, amu, u, d, c, s, b, ub, db, cb, sb, bb;
+    std::string dummy;
+    for(unsigned int i = 0; i < nX; i++) {
+        for(unsigned int j = 0; j < nB; j++) {
+            input >> x >> amu >> d >> u >> s >> c >> b >> db >> ub >> sb >> cb >> bb;
+            std::getline(input,dummy);
+            c2xP1xfGrid[1]  -> AddPoint(i,j,d);
+            c2xP1xfGrid[2]  -> AddPoint(i,j,u);
+            c2xP1xfGrid[3]  -> AddPoint(i,j,s);
+            c2xP1xfGrid[4]  -> AddPoint(i,j,c);
+            c2xP1xfGrid[5]  -> AddPoint(i,j,b);
+            c2xP1xfGrid[6]  -> AddPoint(i,j,db);
+            c2xP1xfGrid[7]  -> AddPoint(i,j,ub);
+            c2xP1xfGrid[8]  -> AddPoint(i,j,sb);
+            c2xP1xfGrid[9]  -> AddPoint(i,j,cb);
+            c2xP1xfGrid[10] -> AddPoint(i,j,bb);
+        }
+    }
+    input.close();
+    return;
+}
+
+void Process::LoadC1xF(std::string filename) {
+    ifstream input(filename);
+    if(!input.is_open()) throw std::runtime_error("LoadC1xF: File does not exist!");
+    std::vector<double> xVec, qVec;
+    for(int i = 0; i < nX; i++) {
+        double A = 3.0;
+        double xMin = 1E-8;
+        double zMin = pow(xMin,1/A);
+        double dz = (1-zMin)/nX;
+        double z = zMin + i*dz;
+        xVec.push_back(pow(z,A));
+    }
+    for(int j = 0; j < nB; j++) {
+        double dtt = 1.5/(double)nB;
+        double qBase = 0.1;
+        double tt = 1.0+j*dtt;
+        qVec.push_back(qBase*exp(exp(tt)));
+    }
+    c1xfGrid.resize(11);
+    for(int i = 1; i < 6; i++) {
+        c1xfGrid[i] = new Grid2D(nX,nB);
+        c1xfGrid[i] -> InitGrid(xVec,qVec);
+        c1xfGrid[i+5] = new Grid2D(nX,nB);
+        c1xfGrid[i+5] -> InitGrid(xVec,qVec);
+    }
+
+    double x, amu, u, d, c, s, b, ub, db, cb, sb, bb;
+    std::string dummy;
+    for(unsigned int i = 0; i < nX; i++) {
+        for(unsigned int j = 0; j < nB; j++) {
+            input >> x >> amu >> d >> u >> s >> c >> b >> db >> ub >> sb >> cb >> bb;
+            std::getline(input,dummy);
+            c1xfGrid[1]  -> AddPoint(i,j,d);
+            c1xfGrid[2]  -> AddPoint(i,j,u);
+            c1xfGrid[3]  -> AddPoint(i,j,s);
+            c1xfGrid[4]  -> AddPoint(i,j,c);
+            c1xfGrid[5]  -> AddPoint(i,j,b);
+            c1xfGrid[6]  -> AddPoint(i,j,db);
+            c1xfGrid[7]  -> AddPoint(i,j,ub);
+            c1xfGrid[8]  -> AddPoint(i,j,sb);
+            c1xfGrid[9]  -> AddPoint(i,j,cb);
+            c1xfGrid[10] -> AddPoint(i,j,bb);
+        }
+    }
+    input.close();
+    return;
+}
+
+void Process::LoadC1xP1xF(std::string filename) {
+    ifstream input(filename);
+    if(!input.is_open()) throw std::runtime_error("LoadC1xP1xF: File does not exist!");
+    std::vector<double> xVec, qVec;
+    for(int i = 0; i < nX; i++) {
+        double A = 3.0;
+        double xMin = 1E-8;
+        double zMin = pow(xMin,1/A);
+        double dz = (1-zMin)/nX;
+        double z = zMin + i*dz;
+        xVec.push_back(pow(z,A));
+    }
+    for(int j = 0; j < nB; j++) {
+        double dtt = 1.5/(double)nB;
+        double qBase = 0.1;
+        double tt = 1.0+j*dtt;
+        qVec.push_back(qBase*exp(exp(tt)));
+    }
+    c1xP1xfGrid.resize(11);
+    for(int i = 1; i < 6; i++) {
+        c1xP1xfGrid[i] = new Grid2D(nX,nB);
+        c1xP1xfGrid[i] -> InitGrid(xVec,qVec);
+        c1xP1xfGrid[i+5] = new Grid2D(nX,nB);
+        c1xP1xfGrid[i+5] -> InitGrid(xVec,qVec);
+    }
+
+    double x, amu, u, d, c, s, b, ub, db, cb, sb, bb;
+    std::string dummy;
+    for(unsigned int i = 0; i < nX; i++) {
+        for(unsigned int j = 0; j < nB; j++) {
+            input >> x >> amu >> d >> u >> s >> c >> b >> db >> ub >> sb >> cb >> bb;
+            std::getline(input,dummy);
+            c1xP1xfGrid[1]  -> AddPoint(i,j,d);
+            c1xP1xfGrid[2]  -> AddPoint(i,j,u);
+            c1xP1xfGrid[3]  -> AddPoint(i,j,s);
+            c1xP1xfGrid[4]  -> AddPoint(i,j,c);
+            c1xP1xfGrid[5]  -> AddPoint(i,j,b);
+            c1xP1xfGrid[6]  -> AddPoint(i,j,db);
+            c1xP1xfGrid[7]  -> AddPoint(i,j,ub);
+            c1xP1xfGrid[8]  -> AddPoint(i,j,sb);
+            c1xP1xfGrid[9]  -> AddPoint(i,j,cb);
+            c1xP1xfGrid[10] -> AddPoint(i,j,bb);
+        }
+    }
+    input.close();
+    return;
+}
+
+void Process::LoadC1xP2xF(std::string filename) {
+    ifstream input(filename);
+    if(!input.is_open()) throw std::runtime_error("LoadC1xP2xF: File does not exist!");
+    std::vector<double> xVec, qVec;
+    for(int i = 0; i < nX; i++) {
+        double A = 3.0;
+        double xMin = 1E-8;
+        double zMin = pow(xMin,1/A);
+        double dz = (1-zMin)/nX;
+        double z = zMin + i*dz;
+        xVec.push_back(pow(z,A));
+    }
+    for(int j = 0; j < nB; j++) {
+        double dtt = 1.5/(double)nB;
+        double qBase = 0.1;
+        double tt = 1.0+j*dtt;
+        qVec.push_back(qBase*exp(exp(tt)));
+    }
+    c1xP2xfGrid.resize(11);
+    for(int i = 1; i < 6; i++) {
+        c1xP2xfGrid[i] = new Grid2D(nX,nB);
+        c1xP2xfGrid[i] -> InitGrid(xVec,qVec);
+        c1xP2xfGrid[i+5] = new Grid2D(nX,nB);
+        c1xP2xfGrid[i+5] -> InitGrid(xVec,qVec);
+    }
+
+    double x, amu, u, d, c, s, b, ub, db, cb, sb, bb;
+    std::string dummy;
+    for(unsigned int i = 0; i < nX; i++) {
+        for(unsigned int j = 0; j < nB; j++) {
+            input >> x >> amu >> d >> u >> s >> c >> b >> db >> ub >> sb >> cb >> bb;
+            std::getline(input,dummy);
+            c1xP2xfGrid[1]  -> AddPoint(i,j,d);
+            c1xP2xfGrid[2]  -> AddPoint(i,j,u);
+            c1xP2xfGrid[3]  -> AddPoint(i,j,s);
+            c1xP2xfGrid[4]  -> AddPoint(i,j,c);
+            c1xP2xfGrid[5]  -> AddPoint(i,j,b);
+            c1xP2xfGrid[6]  -> AddPoint(i,j,db);
+            c1xP2xfGrid[7]  -> AddPoint(i,j,ub);
+            c1xP2xfGrid[8]  -> AddPoint(i,j,sb);
+            c1xP2xfGrid[9]  -> AddPoint(i,j,cb);
+            c1xP2xfGrid[10] -> AddPoint(i,j,bb);
+        }
+    }
+    input.close();
+    return;
+}
+
+void Process::LoadC1xP1xP1xF(std::string filename) {
+    ifstream input(filename);
+    if(!input.is_open()) throw std::runtime_error("LoadC1xP1xP1xF: File does not exist!");
+    std::vector<double> xVec, qVec;
+    for(int i = 0; i < nX; i++) {
+        double A = 3.0;
+        double xMin = 1E-8;
+        double zMin = pow(xMin,1/A);
+        double dz = (1-zMin)/nX;
+        double z = zMin + i*dz;
+        xVec.push_back(pow(z,A));
+    }
+    for(int j = 0; j < nB; j++) {
+        double dtt = 1.5/(double)nB;
+        double qBase = 0.1;
+        double tt = 1.0+j*dtt;
+        qVec.push_back(qBase*exp(exp(tt)));
+    }
+    c1xP1xP1xfGrid.resize(11);
+    for(int i = 1; i < 6; i++) {
+        c1xP1xP1xfGrid[i] = new Grid2D(nX,nB);
+        c1xP1xP1xfGrid[i] -> InitGrid(xVec,qVec);
+        c1xP1xP1xfGrid[i+5] = new Grid2D(nX,nB);
+        c1xP1xP1xfGrid[i+5] -> InitGrid(xVec,qVec);
+    }
+
+    double x, amu, u, d, c, s, b, ub, db, cb, sb, bb;
+    std::string dummy;
+    for(unsigned int i = 0; i < nX; i++) {
+        for(unsigned int j = 0; j < nB; j++) {
+            input >> x >> amu >> d >> u >> s >> c >> b >> db >> ub >> sb >> cb >> bb;
+            std::getline(input,dummy);
+            c1xP1xP1xfGrid[1]  -> AddPoint(i,j,d);
+            c1xP1xP1xfGrid[2]  -> AddPoint(i,j,u);
+            c1xP1xP1xfGrid[3]  -> AddPoint(i,j,s);
+            c1xP1xP1xfGrid[4]  -> AddPoint(i,j,c);
+            c1xP1xP1xfGrid[5]  -> AddPoint(i,j,b);
+            c1xP1xP1xfGrid[6]  -> AddPoint(i,j,db);
+            c1xP1xP1xfGrid[7]  -> AddPoint(i,j,ub);
+            c1xP1xP1xfGrid[8]  -> AddPoint(i,j,sb);
+            c1xP1xP1xfGrid[9]  -> AddPoint(i,j,cb);
+            c1xP1xP1xfGrid[10] -> AddPoint(i,j,bb);
         }
     }
     input.close();

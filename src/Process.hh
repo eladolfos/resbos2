@@ -123,6 +123,7 @@ class Process{
         inline double GetMT() {return mt;};
         inline double GetMZ() {return mz;};
         inline double GetNb() {return nB;};
+        inline int GetICFlags() {return iCFlags;}
         bool NeedC2(int lto);
 
         //Setters
@@ -155,14 +156,22 @@ class Process{
         inline void SetWriteGridCxF(bool b) { bWriteOutCxF = b; };
         inline void SetReadGridCxF(bool b) { bReadInCxF = b; };
         void HoppetStart(); 
+        void SwitchSet(int i);
 
         void Initialize(Settings* s);
         void InitCxFGrid();
+        void InitC1xFGrid();
+        void InitC1xP1xFGrid();
+        void InitC1xP1xP1xFGrid();
+        void InitC1xP2xFGrid();
         void InitC2xFGrid();
         void InitC2xP1xFGrid();
         void ParallelCxFGrid(int k, int iX, Grid2D* plus, Grid2D* minus, PDF* pdf, Hoppet *h);
         void ParallelC2xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus, PDF *pdf);
         void ParallelC2xP1xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus,Hoppet *h);
+        void ParallelC1xP1xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus,Hoppet *h);
+        void ParallelC1xP2xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus,Hoppet *h);
+        void ParallelC1xP1xP1xFGrid(int k, int iX, Grid2D* plus, Grid2D* minus,Hoppet *h);
         void InitSudGrid();
         void InitCrossingGrid(Settings *settings);
         void InitGrid(std::vector<double> Q, std::vector<double> Qt, std::vector<double> y);
@@ -177,6 +186,9 @@ class Process{
         virtual std::vector<double> GetRangeLow(Settings* s) {std::vector<double> x; return x;};
         virtual std::vector<double> GetRangeHigh(Settings* s) {std::vector<double> x; return x;};
         std::function<double(double*,double)> GetXSect();
+        void TestConv();
+        double C1xP1xF2(int pid, double x, double mu, double z);
+        double C1xP1xF3(int pid, double x, double mu, double z);
 
         // Grid Generation and I/O
         std::vector<Grid3D*> GenerateGrid(Settings *s, int lto);
@@ -211,6 +223,12 @@ class Process{
         double SudInt(double dlmu2, double Q, double Pj=0, double t=0, double u=0);
         virtual double CxfCxf(double sB, double x1, double x2, int mode)=0;
         void LoadCxF(std::string);
+        void LoadC2xF(std::string);
+        void LoadC1xF(std::string);
+        void LoadC2xP1xF(std::string);
+        void LoadC1xP1xF(std::string);
+        void LoadC1xP1xP1xF(std::string);
+        void LoadC1xP2xF(std::string);
         virtual std::vector<double> CxfCxf(double sB, double x1, double x2){std::vector<double> x; return x;}
         double ResumAsy(double b, double x1, double x2, double s, double qt, int mode, double Pj=0, double t=0, double u=0);
         std::vector<double> FICIS(double b,double x1, double x2, double s, double qt, int mode, double Pj=0, double t=0, double u=0);
@@ -294,6 +312,7 @@ class Process{
 
         //Asymptotic Functions
         std::vector<double> Asym(std::vector<double> Point, Hoppet *h);
+        virtual std::vector<double> Asym(std::vector<double> Point) {std::vector<double> x; return x;}
         double testAsym();
         virtual std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h) = 0;
         double SplitSud(int pid, double x, double mu, double qt);
@@ -360,6 +379,10 @@ class Process{
         double C1xFqg(int pid, double x, double muF, double z);
         double C2ConvF(int i, double x, double muF, PDF *pdf);
         double C2xF(int i, double x, double muF, double z, PDF *pdf);
+        double GetC1ConvF(int pid, double x, double muF);
+        double GetC1P1ConvF(int pid, double x, double muF);
+        double GetC1P1P1ConvF(int pid, double x, double muF);
+        double GetC1P2ConvF(int pid, double x, double muF);
         double GetC2ConvF(int pid, double x, double muF);
         double GetC2P1ConvF(int pid, double x, double muF);
 
@@ -399,6 +422,7 @@ class Process{
         const unsigned int MaxThreads = std::thread::hardware_concurrency();
         int nThreads = MaxThreads;
         ThreadPool *pool;
+        int set;
 
         // Scheme Dependent parameters
         std::string scheme;
@@ -433,6 +457,10 @@ class Process{
         std::atomic<int> progress;
 
         std::vector<Grid2D*> cxfGrid;
+        std::vector<Grid2D*> c1xfGrid;
+        std::vector<Grid2D*> c1xP1xfGrid;
+        std::vector<Grid2D*> c1xP1xP1xfGrid;
+        std::vector<Grid2D*> c1xP2xfGrid;
         std::vector<Grid2D*> c2xfGrid;
         std::vector<Grid2D*> c2xP1xfGrid;
         Grid2D *sudGrid;
@@ -538,11 +566,12 @@ class DYTot : public Process{
         double CxfCxf(double sB, double x1, double x2, int mode){return 0;}
         std::vector<double> CxfCxf(double sB, double x1, double x2);
         std::vector<double> Resum(std::vector<double>);
+        std::vector<double> Asym(std::vector<double>);
         std::vector<double> Zjsudnpt(double eta, double qt, double Q, double x1, double x2);
         std::vector<double> CxfCxfSet(double sB, double x1, double x2, int mode){std::vector<double> x; return x;};
         std::vector<double> PLumi1(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;}
         std::vector<double> PLumi2(double x1, double x2, double sh, double th, double uh, double amu, double Q, double Qt) {std::vector<double> x; return x;}
-        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h)  {std::vector<double> x; return x;}
+        std::vector<double> GetAsym(double x1,double x2,double amu,double Qt,Hoppet *h);
         double PS(double * momentum) {return 0;}
         double ME(double *args, double *wgts) {return 0;}
         void SetNDim() {return;}

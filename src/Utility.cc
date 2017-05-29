@@ -1003,3 +1003,32 @@ double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) {
     return y;
 }
 
+double LambertW(const double z) {
+    // Function from Keith Briggs (keithbriggs.info/software/LambertW1.c)
+
+    const double eps = 4E-8, em1 = 0.3678794411714423215955237701614608;
+    double p=1.0,e,t,w,l1,l2;
+    if(z < -em1 || z >= 0.0) throw std::runtime_error("LambertW: Invalid z argument");
+    // Initial approximation 
+    if(z<1E-6) { //Series about -1/e
+        p=-sqrt(2.0*(2.7182818284590452353602874713526625*z+1.0));
+        w=-1.0+p*(1.0+p*(-0.333333333333333333333+p*0.1527777777777777777777));
+    } else { // Series about 0
+        l1 = log(-z);
+        l2 = log(-l1);
+        w = l1 - l2 + l2/l1;
+    }
+    if(std::fabs(p)<1E-4) return w;
+    for(int i = 0; i < 10; i++) { //Halley iteration
+        e=exp(w);
+        t=w*e-z;
+        p=w+1.0;
+        t/=e*p-0.5*(p+1.0)*t/p;
+        w-=t;
+        if(std::fabs(t)<eps*(1.0+std::fabs(w))) return w; // relative - absolute error
+    }
+    std::cout << std::scientific;
+    std::cout << "LambertW: Warning: Did not reach desired precision: " << z << "  " << w << "  " << std::fabs(t) << "  " << eps*(1.0+std::fabs(w)) << std::endl;
+    std::cout << std::fixed;
+    return w;
+}

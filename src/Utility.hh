@@ -68,5 +68,6 @@ inline double BesJ1(double x){return j1(x);};
 double DivDif(double* f, double* a, int n, double x, int m); 
 double xLi(int n, double x);
 double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x);
+double LambertW(double z);
 
 #endif

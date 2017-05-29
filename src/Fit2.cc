@@ -126,6 +126,114 @@ std::vector<double> DYTot::CxfCxf(double b, double x1, double x2) {
     return results;
 }
 
+std::vector<double> DYTot::Asym(std::vector<double> Point) {
+    std::vector<double> asym(nModesResum,0);
+    double Q, Qt, y;
+
+    Q = Point[0];
+    Qt = Point[1];
+    y = Point[2];
+
+    double x1, x2;
+
+    x1 = Q/ECM*exp(y);
+    x2 = Q/ECM/exp(y);
+
+    if(x1 > 1 || x2 > 1) {
+        return asym;
+    }
+
+    double amu = C4*Q;
+
+    asym = GetAsym(x1,x2,amu,Qt,hoppet);
+    SetCoupling(Q);
+    for(int i = 0; i < nModesResum; i++) asym[i] *= hbarc2*pdf->Alpi(amu)/Qt/ECM/ECM*coupl;
+    //if(nModesAsym > 1 && std::abs(asym[1]/asym[0]) < 1E-16) asym[1] = 0; // Set asym[1] to 0 if numerical calculation results in a very small non-zero result
+    return asym;
+}
+
+std::vector<double> DYTot::GetAsym(double x1, double x2, double amu, double Qt, Hoppet *h){
+    double d_db=0,db_d=0,u_ub=0,ub_u=0;
+    double dlnQ = 2*log(amu/Qt);
+    int nf = pdf->NFL(amu);
+
+    for(int i = 1; i < 6; i = i+2){
+        std::vector<double> Convs1 = CalcConvolutionTerms(i, -i, x1, x2, amu,h);
+        std::vector<double> Convs2 = CalcConvolutionTerms(-i, i, x1, x2, amu,h);
+        d_db += (C11(Convs1)*dlnQ+C10(nf,Convs1));
+        db_d += (C11(Convs2)*dlnQ+C10(nf,Convs2));
+        if(AOrder > 1) {
+            d_db += (C23(Convs1)*pow(dlnQ,3)
+                    +C22(nf,Convs1)*pow(dlnQ,2)
+                    +C21(nf,Convs1)*dlnQ
+                    +C20(nf,Convs1))*pdf->Alpi(amu);
+            db_d += (C23(Convs2)*pow(dlnQ,3)
+                    +C22(nf,Convs2)*pow(dlnQ,2)
+                    +C21(nf,Convs2)*dlnQ
+                    +C20(nf,Convs2))*pdf->Alpi(amu);
+            if(AOrder > 2) {
+                d_db += (C35(Convs1)*pow(dlnQ,5)
+                        +C34(nf,Convs1)*pow(dlnQ,4)
+                        +C33(nf,Convs1)*pow(dlnQ,3)
+                        +C32(nf,Convs1)*pow(dlnQ,2)
+                        +C31(nf,Convs1)*dlnQ
+                        +C30(nf,Convs1))*pow(pdf->Alpi(amu),2);
+                db_d += (C35(Convs2)*pow(dlnQ,5)
+                        +C34(nf,Convs2)*pow(dlnQ,4)
+                        +C33(nf,Convs2)*pow(dlnQ,3)
+                        +C32(nf,Convs2)*pow(dlnQ,2)
+                        +C31(nf,Convs2)*dlnQ
+                        +C30(nf,Convs2))*pow(pdf->Alpi(amu),2);
+            }
+        }
+    }
+
+    double Asym_2 = d_db+db_d;
+    double Asym_3 = d_db-db_d;
+
+    std::vector<double> Asym(4);
+    Asym[2] = Asym_2;
+    Asym[3] = Asym_3;
+    for(int i = 2; i < 5; i = i+2){
+        std::vector<double> Convs1 = CalcConvolutionTerms(i, -i, x1, x2, amu, h);
+        std::vector<double> Convs2 = CalcConvolutionTerms(-i, i, x1, x2, amu, h);
+        u_ub += (C11(Convs1)*dlnQ+C10(nf,Convs1));
+        ub_u += (C11(Convs2)*dlnQ+C10(nf,Convs2));
+        if(AOrder > 1) {
+            u_ub += (C23(Convs1)*pow(dlnQ,3)
+                    +C22(nf,Convs1)*pow(dlnQ,2)
+                    +C21(nf,Convs1)*dlnQ
+                    +C20(nf,Convs1))*pdf->Alpi(amu);
+            ub_u += (C23(Convs2)*pow(dlnQ,3)
+                    +C22(nf,Convs2)*pow(dlnQ,2)
+                    +C21(nf,Convs2)*dlnQ
+                    +C20(nf,Convs2))*pdf->Alpi(amu);
+            if(AOrder > 2) {
+                u_ub += (C35(Convs1)*pow(dlnQ,5)
+                        +C34(nf,Convs1)*pow(dlnQ,4)
+                        +C33(nf,Convs1)*pow(dlnQ,3)
+                        +C32(nf,Convs1)*pow(dlnQ,2)
+                        +C31(nf,Convs1)*dlnQ
+                        +C30(nf,Convs1))*pow(pdf->Alpi(amu),2);
+                ub_u += (C35(Convs2)*pow(dlnQ,5)
+                        +C34(nf,Convs2)*pow(dlnQ,4)
+                        +C33(nf,Convs2)*pow(dlnQ,3)
+                        +C32(nf,Convs2)*pow(dlnQ,2)
+                        +C31(nf,Convs2)*dlnQ
+                        +C30(nf,Convs2))*pow(pdf->Alpi(amu),2);
+            }
+        }
+    }
+
+    double Asym_0 = u_ub+ub_u;
+    double Asym_1 = u_ub-ub_u;
+
+    Asym[0] = Asym_0;
+    Asym[1] = Asym_1;
+
+    return Asym;
+}
+
 double DYTot::H(const double mu) {
     int nf = pdf -> NFL(mu);
     if(HOrder==0) return 1;
@@ -240,12 +348,13 @@ ATLAS::ATLAS(Settings *s) {
     sysError = {0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1};
     corrErr = {3.5,3.3,3.3,3.3,3.3,3.3,3.3,3.3,3.3,3.3};
     Pert = {0.000,6.9646E1,4.7255E1,3.3370E1,2.4909E1,1.9307E1,1.5298E1,1.2466E1,1.0329E1,8.799E0};
-    Asym = {0.000,3.6524E1,3.7839E1,3.0364E1,2.4223E1,1.9446E1,1.5982E1,1.3299E1,1.1106E1,9.44896};
+    Asym = {0.000,2.5700E1,3.2333E1,2.7094E1,2.2011E1,1.7994E1,1.4894E1,1.2466E1,1.0611E1,9.022E0};
     theory.resize(dataPt.size());
     YPiece.resize(dataPt.size());
     err.resize(dataPt.size());
 
     std::vector<double> kFac = {0.0000,0.3456,0.7009,0.8214,0.8882,0.9395,0.9479,0.9964,1.0010,1.0170};
+    double errPt[10], dataArray[10];
     for(unsigned int i = 0; i < Pert.size(); i++) {
         Pert[i] *= kFac[i];
         YPiece[i] = Pert[i] - Asym[i];
@@ -253,9 +362,15 @@ ATLAS::ATLAS(Settings *s) {
         sysError[i] *= dataPt[i]/100.0;
         corrErr[i] *= dataPt[i]/100.0;
         err[i] = sqrt(pow(statError[i],2)+pow(sysError[i],2));
-//        std::cout << YPiece[i] << std::endl;
+        errPt[i] = err[i];
+        dataArray[i] = dataPt[i];
+        std::cout << YPiece[i] << std::endl;
     }
-//        exit(-1);
+    int nBins = 10;
+    double xVal[10] = {1,3,5,7,9,11,13,15,17,19};
+    double xErr[10] = {1,1,1,1,1,1,1,1,1,1};
+    dataGraph = new TGraphAsymmErrors(nBins,xVal,dataArray,xErr,xErr,errPt,errPt);
+        //exit(-1);
 
     SetupProcess(s);
     first = true;
@@ -287,19 +402,66 @@ void ATLAS::SetupProcess(Settings *s) {
     p -> SetiBeam(1);
     p -> SetECM(ecm);
     p -> SetFractN(0.0);
+    //p -> TestConv();
+    //exit(-1);
     // Start thread pool
     //if(s -> KeyExisits("nThreads")) p -> StartThreadPool(s->GetSetting<int>("nThreads"));
     //else p -> StartThreadPool();
-    //p -> SetPDFThreaded(s);
-    //p -> InitC2xFGrid();
-    //p -> InitCxFGrid();
-    //p -> EndThreadPool();
-//    outputPlot(p);
-    p -> LoadCxF("CxfCxfGrid.txt");
-    std::cout << "here" << std::endl;
-    const int nBins = 10;
-    const double bins[nBins+1] = {0,2,4,6,8,10,12,14,16,18,20};
+    //for(int i = 0; i < p -> pdf -> GetNPDFs(); i++) {
+    //    p -> SwitchSet(i);
+    //    p -> SetPDFThreaded(s);
+    //    p -> InitC1xFGrid();
+    //    p -> InitC1xP1xFGrid();
+    //    p -> InitC1xP2xFGrid();
+    //    p -> InitC1xP1xP1xFGrid();
+    //    p -> InitC2xP1xFGrid();
+    //    p -> InitC2xFGrid();
+    //    p -> InitCxFGrid();
+    //    p -> EndThreadPool();
+    //}
+    //exit(-1);
+    //outputPlot(p);
+    std::string CxfCxfGridFile = "CxfGrids/CGrid_";
+    if(p->GetICFlags() == 1) CxfCxfGridFile += "1_0.txt";
+    else if(p->GetICFlags() == 6) CxfCxfGridFile += "6.txt";
+    p -> LoadCxF(CxfCxfGridFile);
+    std::string C2xfC2xfGridFile = "CxfGrids/C2Grid_";
+    if(p->GetICFlags() == 1) C2xfC2xfGridFile += "1_0.txt";
+    else if(p->GetICFlags() == 6) C2xfC2xfGridFile += "6.txt";
+    p -> LoadC2xF(C2xfC2xfGridFile);
+    std::string C2xP1xfC2xP1xfGridFile = "CxfGrids/C2P1Grid_0.txt";
+    p -> LoadC2xP1xF(C2xP1xfC2xP1xfGridFile);
+    p -> LoadC1xF("CxfGrids/C1Grid_1_0.txt");
+    p -> LoadC1xP1xF("CxfGrids/C1P1Grid_0.txt");
+    p -> LoadC1xP2xF("CxfGrids/C1P2Grid_0.txt");
+    p -> LoadC1xP1xP1xF("CxfGrids/C1P1P1Grid_0.txt");
+    p -> testAsym();
+    const int nBins = 43;
+    const double bins[nBins+1] = { 0,   2, 4,   6, 8,10,12,14,16,18,
+                                  20,22.5,25,27.5,30,33,36,39,42,45,
+                                  48,  51,54,  57,61,65,70,75,80,85,
+                                  95, 105,125,150,175,200,250,300,350,400,
+                                  470,550,650,900};
+    const int nBinsPhiStar = 36;
+    const double binsPhiStar[nBinsPhiStar+1] = {0.000,0.004,0.008,0.012,0.016,0.020,0.024,0.029,0.034,0.039,
+                                                0.045,0.051,0.057,0.064,0.072,0.081,0.091,0.102,0.114,0.128,
+                                                0.145,0.165,0.189,0.219,0.258,0.312,0.391,0.524,0.695,0.918,
+                                                1.153,1.496,1.947,2.522,3.277,  5.0, 10.0};
+    outputFile = new TFile("results.root","RECREATE");
     theoryHist = new TH1D("","",nBins,bins);
+    phiStarHist = new TH1D("","",nBinsPhiStar,binsPhiStar);
+    bHist = new TH1D("","",1000,0,1.5);
+    qtHist = new TH1D("","",200,0,20);
+    QHist = new TH1D("","",1000,66,116);
+    phiHist = new TH1D("","",1000,0,2*M_PI);
+    thetaHist = new TH1D("","",1000,0,2*M_PI);
+    yHist = new TH1D("","",1000,-2.4,2.4);
+    events = new TTree("Events","events");
+    events -> Branch("nwgts",&nwgts,"nwgts/I");
+    events -> Branch("electron","TLorentzVector",&em,32000,-1); 
+    events -> Branch("positron","TLorentzVector",&ep,32000,-1); 
+    events -> Branch("Z","TLorentzVector",&Z,32000,-1); 
+    //events -> Branch("wgts",rewgts,"wgts[nwgt]/F");
     writeHist = false;
 
     mz = s -> GetSetting<double>("MZ");
@@ -365,6 +527,15 @@ void ATLAS::SetupProcess(Settings *s) {
     CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
+
+    // VEGAS Initialization
+    v = new Vegas(5, 1234, 30, 100000);
+    //std::vector<double> low = {0,0,0,0,0,0};
+    //std::vector<double> high = {1,1,1,1,1,1};
+    std::vector<double> low = {0,0,0,0,0};
+    std::vector<double> high = {1,1,1,1,1};
+    first = true;
+    v->SetRange(low, high);
 }
 
 double ATLAS::CalcChi2() {
@@ -372,11 +543,11 @@ double ATLAS::CalcChi2() {
     double chi2 = 0;
     CalcShift();
     for(int i = 0; i < theory.size(); i++) {
-        chi2 += pow((theory[i]-dataPt[i]+rk*corrErr[i]*dataPt[i])/err[i],2)+rk*rk;        
+        chi2 += pow((theory[i]-dataPt[i]+rk*corrErr[i]*dataPt[i])/sqrt(pow(err[i],2)+pow(theory[i]*0.05,2)),2)+rk*rk;        
         //        std::cout << dataPt[i] << "\t" << theory[i] << "\t" << N*theory[i] << "\t" << err[i] << "\t" << pow((N*theory[i]-dataPt[i])/err[i],2) << std::endl;
     }
 
-    std::cout << chi2 << std::endl;
+    std::cout << chi2 << "  " << rk << "  " << g1 << "  " << g2 << "  " << g3 << std::endl;
     return chi2;
 }
 
@@ -384,8 +555,8 @@ void ATLAS::CalcShift() {
     // Funciton to calculate the shift in the data due to systematic errors, from the CTEQ paper (NEEDS TO BE EXTENDED TO MORE THAN ONE VARIABLE!!!)
     A = 1; B = 0;
     for(int i = 0; i < theory.size(); i++) {
-        A += corrErr[i]*corrErr[i]*dataPt[i]*dataPt[i]/pow(err[i],2);
-        B += corrErr[i]*dataPt[i]*(dataPt[i]-theory[i])/pow(err[i],2);
+        A += corrErr[i]*corrErr[i]*dataPt[i]*dataPt[i]/(pow(err[i],2)+pow(theory[i]*0.05,2));
+        B += corrErr[i]*dataPt[i]*(dataPt[i]-theory[i])/(pow(err[i],2)+pow(theory[i]*0.05,2));
     }
     rk = B/A;
 }
@@ -393,22 +564,45 @@ void ATLAS::CalcShift() {
 void ATLAS::CalcTheory() {
     std::cout << std::setprecision(2) << std::fixed;
 
-    // VEGAS Initialization
-    v = new Vegas(6, 123456789, 20, 1000000);
-    std::vector<double> low = {0,0,0,0,0,0};
-    std::vector<double> high = {1,1,1,1,1,1};
-    v->SetRange(low, high);
-    v->VEGAS(GetXSect()); 
-    writeHist = true;
-    v->init = 1;
-    v->itmx = 8;
-    v->SetNCalls(1000000);
+    if(first) {
+        v->VEGAS(GetXSect()); 
+        writeHist = true;
+        first = false;
+        v->init = 1;
+        v->itmx = 20;
+        v->SetNCalls(200000);
+    }
     v->VEGAS(GetXSect());
     for(int i = 1; i <= theoryHist -> GetNbinsX(); i++) {
-        theory[i-1] = theoryHist -> GetBinContent(i) + YPiece[i-1];
-        std::cout << theory[i-1] << std::endl;
-        theoryHist -> SetBinContent(i,0);
+    //    theory[i-1] = theoryHist -> GetBinContent(i) + YPiece[i-1];
+        std::cout << theoryHist -> GetBinCenter(i) << "  " << theoryHist -> GetBinContent(i) << std::endl; //"  " << dataPt[i-1] << std::endl;
     }
+    //theoryHist -> Reset("ices");
+    TCanvas *c7 = new TCanvas();
+    theoryHist -> Draw();
+    dataGraph -> Draw("Psame");
+    c7 -> SaveAs("theoryHist.eps");
+    TCanvas *c = new TCanvas();
+    bHist -> Draw();
+    c -> SaveAs("bHist.eps");
+    TCanvas *c2 = new TCanvas();
+    qtHist -> Draw();
+    c2 -> SaveAs("qtHist.eps");
+    TCanvas *c3 = new TCanvas();
+    QHist -> Draw();
+    c3 -> SaveAs("QHist.eps");
+    TCanvas *c4 = new TCanvas();
+    phiHist -> Draw();
+    c4 -> SaveAs("phiHist.eps");
+    TCanvas *c5 = new TCanvas();
+    thetaHist -> Draw();
+    c5 -> SaveAs("thetaHist.eps");
+    TCanvas *c6 = new TCanvas();
+    yHist -> Draw();
+    c6 -> SaveAs("yHist.eps");
+    outputFile -> Write();
+    outputFile -> Close();
+    exit(1);
 }
 
 std::function<double(double*,double)> ATLAS::GetXSect() {
@@ -420,19 +614,24 @@ double ATLAS::XSect(double *x, double wgt) {
     std::vector<double> Point(6);
     std::vector<TLorentzVector> momenta;
     double PSwt = ps.Wresph(x,2.5, Point, momenta);
-//    Point[5] = tan(M_PI*(x[5]/2.0))/20.0;
-    Point[5] = 10*x[5];
-//    Point[5] = -0.2*log(x[5]);
-//    double wgtB = M_PI/40.0/pow(cos(M_PI*x[5]/2.0),2);
-    double wgtB = 10;
-    std::vector<double> PointResum = {Point[0], Point[1], Point[2], Point[5]};
+    //double z = 7.5;
+    //double LW = LambertW((-1+x[5])/exp(1));
+    //Point[5] = (-1-LW)/z;
+    //double wgtB = -LW/((-1+x[5])*z*(1+LW));
+    //Point[5] = 2*x[5]+1E-6;
+    //double wgtB = 2;
+    double wgtB = 1;
+    //std::vector<double> PointResum = {Point[0], Point[1], Point[2], Point[5]};
+    std::vector<double> PointResum = {Point[0], Point[1], Point[2]};
 
+    if(Point[1] < 1) return 0;
     if(2.4 < std::fabs(Point[2])) return 0;
     if(momenta[1].Pt() < 20 || momenta[2].Pt() < 20) return 0;
     if(fabs(momenta[1].Rapidity()) > 2.4 || fabs(momenta[2].Rapidity()) > 2.4) return 0;
     if(PSwt == 0) return 0;
     double wgt2[4];
-    std::vector<double> resum = p -> Resum(PointResum); 
+    //std::vector<double> resum = p -> Resum(PointResum); 
+    std::vector<double> resum = p -> Asym(PointResum);
     wgt2[0] = resum[0];
     wgt2[1] = resum[1];
     wgt2[2] = resum[2];
@@ -440,12 +639,27 @@ double ATLAS::XSect(double *x, double wgt) {
 
     double PointME[3] = {Point[0],Point[3],Point[4]};
     double MEwt = ME(PointME,wgt2);
-    //testLockResum.lock();
-    //std::cout << "PS Point: " << Point[0] << "  " << Point[1] << "  " << Point[2] << "  " << Point[3] << "  " << Point[4] << "  " << Point[5] << std::endl;
-    //std::cout << "weights: " << PSwt << "  " << MEwt << "  " << wgt2[0] << "  " << wgt2[1] << "  " << wgt2[3] << std::endl;
-    //testLockResum.unlock();
+    if(PSwt*MEwt*wgt*wgtB/8 > 1E2) {
+        testLockResum.lock();
+        std::cout << std::scientific;
+        std::cout << "PS Point: " << Point[0] << "  " << Point[1] << "  " << Point[2] << "  " << Point[3] << "  " << Point[4] << "  " << Point[5] << std::endl;
+        std::cout << "weights: " << PSwt << "  " << MEwt << "  " << wgt2[0] << "  " << wgt2[1] << "  " << wgt2[3] << std::endl;
+        std::cout << std::fixed;
+        testLockResum.unlock();
+    }
 
-    if(writeHist) theoryHist -> Fill(Point[1],MEwt*PSwt*wgt*wgtB/(8)/2);
+    if(writeHist) {
+        //em = &momenta[1]; ep = &momenta[2]; Z = &momenta[0];
+        //rewgts[0] = MEwt*PSwt*wgt*wgtB;
+        //events -> Fill();
+        theoryHist -> Fill(Point[1],MEwt*PSwt*wgt*wgtB/(20)/2);
+        bHist -> Fill(Point[5],MEwt*PSwt*wgt*wgtB/20/bHist->GetBinWidth(bHist->FindBin(Point[5])));
+        qtHist -> Fill(Point[1],MEwt*PSwt*wgt*wgtB/20/qtHist->GetBinWidth(qtHist->FindBin(Point[1])));
+        QHist -> Fill(Point[0],MEwt*PSwt*wgt*wgtB/20/QHist->GetBinWidth(QHist->FindBin(Point[0])));
+        phiHist -> Fill(Point[4],MEwt*PSwt*wgt*wgtB/20/phiHist->GetBinWidth(phiHist->FindBin(Point[4])));
+        thetaHist -> Fill(Point[3],MEwt*PSwt*wgt*wgtB/20/thetaHist->GetBinWidth(thetaHist->FindBin(Point[3])));
+        yHist -> Fill(Point[2],MEwt*PSwt*wgt*wgtB/20/yHist->GetBinWidth(yHist->FindBin(Point[2])));
+    }
 
     return MEwt*PSwt*wgtB;
 }

@@ -41,7 +41,7 @@ void Process::ABSetup() {
 
     for(int nf = 3; nf < 6; nf++) {
         double beta0 = (11*CA-2*nf)/12.0;
-        double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/6.0;
+        double beta1 = (17*CA*CA-5*CA*nf-3*CF*nf)/24.0;
         double K = (67.0/18.0 - pi2/6.0)*CA-5.0/9.0*nf;
         double gamma;
         switch(PType){
@@ -77,12 +77,20 @@ void Process::ABSetup() {
         }
 
         // Scale Dependent Values
-        A2Coeff[nf-3] = A2c[nf-3] - A1Coeff*beta0*log(B0/C1); 
-        A3Coeff[nf-3] = A3c[nf-3] - 2*A2c[nf-3]*beta0*log(B0/C1)-A1Coeff/2.0*beta1*log(B0/C1)+A1Coeff*pow(beta0*log(B0/C1),2);
-        B1Coeff[nf-3] = B1c[nf-3] - A1Coeff*log(pow(B0*C2/C1,2));
-        B2Coeff[nf-3] = B2c[nf-3] - A2c[nf-3]*log(pow(B0*C2/C1,2))+beta0*(A1Coeff*pow(log(B0/C1),2)+B1c[nf-3]*log(C2)-A1Coeff*pow(log(C2),2)); 
-        B3Coeff[nf-3] = B3c[nf-3] - A3c[nf-3]*log(pow(B0*C2/C1,2))+2*beta0*(A1Coeff*pow(log(B0/C1),2)+B1c[nf-3]*log(C2)-A1Coeff*pow(log(C2),2))
+        if(iCFlags != 1) {
+            A2Coeff[nf-3] = A2c[nf-3] - A1Coeff*beta0*log(B0/C1); 
+            A3Coeff[nf-3] = A3c[nf-3] - 2*A2c[nf-3]*beta0*log(B0/C1)-A1Coeff/2.0*beta1*log(B0/C1)+A1Coeff*pow(beta0*log(B0/C1),2);
+            B1Coeff[nf-3] = B1c[nf-3] - A1Coeff*log(pow(B0*C2/C1,2));
+            B2Coeff[nf-3] = B2c[nf-3] - A2c[nf-3]*log(pow(B0*C2/C1,2))+beta0*(A1Coeff*pow(log(B0/C1),2)+B1c[nf-3]*log(C2)-A1Coeff*pow(log(C2),2)); 
+            B3Coeff[nf-3] = B3c[nf-3] - A3c[nf-3]*log(pow(B0*C2/C1,2))+2*beta0*(A1Coeff*pow(log(B0/C1),2)+B1c[nf-3]*log(C2)-A1Coeff*pow(log(C2),2))
                                   + 0.25*beta1*(A2c[nf-3]*pow(log(B0/C1),2)+B1c[nf-3]*log(C2)-A2c[nf-3]*pow(log(C2),2));
+        } else {
+            A2Coeff[nf-3] = A2c[nf-3]; 
+            A3Coeff[nf-3] = A3c[nf-3];
+            B1Coeff[nf-3] = B1c[nf-3];
+            B2Coeff[nf-3] = B2c[nf-3];
+            B3Coeff[nf-3] = B3c[nf-3];
+        }
 
 //JI Comment out now while improving the speed of the code.
 //        if(HasJet) {
@@ -157,12 +165,12 @@ double Process::Conv(int pid, double x, double amu, int nf, PDF *pdf, Hoppet *h)
 std::mutex testlock;
 
 double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf, Hoppet *h) {
-    double fpdf = pdf -> Apdf(pid, x, amu);
+    double fpdf = pdf -> Apdf(pid, x, amu,set);
     double alpi = pdf -> Alpi(amu);
     nf = pdf -> NFL(amu);
     if(C == 0) return fpdf;
     else if(C > 0 && C < 3) {
-        double c0 = fpdf, c1 = 0, c2 = 0, cScale;
+        double c0 = fpdf, c1 = 0, c2 = 0, cScale = 0;
         double uplim = 1.0;
         double dnlim = x;
         auto boundCxF = std::function<double(double)>(std::bind(&Process::CxF,this,pid,x,amu,nf,std::placeholders::_1,pdf));
@@ -197,7 +205,7 @@ double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf, Hoppet *h) 
         if(C == 1) return c0+c1+cScale;
         auto boundSxF = std::function<double(double)>(std::bind(&Process::SxF,this,pid,x,amu,std::placeholders::_1,pdf));
         Integrate SxFInt(boundSxF);
-        c1 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-8,1E-4,0)+log(1-x)*fpdf*alpi*alpi);
+        c2 += 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(SxFInt.AdaptiveIntegrate(dnlim, uplim,1E-8,1E-4,0)+log(1-x)*fpdf*alpi*alpi);
         return c0+c1+c2+cScale;
     } else {
         throw std::runtime_error("Process: Invalid C order");
@@ -206,7 +214,7 @@ double Process::QConv(int pid, double x, double amu,int nf,PDF *pdf, Hoppet *h) 
 
 std::mutex integralMutex;
 double Process::QConvQ(int pid, double x, double amu,int nf, PDF *pdf, Hoppet *h) {
-    double fpdf = pdf -> Apdf(pid, x, amu);
+    double fpdf = pdf -> Apdf(pid, x, amu,set);
     double alpi = pdf -> Alpi(amu);
     if(C == 0) return fpdf;
     else if(C > 0 && C < 3) {
@@ -302,7 +310,7 @@ double Process::QConvQQP(int pid, double x, double amu,int nf, PDF *pdf) {
 double Process::GConvQ(int pid, double x, double amu,int nf,PDF *pdf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
-        double fpdf = pdf -> Apdf(pid, x, amu);
+        double fpdf = pdf -> Apdf(pid, x, amu,set);
         double alpi = pdf -> Alpi(amu);
         double uplim = 1.0;
         double dnlim = x;
@@ -315,7 +323,7 @@ double Process::GConvQ(int pid, double x, double amu,int nf,PDF *pdf) {
 }
 
 double Process::GConvG(int pid, double x, double amu, int nf, PDF *pdf) {
-    double fpdf = pdf -> Apdf(pid, x, amu);
+    double fpdf = pdf -> Apdf(pid, x, amu,set);
     double alpi = pdf -> Alpi(amu);
     if(C == 0) return fpdf;
     else if(C > 0 && C < 3) {
@@ -339,7 +347,7 @@ double Process::GConvG(int pid, double x, double amu, int nf, PDF *pdf) {
 double Process::GConvG1G(int pid, double x, double amu, int nf, PDF *pdf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
-        double fpdf = pdf -> Apdf(pid, x, amu);
+        double fpdf = pdf -> Apdf(pid, x, amu,set);
         double alpi = pdf -> Alpi(amu);
         double uplim = 1.0;
         double dnlim = x;
@@ -354,7 +362,7 @@ double Process::GConvG1G(int pid, double x, double amu, int nf, PDF *pdf) {
 double Process::GConvG1Q(int pid, double x, double amu,int nf,PDF *pdf) {
     if(C == 0) return 0;
     else if(C > 0 && C < 3) {
-        double fpdf = pdf -> Apdf(pid, x, amu);
+        double fpdf = pdf -> Apdf(pid, x, amu,set);
         double alpi = pdf -> Alpi(amu);
         double uplim = 1.0;
         double dnlim = x;
@@ -368,7 +376,7 @@ double Process::GConvG1Q(int pid, double x, double amu,int nf,PDF *pdf) {
 
 double Process::SxF(int pid, double x, double mu, double z, PDF *pdf){
     double alpi = pdf -> Alphas(mu)/pi;
-    double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
+    double fpdf1 = pdf -> Apdf(pid,x/z,mu,set), fpdf2 = pdf -> Apdf(pid,x,mu,set);
     double t1 = fpdf1/z-fpdf2;
     double t2 = 1.0/(1.0-z);
 
@@ -376,7 +384,7 @@ double Process::SxF(int pid, double x, double mu, double z, PDF *pdf){
 }
 
 double Process::CxF(int pid, double x, double mu, int nf, double z, PDF *pdf){
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = pdf -> Apdf(pid,z,mu,set);
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
     int nfEff = pdf -> NFL(mu);
@@ -403,7 +411,7 @@ double Process::CxF(int pid, double x, double mu, int nf, double z, PDF *pdf){
    
     double CxFQQ = t1*t2*alpi*fpdf;
 
-    fpdf = pdf -> Apdf(0,z,mu);
+    fpdf = pdf -> Apdf(0,z,mu,set);
 
     t2=0.5*y*(1-y);
 //    if(C > 1) {
@@ -462,7 +470,7 @@ double Process::CxF(int pid, double x, double mu, int nf, double z, PDF *pdf){
 }
 
 double Process::CxFQQ(int pid, double x, double mu, int nf, double z, PDF *pdf){
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = pdf -> Apdf(pid,z,mu,set);
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
     int nfEff = pdf -> NFL(mu);
@@ -481,7 +489,7 @@ double Process::CxFQQ(int pid, double x, double mu, int nf, double z, PDF *pdf){
 double Process::CxFQG(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = pdf -> Apdf(pid,z,mu,set);
 
     double t1=1.0/z;
     double t2=0.5*y*(1-y);
@@ -497,7 +505,7 @@ double Process::CxFGG(int pid, double x, double mu, int nf, double z, PDF *pdf){
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = pdf -> Apdf(pid,z,mu,set);
 
     double t1=1.0/z;
     double t2=C2GG(y,nf);
@@ -510,7 +518,7 @@ double Process::CxFGG2(int pid, double x, double mu, int nf, double z, PDF *pdf)
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = pdf -> Apdf(pid,z,mu,set);
 
     double t1=1.0/z;
     double t2=C2GG2(y);
@@ -525,7 +533,7 @@ double Process::CxFGQ(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double fpdf = 0;
     for(int i = -5; i <= 5; i++){
         if(i == 0) continue;
-        fpdf += pdf -> Apdf(i,z,mu);
+        fpdf += pdf -> Apdf(i,z,mu,set);
     }
 
     double t1=1.0/z;
@@ -543,7 +551,7 @@ double Process::CxFQQB(int pid, double x, double mu, int nf, double z, PDF *pdf)
     if(C < 2) return 0;
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = pdf -> Apdf(pid,z,mu,set);
 
     double t1=1.0/z;
     double t2=C2QQB(y);
@@ -558,7 +566,7 @@ double Process::CxFQQP(int pid, double x, double mu, int nf, double z, PDF *pdf)
     double fpdf = 0;
     for(int i = -5; i <= 5; i++){
         if(std::abs(i) == std::abs(pid) || i == 0) continue;
-        fpdf += pdf -> Apdf(i,z,mu);
+        fpdf += pdf -> Apdf(i,z,mu,set);
     }
 
     double t1=1.0/z;
@@ -573,7 +581,7 @@ double Process::GxFGQ(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double fpdf = 0;
     for(int i = -5; i <= 5; i++){
         if(i == 0) continue;
-        fpdf += pdf -> Apdf(i,z,mu);
+        fpdf += pdf -> Apdf(i,z,mu,set);
     }
 
     double t1=1.0/z;
@@ -585,7 +593,7 @@ double Process::GxFGQ(int pid, double x, double mu, int nf, double z, PDF *pdf){
 double Process::GxFGG(int pid, double x, double mu, int nf, double z, PDF *pdf){
     double alpi = pdf -> Alphas(mu)/pi;
     double y = x/z;
-    double fpdf = pdf -> Apdf(pid,z,mu);
+    double fpdf = pdf -> Apdf(pid,z,mu,set);
 
     double t1=1.0/z;
     double t2=CA*(1-y)/y;
@@ -597,10 +605,10 @@ double Process::SplitSud(int pid, double x, double mu, double qt){
     switch(PType){
         case PartType::qq:
             if(pid==0) return Split(pid,x,mu);
-            else return Split(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu);
+            else return Split(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu,set);
             break;
         case PartType::gg:
-            if(pid==0) return Split2(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu);
+            if(pid==0) return Split2(pid,x,mu)+ASud(mu,qt)*pdf->Apdf(pid,x,mu,set);
             else return Split2(pid,x,mu);
             break;
         case PartType::qg:
@@ -617,7 +625,7 @@ double Process::Split(int pid, double x, double mu) {
     } else {
         auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitQQ,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitQInt(boundSplitQ);
-        return SplitQInt.AdaptiveIntegrate(x, 1.0,1E-8,1E-4,0)-pdf->Apdf(pid,x,mu)*SplitQQ2(x);
+        return SplitQInt.AdaptiveIntegrate(x, 1.0,1E-8,1E-4,0)-pdf->Apdf(pid,x,mu,set)*SplitQQ2(x);
     }
 }
 
@@ -628,8 +636,8 @@ double Process::Split2(int pid, double x, double mu) {
         Integrate SplitGInt(boundSplitG);
         auto boundSplitG2 = std::function<double(double)>(std::bind(&Process::SplitGG2,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitGInt2(boundSplitG2);
-        return 6.0*(SplitGInt.AdaptiveIntegrate(x, 1.0,1E-8,1E-4,0)+pdf->Apdf(pid,x,mu)*log(1-x))+SplitGInt2.AdaptiveIntegrate(x,1.0,1E-8,1E-4,0)
-            +2.0*pdf->Apdf(pid,x,mu)*(33.0-2.0*nf)/12.0;
+        return 6.0*(SplitGInt.AdaptiveIntegrate(x, 1.0,1E-8,1E-4,0)+pdf->Apdf(pid,x,mu,set)*log(1-x))+SplitGInt2.AdaptiveIntegrate(x,1.0,1E-8,1E-4,0)
+            +2.0*pdf->Apdf(pid,x,mu,set)*(33.0-2.0*nf)/12.0;
     } else {
         auto boundSplitQ = std::function<double(double)>(std::bind(&Process::SplitGQ,this,pid,x,mu,std::placeholders::_1));
         Integrate SplitQInt(boundSplitQ);
@@ -638,7 +646,7 @@ double Process::Split2(int pid, double x, double mu) {
 }
 
 double Process::SplitQQ(int pid, double x, double mu, double z){
-    double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
+    double fpdf1 = pdf -> Apdf(pid,x/z,mu,set), fpdf2 = pdf -> Apdf(pid,x,mu,set);
     double t1 = fpdf1/z - fpdf2;
     double t2 = CF*(1.0+z*z)/(1-z);
     return t1*t2;
@@ -649,7 +657,7 @@ double Process::SplitQQ2(double x) {
 }
 
 double Process::SplitQG(int pid, double x, double mu, double z) {
-    double fpdf = pdf -> Apdf(pid,x/z,mu);
+    double fpdf = pdf -> Apdf(pid,x/z,mu,set);
     double t1 = fpdf/z;
     double t2 = 0.5*(z*z+pow(1-z,2));
 
@@ -657,21 +665,21 @@ double Process::SplitQG(int pid, double x, double mu, double z) {
 }
 
 double Process::SplitGG(int pid, double x, double mu, double z) {
-    double fpdf1 = pdf -> Apdf(pid,x/z,mu), fpdf2 = pdf -> Apdf(pid,x,mu);
+    double fpdf1 = pdf -> Apdf(pid,x/z,mu,set), fpdf2 = pdf -> Apdf(pid,x,mu,set);
     double t1 = fpdf1/z - fpdf2;
     double t2 = 1.0/(1.0-z);
     return t1*t2;
 }
 
 double Process::SplitGG2(int pid, double x, double mu, double z) {
-    double fpdf = pdf -> Apdf(pid,x/z,mu);
+    double fpdf = pdf -> Apdf(pid,x/z,mu,set);
     double t1 = fpdf/z;
     double t2 = 6.0*(1.0/z-2.0+z*(1-z));
     return t1*t2;
 }
 
 double Process::SplitGQ(int pid, double x, double mu, double z) {
-    double fpdf = pdf -> Apdf(pid,x/z,mu);
+    double fpdf = pdf -> Apdf(pid,x/z,mu,set);
     double t1 = fpdf/z;
     double t2 = (4.0/3.0)*(1.0+pow(1.0-z,2))/z;
     return t1*t2;

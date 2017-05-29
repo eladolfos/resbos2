@@ -25,12 +25,14 @@ class PDF{
         double Alpi(double Q) {return Alphas(Q)/M_PI;};
         double Alpi(double Q, int Set) {return Alphas(Q,Set)/M_PI;};
         double Apdf(int pid, double x, double Q);
+        double Apdf(int pid, double x, double Q, int set);
         std::vector<double> ApdfSet(int pid, double x, double Q);
         int NFL(double Q);
         void InitPDF(Settings* settings);
         void InitPDF(std::string name, int iSet);
         int GetNPDFs() {if(pdfType < 3) return 1; else return pdfSet.size();};
         void AXpdfVec(const double &x, const double &Q, double *res);
+        void AXpdfVec(const double &x, const double &Q, double *res, int set);
     private:
         void InitLHAPDF(std::string pdfName, int Set);
         void InitCTPDF(int iPDF, std::string file);
