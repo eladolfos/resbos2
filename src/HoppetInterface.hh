@@ -4,19 +4,23 @@
 #include <mutex>
 #include "LHAPDF/LHAPDF.h"
 
+// Header file to contain the interface between the C++ portion of the code, and the fortran of HOPPET
+
 namespace HOPPET {
 
-LHAPDF::PDF* Instance;
+    // Need a global instance of the pdf in order to initialize Hoppet correctly. Put in the namespace to avoid
+    // issues in other parts of the code
+    LHAPDF::PDF* Instance;
 
-class Hoppet{
-    public:
-        Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt, int nB);
-        std::map<int,double> GetConvolution(double Q, double x, int i, int j, int k);
-        void SwitchSet(LHAPDF::PDF *p);
-    private:
-        std::mutex hoppetMutex;
+    class Hoppet{
+        public:
+            Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt, int nB);
+            std::map<int,double> GetConvolution(double Q, double x, int i, int j, int k);
+            void SwitchSet(LHAPDF::PDF *p);
+        private:
+            std::mutex hoppetMutex;
 
-};
+    };
 
 }
 
