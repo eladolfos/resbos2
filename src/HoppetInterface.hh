@@ -1,42 +1,23 @@
 #ifndef HOPPETINTERFACE_HH
 #define HOPPETINTERFACE_HH
 
-#include <map>
-#include <unordered_map>
 #include <mutex>
-#include <tuple>
+#include "LHAPDF/LHAPDF.h"
 
-typedef std::tuple<double,double,int> key_Hoppet;
+namespace HOPPET {
 
-struct HoppetHash : public std::unary_function<key_Hoppet, std::size_t> {
-    std::size_t operator()(const key_Hoppet &k) const {
-        size_t h1 = std::hash<double>()(std::get<0>(k));
-        size_t h2 = std::hash<double>()(std::get<1>(k));
-        size_t h3 = std::hash<double>()(std::get<2>(k));
-        return h1 ^ h2 ^ h3;
-    }
-};
-
-struct HoppetEqual : public std::binary_function<key_Hoppet, key_Hoppet, bool> {
-    bool operator()(const key_Hoppet &v0, const key_Hoppet &v1) const {
-        return (std::get<0>(v0) == std::get<0>(v1) &&
-                std::get<1>(v0) == std::get<1>(v1) &&
-                std::get<2>(v0) == std::get<2>(v1) );
-    }
-};
-
-typedef std::map<const key_Hoppet,std::map<int,double>> ConvMap;
-
-class Process;
+LHAPDF::PDF* Instance;
 
 class Hoppet{
     public:
-        Hoppet(Process *p);
+        Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt, int nB);
         std::map<int,double> GetConvolution(double Q, double x, int i, int j, int k);
-        void SwitchSet(Process *p, int i);
+        void SwitchSet(LHAPDF::PDF *p);
     private:
         std::mutex hoppetMutex;
-        ConvMap ConvolutionMap;
+
 };
+
+}
 
 #endif
