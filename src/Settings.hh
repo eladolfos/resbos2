@@ -7,7 +7,6 @@
 #include <fstream>
 #include <iostream>
 
-#include "Log.hh"
 #include "ConfigParser.hh"
 
 class Settings {
