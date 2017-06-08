@@ -6,7 +6,7 @@
 
 // Header file to contain the interface between the C++ portion of the code, and the fortran of HOPPET
 
-namespace HOPPET {
+namespace Utility {
 
     // Need a global instance of the pdf in order to initialize Hoppet correctly. Put in the namespace to avoid
     // issues in other parts of the code

@@ -2,7 +2,7 @@
 #include "../include/hoppet_v1.h"
 #include "HoppetInterface.hh"
 
-namespace HOPPET {
+namespace Utility {
 
     // Function needed to pass the output of LHAPDF6 to Hoppet
     void LHAsub(const double& x, const double& Q, double *res) {
