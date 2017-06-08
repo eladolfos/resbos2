@@ -181,6 +181,9 @@ namespace Calc {
         int nf = pdfs[id] -> NF(muF);
         auto fp = std::bind(&Convolution::C2xF, this, pid, x, muF, _1, id, mode);
         double c1 = Convolve(x,fp);
+        if(scheme == Scheme::CSS) {
+            c1 += 0.5*(p->H2(nf)-0.25*pow(p->H1(),2))*pdfs[id] -> Apdf(pid,x,muF);
+        }
         auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, muF, _1, id, mode);
         return c1 + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(Convolve(x,plusFunc)+log(1-x)*pdfs[id]->Apdf(pid,x,muF));
     }

@@ -23,21 +23,21 @@ namespace Process {
     class Process {
         public:
             Process();
-            void Initialize(Settings *s);
+            void Initialize(IO::Settings *s);
             virtual void CalcDeltaSigma();
             virtual void CalcResummed();
             virtual void CalcAsymptotic();
             Utility::PDF *pdf;
             Utility::Hoppet *hoppet;
             virtual double H1();
-            virtual double H2();
+            virtual double H2(const int nf = 0);
 
         private:
             int AOrder, BOrder, COrder, PertOrder, AsymOrder, DeltaSigmaOrder;
-            PhaseSpace *ps;
-            Output *output;
-            Electroweak *ew;
-            Vegas *v;
+            //PhaseSpace *ps;
+            //Output *output;
+            //Electroweak *ew;
+            //Vegas *v;
             std::map<int,Utility::Grid2D*> Cf;
             std::map<int,Utility::Grid2D*> C1f;
             std::map<int,Utility::Grid2D*> C2f;
@@ -48,15 +48,27 @@ namespace Process {
     };
 
     class ZU : public Process {
-        ZU();
+        public:
+            ZU();
+            static Process* Create() { return new ZU(); };
+            double H1();
+            double H2(const int nf);
     };
 
     class ZD : public Process {
-        ZD();
+        public:
+            ZD();
+            static Process* Create() { return new ZD(); };
+            double H1();
+            double H2(const int nf);
     };
 
     class DYTot : public Process {
-        DYTot();
+        public:
+            DYTot();
+            static Process* Create() { return new DYTot(); };
+            double H1();
+            double H2(const int nf);
     };
 
 }
