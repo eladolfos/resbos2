@@ -1,55 +1,59 @@
 #include "Pdf.hh"
 #include "Settings.hh"
 
-// Initialize the PDF for the calculation given the input settings
-PDF::PDF(Settings *s) {
-    // Get the name of the PDF from the settings
-	std::string pdfName = s -> GetSetting<std::string>("PDF");
-    // Get the set number from the settings
-    int iSet = s->GetSetting<int>("iSet");
-    // If it is less than 0, run over central PDF and all error sets, else use only given set
-    if(iSet >= 0) {
-	    LHAPDF::PDFSet PDF(pdfName);
-	    pdf = PDF.mkPDF(iSet);
-    } else {
-	    LHAPDF::PDFSet PDF(pdfName);
-	    pdfSet = PDF.mkPDFs();
+namespace Utility {
+
+    // Initialize the PDF for the calculation given the input settings
+    PDF::PDF(Settings *s) {
+        // Get the name of the PDF from the settings
+        std::string pdfName = s -> GetSetting<std::string>("PDF");
+        // Get the set number from the settings
+        int iSet = s->GetSetting<int>("iSet");
+        // If it is less than 0, run over central PDF and all error sets, else use only given set
+        if(iSet >= 0) {
+            LHAPDF::PDFSet PDF(pdfName);
+            pdf = PDF.mkPDF(iSet);
+        } else {
+            LHAPDF::PDFSet PDF(pdfName);
+            pdfSet = PDF.mkPDFs();
+        }
+
+        // Set up alphas ode based on PDF to get number of active flavors
+        as.setOrderQCD(4);
+        as.setMZ(s->GetSetting<double>("mz"));
+        as.setAlphaSMZ(Alphas(s->GetSetting<double>("mz")));
+        as.setQuarkMass(1, s -> GetSetting<double>("md"));
+        as.setQuarkMass(2, s -> GetSetting<double>("mu"));
+        as.setQuarkMass(3, s -> GetSetting<double>("ms"));
+        as.setQuarkMass(4, s -> GetSetting<double>("mc"));
+        as.setQuarkMass(5, s -> GetSetting<double>("mb"));
+        as.setQuarkMass(6, s -> GetSetting<double>("mt"));
     }
 
-	// Set up alphas ode based on PDF to get number of active flavors
-	as.setOrderQCD(4);
-	as.setMZ(s->GetSetting<double>("mz"));
-	as.setAlphaSMZ(Alphas(s->GetSetting<double>("mz")));
-	as.setQuarkMass(1, s -> GetSetting<double>("md"));
-	as.setQuarkMass(2, s -> GetSetting<double>("mu"));
-	as.setQuarkMass(3, s -> GetSetting<double>("ms"));
-	as.setQuarkMass(4, s -> GetSetting<double>("mc"));
-	as.setQuarkMass(5, s -> GetSetting<double>("mb"));
-	as.setQuarkMass(6, s -> GetSetting<double>("mt"));
-}
+    // Return the alphas value, ensuring that it is accesssed only on one thread
+    double PDF::Alphas(double Q){
+        std::lock_guard<std::mutex> lock(alphasMutex);
+        return pdf -> alphasQ(Q);
+    }
 
-// Return the alphas value, ensuring that it is accesssed only on one thread
-double PDF::Alphas(double Q){
-    std::lock_guard<std::mutex> lock(alphasMutex);
-	return pdf -> alphasQ(Q);
-}
+    // Return the pdf value, ensuring that it is accesssed only on one thread
+    double PDF::Apdf(int pid, double x, double Q) {
+        if(x > 1) return 0;
+        if(!pdf->inRangeQ2(Q*Q)) return 0;
+        std::lock_guard<std::mutex> lock(pdfMutex);
+        return pdf->xfxQ2(pid,x,Q*Q)/x;
+    }
 
-// Return the pdf value, ensuring that it is accesssed only on one thread
-double PDF::Apdf(int pid, double x, double Q) {
-    if(x > 1) return 0;
-    if(!pdf->inRangeQ2(Q*Q)) return 0;
-    std::lock_guard<std::mutex> lock(pdfMutex);
-    return pdf->xfxQ2(pid,x,Q*Q)/x;
-}
+    // TO DO:
+    //      - Implement the return of the alphas and pdf value for multiple sets if running in that mode
+    //      - Implement the return of a map to all of the parton flavors
 
-// TO DO:
-//      - Implement the return of the alphas and pdf value for multiple sets if running in that mode
-//      - Implement the return of a map to all of the parton flavors
+    // Return the nf value, ensuring that it is accesssed only on one thread
+    int PDF::NF(double Q) {
+        std::lock_guard<std::mutex> lock(nfMutex);
+        int nf = as.numFlavorsQ(Q);
+        if(nf > 5) nf = 5;
+        return nf;
+    }
 
-// Return the nf value, ensuring that it is accesssed only on one thread
-int PDF::NF(double Q) {
-    std::lock_guard<std::mutex> lock(nfMutex);
-	int nf = as.numFlavorsQ(Q);
-	if(nf > 5) nf = 5;
-	return nf;
 }
