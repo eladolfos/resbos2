@@ -3,25 +3,29 @@
 
 typedef Process* (*CreateProcessFn) (void);
 
-class ProcessFactory {
-    private:
-        ProcessFactory();
-        ProcessFactory(const ProcessFactory &) { }
-        ProcessFactory &operator = (const ProcessFactory &) { return *this; }
+namespace Process {
 
-        typedef std::map<std::string, CreateProcessFn> ProcessMap;
-        ProcessMap m_ProcessMap;
+    class ProcessFactory {
+        private:
+            ProcessFactory();
+            ProcessFactory(const ProcessFactory &) { }
+            ProcessFactory &operator = (const ProcessFactory &) { return *this; }
 
-    public:
-        ~ProcessFactory() { m_ProcessMap.clear(); }
+            typedef std::map<std::string, CreateProcessFn> ProcessMap;
+            ProcessMap m_ProcessMap;
 
-        static ProcessFactory *Get() {
-            static ProcessFactory instance;
-            return &instance;
-        }
+        public:
+            ~ProcessFactory() { m_ProcessMap.clear(); }
 
-        void Register(const std::string &ProcessName, CreateProcessFn pfnCreate);
-        Process *CreateProcess(const std::string &ProcessName);
-};
+            static ProcessFactory *Get() {
+                static ProcessFactory instance;
+                return &instance;
+            }
+
+            void Register(const std::string &ProcessName, CreateProcessFn pfnCreate);
+            Process *CreateProcess(const std::string &ProcessName);
+    };
+
+}
 
 #endif

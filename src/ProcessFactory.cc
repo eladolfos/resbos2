@@ -1,32 +1,27 @@
 #include "Process.hh"
 #include "ProcessFactory.hh"
 
-ProcessFactory::ProcessFactory(){
-  Register("WP", &Wp::Create);
-  Register("WM", &Wm::Create);
-  Register("ZU", &ZU::Create);
-  Register("ZD", &ZD::Create);
-  Register("Z0", &Z0::Create);
-  Register("A0", &A0::Create);
-  Register("H0", &H0::Create);
-  Register("HJ", &HJ::Create);
-  Register("AA", &AA::Create);
-  Register("AG", &AG::Create);
-  Register("ZZ", &ZZ::Create);
-  Register("ZG", &ZG::Create);
-  Register("WW", &WW::Create);
-  Register("Wtb", &Wtb::Create);
-  Register("DYTot", &DYTot::Create);
-}
+namespace Process {
 
-void ProcessFactory::Register(const std::string &ProcessName, CreateProcessFn pfnCreate)
-{
-  m_ProcessMap[ProcessName] = pfnCreate;
-}
+    // List off all the processes available, need to find a way for user to easily extend
+    ProcessFactory::ProcessFactory(){
+        Register("ZU", &ZU::Create);
+        Register("ZD", &ZD::Create);
+        Register("DYTot", &DYTot::Create);
+    }
 
-Process *ProcessFactory::CreateProcess(const std::string &ProcessName)
-{
-  ProcessMap::iterator it = m_ProcessMap.find(ProcessName);
-  if(it!=m_ProcessMap.end()) return it->second();
-  else return NULL;
+    // Store all possible processes in a map to find later
+    void ProcessFactory::Register(const std::string &ProcessName, CreateProcessFn pfnCreate)
+    {
+        m_ProcessMap[ProcessName] = pfnCreate;
+    }
+
+    // Function to create the correct process based of the input
+    Process *ProcessFactory::CreateProcess(const std::string &ProcessName)
+    {
+        ProcessMap::iterator it = m_ProcessMap.find(ProcessName);
+        if(it!=m_ProcessMap.end()) return it->second();
+        else return NULL;
+    }
+
 }
