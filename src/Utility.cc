@@ -3,9 +3,9 @@
 #include <iomanip>
 #include <mutex>
 
-namespace Utility {
+typedef std::function<double(double,double,double&)> Integrator;
 
-    typedef std::function<double(double,double,double&)> Integrator;
+namespace Utility {
 
     Integrate::Integrate(std::function<double(double)> func) {
         f = func;
