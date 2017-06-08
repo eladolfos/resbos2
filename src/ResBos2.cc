@@ -1,0 +1,44 @@
+#include "Process.hh"
+#include "Pdf.hh"
+#include "HoppetInterface.hh"
+#include "Settings.hh"
+#include "ThreadPool.hh"
+#include "ProcessFactory.hh"
+#include "Enums.hh"
+#include "Convolution.hh"
+
+std::mutex pdfThreadMutex;
+ThreadPool *pool;
+std::thread::id mainThread;
+
+int main() {
+    // Testing Convolutions
+    // Default config file to be used
+    std::string processFile = "resbos.config";
+    std::string modelFile = "standard.dat";
+    std::string cutFile = "cuts.dat";
+    std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
+    IO::Settings *settings = new IO::Settings(cfgFiles);
+
+    // PDF Initialization
+    Utility::PDF* pdf = new Utility::PDF(settings);
+    std::map<std::thread::id,Utility::PDF*> pdfs;
+    int nThreads = 4;
+    pool = new ThreadPool(nThreads);
+    pool -> GetIDs();
+    std::vector<std::thread::id> ids(nThreads);
+    for(int i = 0; i < nThreads; i++) {
+        pdfs[pool->GetID(i)] = new Utility::PDF(settings);
+    }
+    pdfs[std::this_thread::get_id()] = pdf;
+    mainThread = std::this_thread::get_id();
+    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings -> GetSetting<double>("mc"), settings -> GetSetting<double>("mb"), settings -> GetSetting<double>("mt"), 36);
+
+    Process::Process *process = Process::ProcessFactory::Get() -> CreateProcess(settings -> GetSetting<std::string>("Process"));
+    if(process == NULL) throw std::runtime_error("Process: Invalid Process type");
+    Calc::Convolution convolution(91.18,91.18,2,Scheme::CSS,process);
+    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1);
+
+    delete pool;
+    return 0;
+}
