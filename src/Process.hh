@@ -4,7 +4,7 @@
 #include <map>
 
 namespace IO {
-    class Settings *s;
+    class Settings;
 }
 
 class PhaseSpace;
@@ -22,15 +22,15 @@ namespace Process {
     
     class Process {
         public:
-            Process();
-            void Initialize(IO::Settings *s);
-            virtual void CalcDeltaSigma();
-            virtual void CalcResummed();
-            virtual void CalcAsymptotic();
+            Process(){};
+            void Initialize(IO::Settings *s){return;};
+//            virtual void CalcDeltaSigma() {return;};
+//            virtual void CalcResummed() {return;};
+//            virtual void CalcAsymptotic() {return;};
             Utility::PDF *pdf;
             Utility::Hoppet *hoppet;
-            virtual double H1();
-            virtual double H2(const int nf = 0);
+            virtual double H1() {return 0;};
+            virtual double H2(const int nf = 0) {return 0;};
 
         private:
             int AOrder, BOrder, COrder, PertOrder, AsymOrder, DeltaSigmaOrder;
@@ -49,7 +49,6 @@ namespace Process {
 
     class ZU : public Process {
         public:
-            ZU();
             static Process* Create() { return new ZU(); };
             double H1();
             double H2(const int nf);
@@ -57,7 +56,6 @@ namespace Process {
 
     class ZD : public Process {
         public:
-            ZD();
             static Process* Create() { return new ZD(); };
             double H1();
             double H2(const int nf);
@@ -65,7 +63,6 @@ namespace Process {
 
     class DYTot : public Process {
         public:
-            DYTot();
             static Process* Create() { return new DYTot(); };
             double H1();
             double H2(const int nf);

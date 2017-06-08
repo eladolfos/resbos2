@@ -8,10 +8,6 @@
 
 namespace Utility {
 
-    // Need a global instance of the pdf in order to initialize Hoppet correctly. Put in the namespace to avoid
-    // issues in other parts of the code
-    LHAPDF::PDF* Instance;
-
     class Hoppet{
         public:
             Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt, int nB);

@@ -52,7 +52,7 @@ namespace Calc {
 
     void Convolution::CalcC1f() {
         std::cout << "Initializing C1xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, _4,0);
+        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, 0);
         C1f = Parallel(fp);
         for(int pid = -5; pid < 6; pid++) {
             if(pid==0) continue;
@@ -63,7 +63,7 @@ namespace Calc {
 
     void Convolution::CalcC2f() {
         std::cout << "Initializing C2xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC2, this, _1, _2, _3, _4,0);
+        auto fp = std::bind(&Convolution::ParallelC2, this, _1, _2, _3, 0);
         C2f = Parallel(fp);
         for(int pid = -5; pid < 6; pid++) {
             if(pid==0) continue;
@@ -74,7 +74,7 @@ namespace Calc {
 
     void Convolution::CalcC1P1f() {
         std::cout << "Initializing C1P1xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, _4,1);
+        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, 1);
         C1P1f = Parallel(fp);
         for(int pid = -5; pid < 6; pid++) {
             if(pid==0) continue;
@@ -85,7 +85,7 @@ namespace Calc {
 
     void Convolution::CalcC1P2f() {
         std::cout << "Initializing C1P2xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, _4,2);
+        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, 2);
         C1P2f = Parallel(fp);
         for(int pid = -5; pid < 6; pid++) {
             if(pid==0) continue;
@@ -96,7 +96,7 @@ namespace Calc {
 
     void Convolution::CalcC1P1P1f() {
         std::cout << "Initializing C1P1P1xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, _4,11);
+        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, 11);
         C1P1P1f = Parallel(fp);
         for(int pid = -5; pid < 6; pid++) {
             if(pid==0) continue;
@@ -107,7 +107,7 @@ namespace Calc {
 
     void Convolution::CalcC2P1f() {
         std::cout << "Initializing C2P1xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC2, this, _1, _2, _3, _4,1);
+        auto fp = std::bind(&Convolution::ParallelC2, this, _1, _2, _3, 1);
         C2P1f = Parallel(fp);
         for(int pid = -5; pid < 6; pid++) {
             if(pid==0) continue;
@@ -116,49 +116,58 @@ namespace Calc {
         }
     }
 
-    std::map<int, Utility::Grid2D*> Convolution::Parallel(std::function<void(int,int,Utility::Grid2D*,std::thread::id)> func) {
+    std::map<int, Utility::Grid2D*> Convolution::Parallel(std::function<void(int,std::map<int,Utility::Grid2D*>,std::thread::id)> func) {
         std::map<int, Utility::Grid2D*> localConv;
         //Initialize the Grid2D objects
-        for(int pid = -5; pid < -6; pid++) {
+        for(int pid = -5; pid < 6; pid++) {
             if(pid == 0) continue;
             Utility::Grid2D* g = new Utility::Grid2D(xVec,qVec);
-            std::vector<std::future<void>> futures;
-            for(int iQ = 0; iQ < nQ; iQ++) {
-                futures.emplace_back(
-                        pool->enqueue([this,pid,iQ,func,g] {
-                            func(pid,iQ,g,std::this_thread::get_id());
-                            })
-                        );
-            }
-
-            WaitAll(futures);
             localConv[pid] = g;
         }
+
+        std::vector<std::shared_future<void>> futures;
+        for(int iQ = 0; iQ < nQ; iQ++) {
+            futures.emplace_back(
+                    pool->enqueue([this,iQ,func,localConv] {
+                        func(iQ,localConv,std::this_thread::get_id());
+                        })
+                    );
+        }
+
+        WaitAll(futures);
 
         return localConv;
     }
 
 
-    void Convolution::ParallelC1(int pid, int iQ, Utility::Grid2D* g, std::thread::id id, int mode) {
+    void Convolution::ParallelC1(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, int mode) {
         auto fp = std::bind(&Convolution::C1Conv, this, _1, _2, _3, _4, mode);
-        ConvolveWrapper(pid,iQ,g,id,fp);
+        ConvolveWrapper(iQ,g,id,fp);
     }
 
-    void Convolution::ParallelC2(int pid, int iQ, Utility::Grid2D* g, std::thread::id id, int mode) {
+    void Convolution::ParallelC2(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, int mode) {
         auto fp = std::bind(&Convolution::C2Conv, this, _1, _2, _3, _4, mode);
-        ConvolveWrapper(pid,iQ,g,id,fp);
+        ConvolveWrapper(iQ,g,id,fp);
     }
 
-    void Convolution::ConvolveWrapper(int pid, int iQ, Utility::Grid2D* g, std::thread::id id, std::function<double(int,double,double,std::thread::id)> func) {
-        double muF = g -> GetY(iQ);
+    void Convolution::ConvolveWrapper(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, std::function<double(int,double,double,std::thread::id)> func) {
+        double muF = g.at(1) -> GetY(iQ);
         int nf = pdfs[id] -> NF(muF);
         for(int iX = 0; iX < nX; iX++) {
-            double x = g -> GetX(iX);
-            if(fabs(pid) > nf) {
-                g -> AddPoint(x,muF,0);
-                continue;
+            double x = g.at(1) -> GetX(iX);
+            for(int pid = 1; pid < 6; pid++) {
+                if(pid > nf) {
+                    g.at(pid) -> AddPoint(x,muF,0);
+                    g.at(-pid) -> AddPoint(x,muF,0);
+                    continue;
+                }
+                double conv = func(pid,x,muF,id)*x;
+                g.at(pid) -> AddPoint(x,muF,conv);
+                if(fabs(pid) == 1 || fabs(pid) == 2)
+                    g.at(-pid) -> AddPoint(x,muF,func(-pid,x,muF,id)*x);
+                else 
+                    g.at(-pid) -> AddPoint(x,muF,conv);
             }
-            g -> AddPoint(x,muF,func(pid,x,muF,id)*x);
         }
     }
 
@@ -170,22 +179,38 @@ namespace Calc {
     double Convolution::C1Conv(int pid, double x, double muF, std::thread::id id, int mode) {
         auto fp = std::bind(&Convolution::C1xF, this, pid, x, muF, _1, id, mode);
         double c = Convolve(x,fp);
+        double fpdf;
+        if(mode == 0) {
+            fpdf = pdfs[id] -> Apdf(pid, x, muF);
+        } else {
+            int j = mode/10;
+            int i = mode%10;
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, x, i, j);
+            fpdf = hoppetOut[pid];
+        }
         if(scheme == Scheme::CSS) {
-           c +=  pdfs[id] -> Apdf(pid, x, muF)*0.5*p->H1();
+           c +=  fpdf*0.5*p->H1();
         }
         return c;
     }
 
     double Convolution::C2Conv(int pid, double x, double muF, std::thread::id id, int mode) {
         using namespace QCD;
+        double fpdf;
+        if(mode == 0) {
+            fpdf = pdfs[id] -> Apdf(pid, x, muF);
+        } else {
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, x, 1);
+            fpdf = hoppetOut[pid];
+        }
         int nf = pdfs[id] -> NF(muF);
         auto fp = std::bind(&Convolution::C2xF, this, pid, x, muF, _1, id, mode);
         double c1 = Convolve(x,fp);
         if(scheme == Scheme::CSS) {
-            c1 += 0.5*(p->H2(nf)-0.25*pow(p->H1(),2))*pdfs[id] -> Apdf(pid,x,muF);
+            c1 += 0.5*(p->H2(nf)-0.25*pow(p->H1(),2))*fpdf;
         }
         auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, muF, _1, id, mode);
-        return c1 + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(Convolve(x,plusFunc)+log(1-x)*pdfs[id]->Apdf(pid,x,muF));
+        return c1 + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(Convolve(x,plusFunc)+log(1-x)*fpdf);
     }
 
     double Convolution::C1xF(int pid, double x, double muF, double z, std::thread::id id, int mode) {

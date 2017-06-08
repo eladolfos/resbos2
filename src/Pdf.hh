@@ -7,18 +7,21 @@
 #include "LHAPDF/LHAPDF.h"
 #include "LHAPDF/AlphaS.h"
 
-class Settings;
+namespace IO {
+    class Settings;
+}
 
 namespace Utility {
 
     // Class for interfacing to LHAPDF, and ensuring thread safety
     class PDF{
         public:
-            PDF(Settings *s);
+            PDF(IO::Settings *s);
             double Alphas(double Q);
             double Alpi(double Q) {return Alphas(Q)/M_PI;};
             double Apdf(int pid, double x, double Q);
             int NF(double Q);
+            LHAPDF::PDF* GetPDF() {return pdf;}
         private:
             LHAPDF::PDF* pdf;
             std::vector<LHAPDF::PDF*> pdfSet;

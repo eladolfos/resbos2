@@ -4,6 +4,10 @@
 
 namespace Utility {
 
+    // Need a global instance of the pdf in order to initialize Hoppet correctly. Put in the namespace to avoid
+    // issues in other parts of the code
+    LHAPDF::PDF* Instance;
+
     // Function needed to pass the output of LHAPDF6 to Hoppet
     void LHAsub(const double& x, const double& Q, double *res) {
         std::vector<double> xfxVec;
@@ -56,7 +60,7 @@ namespace Utility {
             std::lock_guard<std::mutex> lock(hoppetMutex);
             hoppetEvalSplit(x,Q,nloop,-1,f);
         }
-        for(int l = 0; l < 13; i++) result[l-6] = f[l];
+        for(int l = 0; l < 13; l++) result[l-6] = f[l]/x;
         return result;
     }
 

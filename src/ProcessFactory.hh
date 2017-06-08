@@ -1,9 +1,9 @@
 #ifndef PROCESSFACTORY_HH
 #define PROCESSFACTORY_HH
 
-typedef Process* (*CreateProcessFn) (void);
-
 namespace Process {
+
+    typedef Process* (*CreateProcessFn) (void);
 
     class ProcessFactory {
         private:

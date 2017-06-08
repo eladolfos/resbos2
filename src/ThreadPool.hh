@@ -14,10 +14,14 @@ class ThreadPool {
     public:
         ThreadPool(size_t);
         template<class T, class... Args>
-        auto enqueue(T&& t, Args&&... args) -> std::future<typename std::result_of<T(Args...)>::type>;
+            auto enqueue(T&& t, Args&&... args) -> std::future<typename std::result_of<T(Args...)>::type>;
         ~ThreadPool();
+        std::thread::id GetID(int i) {return ids[i];}
+        void GetIDs();
+        int GetThreadCount() {return workers.size();}
     private:
         std::vector<std::thread> workers;
+        std::vector<std::thread::id> ids;
         std::queue<std::function<void()>> tasks;
         std::mutex queueMutex;
         std::condition_variable condition;
@@ -28,20 +32,20 @@ class ThreadPool {
 inline ThreadPool::ThreadPool(size_t threads) : stop(false) {
     for(size_t i = 0; i < threads; i++)
         workers.emplace_back([this] {
-            for(;;) {
-            std::function<void()> task;
+                for(;;) {
+                std::function<void()> task;
                 {
-                    std::unique_lock<std::mutex> lock(this->queueMutex);
-                    this->condition.wait(lock,[this] { return this->stop || !this->tasks.empty(); });
-                    if(this->stop && this->tasks.empty())
-                        return;
-                    task = std::move(this->tasks.front());
-                    this->tasks.pop();
+                std::unique_lock<std::mutex> lock(this->queueMutex);
+                this->condition.wait(lock,[this] { return this->stop || !this->tasks.empty(); });
+                if(this->stop && this->tasks.empty())
+                return;
+                task = std::move(this->tasks.front());
+                this->tasks.pop();
                 }
 
                 task();
-            }
-        });
+                }
+                });
 }
 
 // Add new task
@@ -66,9 +70,9 @@ auto ThreadPool::enqueue(T&& t, Args&&... args) -> std::future<typename std::res
     return result;
 }
 
-ThreadPool *pool;
-std::thread::id mainThread;
+extern ThreadPool *pool;
+extern std::thread::id mainThread;
 
-void WaitAll(std::vector<std::future<void>> futures);
+void WaitAll(std::vector<std::shared_future<void>> futures);
 
 #endif

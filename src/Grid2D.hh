@@ -10,6 +10,7 @@ namespace Utility {
         public:
             Grid2D(std::vector<double> x, std::vector<double> y) :
                 x_{x}, y_{y} {
+                    xSize = x.size(); ySize = y.size();
                     grid.reserve(x.size()*y.size());
                 };
 

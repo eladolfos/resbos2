@@ -4,7 +4,7 @@
 namespace Utility {
 
     // Initialize the PDF for the calculation given the input settings
-    PDF::PDF(Settings *s) {
+    PDF::PDF(IO::Settings *s) {
         // Get the name of the PDF from the settings
         std::string pdfName = s -> GetSetting<std::string>("PDF");
         // Get the set number from the settings

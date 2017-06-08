@@ -61,7 +61,7 @@ namespace Calc {
             void TestConv(Utility::Grid2D* g);
 
             // Driver functions to calculate convolutions
-            void CalcCf();
+            void CalcCf() {return;};
             void CalcC1f();
             void CalcC2f();
             void CalcC1P1f();
@@ -70,12 +70,12 @@ namespace Calc {
             void CalcC2P1f();
 
             // Allow convolutions to be preformed in parallel
-            std::map<int,Utility::Grid2D*> Parallel(std::function<void(int,int,Utility::Grid2D*,std::thread::id)>);
-            void ParallelC1(int pid, int iQ, Utility::Grid2D* g, std::thread::id id, int mode);
-            void ParallelC2(int pid, int iQ, Utility::Grid2D* g, std::thread::id id, int mode);
+            std::map<int,Utility::Grid2D*> Parallel(std::function<void(int,std::map<int,Utility::Grid2D*>,std::thread::id)>);
+            void ParallelC1(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, int mode);
+            void ParallelC2(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, int mode);
 
             // Actual convolution calculations
-            void ConvolveWrapper(int, int, Utility::Grid2D*, std::thread::id, std::function<double(int,double,double,std::thread::id)>);
+            void ConvolveWrapper(int, std::map<int,Utility::Grid2D*>, std::thread::id, std::function<double(int,double,double,std::thread::id)>);
             double C1Conv(int pid, double x, double muF,std::thread::id, int mode);
             double C2Conv(int pid, double x, double muF,std::thread::id, int mode);
             double Convolve(double x, std::function<double(double)>);
