@@ -66,4 +66,9 @@ auto ThreadPool::enqueue(T&& t, Args&&... args) -> std::future<typename std::res
     return result;
 }
 
+ThreadPool *pool;
+std::thread::id mainThread;
+
+void WaitAll(std::vector<std::future<void>> futures);
+
 #endif

@@ -8,14 +8,11 @@ namespace Utility {
 
     class Grid2D {
         public:
-            Grid2D(unsigned int xSize, unsigned int ySize) :
-                xSize{xSize}, ySize{ySize} {
-                    grid.reserve(xSize*ySize);
-                    x_.reserve(xSize);
-                    y_.reserve(ySize);
+            Grid2D(std::vector<double> x, std::vector<double> y) :
+                x_{x}, y_{y} {
+                    grid.reserve(x.size()*y.size());
                 };
 
-            void InitGrid(std::vector<double> x_, std::vector<double> y_);
             void AddPoint(unsigned int i, unsigned int j, double value);
             void AddPoint(double x, double y, double value);
 

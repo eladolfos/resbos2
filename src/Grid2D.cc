@@ -5,11 +5,6 @@ template class std::vector<double>;
 
 namespace Utility {
 
-    void Grid2D::InitGrid(std::vector<double> x, std::vector<double> y) {
-        x_=x;
-        y_=y; 
-    }
-
     void Grid2D::AddPoint(unsigned int i, unsigned int j, double value) {
         grid[i+xSize*j] = value; 
     }

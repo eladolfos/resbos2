@@ -47,7 +47,7 @@ namespace Utility {
     // with the splitting functions
     //      Input: energy, partonic x, first splitting function, (optional) second splitting function, (optional) third splitting function
     //      Output: a map of the results for each parton
-    std::map<int, double> Hoppet::GetConvolution(double Q, double x, int i, int j = 0, int k = 0) {
+    std::map<int, double> Hoppet::GetConvolution(double Q, double x, int i, int j, int k) {
         int nloop = 100*k+10*j+i;
         double f[13];
         std::map<int,double> result;

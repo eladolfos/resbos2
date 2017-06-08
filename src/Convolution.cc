@@ -1,0 +1,302 @@
+#include "Convolution.hh"
+#include "Pdf.hh"
+#include "Grid2D.hh"
+#include "HoppetInterface.hh"
+#include "ThreadPool.hh"
+#include "Utility.hh"
+#include "QCDConst.hh"
+#include "Process.hh"
+
+namespace Calc {
+
+    void Convolution::GenerateGrid(std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv) {
+        pdfs = pdfs_;
+        hoppet = hoppet_;
+
+        GenerateGrid(conv);
+    }
+
+    void Convolution::GenerateGrid(Conv conv) {
+        if(hoppet==NULL) throw std::runtime_error("Convolution: Called grid generation without first setting PDF and Hoppet members");
+        switch(conv) {
+            case Conv::C:
+                CalcCf();
+                break;
+            case Conv::C1:
+                CalcC1f();
+                break;
+            case Conv::C2:
+                CalcC2f();
+                break;
+            case Conv::C1P1:
+                CalcC1P1f();
+                break;
+            case Conv::C1P1P1:
+                CalcC1P1P1f();
+                break;
+            case Conv::C1P2:
+                CalcC1P2f();
+                break;
+            case Conv::C2P1:
+                CalcC2P1f();
+                break;
+        }
+    }
+
+    void Convolution::TestConv(Utility::Grid2D *g) {
+        double x = 0.01, mu = 30.08973; 
+        std::cout << g -> Interpolate(x,mu)/x << std::endl;
+    }
+
+    using namespace std::placeholders;
+
+    void Convolution::CalcC1f() {
+        std::cout << "Initializing C1xF..." << std::endl;
+        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, _4,0);
+        C1f = Parallel(fp);
+        for(int pid = -5; pid < 6; pid++) {
+            if(pid==0) continue;
+            std::cout << "Testing Convolution for pid = " << pid << std::endl;
+            TestConv(C1f[pid]);
+        }
+    }
+
+    void Convolution::CalcC2f() {
+        std::cout << "Initializing C2xF..." << std::endl;
+        auto fp = std::bind(&Convolution::ParallelC2, this, _1, _2, _3, _4,0);
+        C2f = Parallel(fp);
+        for(int pid = -5; pid < 6; pid++) {
+            if(pid==0) continue;
+            std::cout << "Testing Convolution for pid = " << pid << std::endl;
+            TestConv(C2f[pid]);
+        }
+    }
+
+    void Convolution::CalcC1P1f() {
+        std::cout << "Initializing C1P1xF..." << std::endl;
+        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, _4,1);
+        C1P1f = Parallel(fp);
+        for(int pid = -5; pid < 6; pid++) {
+            if(pid==0) continue;
+            std::cout << "Testing Convolution for pid = " << pid << std::endl;
+            TestConv(C1P1f[pid]);
+        }
+    }
+
+    void Convolution::CalcC1P2f() {
+        std::cout << "Initializing C1P2xF..." << std::endl;
+        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, _4,2);
+        C1P2f = Parallel(fp);
+        for(int pid = -5; pid < 6; pid++) {
+            if(pid==0) continue;
+            std::cout << "Testing Convolution for pid = " << pid << std::endl;
+            TestConv(C1P2f[pid]);
+        }
+    }
+
+    void Convolution::CalcC1P1P1f() {
+        std::cout << "Initializing C1P1P1xF..." << std::endl;
+        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, _4,11);
+        C1P1P1f = Parallel(fp);
+        for(int pid = -5; pid < 6; pid++) {
+            if(pid==0) continue;
+            std::cout << "Testing Convolution for pid = " << pid << std::endl;
+            TestConv(C1P1P1f[pid]);
+        }
+    }
+
+    void Convolution::CalcC2P1f() {
+        std::cout << "Initializing C2P1xF..." << std::endl;
+        auto fp = std::bind(&Convolution::ParallelC2, this, _1, _2, _3, _4,1);
+        C2P1f = Parallel(fp);
+        for(int pid = -5; pid < 6; pid++) {
+            if(pid==0) continue;
+            std::cout << "Testing Convolution for pid = " << pid << std::endl;
+            TestConv(C2P1f[pid]);
+        }
+    }
+
+    std::map<int, Utility::Grid2D*> Convolution::Parallel(std::function<void(int,int,Utility::Grid2D*,std::thread::id)> func) {
+        std::map<int, Utility::Grid2D*> localConv;
+        //Initialize the Grid2D objects
+        for(int pid = -5; pid < -6; pid++) {
+            if(pid == 0) continue;
+            Utility::Grid2D* g = new Utility::Grid2D(xVec,qVec);
+            std::vector<std::future<void>> futures;
+            for(int iQ = 0; iQ < nQ; iQ++) {
+                futures.emplace_back(
+                        pool->enqueue([this,pid,iQ,func,g] {
+                            func(pid,iQ,g,std::this_thread::get_id());
+                            })
+                        );
+            }
+
+            WaitAll(futures);
+            localConv[pid] = g;
+        }
+
+        return localConv;
+    }
+
+
+    void Convolution::ParallelC1(int pid, int iQ, Utility::Grid2D* g, std::thread::id id, int mode) {
+        auto fp = std::bind(&Convolution::C1Conv, this, _1, _2, _3, _4, mode);
+        ConvolveWrapper(pid,iQ,g,id,fp);
+    }
+
+    void Convolution::ParallelC2(int pid, int iQ, Utility::Grid2D* g, std::thread::id id, int mode) {
+        auto fp = std::bind(&Convolution::C2Conv, this, _1, _2, _3, _4, mode);
+        ConvolveWrapper(pid,iQ,g,id,fp);
+    }
+
+    void Convolution::ConvolveWrapper(int pid, int iQ, Utility::Grid2D* g, std::thread::id id, std::function<double(int,double,double,std::thread::id)> func) {
+        double muF = g -> GetY(iQ);
+        int nf = pdfs[id] -> NF(muF);
+        for(int iX = 0; iX < nX; iX++) {
+            double x = g -> GetX(iX);
+            if(fabs(pid) > nf) {
+                g -> AddPoint(x,muF,0);
+                continue;
+            }
+            g -> AddPoint(x,muF,func(pid,x,muF,id)*x);
+        }
+    }
+
+    double Convolution::Convolve(double x, std::function<double(double)> func) {
+        Utility::Integrate IntFp(func);
+        return IntFp.Adzint(x, 1.0, 1E-16, 1E-8, 2, 2);
+    }
+
+    double Convolution::C1Conv(int pid, double x, double muF, std::thread::id id, int mode) {
+        auto fp = std::bind(&Convolution::C1xF, this, pid, x, muF, _1, id, mode);
+        double c = Convolve(x,fp);
+        if(scheme == Scheme::CSS) {
+           c +=  pdfs[id] -> Apdf(pid, x, muF)*0.5*p->H1();
+        }
+        return c;
+    }
+
+    double Convolution::C2Conv(int pid, double x, double muF, std::thread::id id, int mode) {
+        using namespace QCD;
+        int nf = pdfs[id] -> NF(muF);
+        auto fp = std::bind(&Convolution::C2xF, this, pid, x, muF, _1, id, mode);
+        double c1 = Convolve(x,fp);
+        auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, muF, _1, id, mode);
+        return c1 + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(Convolve(x,plusFunc)+log(1-x)*pdfs[id]->Apdf(pid,x,muF));
+    }
+
+    double Convolution::C1xF(int pid, double x, double muF, double z, std::thread::id id, int mode) {
+        double fpdf, fpdfg;
+        // Choose whether to convolute with PDF or with Splitting Function and PDF
+        // This is done to only have to code up the convolution function once to reduce typos
+        if(mode == 0) {
+            fpdf = pdfs[id] -> Apdf(pid, z, muF);
+            fpdfg = pdfs[id] -> Apdf(0,z,muF);
+        } else {
+            int j = mode/10;
+            int i = mode%10;
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, z, i, j);
+            fpdf = hoppetOut[pid];
+            fpdfg = hoppetOut[0];
+        }
+
+        double y = x/z;
+
+        return (0.5*QCD::CF*(1-y)*fpdf+0.5*y*(1-y)*fpdfg)/z;
+    }
+
+    double Convolution::C2xF(int pid, double x, double muF, double z, std::thread::id id, int mode) {
+        using namespace QCD;
+        using namespace Utility;
+        double fpdf, fpdfg, fpdfqb, fpdfqp=0;
+        int nfEff = pdfs[id] -> NF(muF);
+        double y = x/z;
+
+        double CxFQQ, CxFQG, CxFQQB, CxFQQP;
+
+        // Choose whether to convolute with PDF or with Splitting Function and PDF
+        // This is done to only have to code up the convolution function once to reduce typos
+        if(mode == 0) {
+            fpdf = pdfs[id] -> Apdf(pid, z, muF);
+            fpdfg = pdfs[id] -> Apdf(0,z,muF);
+            fpdfqb = pdfs[id] -> Apdf(-pid, z, muF);
+            for(int i = -5; i < 6; i++) {
+                if(abs(i) != abs(pid) && i != 0)
+                    fpdfqp += pdfs[id] -> Apdf(i, z, muF);
+            }
+        } else {
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, z, 1);
+            fpdf = hoppetOut[pid];
+            fpdfg = hoppetOut[0];
+            fpdfqb = hoppetOut[-pid];
+            for(int i = -5; i < 6; i++) {
+                if(abs(i) != abs(pid) && i != 0)
+                    fpdfqp += hoppetOut[i];
+            }
+        }
+
+        // Quark channel
+        CxFQQ = CA*CF*((1.0+y*y)/(1-y)*(-xLi(3,1-y)/2.0+xLi(3,y)-xLi(2,y)*log(y)/2.0-0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
+                +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
+                +(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
+        CxFQQ += CF*nfEff*((1.0+y*y)/(72.0*(1.0-y))*log(y)*(3.0*log(y)+10.0)+(-19.0*y-37.0)/108.0);
+        CxFQQ += CF*CF*((1.0+y*y)/(1.0-y)*(xLi(3,1-y)/2.0+xLi(2,y)*log(1.0-y)/2.0+3.0*xLi(2,y)*log(y)/2.0+3.0/4.0*log(y)*pow(log(1.0-y),2)+pow(log(y),2)*log(1-y)/4.0
+                    -1.0/12.0*pi2*log(1-y))
+                +(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2.0*pi2/3.0-29.0/4.0)+1.0/24.0*(1+y)*pow(log(y),3)
+                +1.0/(1.0-y)*(1.0/8.0*(-2*y*y+2*y+3)*pow(log(y),2)+0.25*(17*y*y-13*y+4)*log(y))-y/4.0*log(1-y));
+        CxFQQ += CF*CF*((1.0+y*y)/(1.0-y)*(5*(ZETA3-xLi(3,y))/2.0));
+        CxFQQ -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
+        CxFQQ += CF*(1/y*(1-y)*(2*y*y-y+2)*(xLi(2,y)/6.0+1.0/6.0*log(1-y)*log(y)-pi2/36)+1.0/(216*y)*(1-y)*(136*y*y-143*y+172)-1.0/48.0*(8*y*y+3*y+3)*pow(log(y),2)
+                +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
+        CxFQQ /= 2.0;
+        if(scheme == Scheme::CSS) {
+            CxFQQ += 0.25*CF*(1-y)*p->H1();
+        }
+        CxFQQ *= fpdf/z;
+
+        // Gluon channel
+        CxFQG = CA*(-1.0/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)+(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8+pow(log(1-y),3)/48)
+                + (2*y*y+2*y+1)*(3*xLi(3,-y)/8+xLi(3,1/(1+y))/4.0-xLi(2,-y)*log(y)/8-pow(log(1+y),3)/24+pow(log(y),2)*log(1+y)/16.0+pi2/48*log(1+y))
+                +0.25*y*(1+y)*xLi(2,-y)+y*xLi(3,y)-0.5*y*xLi(2,1-y)*log(y)-y*xLi(2,y)*log(y)-3.0/8.0*(2*y*y+1)*ZETA3-149*y*y/216.0-(44*y*y-12*y+3)/96*pow(log(y),2)
+                +(68*y*y+6*pi2*y-30*y+21)/72.0*log(y)+pi2*y/24.0+43*y/48.0+43/(108*y)+(2*y+1)/48.0*pow(log(y),3)-0.5*y*log(1-y)*pow(log(y),2)-(1-y)/8.0*y*pow(log(1-y),2)
+                +0.25*y*(1+y)*log(1+y)*log(y)+(3-4*y)/16.0*y*log(1-y)-35.0/48.0);
+        CxFQG += CF*((2*y*y-2*y+1)*(ZETA3-xLi(3,1-y)/8.0-xLi(3,y)/8.0+xLi(2,1-y)*log(1-y)/8.0+xLi(2,y)*log(y)/8.0-pow(log(1-y),3)/48.0
+                    +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
+                +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0+(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)-(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
+        CxFQG -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
+        CxFQG *= fpdfg/z;
+
+        // QBar channel
+        CxFQQB = CF*(CF-0.5*CA)*((1+y*y)/(1+y)*(3*xLi(3,-y)/2.0+xLi(3,y)+xLi(3,1.0/(1+y))-xLi(2,-y)*log(y)/2.0-xLi(2,y)*log(y)/2.0-pow(log(y),3)/24.0-pow(log(1+y),3)/6.0
+                +0.25*log(1+y)*pow(log(y),2)+pi2/12.0*log(1+y)-3*ZETA3/4.0)+(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y)+15.0/8.0)
+                -0.5*(1+y)*(xLi(2,-y)+log(y)*log(1+y))+pi2/24.0*(y-3)+(11*y+3)/8.0*log(y));
+        CxFQQB += CF*(1.0/(12*y)*(1-y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6.0)+1.0/(432*y)*(1-y)*(136*y*y-143*y+172)-(8*y*y+3*y+3)/96.0*pow(log(y),2)
+                +(32*y*y-30*y+21)/72.0*log(y)+(1+y)/48.0*pow(log(y),3));
+        CxFQQB *= fpdfqb/z;
+
+        // QPrime channel
+        CxFQQP = CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48.0*pow(log(y),3)
+               -(8*y*y+3*y+3)/96.0*pow(log(y),2)+(32*y*y-30*y+21)/72.0*log(y));
+        CxFQQP *= fpdfqp/z;
+
+        return CxFQQ + CxFQG + CxFQQB + CxFQQP;
+    }
+    
+    double Convolution::SxF(int pid, double x, double muF, double z, std::thread::id id, int mode) {
+        double fpdf1, fpdf2;
+        // Choose whether to convolute with PDF or with Splitting Function and PDF
+        // This is done to only have to code up the convolution function once to reduce typos
+        if(mode == 0) {
+            fpdf1 = pdfs[id] -> Apdf(pid, x/z, muF);
+            fpdf2 = pdfs[id] -> Apdf(pid, x, muF);
+        } else {
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, x/z, 1);
+            fpdf1 = hoppetOut[pid];
+            hoppetOut = hoppet -> GetConvolution(muF, x, 1);
+            fpdf2 = hoppetOut[pid];
+        }
+
+        return (fpdf1/z-fpdf2)/(1.0-z);
+    }
+
+}

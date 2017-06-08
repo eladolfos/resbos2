@@ -15,7 +15,7 @@ namespace Utility {
     class Hoppet{
         public:
             Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt, int nB);
-            std::map<int,double> GetConvolution(double Q, double x, int i, int j, int k);
+            std::map<int,double> GetConvolution(double Q, double x, int i, int j = 0, int k = 0);
             void SwitchSet(LHAPDF::PDF *p);
         private:
             std::mutex hoppetMutex;
