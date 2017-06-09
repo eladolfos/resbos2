@@ -5,7 +5,7 @@ AC_PREREQ([2.63])
 AC_INIT(ResBos, 2.0, isaacs21@msu.edu)
 AM_INIT_AUTOMAKE(ResBos,2.0)
 AC_OUTPUT(Makefile src/Makefile)
-AC_CONFIG_SRCDIR([src/Error.cc])
+AC_CONFIG_SRCDIR([src/ResBos2.cc])
 AC_CONFIG_HEADERS([config.h])
 AC_PREFIX_DEFAULT(`pwd`)
 
