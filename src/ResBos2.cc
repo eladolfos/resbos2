@@ -37,7 +37,12 @@ int main() {
     Process::Process *process = Process::ProcessFactory::Get() -> CreateProcess(settings -> GetSetting<std::string>("Process"));
     if(process == NULL) throw std::runtime_error("Process: Invalid Process type");
     Calc::Convolution convolution(91.18,91.18,2,Scheme::CSS,process);
+    convolution.GenerateGrid(pdfs,hoppet,Conv::C1);
+    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1);
+    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1P1);
+    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P2);
     convolution.GenerateGrid(pdfs,hoppet,Conv::C2);
+    convolution.GenerateGrid(pdfs,hoppet,Conv::C2P1);
 
     delete pool;
     return 0;

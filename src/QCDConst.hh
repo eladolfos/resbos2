@@ -11,6 +11,7 @@ namespace QCD {
     const double ZETA3 = 1.2020569031595942854;
     const double ZETA5 = 1.0369277551433699263;
     const double pi2 = M_PI*M_PI;
+    const double hbarc2 = 0.38937966E9;
 }
 
 #endif

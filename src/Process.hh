@@ -2,6 +2,7 @@
 #define PROCESS_HH
 
 #include <map>
+#include <vector>
 
 namespace IO {
     class Settings;
@@ -19,7 +20,10 @@ namespace Utility {
 }
 
 namespace Process {
-    
+   
+    typedef std::map<int,Utility::Grid2D*> ConvGrid;
+    typedef std::vector<std::pair<int,int>> Partons;
+
     class Process {
         public:
             Process(){};
@@ -31,20 +35,23 @@ namespace Process {
             Utility::Hoppet *hoppet;
             virtual double H1() {return 0;};
             virtual double H2(const int nf = 0) {return 0;};
-
+            inline double ECM() {return ecm;}
+            virtual Partons GetIncoming() {Partons p; return p;}
+            inline int GetAsymptoticOrder() {return AsymOrder;}
         private:
             int AOrder, BOrder, COrder, PertOrder, AsymOrder, DeltaSigmaOrder;
+            double ecm;
             //PhaseSpace *ps;
             //Output *output;
             //Electroweak *ew;
             //Vegas *v;
-            std::map<int,Utility::Grid2D*> Cf;
-            std::map<int,Utility::Grid2D*> C1f;
-            std::map<int,Utility::Grid2D*> C2f;
-            std::map<int,Utility::Grid2D*> C1P1f;
-            std::map<int,Utility::Grid2D*> C1P1P1f;
-            std::map<int,Utility::Grid2D*> C1P2f;
-            std::map<int,Utility::Grid2D*> C2P1f;
+            ConvGrid Cf;
+            ConvGrid C1f;
+            ConvGrid C2f;
+            ConvGrid C1P1f;
+            ConvGrid C1P1P1f;
+            ConvGrid C1P2f;
+            ConvGrid C2P1f;
     };
 
     class ZU : public Process {
@@ -52,6 +59,7 @@ namespace Process {
             static Process* Create() { return new ZU(); };
             double H1();
             double H2(const int nf);
+            std::vector<std::pair<int,int>> GetIncoming();
     };
 
     class ZD : public Process {
@@ -59,6 +67,7 @@ namespace Process {
             static Process* Create() { return new ZD(); };
             double H1();
             double H2(const int nf);
+            std::vector<std::pair<int,int>> GetIncoming();
     };
 
     class DYTot : public Process {
@@ -66,6 +75,7 @@ namespace Process {
             static Process* Create() { return new DYTot(); };
             double H1();
             double H2(const int nf);
+            std::vector<std::pair<int,int>> GetIncoming();
     };
 
 }
