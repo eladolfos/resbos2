@@ -17,8 +17,6 @@ namespace Process {
         Partons partons;
         partons.push_back(std::make_pair(2,-2));
         partons.push_back(std::make_pair(4,-4));
-        partons.push_back(std::make_pair(-2,2));
-        partons.push_back(std::make_pair(-4,4));
         return partons;
     }
 
@@ -36,9 +34,6 @@ namespace Process {
         partons.push_back(std::make_pair(1,-1));
         partons.push_back(std::make_pair(3,-3));
         partons.push_back(std::make_pair(5,-5));
-        partons.push_back(std::make_pair(-1,1));
-        partons.push_back(std::make_pair(-3,3));
-        partons.push_back(std::make_pair(-5,5));
         return partons;
     }
 

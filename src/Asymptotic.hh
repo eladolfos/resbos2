@@ -2,6 +2,8 @@
 #define ASYMPTOTIC_HH
 
 #include <vector>
+#include <map>
+#include "Enums.hh"
 
 
 namespace Process {
@@ -10,6 +12,8 @@ namespace Process {
 
 namespace Calc {
     typedef std::vector<std::pair<int,int>> Partons;
+    typedef std::map<ConvValues,double> ConvMap;
+
     class Asymptotic {
         public:
             Asymptotic(Process::Process *p);
@@ -18,27 +22,27 @@ namespace Calc {
             Process::Process *process;
             Partons partons;
             int order;
-            double norm;
+            double scale;
 
             virtual std::vector<double> CalcTerms(double,double,double);
 
             // alpha_s Asymptotic functions
-            double A11(double x1, double x2, double Q);
-            double A10(double x1, double x2, double Q);
+            double C11(int,ConvMap);
+            double C10(int,ConvMap);
 
             // alpha_s^2 Asymptotic functions
-            double A23(double x1, double x2, double Q);
-            double A22(double x1, double x2, double Q);
-            double A21(double x1, double x2, double Q);
-            double A20(double x1, double x2, double Q);
+            double C23(int,ConvMap);
+            double C22(int,ConvMap);
+            double C21(int,ConvMap);
+            double C20(int,ConvMap);
 
             // alpha_s^3 Asymptotic functions
-            double A35(double x1, double x2, double Q);
-            double A34(double x1, double x2, double Q);
-            double A33(double x1, double x2, double Q);
-            double A32(double x1, double x2, double Q);
-            double A31(double x1, double x2, double Q);
-            double A30(double x1, double x2, double Q);
+            double C35(int,ConvMap);
+            double C34(int,ConvMap);
+            double C33(int,ConvMap);
+            double C32(int,ConvMap);
+            double C31(int,ConvMap);
+            double C30(int,ConvMap);
     };
 }
 

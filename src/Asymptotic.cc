@@ -13,6 +13,7 @@ namespace Calc {
         process = p;
         partons = process -> GetIncoming();
         order = process -> GetAsymptoticOrder();
+        scale = process -> GetAsymptoticScale();
     }
 
     // Driver function to get Asymptotic piece
@@ -20,68 +21,81 @@ namespace Calc {
         double x1 = Q/process->ECM()*exp(y); 
         double x2 = Q/process->ECM()*exp(-y); 
 
-        std::vector<double> asym = CalcTerms(Q,qt,y);
+        std::vector<double> asym;
+
+        if(x1 > 1 || x2 > 1) {
+            return asym;
+        }
+
+        double logQ = 2*log(scale*Q/qt);
+        asym = CalcTerms(x1,x2,logQ);
+        double coupl = process -> GetCoupling(Q);
+        for(int i = 0; i < asym.size(); i++) asym[i] *= hbarc2*process->pdf->Alpi(scale*Q)/qt/pow(process->ECM(),2)*coupl;
+        return asym;
+    }
+
+    std::vector<double> CalcTerms(double x1, double x2, double Q) {
 
     }
 
     // alpha_s Log Asymptotic function
-    double Asymptotic::A11(double x1, double x2, double Q) {
-
+    double Asymptotic::C11(int nf, ConvMap convMap) {
+          
     }
 
     // alpha_s Log^0 Asymptotic function
-    double Asymptotic::A10(double x1, double x2, double Q) {
+    double Asymptotic::C10(int nf, ConvMap convMap) {
 
     }
 
     // alpha_s^2 Log^3 Asymptotic function
-    double Asymptotic::A23(double x1, double x2, double Q) {
+    double Asymptotic::C23(int nf, ConvMap convMap) {
 
     }
 
     // alpha_s^2 Log^2 Asymptotic function
-    double Asymptotic::A22(double x1, double x2, double Q) {
+    double Asymptotic::C22(int nf, ConvMap convMap) {
 
     }
 
     // alpha_s^2 Log Asymptotic function
-    double Asymptotic::A21(double x1, double x2, double Q) {
+    double Asymptotic::C21(int nf, ConvMap convMap) {
 
     }
 
     // alpha_s^2 Log^0 Asymptotic function
-    double Asymptotic::A20(double x1, double x2, double Q) {
+    double Asymptotic::C20(int nf, ConvMap convMap) {
 
     }
 
     // alpha_s^3 Log^5 Asymptotic function
-    double Asymptotic::A35(double x1, double x2, double Q) {
+    double Asymptotic::C35(int nf, ConvMap convMap) {
 
     }
 
     // alpha_s^3 Log^4 Asymptotic function
-    double Asymptotic::A34(double x1, double x2, double Q) {
+    double Asymptotic::C34(int nf, ConvMap convMap) {
 
     }
 
 
     // alpha_s^3 Log^3 Asymptotic function
-    double Asymptotic::A33(double x1, double x2, double Q) {
+    double Asymptotic::C33(int nf, ConvMap convMap) {
 
     }
 
     // alpha_s^3 Log^2 Asymptotic function
-    double Asymptotic::A32(double x1, double x2, double Q) {
+    double Asymptotic::C32(int nf, ConvMap convMap) {
 
     }
 
     // alpha_s^3 Log Asymptotic function
-    double Asymptotic::A31(double x1, double x2, double Q) {
+    double Asymptotic::C31(int nf, ConvMap convMap) {
 
     }
 
     // alpha_s^3 Log^0 Asymptotic function
-    double Asymptotic::A30(double x1, double x2, double Q) {
+    double Asymptotic::C30(int nf, ConvMap convMap) {
 
     }
 }

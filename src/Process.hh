@@ -38,9 +38,11 @@ namespace Process {
             inline double ECM() {return ecm;}
             virtual Partons GetIncoming() {Partons p; return p;}
             inline int GetAsymptoticOrder() {return AsymOrder;}
+            inline double GetAsymptoticScale() {return AsymScale;}
+            virtual double GetCoupling(double) {return 0.5;}
         private:
             int AOrder, BOrder, COrder, PertOrder, AsymOrder, DeltaSigmaOrder;
-            double ecm;
+            double ecm, AsymScale;
             //PhaseSpace *ps;
             //Output *output;
             //Electroweak *ew;
