@@ -34,7 +34,6 @@ void WaitAll(std::vector<std::shared_future<void>> futures) {
 
             running--;
             futures.erase(futures.begin()+cur);
-            std::cout << futures.size() << std::endl;
         }
 
         cur++; if(cur >= running) cur = 0;
