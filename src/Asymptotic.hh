@@ -24,25 +24,26 @@ namespace Calc {
             int order;
             double scale;
 
-            virtual std::vector<double> CalcTerms(double,double,double);
+            virtual std::vector<double> CalcTerms(double,double,double) const;
+            ConvMap CalcMap(int,int,double,double,double) const;
 
             // alpha_s Asymptotic functions
-            double C11(int,ConvMap);
-            double C10(int,ConvMap);
+            double C11(int,ConvMap) const;
+            double C10(int,ConvMap) const;
 
             // alpha_s^2 Asymptotic functions
-            double C23(int,ConvMap);
-            double C22(int,ConvMap);
-            double C21(int,ConvMap);
-            double C20(int,ConvMap);
+            double C23(int,ConvMap) const;
+            double C22(int,ConvMap) const;
+            double C21(int,ConvMap) const;
+            double C20(int,ConvMap) const;
 
             // alpha_s^3 Asymptotic functions
-            double C35(int,ConvMap);
-            double C34(int,ConvMap);
-            double C33(int,ConvMap);
-            double C32(int,ConvMap);
-            double C31(int,ConvMap);
-            double C30(int,ConvMap);
+            double C35(int,ConvMap) const;
+            double C34(int,ConvMap) const;
+            double C33(int,ConvMap) const;
+            double C32(int,ConvMap) const;
+            double C31(int,ConvMap) const;
+            double C30(int,ConvMap) const;
     };
 }
 

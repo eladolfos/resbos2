@@ -40,9 +40,17 @@ namespace Process {
             inline int GetAsymptoticOrder() {return AsymOrder;}
             inline double GetAsymptoticScale() {return AsymScale;}
             virtual double GetCoupling(double) {return 0.5;}
+            inline double GetA1() {return A1;}
+            inline double GetA2(int nf) {return A2[nf-3];}
+            inline double GetA3(int nf) {return A3[nf-3];}
+            inline double GetB1(int nf) {return B1[nf-3];}
+            inline double GetB2(int nf) {return B2[nf-3];}
+            inline double GetB3(int nf) {return B3[nf-3];}
         private:
             int AOrder, BOrder, COrder, PertOrder, AsymOrder, DeltaSigmaOrder;
             double ecm, AsymScale;
+            double A1;
+            std::vector<double> A2,A3,B1,B2,B3;
             //PhaseSpace *ps;
             //Output *output;
             //Electroweak *ew;
