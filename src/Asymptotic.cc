@@ -122,7 +122,20 @@ namespace Calc {
 
     // alpha_s^3 Log^2 Asymptotic function
     double Asymptotic::C32(int nf, ConvMap convMap) const {
+        double A1 = process -> GetA1(); 
+        double A2 = process -> GetA2(nf); 
+        double B1 = process -> GetB1(nf); 
+        double B2 = process -> GetB2(nf); 
 
+        return (-3*B1*A2-3*A1*B2-10*ZETA3*pow(A1,3)+2*beta1(nf)*A1-3*beta0(nf)*pow(B1,2)+pow(B1,3)+2*pow(beta0(nf),2)*B1+4*beta0(nf)*A2)*convMap[cv::Fi]*convMap[cv::Fj]
+             + (3.0/2.0*pow(B1,2)-3*beta0(nf)*B1-3.0/2.0*A2+pow(beta0(nf),2))*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
+             - 3.0/4.0*A1*(convMap[cv::P2Fi]*convMap[cv::Fj]+convMap[cv::P2Fj]*convMap[cv::Fi])
+             + (5*beta0(nf)*A1-3*A1*B1)*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
+             - 3.0/2.0*A1*(convMap[cv::C1P1Fi]*convMap[cv::Fj]+convMap[cv::C1P1Fj]*convMap[cv::Fi]
+                     +convMap[cv::C1Fi]*convMap[cv::P1Fj]+convMap[cv::C1Fj]*convMap[cv::P1Fi])
+             + 3.0/2.0*(B1-beta0(nf))*(convMap[cv::P1Fi]*convMap[cv::P1Fj]+0.5*(convMap[cv::P1P1Fi]*convMap[cv::Fj]+convMap[cv::P1P1Fj]*convMap[cv::Fi]))
+             + 1.0/8.0*(convMap[cv::P1P1P1Fi]*convMap[cv::Fj]+convMap[cv::P1P1P1Fj]*convMap[cv::Fi]
+                     +3*convMap[cv::P1P1Fi]*convMap[cv::P1Fj]+3*convMap[cv::P1P1Fj]*convMap[cv::P1Fi]);
     }
 
     // alpha_s^3 Log Asymptotic function
