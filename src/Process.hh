@@ -3,6 +3,7 @@
 
 #include <map>
 #include <vector>
+#include "Grid2D.hh"
 
 namespace IO {
     class Settings;
@@ -16,7 +17,6 @@ class Vegas;
 namespace Utility {
     class PDF;
     class Hoppet;
-    class Grid2D;
 }
 
 namespace Process {
@@ -46,6 +46,13 @@ namespace Process {
             inline double GetB1(int nf) {return B1[nf-3];}
             inline double GetB2(int nf) {return B2[nf-3];}
             inline double GetB3(int nf) {return B3[nf-3];}
+            double GetCf(int pid, double x, double Q) {return Cf[pid]->Interpolate(x,Q);}
+            double GetC1f(int pid, double x, double Q) {return C1f[pid]->Interpolate(x,Q);}
+            double GetC2f(int pid, double x, double Q) {return C2f[pid]->Interpolate(x,Q);}
+            double GetC1P1f(int pid, double x, double Q) {return C1P1f[pid]->Interpolate(x,Q);}
+            double GetC1P1P1f(int pid, double x, double Q) {return C1P1P1f[pid]->Interpolate(x,Q);}
+            double GetC1P2f(int pid, double x, double Q) {return C1P2f[pid]->Interpolate(x,Q);}
+            double GetC2P1f(int pid, double x, double Q) {return C2P1f[pid]->Interpolate(x,Q);}
         private:
             int AOrder, BOrder, COrder, PertOrder, AsymOrder, DeltaSigmaOrder;
             double ecm, AsymScale;

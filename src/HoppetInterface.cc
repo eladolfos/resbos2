@@ -50,8 +50,8 @@ namespace Utility {
     // Function that interfaces between using 3 one digit numbers to a 3 digit number needed by Hoppet to obtain the different convolutions
     // with the splitting functions
     //      Input: energy, partonic x, first splitting function, (optional) second splitting function, (optional) third splitting function
-    //      Output: a map of the results for each parton
-    std::map<int, double> Hoppet::GetConvolution(double Q, double x, int i, int j, int k) {
+    //      Output: a map of the splitting function results for each parton
+    std::map<int, double> Hoppet::GetConvolution(double x, double Q, int i, int j, int k) {
         int nloop = 100*k+10*j+i;
         double f[13];
         std::map<int,double> result;
@@ -62,6 +62,21 @@ namespace Utility {
         }
         for(int l = 0; l < 13; l++) result[l-6] = f[l]/x;
         return result;
+    }
+
+    // Function that interfaces between using 3 one digit numbers to a 3 digit number needed by Hoppet to obtain the different convolutions
+    // with the splitting functions
+    //      Input: energy, partonic x, first splitting function, (optional) second splitting function, (optional) third splitting function
+    //      Output: splitting function result for a given parton
+    double Hoppet::GetConvolution(int pid, double x, double Q, int i, int j, int k) {
+        int nloop = 100*k+10*j+i;
+        double f[13];
+
+        {
+            std::lock_guard<std::mutex> lock(hoppetMutex);
+            hoppetEvalSplit(x,Q,nloop,-1,f);
+        }
+        return f[pid+6]/x;
     }
 
 }
