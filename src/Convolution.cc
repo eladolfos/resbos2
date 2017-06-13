@@ -9,6 +9,26 @@
 
 namespace Calc {
 
+    double Convolution::GetConv(int pid, double x, double Q, Conv conv) const {
+        switch(conv) {
+            case Conv::C:
+                return Cf.at(pid) -> Interpolate(x,Q);
+            case Conv::C1:
+                return C1f.at(pid) -> Interpolate(x,Q);
+            case Conv::C2:
+                return C2f.at(pid) -> Interpolate(x,Q);
+            case Conv::C1P1:
+                return C1P1f.at(pid) -> Interpolate(x,Q);
+            case Conv::C1P1P1:
+                return C1P1P1f.at(pid) -> Interpolate(x,Q);
+            case Conv::C1P2:
+                return C1P2f.at(pid) -> Interpolate(x,Q);
+            case Conv::C2P1:
+                return C2P1f.at(pid) -> Interpolate(x,Q);
+        }
+        
+    }
+
     void Convolution::GenerateGrid(std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv) {
         pdfs = pdfs_;
         hoppet = hoppet_;
