@@ -25,7 +25,6 @@ namespace Calc {
             double scale;
 
             virtual std::vector<double> CalcTerms(double,double,double) const;
-            ConvMap CalcMap(int,int,double,double,double) const;
 
             // alpha_s Asymptotic functions
             double C11(int,ConvMap) const;

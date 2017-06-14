@@ -39,34 +39,6 @@ namespace Calc {
     }
             
     typedef ConvValues cv;
-    ConvMap Asymptotic::CalcMap(int pid1, int pid2, double x1, double x2, double Q) const {
-        ConvMap convMap;
-        convMap[cv::Fi] = process -> pdf -> Apdf(pid1,x1,Q);
-        convMap[cv::Fj] = process -> pdf -> Apdf(pid2,x2,Q);
-        convMap[cv::P1Fi] = process -> hoppet -> GetConvolution(pid1,x1,Q,1);
-        convMap[cv::P1Fj] = process -> hoppet -> GetConvolution(pid2,x2,Q,1);
-        convMap[cv::P2Fi] = process -> hoppet -> GetConvolution(pid1,x1,Q,2);
-        convMap[cv::P2Fj] = process -> hoppet -> GetConvolution(pid2,x2,Q,2);
-        convMap[cv::P3Fi] = process -> hoppet -> GetConvolution(pid1,x1,Q,3);
-        convMap[cv::P3Fj] = process -> hoppet -> GetConvolution(pid2,x2,Q,3);
-        convMap[cv::P1P1Fi] = process -> hoppet -> GetConvolution(pid1,x1,Q,1,1);
-        convMap[cv::P1P1Fj] = process -> hoppet -> GetConvolution(pid2,x2,Q,1,1);
-        convMap[cv::P1P1P1Fi] = process -> hoppet -> GetConvolution(pid1,x1,Q,1,1,1);
-        convMap[cv::P1P1P1Fj] = process -> hoppet -> GetConvolution(pid2,x2,Q,1,1,1);
-        convMap[cv::C1Fi] = process -> GetC1f(pid1,x1,Q);
-        convMap[cv::C1Fj] = process -> GetC1f(pid2,x2,Q);
-        convMap[cv::C1P1Fi] = process -> GetC1P1f(pid1,x1,Q);
-        convMap[cv::C1P1Fj] = process -> GetC1P1f(pid2,x2,Q);
-        convMap[cv::C1P2Fi] = process -> GetC1P2f(pid1,x1,Q);
-        convMap[cv::C1P2Fj] = process -> GetC1P2f(pid2,x2,Q);
-        convMap[cv::C1P1P1Fi] = process -> GetC1P1P1f(pid1,x1,Q);
-        convMap[cv::C1P1P1Fj] = process -> GetC1P1P1f(pid2,x2,Q);
-        convMap[cv::C2Fi] = process -> GetC2f(pid1,x1,Q);
-        convMap[cv::C2Fj] = process -> GetC2f(pid2,x2,Q);
-        convMap[cv::C2P1Fi] = process -> GetC2P1f(pid1,x1,Q);
-        convMap[cv::C2P1Fj] = process -> GetC2P1f(pid2,x2,Q);
-    }
-
     // alpha_s Log Asymptotic function
     double Asymptotic::C11(int nf, ConvMap convMap) const {
         return 2*process->GetA1()*convMap[cv::Fi]*convMap[cv::Fj];

@@ -1,8 +1,40 @@
 #include "Process.hh"
 #include "QCDConst.hh"
+#include "Pdf.hh"
+#include "HoppetInterface.hh"
 
 namespace Process {
     using namespace QCD;
+
+    typedef ConvValues cv;
+    ConvMap Process::CalcMap(int pid1, int pid2, double x1, double x2, double Q) {
+        ConvMap convMap;
+        convMap[cv::Fi] = pdf -> Apdf(pid1,x1,Q);
+        convMap[cv::Fj] = pdf -> Apdf(pid2,x2,Q);
+        convMap[cv::P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1);
+        convMap[cv::P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1);
+        convMap[cv::P2Fi] = hoppet -> GetConvolution(pid1,x1,Q,2);
+        convMap[cv::P2Fj] = hoppet -> GetConvolution(pid2,x2,Q,2);
+        convMap[cv::P3Fi] = hoppet -> GetConvolution(pid1,x1,Q,3);
+        convMap[cv::P3Fj] = hoppet -> GetConvolution(pid2,x2,Q,3);
+        convMap[cv::P1P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,1);
+        convMap[cv::P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1);
+        convMap[cv::P1P1P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,1,1);
+        convMap[cv::P1P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1,1);
+        convMap[cv::C1Fi] = GetC1f(pid1,x1,Q);
+        convMap[cv::C1Fj] = GetC1f(pid2,x2,Q);
+        convMap[cv::C1P1Fi] = GetC1P1f(pid1,x1,Q);
+        convMap[cv::C1P1Fj] = GetC1P1f(pid2,x2,Q);
+        convMap[cv::C1P2Fi] = GetC1P2f(pid1,x1,Q);
+        convMap[cv::C1P2Fj] = GetC1P2f(pid2,x2,Q);
+        convMap[cv::C1P1P1Fi] = GetC1P1P1f(pid1,x1,Q);
+        convMap[cv::C1P1P1Fj] = GetC1P1P1f(pid2,x2,Q);
+        convMap[cv::C2Fi] = GetC2f(pid1,x1,Q);
+        convMap[cv::C2Fj] = GetC2f(pid2,x2,Q);
+        convMap[cv::C2P1Fi] = GetC2P1f(pid1,x1,Q);
+        convMap[cv::C2P1Fj] = GetC2P1f(pid2,x2,Q);
+    }
+
 
     double ZU::H1() { 
         return CF*(pi2/2.0-4); 

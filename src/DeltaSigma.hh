@@ -1,0 +1,44 @@
+#ifndef DELTASIGMA_HH
+#define DELTASIGMA_HH
+
+#include <vector>
+#include <map>
+#include "Enums.hh"
+
+
+namespace Process {
+    class Process;
+}
+
+namespace Calc {
+    typedef std::vector<std::pair<int,int>> Partons;
+    typedef std::map<ConvValues,double> ConvMap;
+
+    class DeltaSigma {
+        public:
+            DeltaSigma(Process::Process *p);
+            virtual std::vector<double> GetDeltaSigma(double,double,double);
+        private:
+            Process::Process *process;
+            Partons partons;
+            int order;
+            double scale;
+
+            virtual std::vector<double> CalcTerms(double,double,double) const;
+
+            // alpha_s DeltaSigma functions
+            double C12(int,ConvMap) const;
+            double C11(int,ConvMap) const;
+            double C10(int,ConvMap) const;
+
+            // alpha_s^2 DeltaSigma functions
+            double C24(int,ConvMap) const;
+            double C23(int,ConvMap) const;
+            double C22(int,ConvMap) const;
+            double C21(int,ConvMap) const;
+            double C20(int,ConvMap) const;
+    };
+}
+
+#endif
+
