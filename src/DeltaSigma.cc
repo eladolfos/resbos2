@@ -30,8 +30,7 @@ namespace Calc {
         double logQ = 2*log(scale*Q/qt);
         delSig = CalcTerms(x1,x2,logQ);
         double coupl = process -> GetCoupling(Q);
-// NEED TO CHANGE!!
-// for(int i = 0; i < asym.size(); i++) asym[i] *= hbarc2*process->pdf->Alpi(scale*Q)/qt/pow(process->ECM(),2)*coupl;
+        for(int i = 0; i < delSig.size(); i++) delSig[i] *= hbarc2/pow(process->ECM(),2)*coupl;
         return delSig;
     }
 
