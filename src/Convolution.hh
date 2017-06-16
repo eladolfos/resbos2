@@ -6,8 +6,10 @@
 #include <vector>
 #include <thread>
 #include <functional>
+#include <string>
 
 #include "Enums.hh"
+#include "sqlite3.h"
 
 namespace Utility  {
     class Grid2D;
@@ -84,6 +86,11 @@ namespace Calc {
             double C1xF(int pid, double x, double muF, double z, std::thread::id, int mode);
             double C2xF(int pid, double x, double muF, double z, std::thread::id, int mode);
             double SxF(int pid, double x, double muF, double z, std::thread::id, int mode);
+
+            // sqlite3 Database information for loading and storing the grids from run to run
+            sqlite3 *db;
+            void LoadGrid(std::string);
+            void SaveGrid(std::string);
     };
 
 }
