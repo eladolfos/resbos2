@@ -21,12 +21,17 @@ namespace Calc {
             Partons partons;
             int AOrder, BOrder, COrder;
             double C1, C2, C3;
-            int iNonPert;
+            double bMax;
+            NonPertEnum iNonPert;
+            std::vector<double> g;
 
-            double FourierTransform(double,double,double,double,double);
-            double SudInt(double);
-            double CxFCxF(double,double,double);
-            double NonPert(double);
+            double FTransform(double,double,double,double,double,int);
+            double Sudakov(double,double);
+            double SudInt(double,double);
+            double CxFCxF(double,double,double,int);
+            double NonPert(double,double,double,double);
+            double GetA(int,double);
+            double GetB(int,double);
     };
 }
 

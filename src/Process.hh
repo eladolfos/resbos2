@@ -61,6 +61,7 @@ namespace Process {
             double GetC1P2f(int pid, double x, double Q) {return C1P2f.at(pid)->Interpolate(x,Q);}
             double GetC2P1f(int pid, double x, double Q) {return C2P1f.at(pid)->Interpolate(x,Q);}
             ConvMap CalcMap(int,int,double,double,double);
+            virtual double GetYMax(double,double);
         private:
             int AOrder, BOrder, COrder, pertOrder, asymOrder, deltaSigmaOrder;
             double ecm, asymScale, deltaSigmaScale;
