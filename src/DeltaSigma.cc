@@ -8,15 +8,15 @@
 namespace Calc {
     using namespace QCD;
 
-    // Initialize the asymptotic class;
-    DeltaSigma::DeltaSigma(Process::Process *p) {
+    // Initialize the DeltaSigma class;
+    DeltaSigma::DeltaSigma(Process::Process *p, IO::Settings *s) {
         process = p;
         partons = process -> GetIncoming();
-        order = process -> GetDeltaSigmaOrder();
-        scale = process -> GetDeltaSigmaScale();
+        order = s->GetSetting<int>("DeltaSigmaOrder");
+        scale = s->GetSetting<int>("DeltaSigmaScale");
     }
 
-    // Driver function to get Asymptotic piece
+    // Driver function to get DeltaSigma piece
     std::vector<double> DeltaSigma::GetDeltaSigma(double Q, double qt, double y) {
         double x1 = Q/process->ECM()*exp(y); 
         double x2 = Q/process->ECM()*exp(-y); 

@@ -40,12 +40,6 @@ namespace Process {
             inline double ECM() {return ecm;}
             virtual Partons GetIncoming() = 0;
 
-            inline int GetAsymptoticOrder() {return asymOrder;}
-            inline double GetAsymptoticScale() {return asymScale;}
-
-            inline int GetDeltaSigmaOrder() {return deltaSigmaOrder;}
-            inline double GetDeltaSigmaScale() {return deltaSigmaScale;}
-
             virtual double GetCoupling(double) {return 0.5;}
             inline double GetA1() {return A1;}
             inline double GetA2(int nf) {return A2[nf-3];}
@@ -63,8 +57,7 @@ namespace Process {
             ConvMap CalcMap(int,int,double,double,double);
             virtual double GetYMax(double,double);
         private:
-            int AOrder, BOrder, COrder, pertOrder, asymOrder, deltaSigmaOrder;
-            double ecm, asymScale, deltaSigmaScale;
+            double ecm;
             double A1;
             std::vector<double> A2,A3,B1,B2,B3;
             //PhaseSpace *ps;

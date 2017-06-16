@@ -10,13 +10,17 @@ namespace Process {
     class Process;
 }
 
+namespace IO {
+    class Settings;
+}
+
 namespace Calc {
     typedef std::vector<std::pair<int,int>> Partons;
     typedef std::map<ConvValues,double> ConvMap;
 
     class DeltaSigma {
         public:
-            DeltaSigma(Process::Process *p);
+            DeltaSigma(Process::Process*, IO::Settings*);
             virtual std::vector<double> GetDeltaSigma(double,double,double);
         private:
             Process::Process *process;

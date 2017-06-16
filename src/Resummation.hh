@@ -9,12 +9,16 @@ namespace Process {
     class Process;
 }
 
+namespace IO {
+    class Settings;
+}
+
 namespace Calc {
     typedef std::vector<std::pair<int,int>> Partons;
 
     class Resummation {
         public: 
-            Resummation(Process::Process *p);
+            Resummation(Process::Process*, IO::Settings*);
             virtual std::vector<double> GetResummation(double,double,double);
         private:
             Process::Process *process;
@@ -25,6 +29,7 @@ namespace Calc {
             NonPertEnum iNonPert;
             std::vector<double> g;
 
+            void SetCFlag(int);
             double FTransform(double,double,double,double,double,int);
             double Sudakov(double,double);
             double SudInt(double,double);

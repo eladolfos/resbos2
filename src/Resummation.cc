@@ -1,5 +1,6 @@
 #include "Resummation.hh"
 #include "Process.hh"
+#include "Settings.hh"
 #include "Pdf.hh"
 #include "Utility.hh"
 
@@ -10,6 +11,17 @@ namespace Calc {
 
     std::vector<double> besselZero = { };
 
+    // Initialize the Resummation class
+    Resummation::Resummation(Process::Process *p, IO::Settings *s) {
+        process = p;
+        partons = process -> GetIncoming();
+        AOrder = s->GetSetting<int>("AOrder");
+        BOrder = s->GetSetting<int>("BOrder");
+        COrder = s->GetSetting<int>("COrder");
+        SetCFlag(s->GetSetting<int>("iCFlag"));
+    }
+
+    // Driver function to get Resummation piece
     std::vector<double> Resummation::GetResummation(double Q, double qt, double y) {
         std::vector<double> resum;
         if(fabs(y)<process -> GetYMax(Q,qt)) return resum;

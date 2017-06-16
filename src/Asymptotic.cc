@@ -1,5 +1,6 @@
 #include "Asymptotic.hh"
 #include "Process.hh"
+#include "Settings.hh"
 #include "Convolution.hh"
 #include "Pdf.hh"
 #include "HoppetInterface.hh"
@@ -9,11 +10,11 @@ namespace Calc {
     using namespace QCD;
 
     // Initialize the asymptotic class;
-    Asymptotic::Asymptotic(Process::Process *p) {
+    Asymptotic::Asymptotic(Process::Process *p, IO::Settings* s) {
         process = p;
         partons = process -> GetIncoming();
-        order = process -> GetAsymptoticOrder();
-        scale = process -> GetAsymptoticScale();
+        order = s->GetSetting<int>("AsymOrder");
+        scale = s->GetSetting<int>("AsymScale");
     }
 
     // Driver function to get Asymptotic piece
