@@ -12,6 +12,8 @@ namespace QCD {
     const double ZETA5 = 1.0369277551433699263;
     const double pi2 = M_PI*M_PI;
     const double hbarc2 = 0.38937966E9;
+    const double EulerGamma = 0.5772156649015328606;
+    const double B0 = 2*exp(-EulerGamma);
 }
 
 #endif

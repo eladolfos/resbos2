@@ -6,6 +6,14 @@
 namespace Process {
     using namespace QCD;
 
+    double Process::GetYMax(double Q, double qt) {
+        double t1 = ecm*ecm;
+        double t2 = sqrt(qt*qt+Q*Q);
+        double t3 = 2*ecm*t2;
+
+        return acosh(t1/t3);
+    }
+
     typedef ConvValues cv;
     ConvMap Process::CalcMap(int pid1, int pid2, double x1, double x2, double Q) {
         ConvMap convMap;

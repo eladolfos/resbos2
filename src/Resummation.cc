@@ -28,7 +28,9 @@ namespace Calc {
         BOrder = s->GetSetting<int>("BOrder");
         COrder = s->GetSetting<int>("COrder");
         Q0 = s->GetSetting<double>("Q0");
-        SetCFlag(s->GetSetting<int>("iCFlag"));
+        C1 = s->GetSetting<double>("C1")*QCD::B0;
+        C2 = s->GetSetting<double>("C2");
+        C3 = s->GetSetting<double>("C3")*QCD::B0;
     }
 
     // Driver function to get Resummation piece
@@ -128,6 +130,18 @@ namespace Calc {
         double sQ = C2*Q;
         double dlQ = log(sQ*sQ)-logMu2;
         return GetA(nf,alpi)*dlQ+GetB(nf,alpi);
+    }
+
+    double Resummation::GetA(int nf, double alpi) {
+        if(AOrder==1) return alpi*process->GetA1();
+        if(AOrder==2) return alpi*(process->GetA1()+alpi*process->GetA2(nf));
+        if(AOrder==3) return alpi*(process->GetA1()+alpi*(process->GetA2(nf)+alpi*process->GetA3(nf)));
+    }
+
+    double Resummation::GetB(int nf, double alpi) {
+        if(BOrder==1) return alpi*process->GetB1(nf);
+        if(BOrder==2) return alpi*(process->GetB1(nf)+alpi*process->GetB2(nf));
+        if(BOrder==3) return alpi*(process->GetB1(nf)+alpi*(process->GetB2(nf)+alpi*process->GetB3(nf)));
     }
 
     // Calculation of the convolution with the pdfs

@@ -30,7 +30,6 @@ namespace Calc {
             NonPertEnum iNonPert;
             std::vector<double> g;
 
-            void SetCFlag(int);
             double FTransform(double,double,double,double,double,int);
             double Sudakov(double,double);
             double SudInt(double,double);
