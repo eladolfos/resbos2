@@ -70,6 +70,40 @@ namespace Calc {
 
     using namespace std::placeholders;
 
+    void Convolution::CalcCf() {
+        std::cout << "Initializing CxF..." << std::endl;
+
+        //Initialize the Grid2D objects
+        for(int pid = -5; pid < 6; pid++) {
+            if(pid == 0) continue;
+            Cf[pid] = new Utility::Grid2D(xVec,qVec);
+        }
+
+        for(unsigned int iQ = 0; iQ < nQ; iQ++) {
+            double muF = Cf.at(1) -> GetY(iQ);
+            int nf = pdfs[mainThread] -> NF(muF);
+            for(unsigned int iX = 0; iX < nX; iX++) {
+                double x = Cf.at(1) -> GetX(iX);
+                for(int pid = 1; pid < 6; pid++) {
+                    if(pid > nf) {
+                        Cf.at(pid) -> AddPoint(x,muF,0);
+                        Cf.at(-pid) -> AddPoint(x,muF,0);
+                        continue;
+                    }
+                    double fpdf = pdfs[mainThread] -> Apdf(pid,x,muF);
+                    double conv = fpdf+pdfs[mainThread]->Alpi(muF)*(C1f[pid]->FindPoint(iX,iQ)+pdfs[mainThread]->Alpi(muF)*C2f[pid]->FindPoint(iX,iQ));
+                    Cf.at(pid) -> AddPoint(x,muF,conv);
+                    if(fabs(pid) == 1 || fabs(pid) == 2) {
+                        double fpdf2 = pdfs[mainThread] -> Apdf(-pid,x,muF);
+                        double conv2 = fpdf2+pdfs[mainThread]->Alpi(muF)*(C1f[-pid]->FindPoint(iX,iQ)+pdfs[mainThread]->Alpi(muF)*C2f[-pid]->FindPoint(iX,iQ));
+                        Cf.at(-pid) -> AddPoint(x,muF,0);
+                    } else 
+                        Cf.at(-pid) -> AddPoint(x,muF,conv);
+                }
+            }
+        }
+    }
+
     void Convolution::CalcC1f() {
         std::cout << "Initializing C1xF..." << std::endl;
         auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, _3, 0);

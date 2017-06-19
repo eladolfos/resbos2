@@ -63,7 +63,7 @@ namespace Calc {
             void TestConv(Utility::Grid2D* g);
 
             // Driver functions to calculate convolutions
-            void CalcCf() {return;};
+            void CalcCf();
             void CalcC1f();
             void CalcC2f();
             void CalcC1P1f();

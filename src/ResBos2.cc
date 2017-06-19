@@ -42,13 +42,15 @@ int main() {
     // Calculate the needed convolution grids if needed
     Calc::Convolution convolution(91.18,91.18,2,Scheme::CSS,process);
     convolution.GenerateGrid(pdfs,hoppet,Conv::C1);
-    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1);
-    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1P1);
-    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P2);
+//    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1);
+//    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1P1);
+//    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P2);
     convolution.GenerateGrid(pdfs,hoppet,Conv::C2);
-    convolution.GenerateGrid(pdfs,hoppet,Conv::C2P1);
+//    convolution.GenerateGrid(pdfs,hoppet,Conv::C2P1);
+    convolution.GenerateGrid(pdfs,hoppet,Conv::C);
 
     delete pool;
     std::cout << process->pdf->Apdf(2,1.13975E-2,91.18)+convolution.GetConv(2,1.13975E-2,91.18,Conv::C1)*process->pdf->Alpi(91.18)+convolution.GetConv(2,1.13975E-2,91.18,Conv::C2)*pow(process->pdf->Alpi(91.18),2) << std::endl;
+    std::cout << convolution.GetConv(2,1.13975E-2,91.18,Conv::C) << std::endl;
     return 0;
 }
