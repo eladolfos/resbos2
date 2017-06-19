@@ -14,7 +14,8 @@ namespace Calc {
         process = p;
         partons = process -> GetIncoming();
         order = s->GetSetting<int>("AsymOrder");
-        scale = s->GetSetting<int>("AsymScale");
+        muF = s->GetSetting<int>("muF");
+        muR = s->GetSetting<int>("muR");
     }
 
     // Driver function to get Asymptotic piece
@@ -28,15 +29,59 @@ namespace Calc {
             return asym;
         }
 
-        double logQ = 2*log(scale*Q/qt);
-        asym = CalcTerms(x1,x2,logQ);
+        asym = CalcTerms(x1,x2,Q,qt);
         double coupl = process -> GetCoupling(Q);
-        for(int i = 0; i < asym.size(); i++) asym[i] *= hbarc2*process->pdf->Alpi(scale*Q)/qt/pow(process->ECM(),2)*coupl;
+        for(int i = 0; i < asym.size(); i++) asym[i] *= hbarc2*process->pdf->Alpi(muR)/qt/pow(process->ECM(),2)*coupl;
         return asym;
     }
 
-    std::vector<double> Asymptotic::CalcTerms(double x1, double x2, double Q) const {
+    std::vector<double> Asymptotic::CalcTerms(double x1, double x2, double Q, double qt) const {
+        double q_qb=0, qb_q=0;
+        double dlnQ = 2*log(Q/qt);
+        int nf = process -> pdf -> NF(Q); 
+        for(auto parton : partons) {
+            ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF),
+                    cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF);
 
+            // Alpha_s contribution to asymptotic piece
+            q_qb += (C11(nf,cMap1)*dlnQ+C10(nf,cMap1));
+            qb_q += (C11(nf,cMap2)*dlnQ+C10(nf,cMap2));
+
+            // Alpha_s^2 contribution to asymptotic piece
+            if(order > 1) {
+                q_qb += (C23(nf,cMap1)*pow(dlnQ,3)
+                        +C22(nf,cMap1)*pow(dlnQ,2)
+                        +C21(nf,cMap1)*dlnQ
+                        +C20(nf,cMap1))*process->pdf->Alpi(muR);
+                qb_q += (C23(nf,cMap2)*pow(dlnQ,3)
+                        +C22(nf,cMap2)*pow(dlnQ,2)
+                        +C21(nf,cMap2)*dlnQ
+                        +C20(nf,cMap2))*process->pdf->Alpi(muR);
+
+                // Alpha_s^3 contribution to asymptotic piece
+                if(order > 2) {
+                    q_qb += (C35(nf,cMap1)*pow(dlnQ,5)
+                            +C34(nf,cMap1)*pow(dlnQ,4)
+                            +C33(nf,cMap1)*pow(dlnQ,3)
+                            +C32(nf,cMap1)*pow(dlnQ,2)
+                            +C31(nf,cMap1)*dlnQ
+                            +C30(nf,cMap1))*pow(process->pdf->Alpi(muR),2);
+                    qb_q += (C35(nf,cMap2)*pow(dlnQ,5)
+                            +C34(nf,cMap2)*pow(dlnQ,4)
+                            +C33(nf,cMap2)*pow(dlnQ,3)
+                            +C32(nf,cMap2)*pow(dlnQ,2)
+                            +C31(nf,cMap2)*dlnQ
+                            +C30(nf,cMap2))*pow(process->pdf->Alpi(muR),2);
+                }
+            }
+        }
+
+        // Calculate the symmetric and antisymmetric pieces of the asymptotic piece
+        double Asym_1 = q_qb+qb_q;
+        double Asym_2 = q_qb-qb_q;
+
+        std::vector<double> Asym = {Asym_1,Asym_2};
+        return Asym;
     }
             
     typedef ConvValues cv;
