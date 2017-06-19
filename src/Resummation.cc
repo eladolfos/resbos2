@@ -64,7 +64,7 @@ namespace Calc {
     }
 
     double Resummation::Sudakov(double b, double Q) {
-        double bStar = b/sqrt(1+pow(b/bMax,2));
+        double bStar = GetBStar(b);
 
         double uplim = 2*log(C2*Q);
         double dnlim = 2*log(C1/bStar);
@@ -86,7 +86,68 @@ namespace Calc {
     }
 
     double Resummation::CxFCxF(double b, double x1, double x2, int mode) {
-         
+        double convPart1a, convPart2a, convPart1b, convPart2b;
+        double bStar = GetBStar(b);
+        double mu = C3/bStar;
+        double result1 = 0, result2 = 0;
+        int nf = process -> pdf -> NF(mu);
+        for(auto parton : partons) {
+            convPart1a = process -> GetCf(parton.first,x1,mu);
+            convPart2a = process -> GetCf(parton.first,x2,mu);
+            convPart1b = process -> GetCf(parton.second,x2,mu);
+            convPart2b = process -> GetCf(parton.second,x1,mu);
+            
+            result1 += convPart1a*convPart1b;
+            result2 += convPart2a*convPart2b;
+        }
+
+        if(mode == 0) return result1+result2;
+        else return result1-result2;
+    }
+
+    double Resummation::FTAsym(double b, double x1, double x2, double s, double qt, int mode) {
+        double dbe = 1.0/(b*qt*qt);
+
+        double fic0 = FIC(b,x1,x2,s,qt,mode);
+        double fic1 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode)-FIC(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
+        double fic2 = (FIC(b+dbe,x1,x2,s,qt,mode)-2.0*FIC(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
+
+        double fis0 = FIS(b,x1,x2,s,qt,mode);
+        double fis1 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode)-FIS(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
+        double fis2 = (FIS(b+dbe,x1,x2,s,qt,mode)-2.0*FIS(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
+
+        double t1 = b*qt-M_PI/4.0;
+        double t2 = cos(t1);
+        double t3 = sin(t1);
+        double t4 = 1.0/qt;
+
+        double yic = t2*(-t4*t4*fic1)+t3*(-t4*fic0+t4*t4*t4*fic2);
+        double yis = t3*(-t4*t4*fis1)+t2*(t4*fic0-t4*t4*t4*fic2);
+
+        return 0.5*(yic-yis);
+    }
+
+    std::vector<double> Resummation::FICIS(double b, double x1, double x2, double s, double qt, int mode) {
+        std::vector<double> results;
+        results.resize(3);
+
+        results[0] = 1.0/(b*qt);
+        results[1] = sqrt(2*b/M_PI/qt);
+        results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*CxFCxF(b,x1,x2,mode);
+        
+        return results;
+    }
+
+    double Resummation::FIC(double b, double x1, double x2, double s, double qt, int mode) {
+        std::vector<double> results = FICIS(b,x1,x2,s,qt,mode);
+        double t3 = p00+p02*pow(results[0],2)+p04*pow(results[0],4);
+        return results[1]*t3*results[2];
+    }
+
+    double Resummation::FIS(double b, double x1, double x2, double s, double qt, int mode) {
+        std::vector<double> results =FICIS(b,x1,x2,s,qt,mode);
+        double t3 = q01*results[0]+q03*pow(results[0],3);
+        return results[1]*t3*results[2];
     }
 }
 
