@@ -8,9 +8,17 @@
 namespace Calc {
     using namespace std::placeholders;
 
+    // Contain the first 59 zeroes of the Bessel funciton, plus a value close to 0 to start the integration at
     const int nBesselJ = 60;
-
-    std::vector<double> besselZero = { };
+    std::vector<double> besselZero = {1E-4,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
+        21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,36.9170984,40.0584258,
+        43.1997917,46.3411884,49.4826099,52.6240518,55.7655108,58.9069839,62.0484692,
+        65.1899648,68.3314693,69.9022245,73.6145006,77.7560256,80.8975559,84.0390908,
+        87.1806298,90.3221726,93.4637188,96.6052680,99.7468199,102.888374,106.029931,
+        109.171490,112.313050,115.454613,118.596177,121.737742,124.879309,128.020877,
+        131.162446,134.304017,137.445588,140.587160,143.728734,146.870308,150.011883,
+        153.153458,156.295034,159.436611,162.578189,165.719767,168.861345,172.002924,
+        175.144504,178.286084,181.427665,184.569246,187.710827};
 
     // Initialize the Resummation class
     Resummation::Resummation(Process::Process *p, IO::Settings *s) {
@@ -26,14 +34,21 @@ namespace Calc {
     // Driver function to get Resummation piece
     std::vector<double> Resummation::GetResummation(double Q, double qt, double y) {
         std::vector<double> resum;
+
+        // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)<process -> GetYMax(Q,qt)) return resum;
+
+        // Calculate the partonic fractions
         double x1 = Q/process->ECM()*exp(y);
         double x2 = Q/process->ECM()*exp(-y);
 
+        // Ensure that the partonic fractions are in a physically allowed region
         if(x1 > 1 || x2 > 1) return resum;
 
+        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
         for(int resumMode = 0; resumMode < 2; resumMode++) {
             double resTot = 0;
+            // Preform integral over the zeros of the bessel function to improve numerical integration of an oscillating function
             int i;
             for(i = 0; i < nBesselJ; i++) {
                 double dnlim = besselZero[i];
@@ -43,23 +58,29 @@ namespace Calc {
                 double res = FTransformInt.Adzint(dnlim,uplim,1E-16,1E-8,2,2);
 
                 resTot += res;
+
+                // Once the contribution is small compared to the total break out of loop and approximate the rest with an asymptotic form
                 if(std::abs(res/resTot) < sudErr && i > 0) break;
             }
 
+            // Calculate the remaining contribution for b->Infinity with an asymptotic form
             double bE = besselZero[i]/qt;
             double res = FTAsym(bE,x1,x2,Q*Q,qt,resumMode);
             resTot /= (2*qt*qt);
             resTot += res;
 
-            double HardPart = 1.0;
+            // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = C2*Q;
-
+            double HardPart = 1.0;
             if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(muR);
             double coupl = process -> SetCoupling(Q);
+
+            // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*2*qt*HardPart;
         }
     }
 
+    // The integrand to be Fourier Transformed
     double Resummation::FTransform(double eta, double Q, double qt, double x1, double x2, int mode) {
         double b = eta/qt;
         double nonPert = NonPert(b,Q,x1,x2);
@@ -85,6 +106,7 @@ namespace Calc {
         }
     }
 
+    // Calculation of the perturbative Sudakov factor
     double Resummation::Sudakov(double b, double Q) {
         double bStar = GetBStar(b);
 
@@ -97,6 +119,7 @@ namespace Calc {
         else return exp(SudIntegral.Adzint(dnlim,uplim,1E-16,1E-8,2,2));
     }
 
+    // Calculation of the perturbative Sudakov integrand
     double Resummation::SudInt(double logMu2, double Q) {
         double mu = sqrt(exp(logMu2));
         double alpi = process -> pdf -> Alpi(mu);
@@ -107,6 +130,7 @@ namespace Calc {
         return GetA(nf,alpi)*dlQ+GetB(nf,alpi);
     }
 
+    // Calculation of the convolution with the pdfs
     double Resummation::CxFCxF(double b, double x1, double x2, int mode) {
         double convPart1a, convPart2a, convPart1b, convPart2b;
         double bStar = GetBStar(b);
@@ -127,6 +151,7 @@ namespace Calc {
         else return result1-result2;
     }
 
+    // Asymptotic calculation for the Fourier Transform
     double Resummation::FTAsym(double b, double x1, double x2, double s, double qt, int mode) {
         double dbe = 1.0/(b*qt*qt);
 
@@ -149,6 +174,7 @@ namespace Calc {
         return 0.5*(yic-yis);
     }
 
+    // Helper function for the asymptotic calculation
     std::vector<double> Resummation::FICIS(double b, double x1, double x2, double s, double qt, int mode) {
         std::vector<double> results;
         results.resize(3);
@@ -160,12 +186,14 @@ namespace Calc {
         return results;
     }
 
+    // Helper function for the asymptotic calculation
     double Resummation::FIC(double b, double x1, double x2, double s, double qt, int mode) {
         std::vector<double> results = FICIS(b,x1,x2,s,qt,mode);
         double t3 = p00+p02*pow(results[0],2)+p04*pow(results[0],4);
         return results[1]*t3*results[2];
     }
 
+    // Helper function for the asymptotic calculation
     double Resummation::FIS(double b, double x1, double x2, double s, double qt, int mode) {
         std::vector<double> results =FICIS(b,x1,x2,s,qt,mode);
         double t3 = q01*results[0]+q03*pow(results[0],3);
