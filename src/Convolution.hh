@@ -9,7 +9,7 @@
 #include <string>
 
 #include "Enums.hh"
-#include "sqlite3.h"
+//#include "sqlite3.h"
 
 namespace Utility  {
     class Grid2D;
@@ -88,7 +88,7 @@ namespace Calc {
             double SxF(int pid, double x, double muF, double z, std::thread::id, int mode);
 
             // sqlite3 Database information for loading and storing the grids from run to run
-            sqlite3 *db;
+            //sqlite3 *db;
             void LoadGrid(std::string);
             void SaveGrid(std::string);
     };

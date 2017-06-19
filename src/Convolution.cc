@@ -361,19 +361,19 @@ namespace Calc {
     }
 
     void Convolution::SaveGrid(std::string filename) {
-        char *errMsg = 0;
-        int rc = sqlite3_open(filename.c_str(),&db);
-        if(rc) {
-            sqlite3_close(db);
-            throw std::runtime_error("Convolution: Unable to obtain database to store grid");
-        }
-        //Create CXF SQL table
-        std::string sql = "CREATE TABLE CXF(ID INT PRIMARY KEY NOT NULL, PID INT NOT NULL, X REAL NOT NULL, Q REAL NOT NULL, CXF REAL NOT NULL)";
-        rc = sqlite3_exec(db,sql.c_str(),callback,0,&errMsg);
-        if(rc != SQLITE_OK) {
-            sqlite3_free(errMsg);
-            throw std::runtime_error("Convolution: Error in SQL execution");
-        }
+        //char *errMsg = 0;
+        //int rc = sqlite3_open(filename.c_str(),&db);
+        //if(rc) {
+        //    sqlite3_close(db);
+        //    throw std::runtime_error("Convolution: Unable to obtain database to store grid");
+        //}
+        ////Create CXF SQL table
+        //std::string sql = "CREATE TABLE CXF(ID INT PRIMARY KEY NOT NULL, PID INT NOT NULL, X REAL NOT NULL, Q REAL NOT NULL, CXF REAL NOT NULL)";
+        //rc = sqlite3_exec(db,sql.c_str(),callback,0,&errMsg);
+        //if(rc != SQLITE_OK) {
+        //    sqlite3_free(errMsg);
+        //    throw std::runtime_error("Convolution: Error in SQL execution");
+        //}
     }
 
     void Convolution::LoadGrid(std::string filename) {
