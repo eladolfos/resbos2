@@ -18,6 +18,7 @@ namespace Calc {
         AOrder = s->GetSetting<int>("AOrder");
         BOrder = s->GetSetting<int>("BOrder");
         COrder = s->GetSetting<int>("COrder");
+        Q0 = s->GetSetting<double>("Q0");
         SetCFlag(s->GetSetting<int>("iCFlag"));
     }
 
@@ -53,13 +54,15 @@ namespace Calc {
     }
 
     double Resummation::NonPert(double b, double Q, double x1, double x2) {
+        double b2 = b*b;
         switch(iNonPert) {
             case NonPertEnum::Gaussian:
-                return 0;
+                return exp(-b2*g[0]);
             case NonPertEnum::BLNY:
-                return 0;
+                return exp(-b2*(g[0]+g[2]*log(100*x1*x2)+g[1]*log(Q/2.0/Q0)));
             case NonPertEnum::SIYY:
-                return 0;
+                double x0 = 0.01, lambda = 0.2;
+                return exp(-(b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda)))+log(b/GetBStar(b))*log(Q/Q0)));
         }
     }
 

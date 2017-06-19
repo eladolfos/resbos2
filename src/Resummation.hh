@@ -26,7 +26,7 @@ namespace Calc {
             Partons partons;
             int AOrder, BOrder, COrder;
             double C1, C2, C3;
-            double bMax;
+            double bMax, Q0;
             NonPertEnum iNonPert;
             std::vector<double> g;
 
