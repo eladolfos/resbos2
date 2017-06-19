@@ -38,7 +38,7 @@ namespace Calc {
     std::vector<double> Asymptotic::CalcTerms(double x1, double x2, double Q, double qt) const {
         double q_qb=0, qb_q=0;
         double dlnQ = 2*log(Q/qt);
-        int nf = process -> pdf -> NF(Q); 
+        int nf = process -> pdf -> NF(muR); 
         for(auto parton : partons) {
             ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF),
                     cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF);
