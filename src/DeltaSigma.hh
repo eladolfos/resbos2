@@ -26,9 +26,9 @@ namespace Calc {
             Process::Process *process;
             Partons partons;
             int order;
-            double scale;
+            double muF, muR;
 
-            virtual std::vector<double> CalcTerms(double,double,double) const;
+            virtual std::vector<double> CalcTerms(double,double,double,double) const;
 
             // alpha_s DeltaSigma functions
             double C12(int,ConvMap) const;
