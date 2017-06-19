@@ -3,6 +3,7 @@
 #include "Settings.hh"
 #include "Pdf.hh"
 #include "Utility.hh"
+#include "QCDConst.hh"
 
 namespace Calc {
     using namespace std::placeholders;
@@ -32,13 +33,30 @@ namespace Calc {
         if(x1 > 1 || x2 > 1) return resum;
 
         for(int resumMode = 0; resumMode < 2; resumMode++) {
-            for(int i = 0; i < nBesselJ; i++) {
+            double resTot = 0;
+            int i;
+            for(i = 0; i < nBesselJ; i++) {
                 double dnlim = besselZero[i];
                 double uplim = besselZero[i+1];
                 auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
                 Utility::Integrate FTransformInt(FTransformFunc);
-                resum[resumMode] = FTransformInt.Adzint(dnlim,uplim,1E-16,1E-8,2,2);
+                double res = FTransformInt.Adzint(dnlim,uplim,1E-16,1E-8,2,2);
+
+                resTot += res;
+                if(std::abs(res/resTot) < sudErr && i > 0) break;
             }
+
+            double bE = besselZero[i]/qt;
+            double res = FTAsym(bE,x1,x2,Q*Q,qt,resumMode);
+            resTot /= (2*qt*qt);
+            resTot += res;
+
+            double HardPart = 1.0;
+            double muR = C2*Q;
+
+            if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(muR);
+            double coupl = process -> SetCoupling(Q);
+            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*2*qt*HardPart;
         }
     }
 
@@ -53,6 +71,7 @@ namespace Calc {
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
     }
 
+    // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh
     double Resummation::NonPert(double b, double Q, double x1, double x2) {
         double b2 = b*b;
         switch(iNonPert) {

@@ -56,10 +56,14 @@ namespace Process {
             double GetC2P1f(int pid, double x, double Q) {return C2P1f.at(pid)->Interpolate(x,Q);}
             ConvMap CalcMap(int,int,double,double,double);
             virtual double GetYMax(double,double);
+            inline Scheme GetScheme() {return scheme;}
+            virtual double H(double) {return 1;}
+            virtual double SetCoupling(double) {return 0.5;}
         private:
             double ecm;
             double A1;
             std::vector<double> A2,A3,B1,B2,B3;
+            Scheme scheme;
             //PhaseSpace *ps;
             //Output *output;
             //Electroweak *ew;
