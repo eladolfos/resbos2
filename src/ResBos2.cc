@@ -7,6 +7,7 @@
 #include "Enums.hh"
 #include "Convolution.hh"
 #include "Resummation.hh"
+#include "Asymptotic.hh"
 
 std::mutex pdfThreadMutex;
 ThreadPool *pool;
@@ -57,6 +58,11 @@ int main() {
 
     // Store the grids into the process class for later use
     process ->  SetConvolutions(convolution);
+
+    // Setup asymptotic class and test it
+    Calc::Asymptotic asym(process,settings);
+    std::vector<double> resultAsym = asym.GetAsymptotic(91.18,3,0);
+    std::cout << resultAsym[0] << std::endl;
 
     // Setup resummation class and test it
     Calc::Resummation resum(process,settings);

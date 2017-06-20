@@ -69,13 +69,9 @@ namespace Utility {
     //      Input: energy, partonic x, first splitting function, (optional) second splitting function, (optional) third splitting function
     //      Output: splitting function result for a given parton
     double Hoppet::GetConvolution(int pid, double x, double Q, int i, int j, int k) {
-        int nloop = 100*k+10*j+i;
         double f[13];
-
-        {
-            std::lock_guard<std::mutex> lock(hoppetMutex);
-            hoppetEvalSplit(x,Q,nloop,-1,f);
-        }
+        int nloop = 100*k+10*j+i;
+        hoppetEvalSplit(x,Q,nloop,-1,f);
         return f[pid+6]/x;
     }
 

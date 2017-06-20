@@ -113,6 +113,8 @@ namespace Process {
         convMap[cv::C2Fj] = GetConvolution(pid2,x2,Q,Conv::C2);
         convMap[cv::C2P1Fi] = GetConvolution(pid1,x1,Q,Conv::C2P1);
         convMap[cv::C2P1Fj] = GetConvolution(pid2,x2,Q,Conv::C2P1);
+
+        return convMap;
     }
 
 

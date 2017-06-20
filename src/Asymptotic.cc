@@ -20,10 +20,13 @@ namespace Calc {
 
     // Driver function to get Asymptotic piece
     std::vector<double> Asymptotic::GetAsymptotic(double Q, double qt, double y) {
+        std::vector<double> asym = {0.0};
+
+        // Ensure that the rapidity is in a physically allowed region
+        if(fabs(y)>process -> GetYMax(Q,qt)) return asym;
+
         double x1 = Q/process->ECM()*exp(y); 
         double x2 = Q/process->ECM()*exp(-y); 
-
-        std::vector<double> asym;
 
         if(x1 > 1 || x2 > 1) {
             return asym;
@@ -38,10 +41,10 @@ namespace Calc {
     std::vector<double> Asymptotic::CalcTerms(double x1, double x2, double Q, double qt) const {
         double q_qb=0, qb_q=0;
         double dlnQ = 2*log(Q/qt);
-        int nf = process -> pdf -> NF(muR); 
+        int nf = process -> pdf -> NF(muR*Q); 
         for(auto parton : partons) {
-            ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF),
-                    cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF);
+            ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF*Q),
+                    cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF*Q);
 
             // Alpha_s contribution to asymptotic piece
             q_qb += (C11(nf,cMap1)*dlnQ+C10(nf,cMap1));
@@ -52,11 +55,11 @@ namespace Calc {
                 q_qb += (C23(nf,cMap1)*pow(dlnQ,3)
                         +C22(nf,cMap1)*pow(dlnQ,2)
                         +C21(nf,cMap1)*dlnQ
-                        +C20(nf,cMap1))*process->pdf->Alpi(muR);
+                        +C20(nf,cMap1))*process->pdf->Alpi(muR*Q);
                 qb_q += (C23(nf,cMap2)*pow(dlnQ,3)
                         +C22(nf,cMap2)*pow(dlnQ,2)
                         +C21(nf,cMap2)*dlnQ
-                        +C20(nf,cMap2))*process->pdf->Alpi(muR);
+                        +C20(nf,cMap2))*process->pdf->Alpi(muR*Q);
 
                 // Alpha_s^3 contribution to asymptotic piece
                 if(order > 2) {
@@ -65,13 +68,13 @@ namespace Calc {
                             +C33(nf,cMap1)*pow(dlnQ,3)
                             +C32(nf,cMap1)*pow(dlnQ,2)
                             +C31(nf,cMap1)*dlnQ
-                            +C30(nf,cMap1))*pow(process->pdf->Alpi(muR),2);
+                            +C30(nf,cMap1))*pow(process->pdf->Alpi(muR*Q),2);
                     qb_q += (C35(nf,cMap2)*pow(dlnQ,5)
                             +C34(nf,cMap2)*pow(dlnQ,4)
                             +C33(nf,cMap2)*pow(dlnQ,3)
                             +C32(nf,cMap2)*pow(dlnQ,2)
                             +C31(nf,cMap2)*dlnQ
-                            +C30(nf,cMap2))*pow(process->pdf->Alpi(muR),2);
+                            +C30(nf,cMap2))*pow(process->pdf->Alpi(muR*Q),2);
                 }
             }
         }
