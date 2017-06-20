@@ -244,7 +244,7 @@ namespace Calc {
         } else {
             int j = mode/10;
             int i = mode%10;
-            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, x, i, j);
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(x, muF, i, j);
             fpdf = hoppetOut[pid];
         }
         if(scheme == Scheme::CSS) {
@@ -259,7 +259,7 @@ namespace Calc {
         if(mode == 0) {
             fpdf = pdfs[id] -> Apdf(pid, x, muF);
         } else {
-            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, x, 1);
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(x, muF, 1);
             fpdf = hoppetOut[pid];
         }
         int nf = pdfs[id] -> NF(muF);
@@ -282,7 +282,7 @@ namespace Calc {
         } else {
             int j = mode/10;
             int i = mode%10;
-            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, z, i, j);
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, muF, i, j);
             fpdf = hoppetOut[pid];
             fpdfg = hoppetOut[0];
         }
@@ -312,7 +312,7 @@ namespace Calc {
                     fpdfqp += pdfs[id] -> Apdf(i, z, muF);
             }
         } else {
-            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, z, 1);
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, muF, 1);
             fpdf = hoppetOut[pid];
             fpdfg = hoppetOut[0];
             fpdfqb = hoppetOut[-pid];

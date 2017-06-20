@@ -47,31 +47,31 @@ int main() {
         convolution.GenerateGrid(pdfs,hoppet,Conv::C1);
         convolution.SaveGrid(settings,Conv::C1);
     }
-    //if(Calc::CheckGrid(settings,Conv::C1P1)) convolution.LoadGrid(settings,Conv::C1P1);
-    //else {
-    //    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1);
-    //    convolution.SaveGrid(settings,Conv::C1P1);
-    //}
-    //if(Calc::CheckGrid(settings,Conv::C1P1P1)) convolution.LoadGrid(settings,Conv::C1P1P1);
-    //else {
-    //    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1P1);
-    //    convolution.SaveGrid(settings,Conv::C1P1P1);
-    //}
-    //if(Calc::CheckGrid(settings,Conv::C1P2)) convolution.LoadGrid(settings,Conv::C1P2);
-    //else {
-    //    convolution.GenerateGrid(pdfs,hoppet,Conv::C1P2);
-    //    convolution.SaveGrid(settings,Conv::C1P2);
-    //}
+    if(Calc::CheckGrid(settings,Conv::C1P1)) convolution.LoadGrid(settings,Conv::C1P1);
+    else {
+        convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1);
+        convolution.SaveGrid(settings,Conv::C1P1);
+    }
+    if(Calc::CheckGrid(settings,Conv::C1P1P1)) convolution.LoadGrid(settings,Conv::C1P1P1);
+    else {
+        convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1P1);
+        convolution.SaveGrid(settings,Conv::C1P1P1);
+    }
+    if(Calc::CheckGrid(settings,Conv::C1P2)) convolution.LoadGrid(settings,Conv::C1P2);
+    else {
+        convolution.GenerateGrid(pdfs,hoppet,Conv::C1P2);
+        convolution.SaveGrid(settings,Conv::C1P2);
+    }
     if(Calc::CheckGrid(settings,Conv::C2)) convolution.LoadGrid(settings,Conv::C2);
     else {
         convolution.GenerateGrid(pdfs,hoppet,Conv::C2);
         convolution.SaveGrid(settings,Conv::C2);
     }
-    //if(Calc::CheckGrid(settings,Conv::C2P1)) convolution.LoadGrid(settings,Conv::C2P1);
-    //else {
-    //    convolution.GenerateGrid(pdfs,hoppet,Conv::C2P1);
-    //    convolution.SaveGrid(settings,Conv::C2P1);
-    //}
+    if(Calc::CheckGrid(settings,Conv::C2P1)) convolution.LoadGrid(settings,Conv::C2P1);
+    else {
+        convolution.GenerateGrid(pdfs,hoppet,Conv::C2P1);
+        convolution.SaveGrid(settings,Conv::C2P1);
+    }
     if(Calc::CheckGrid(settings,Conv::C)) convolution.LoadGrid(settings,Conv::C);
     else {
         convolution.GenerateGrid(pdfs,hoppet,Conv::C);
