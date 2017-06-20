@@ -6,6 +6,7 @@
 #include "ProcessFactory.hh"
 #include "Enums.hh"
 #include "Convolution.hh"
+#include "Resummation.hh"
 
 std::mutex pdfThreadMutex;
 ThreadPool *pool;
@@ -38,6 +39,7 @@ int main() {
     Process::Process *process = Process::ProcessFactory::Get() -> CreateProcess(settings -> GetSetting<std::string>("Process"));
     if(process == NULL) throw std::runtime_error("Process: Invalid Process type");
     process -> pdf = pdf;
+    process -> Initialize(settings);
 
     // Calculate the needed convolution grids if needed
     Calc::Convolution *convolution = new Calc::Convolution(91.18,91.18,2,Scheme::CSS,process);
@@ -54,6 +56,11 @@ int main() {
 
     // Store the grids into the process class for later use
     process ->  SetConvolutions(convolution);
+
+    // Setup resummation class and test it
+    Calc::Resummation resum(process,settings);
+    std::vector<double> result = resum.GetResummation(91.18,3,0);
+    std::cout << result[0] << std::endl;
 
     std::cout << process->pdf->Apdf(2,1.13975E-2,91.18)+convolution->GetConv(2,1.13975E-2,91.18,Conv::C1)*process->pdf->Alpi(91.18)+convolution->GetConv(2,1.13975E-2,91.18,Conv::C2)*pow(process->pdf->Alpi(91.18),2) << std::endl;
     std::cout << convolution->GetConv(2,1.13975E-2,91.18,Conv::C) << std::endl;

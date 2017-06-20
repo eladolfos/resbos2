@@ -75,7 +75,7 @@ namespace Calc {
             double muR = C2*Q;
             double HardPart = 1.0;
             if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(muR);
-            double coupl = process -> SetCoupling(Q);
+            double coupl = process -> GetCoupling(Q);
 
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*2*qt*HardPart;
@@ -118,7 +118,7 @@ namespace Calc {
         auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
         Utility::Integrate SudIntegral(SudFunc);
         if(uplim > dnlim) return exp(-SudIntegral.Adzint(dnlim,uplim,1E-16,1E-8,2,2));
-        else return exp(SudIntegral.Adzint(dnlim,uplim,1E-16,1E-8,2,2));
+        else return exp(SudIntegral.Adzint(uplim,dnlim,1E-16,1E-8,2,2));
     }
 
     // Calculation of the perturbative Sudakov integrand

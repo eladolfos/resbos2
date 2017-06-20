@@ -6,13 +6,34 @@
 #include "Utility.hh"
 #include "QCDConst.hh"
 #include "Process.hh"
-#include "Settings.hh"
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <fstream>
 
 namespace Calc {
+    Convolution::Convolution(double muF, double muR, int COrder, Scheme scheme, Process::Process *p, IO::Settings *s) : muF(muF), muR(muR), order(COrder), scheme(scheme), p(p) {
+        // Initialize C values for scale dependence
+        C1 = s->GetSetting<double>("C1")*QCD::B0;
+        C2 = s->GetSetting<double>("C2");
+        C3 = s->GetSetting<double>("C3")*QCD::B0;
+
+        // Initialize the vectors for the grids in x and Q space
+        for(int i = 0; i < nX; i++) {
+            double A = 3.0;
+            double xMin = 1E-8;
+            double zMin = pow(xMin,1/A);
+            double dz = (1-zMin)/nX;
+            double z = zMin + i*dz;
+            xVec.push_back(pow(z,A));
+        }
+        for(int j = 0; j < nQ; j++) {
+            double dtt = 1.5/(double)nQ;
+            double qBase = 0.1;
+            double tt = 1.0+j*dtt;
+            qVec.push_back(qBase*exp(exp(tt)));
+        }
+    }
 
     double Convolution::GetConv(int pid, double x, double Q, Conv conv) const {
         switch(conv) {
@@ -31,7 +52,7 @@ namespace Calc {
             case Conv::C2P1:
                 return C2P1f.at(pid) -> Interpolate(x,Q);
         }
-        
+
     }
 
     void Convolution::GenerateGrid(std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv) {
@@ -241,6 +262,20 @@ namespace Calc {
         double fpdf;
         if(mode == 0) {
             fpdf = pdfs[id] -> Apdf(pid, x, muF);
+            if(C2*QCD::B0 != C1) {
+                double logB0C2C1 = 2*log(QCD::B0*C2/C1);
+                int nf = pdfs[id] -> NF(muF);
+                c += (-1.0/4.0*p->GetA1c()*pow(logB0C2C1,2)+0.5*p->GetB1c(nf)*logB0C2C1)*fpdf;
+            }
+            if(C3 != QCD::B0) {
+                std::map<int,double> hoppetOut = hoppet->GetConvolution(x,muF,1);
+                c -= 0.5*hoppetOut[pid]*2*log(C3/QCD::B0);
+            }
+        } else if(mode == 5) { // This mode is for obtaining the canonical C1 for the C2 scale variation
+            fpdf = pdfs[id] -> Apdf(pid, x, muF);
+        } else if(mode == 6) { // This mode is for obtaining the canonical C1P1 for the C2 scale variation
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(x, muF, 1);
+            fpdf = hoppetOut[pid];
         } else {
             int j = mode/10;
             int i = mode%10;
@@ -248,28 +283,61 @@ namespace Calc {
             fpdf = hoppetOut[pid];
         }
         if(scheme == Scheme::CSS) {
-           c +=  fpdf*0.5*p->H1();
+            c +=  fpdf*0.5*p->H1();
         }
         return c;
     }
 
     double Convolution::C2Conv(int pid, double x, double muF, std::thread::id id, int mode) {
         using namespace QCD;
+
+        auto fp = std::bind(&Convolution::C2xF, this, pid, x, muF, _1, id, mode);
+        double c = Convolve(x,fp);
         double fpdf;
         if(mode == 0) {
             fpdf = pdfs[id] -> Apdf(pid, x, muF);
+            if(C2*B0 != C1) {
+                int nf = pdfs[id] -> NF(muF);
+                double A1c = p->GetA1c();
+                double A2c = p->GetA2c(nf);
+                double B1c = p->GetB1c(nf);
+                double B2c = p->GetB2c(nf);
+                double logB0C2C1 = 2*log(B0*C2/C1);
+                double logC3B0 = 2*log(C3/B0);
+                c += (-1.0/4.0*beta0(nf)*A1c*pow(logB0C2C1,2)*logC3B0
+                   + 0.5*beta0(nf)*B1c*logB0C2C1*logC3B0+1.0/32.0*pow(A1c,2)*pow(logB0C2C1,4)
+                   - 1.0/12.0*beta0(nf)*A1c*pow(logB0C2C1,3)-1.0/8.0*A1c*B1c*pow(logB0C2C1,3)
+                   + 0.5*B2c*logB0C2C1-0.25*A2c*pow(logB0C2C1,2)+1.0/8.0*pow(B1c*logB0C2C1,2)
+                   + 0.25*beta0(nf)*B1c*pow(logB0C2C1,2))*fpdf;
+            }
+            if(C3 != B0) {
+                int nf = pdfs[id] -> NF(muF);
+                double logB0C2C1 = 2*log(B0*C2/C1);
+                double logC3B0 = 2*log(C3/B0);
+                double A1c = p->GetA1c();
+                double A2c = p->GetA2c(nf);
+                double B1c = p->GetB1c(nf);
+                double B2c = p->GetB2c(nf);
+                std::map<int,double> P1f = hoppet->GetConvolution(x,muF,1);
+                std::map<int,double> P1P1f = hoppet->GetConvolution(x,muF,1,1);
+                std::map<int,double> P2f = hoppet->GetConvolution(x,muF,2);
+                double C1Val = C1Conv(pid,x,muF,id,5);
+                double C1P1Val = C1Conv(pid,x,muF,id,6);
+                c += (0.5*B1c*logB0C2C1-0.25*A1c*pow(logB0C2C1,2))*C1Val
+                   + (beta0(nf)*C1Val-0.5*C1P1Val-0.25*P2f[pid])*logC3B0
+                   + 1.0/8.0*A1c*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
+                   +1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
+            }
         } else {
             std::map<int, double> hoppetOut = hoppet -> GetConvolution(x, muF, 1);
             fpdf = hoppetOut[pid];
         }
         int nf = pdfs[id] -> NF(muF);
-        auto fp = std::bind(&Convolution::C2xF, this, pid, x, muF, _1, id, mode);
-        double c1 = Convolve(x,fp);
         if(scheme == Scheme::CSS) {
-            c1 += 0.5*(p->H2(nf)-0.25*pow(p->H1(),2))*fpdf;
+            c += 0.5*(p->H2(nf)-0.25*pow(p->H1(),2))*fpdf;
         }
         auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, muF, _1, id, mode);
-        return c1 + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(Convolve(x,plusFunc)+log(1-x)*fpdf);
+        return c + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(Convolve(x,plusFunc)+log(1-x)*fpdf);
     }
 
     double Convolution::C1xF(int pid, double x, double muF, double z, std::thread::id id, int mode) {
@@ -324,7 +392,7 @@ namespace Calc {
 
         // Quark channel
         CxFQQ = CA*CF*((1.0+y*y)/(1-y)*(-xLi(3,1-y)/2.0+xLi(3,y)-xLi(2,y)*log(y)/2.0-0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
-                +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
+                    +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
                 +(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
         CxFQQ += CF*nfEff*((1.0+y*y)/(72.0*(1.0-y))*log(y)*(3.0*log(y)+10.0)+(-19.0*y-37.0)/108.0);
         CxFQQ += CF*CF*((1.0+y*y)/(1.0-y)*(xLi(3,1-y)/2.0+xLi(2,y)*log(1.0-y)/2.0+3.0*xLi(2,y)*log(y)/2.0+3.0/4.0*log(y)*pow(log(1.0-y),2)+pow(log(y),2)*log(1-y)/4.0
@@ -360,7 +428,7 @@ namespace Calc {
 
         // QBar channel
         CxFQQB = CF*(CF-0.5*CA)*((1+y*y)/(1+y)*(3*xLi(3,-y)/2.0+xLi(3,y)+xLi(3,1.0/(1+y))-xLi(2,-y)*log(y)/2.0-xLi(2,y)*log(y)/2.0-pow(log(y),3)/24.0-pow(log(1+y),3)/6.0
-                +0.25*log(1+y)*pow(log(y),2)+pi2/12.0*log(1+y)-3*ZETA3/4.0)+(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y)+15.0/8.0)
+                    +0.25*log(1+y)*pow(log(y),2)+pi2/12.0*log(1+y)-3*ZETA3/4.0)+(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y)+15.0/8.0)
                 -0.5*(1+y)*(xLi(2,-y)+log(y)*log(1+y))+pi2/24.0*(y-3)+(11*y+3)/8.0*log(y));
         CxFQQB += CF*(1.0/(12*y)*(1-y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6.0)+1.0/(432*y)*(1-y)*(136*y*y-143*y+172)-(8*y*y+3*y+3)/96.0*pow(log(y),2)
                 +(32*y*y-30*y+21)/72.0*log(y)+(1+y)/48.0*pow(log(y),3));
@@ -368,12 +436,12 @@ namespace Calc {
 
         // QPrime channel
         CxFQQP = CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48.0*pow(log(y),3)
-               -(8*y*y+3*y+3)/96.0*pow(log(y),2)+(32*y*y-30*y+21)/72.0*log(y));
+                -(8*y*y+3*y+3)/96.0*pow(log(y),2)+(32*y*y-30*y+21)/72.0*log(y));
         CxFQQP *= fpdfqp/z;
 
         return CxFQQ + CxFQG + CxFQQB + CxFQQP;
     }
-    
+
     double Convolution::SxF(int pid, double x, double muF, double z, std::thread::id id, int mode) {
         double fpdf1, fpdf2;
         // Choose whether to convolute with PDF or with Splitting Function and PDF
@@ -486,7 +554,7 @@ namespace Calc {
                 output << std::endl;
             }
         }
-        
+
 
         //char *errMsg = 0;
         //int rc = sqlite3_open(filename.c_str(),&db);
@@ -553,7 +621,7 @@ namespace Calc {
                 std::getline(input,dummy);
             }
         }
-        
+
         switch(conv) {
             case Conv::C:
                 Cf = localConv;

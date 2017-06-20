@@ -9,6 +9,8 @@
 #include <string>
 
 #include "Enums.hh"
+#include "Settings.hh"
+#include "QCDConst.hh"
 //#include "sqlite3.h"
 
 namespace Utility  {
@@ -21,31 +23,13 @@ namespace Process {
     class Process;
 }
 
-namespace IO {
-    class Settings;
-}
 
 namespace Calc {
   
     // Class to preform the convolutions
     class Convolution {
         public: 
-            Convolution(double muF, double muR, int COrder, Scheme scheme, Process::Process *p) : muF(muF), muR(muR), order(COrder), scheme(scheme), p(p) {
-                for(int i = 0; i < nX; i++) {
-                    double A = 3.0;
-                    double xMin = 1E-8;
-                    double zMin = pow(xMin,1/A);
-                    double dz = (1-zMin)/nX;
-                    double z = zMin + i*dz;
-                    xVec.push_back(pow(z,A));
-                }
-                for(int j = 0; j < nQ; j++) {
-                    double dtt = 1.5/(double)nQ;
-                    double qBase = 0.1;
-                    double tt = 1.0+j*dtt;
-                    qVec.push_back(qBase*exp(exp(tt)));
-                }
-            }
+            Convolution(double muF, double muR, int COrder, Scheme scheme, Process::Process *p, IO::Settings *s);
             void GenerateGrid(std::map<std::thread::id,Utility::PDF*> pdfs, Utility::Hoppet *hoppet, Conv); 
             void GenerateGrid(Conv); 
             double GetConv(int pid, double x, double Q, Conv conv) const;
@@ -64,6 +48,7 @@ namespace Calc {
             int order;
             const int nX = 161, nQ = 36;
             Scheme scheme;
+            double C1, C2, C3;
 
             // Function to test each convolution to compare to old code
             void TestConv(Utility::Grid2D* g);
