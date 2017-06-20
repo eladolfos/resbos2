@@ -33,10 +33,7 @@ namespace Process {
     class Process {
         public:
             Process(){};
-            void Initialize(IO::Settings *s){return;};
-            virtual void CalcDeltaSigma() {return;};
-            virtual void CalcResummed() {return;};
-            virtual void CalcAsymptotic() {return;};
+            void Initialize(IO::Settings *s);
             Utility::PDF *pdf;
             Utility::Hoppet *hoppet;
             virtual double H1() {return 0;};
@@ -51,19 +48,33 @@ namespace Process {
             inline double GetB1(int nf) {return B1[nf-3];}
             inline double GetB2(int nf) {return B2[nf-3];}
             inline double GetB3(int nf) {return B3[nf-3];}
+            inline double GetA1c() {return A1c;}
+            inline double GetA2c(int nf) {return A2c[nf-3];}
+            inline double GetA3c(int nf) {return A3c[nf-3];}
+            inline double GetB1c(int nf) {return B1c[nf-3];}
+            inline double GetB2c(int nf) {return B2c[nf-3];}
+            inline double GetB3c(int nf) {return B3c[nf-3];}
             double GetConvolution(int,double,double,Conv);      
             void SetConvolutions(Calc::Convolution *c) {conv = c;}
             ConvMap CalcMap(int,int,double,double,double);
             virtual double GetYMax(double,double);
             inline Scheme GetScheme() {return scheme;}
             virtual double H(double) {return 1;}
-            virtual double SetCoupling(double) {return 0.5;}
+            virtual void SetInitState() = 0;
+
+        protected:
+            InitialState initState;
+
         private:
+            Beam beam;
             double ecm;
-            double A1;
+            double A1, A1c;
             std::vector<double> A2,A3,B1,B2,B3;
+            std::vector<double> A2c,A3c,B1c,B2c,B3c;
             Scheme scheme;
             Calc::Convolution *conv;
+            double mt, mh;
+            double C1, C2, C3;
             //PhaseSpace *ps;
             //Output *output;
             //Electroweak *ew;
@@ -73,6 +84,7 @@ namespace Process {
     class ZU : public Process {
         public:
             static Process* Create() { return new ZU(); };
+            void SetInitState() {initState = InitialState::qq;}
             double H1();
             double H2(const int nf);
             Partons GetIncoming();
@@ -81,6 +93,7 @@ namespace Process {
     class ZD : public Process {
         public:
             static Process* Create() { return new ZD(); };
+            void SetInitState() {initState = InitialState::qq;}
             double H1();
             double H2(const int nf);
             Partons GetIncoming();
@@ -89,6 +102,7 @@ namespace Process {
     class DYTot : public Process {
         public:
             static Process* Create() { return new DYTot(); };
+            void SetInitState() {initState = InitialState::qq;}
             double H1();
             double H2(const int nf);
             Partons GetIncoming();
