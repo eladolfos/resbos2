@@ -21,6 +21,10 @@ namespace Process {
     class Process;
 }
 
+namespace IO {
+    class Settings;
+}
+
 namespace Calc {
   
     // Class to preform the convolutions
@@ -48,6 +52,8 @@ namespace Calc {
             std::map<int,double> GetConv(double x, double Q, Conv conv) const;
             void SetMuF(double muF);
             void SetMuR(double muR);
+            void LoadGrid(IO::Settings*,Conv);
+            void SaveGrid(IO::Settings*,Conv);
         private:
             std::map<int, Utility::Grid2D*> Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f;
             std::vector<double> xVec, qVec;
@@ -89,10 +95,9 @@ namespace Calc {
 
             // sqlite3 Database information for loading and storing the grids from run to run
             //sqlite3 *db;
-            void LoadGrid(std::string);
-            void SaveGrid(std::string);
     };
 
+    bool CheckGrid(IO::Settings*,Conv);
 }
 
 #endif

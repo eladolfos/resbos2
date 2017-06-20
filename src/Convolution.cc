@@ -6,6 +6,11 @@
 #include "Utility.hh"
 #include "QCDConst.hh"
 #include "Process.hh"
+#include "Settings.hh"
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <fstream>
 
 namespace Calc {
 
@@ -394,7 +399,95 @@ namespace Calc {
         return 0;
     }
 
-    void Convolution::SaveGrid(std::string filename) {
+    bool CheckGrid(IO::Settings* s, Conv conv) {
+        // Make the filename consistent with the load and save functions
+        std::string filename; 
+        switch(conv) {
+            case Conv::C:
+                filename = "ConvGrids/C_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C1:
+                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C1P1:
+                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C1P1P1:
+                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C1P2:
+                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C2:
+                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C2P1:
+                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+        }
+
+        struct stat buffer;
+        return stat(filename.c_str(),&buffer) == 0;
+
+    }
+
+    void Convolution::SaveGrid(IO::Settings* s, Conv conv) {
+        // Check if the grids directory exists, if it doesn't create it
+        struct stat st = {0};
+        if(stat("ConvGrids",&st) == -1) {
+            mkdir("ConvGrids",0700);
+        }
+
+        // Make the filename consistent with the load and check for existent functions
+        std::string filename; 
+        std::map<int,Utility::Grid2D*> g;
+        switch(conv) {
+            case Conv::C:
+                filename = "ConvGrids/C_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                g = Cf;
+                break;
+            case Conv::C1:
+                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                g = C1f;
+                break;
+            case Conv::C1P1:
+                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                g = C1P1f;
+                break;
+            case Conv::C1P1P1:
+                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                g = C1P1P1f;
+                break;
+            case Conv::C1P2:
+                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                g = C1P2f;
+                break;
+            case Conv::C2:
+                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                g = C2f;
+                break;
+            case Conv::C2P1:
+                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                g = C2P1f;
+                break;
+        }
+
+        std::ofstream output(filename.c_str());
+
+        for(unsigned int iQ = 0; iQ < nQ; iQ++) {
+            double muF = g.at(1) -> GetY(iQ);
+            for(unsigned int iX = 0; iX < nX; iX++) {
+                double x = g.at(1) -> GetX(iX);
+                output << muF << "  " << iX << "  ";
+                for(int pid = -5; pid < 6; pid++) {
+                    if(pid==0) continue;
+                    output << g.at(pid) -> FindPoint(iX,iQ) << "  ";
+                }
+                output << std::endl;
+            }
+        }
+        
+
         //char *errMsg = 0;
         //int rc = sqlite3_open(filename.c_str(),&db);
         //if(rc) {
@@ -410,7 +503,79 @@ namespace Calc {
         //}
     }
 
-    void Convolution::LoadGrid(std::string filename) {
+    void Convolution::LoadGrid(IO::Settings* s, Conv conv) {
+        // Make the filename consistent with the save and check for existent functions
+        std::string filename; 
+        switch(conv) {
+            case Conv::C:
+                filename = "ConvGrids/C_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C1:
+                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C1P1:
+                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C1P1P1:
+                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C1P2:
+                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C2:
+                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+            case Conv::C2P1:
+                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                break;
+        }
 
+        //Initialize the Grid2D objects
+        std::map<int,Utility::Grid2D*> localConv;
+        for(int pid = -5; pid < 6; pid++) {
+            if(pid == 0) continue;
+            localConv[pid] = new Utility::Grid2D(xVec,qVec);
+        }
+
+        std::ifstream input(filename.c_str());
+
+        double x, muF, gridPoint;
+        std::string dummy;
+
+        for(unsigned int iQ = 0; iQ < nQ; iQ++) {
+            for(unsigned int iX = 0; iX < nX; iX++) {
+                input >> muF >> x;
+                for(int pid = -5; pid < 6; pid++) {
+                    if(pid == 0) continue;
+                    input >> gridPoint;
+                    localConv.at(pid) -> AddPoint(iX, iQ, gridPoint);
+                }
+                std::getline(input,dummy);
+            }
+        }
+        
+        switch(conv) {
+            case Conv::C:
+                Cf = localConv;
+                return;
+            case Conv::C1:
+                C1f = localConv;
+                return;
+            case Conv::C1P1:
+                C1P1f = localConv;
+                return;
+            case Conv::C1P1P1:
+                C1P1P1f = localConv;
+                return;
+            case Conv::C1P2:
+                C1P2f = localConv;
+                return;
+            case Conv::C2:
+                C2f = localConv;
+                return;
+            case Conv::C2P1:
+                C2P1f = localConv;
+                return;
+        }
     }
 }
