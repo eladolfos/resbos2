@@ -97,6 +97,8 @@ namespace Calc {
     using namespace std::placeholders;
 
     void Convolution::CalcCf() {
+        using namespace QCD;
+
         std::cout << "Initializing CxF..." << std::endl;
 
         //Initialize the Grid2D objects
@@ -121,8 +123,49 @@ namespace Calc {
                     double conv = fpdf*x;
                     if(order>0) {
                         conv +=pdfs[mainThread]->Alpi(muF)*C1f[pid]->FindPoint(iX,iQ);
+                        if(C2*B0 != C1) {
+                            double logB0C2C1 = 2*log(B0*C2/C1);
+                            int nf = pdfs[mainThread] -> NF(muF);
+                            conv += (-1.0/4.0*p->GetA1c()*pow(logB0C2C1,2)+0.5*p->GetB1c(nf)*logB0C2C1)*fpdf;
+                        }
+                        if(C3 != B0) {
+                            std::map<int,double> hoppetOut = hoppet->GetConvolution(x,muF,1);
+                            conv -= 0.5*hoppetOut[pid]*2*log(C3/B0);
+                        }
                         if(order>1) {
                             conv +=pow(pdfs[mainThread]->Alpi(muF),2)*C2f[pid]->FindPoint(iX,iQ);
+                            if(C2*B0 != C1) {
+                                int nf = pdfs[mainThread] -> NF(muF);
+                                double A1c = p->GetA1c();
+                                double A2c = p->GetA2c(nf);
+                                double B1c = p->GetB1c(nf);
+                                double B2c = p->GetB2c(nf);
+                                double logB0C2C1 = 2*log(B0*C2/C1);
+                                double logC3B0 = 2*log(C3/B0);
+                                conv += (-1.0/4.0*beta0(nf)*A1c*pow(logB0C2C1,2)*logC3B0
+                                   + 0.5*beta0(nf)*B1c*logB0C2C1*logC3B0+1.0/32.0*pow(A1c,2)*pow(logB0C2C1,4)
+                                   - 1.0/12.0*beta0(nf)*A1c*pow(logB0C2C1,3)-1.0/8.0*A1c*B1c*pow(logB0C2C1,3)
+                                   + 0.5*B2c*logB0C2C1-0.25*A2c*pow(logB0C2C1,2)+1.0/8.0*pow(B1c*logB0C2C1,2)
+                                   + 0.25*beta0(nf)*B1c*pow(logB0C2C1,2))*fpdf;
+                            }
+                            if(C3 != B0) {
+                                int nf = pdfs[mainThread] -> NF(muF);
+                                double logB0C2C1 = 2*log(B0*C2/C1);
+                                double logC3B0 = 2*log(C3/B0);
+                                double A1c = p->GetA1c();
+                                double A2c = p->GetA2c(nf);
+                                double B1c = p->GetB1c(nf);
+                                double B2c = p->GetB2c(nf);
+                                std::map<int,double> P1f = hoppet->GetConvolution(x,muF,1);
+                                std::map<int,double> P1P1f = hoppet->GetConvolution(x,muF,1,1);
+                                std::map<int,double> P2f = hoppet->GetConvolution(x,muF,2);
+                                double C1Val = C1Conv(pid,x,muF,mainThread,5);
+                                double C1P1Val = C1Conv(pid,x,muF,mainThread,6);
+                                conv += (0.5*B1c*logB0C2C1-0.25*A1c*pow(logB0C2C1,2))*C1Val
+                                   + (beta0(nf)*C1Val-0.5*C1P1Val-0.25*P2f[pid])*logC3B0
+                                   + 1.0/8.0*A1c*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
+                                   +1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
+                            }
                         }
                     }
                     Cf.at(pid) -> AddPoint(x,muF,conv);
@@ -275,20 +318,6 @@ namespace Calc {
         double fpdf;
         if(mode == 0) {
             fpdf = pdfs[id] -> Apdf(pid, x, muF);
-            if(C2*QCD::B0 != C1) {
-                double logB0C2C1 = 2*log(QCD::B0*C2/C1);
-                int nf = pdfs[id] -> NF(muF);
-                c += (-1.0/4.0*p->GetA1c()*pow(logB0C2C1,2)+0.5*p->GetB1c(nf)*logB0C2C1)*fpdf;
-            }
-            if(C3 != QCD::B0) {
-                std::map<int,double> hoppetOut = hoppet->GetConvolution(x,muF,1);
-                c -= 0.5*hoppetOut[pid]*2*log(C3/QCD::B0);
-            }
-        } else if(mode == 5) { // This mode is for obtaining the canonical C1 for the C2 scale variation
-            fpdf = pdfs[id] -> Apdf(pid, x, muF);
-        } else if(mode == 6) { // This mode is for obtaining the canonical C1P1 for the C2 scale variation
-            std::map<int, double> hoppetOut = hoppet -> GetConvolution(x, muF, 1);
-            fpdf = hoppetOut[pid];
         } else {
             int j = mode/10;
             int i = mode%10;
@@ -309,38 +338,6 @@ namespace Calc {
         double fpdf;
         if(mode == 0) {
             fpdf = pdfs[id] -> Apdf(pid, x, muF);
-            if(C2*B0 != C1) {
-                int nf = pdfs[id] -> NF(muF);
-                double A1c = p->GetA1c();
-                double A2c = p->GetA2c(nf);
-                double B1c = p->GetB1c(nf);
-                double B2c = p->GetB2c(nf);
-                double logB0C2C1 = 2*log(B0*C2/C1);
-                double logC3B0 = 2*log(C3/B0);
-                c += (-1.0/4.0*beta0(nf)*A1c*pow(logB0C2C1,2)*logC3B0
-                   + 0.5*beta0(nf)*B1c*logB0C2C1*logC3B0+1.0/32.0*pow(A1c,2)*pow(logB0C2C1,4)
-                   - 1.0/12.0*beta0(nf)*A1c*pow(logB0C2C1,3)-1.0/8.0*A1c*B1c*pow(logB0C2C1,3)
-                   + 0.5*B2c*logB0C2C1-0.25*A2c*pow(logB0C2C1,2)+1.0/8.0*pow(B1c*logB0C2C1,2)
-                   + 0.25*beta0(nf)*B1c*pow(logB0C2C1,2))*fpdf;
-            }
-            if(C3 != B0) {
-                int nf = pdfs[id] -> NF(muF);
-                double logB0C2C1 = 2*log(B0*C2/C1);
-                double logC3B0 = 2*log(C3/B0);
-                double A1c = p->GetA1c();
-                double A2c = p->GetA2c(nf);
-                double B1c = p->GetB1c(nf);
-                double B2c = p->GetB2c(nf);
-                std::map<int,double> P1f = hoppet->GetConvolution(x,muF,1);
-                std::map<int,double> P1P1f = hoppet->GetConvolution(x,muF,1,1);
-                std::map<int,double> P2f = hoppet->GetConvolution(x,muF,2);
-                double C1Val = C1Conv(pid,x,muF,id,5);
-                double C1P1Val = C1Conv(pid,x,muF,id,6);
-                c += (0.5*B1c*logB0C2C1-0.25*A1c*pow(logB0C2C1,2))*C1Val
-                   + (beta0(nf)*C1Val-0.5*C1P1Val-0.25*P2f[pid])*logC3B0
-                   + 1.0/8.0*A1c*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
-                   +1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
-            }
         } else {
             std::map<int, double> hoppetOut = hoppet -> GetConvolution(x, muF, 1);
             fpdf = hoppetOut[pid];
