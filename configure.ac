@@ -38,7 +38,7 @@ AC_CHECK_LIB(profiler,main)
 AC_CHECK_LIB(tcmalloc,main)
 
 # Checks for header files.
-AC_CHECK_HEADERS([stdint.h])
+AC_CHECK_HEADERS([stdint.h,sys/stat.h,sys/types.h,unistd.h])
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_HEADER_STDBOOL
