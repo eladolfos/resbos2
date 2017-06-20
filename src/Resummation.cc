@@ -28,17 +28,32 @@ namespace Calc {
         BOrder = s->GetSetting<int>("BOrder");
         COrder = s->GetSetting<int>("COrder");
         Q0 = s->GetSetting<double>("Q0");
+        bMax = s->GetSetting<double>("bMax");
         C1 = s->GetSetting<double>("C1")*QCD::B0;
         C2 = s->GetSetting<double>("C2");
         C3 = s->GetSetting<double>("C3")*QCD::B0;
+        
+        std::string gees = s -> GetSetting<std::string>("g");
+        std::stringstream ss(gees);
+        double i;
+        while(ss>>i) {
+            g.push_back(i);
+            if(ss.peek() == ',' || ss.peek() == ' ') ss.ignore();
+        }
+
+        std::string nonPertStr = s -> GetSetting<std::string>("NonPert");
+        if(nonPertStr.compare("Gaussian") == 0) iNonPert = NonPertEnum::Gaussian;
+        else if(nonPertStr.compare("BLNY") == 0) iNonPert = NonPertEnum::BLNY;
+        else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
+        else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
     }
 
     // Driver function to get Resummation piece
     std::vector<double> Resummation::GetResummation(double Q, double qt, double y) {
-        std::vector<double> resum;
+        std::vector<double> resum = {0,0};
 
         // Ensure that the rapidity is in a physically allowed region
-        if(fabs(y)<process -> GetYMax(Q,qt)) return resum;
+        if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
 
         // Calculate the partonic fractions
         double x1 = Q/process->ECM()*exp(y);
@@ -156,7 +171,7 @@ namespace Calc {
             convPart2a = process -> GetConvolution(parton.first,x2,mu,Conv::C);
             convPart1b = process -> GetConvolution(parton.second,x2,mu,Conv::C);
             convPart2b = process -> GetConvolution(parton.second,x1,mu,Conv::C);
-            
+
             result1 += convPart1a*convPart1b;
             result2 += convPart2a*convPart2b;
         }

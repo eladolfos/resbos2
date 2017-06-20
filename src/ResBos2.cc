@@ -42,9 +42,9 @@ int main() {
     process -> Initialize(settings);
 
     // Calculate the needed convolution grids if needed
-    Calc::Convolution *convolution = new Calc::Convolution(91.18,91.18,2,Scheme::CSS,process);
+    Calc::Convolution *convolution = new Calc::Convolution(91.18,91.18,settings->GetSetting<int>("COrder"),Scheme::CSS,process, settings);
     //Check for each grid before generating it. If it exists load it instead
-    std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1,Conv::C};
+    std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
     for(auto conv : convs) {
         if(Calc::CheckGrid(settings,conv)) convolution->LoadGrid(settings,conv);
         else {
@@ -52,6 +52,7 @@ int main() {
             convolution->SaveGrid(settings,conv);
         }
     }
+    convolution->GenerateGrid(pdfs,hoppet,Conv::C);
     delete pool;
 
     // Store the grids into the process class for later use

@@ -38,19 +38,19 @@ namespace Calc {
     double Convolution::GetConv(int pid, double x, double Q, Conv conv) const {
         switch(conv) {
             case Conv::C:
-                return Cf.at(pid) -> Interpolate(x,Q);
+                return Cf.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1:
-                return C1f.at(pid) -> Interpolate(x,Q);
+                return C1f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C2:
-                return C2f.at(pid) -> Interpolate(x,Q);
+                return C2f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1P1:
-                return C1P1f.at(pid) -> Interpolate(x,Q);
+                return C1P1f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1P1P1:
-                return C1P1P1f.at(pid) -> Interpolate(x,Q);
+                return C1P1P1f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1P2:
-                return C1P2f.at(pid) -> Interpolate(x,Q);
+                return C1P2f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C2P1:
-                return C2P1f.at(pid) -> Interpolate(x,Q);
+                return C2P1f.at(pid) -> Interpolate(x,Q)/x;
         }
 
     }
@@ -105,6 +105,7 @@ namespace Calc {
             Cf[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
+                    std::cout << order << std::endl;
         for(unsigned int iQ = 0; iQ < nQ; iQ++) {
             double muF = Cf.at(1) -> GetY(iQ);
             int nf = pdfs[mainThread] -> NF(muF);
@@ -117,12 +118,24 @@ namespace Calc {
                         continue;
                     }
                     double fpdf = pdfs[mainThread] -> Apdf(pid,x,muF);
-                    double conv = fpdf+pdfs[mainThread]->Alpi(muF)*(C1f[pid]->FindPoint(iX,iQ)+pdfs[mainThread]->Alpi(muF)*C2f[pid]->FindPoint(iX,iQ));
+                    double conv = fpdf*x;
+                    if(order>0) {
+                        conv +=pdfs[mainThread]->Alpi(muF)*C1f[pid]->FindPoint(iX,iQ);
+                        if(order>1) {
+                            conv +=pow(pdfs[mainThread]->Alpi(muF),2)*C2f[pid]->FindPoint(iX,iQ);
+                        }
+                    }
                     Cf.at(pid) -> AddPoint(x,muF,conv);
                     if(fabs(pid) == 1 || fabs(pid) == 2) {
                         double fpdf2 = pdfs[mainThread] -> Apdf(-pid,x,muF);
-                        double conv2 = fpdf2+pdfs[mainThread]->Alpi(muF)*(C1f[-pid]->FindPoint(iX,iQ)+pdfs[mainThread]->Alpi(muF)*C2f[-pid]->FindPoint(iX,iQ));
-                        Cf.at(-pid) -> AddPoint(x,muF,0);
+                        double conv2 = fpdf2*x;
+                        if(order>0) {
+                            conv2 +=pdfs[mainThread]->Alpi(muF)*C1f[-pid]->FindPoint(iX,iQ);
+                            if(order>1) {
+                                conv2 +=pow(pdfs[mainThread]->Alpi(muF),2)*C2f[-pid]->FindPoint(iX,iQ);
+                            }
+                        }
+                        Cf.at(-pid) -> AddPoint(x,muF,conv2);
                     } else 
                         Cf.at(-pid) -> AddPoint(x,muF,conv);
                 }
@@ -471,9 +484,6 @@ namespace Calc {
         // Make the filename consistent with the load and save functions
         std::string filename; 
         switch(conv) {
-            case Conv::C:
-                filename = "ConvGrids/C_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
-                break;
             case Conv::C1:
                 filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
@@ -510,10 +520,6 @@ namespace Calc {
         std::string filename; 
         std::map<int,Utility::Grid2D*> g;
         switch(conv) {
-            case Conv::C:
-                filename = "ConvGrids/C_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
-                g = Cf;
-                break;
             case Conv::C1:
                 filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 g = C1f;
@@ -575,9 +581,6 @@ namespace Calc {
         // Make the filename consistent with the save and check for existent functions
         std::string filename; 
         switch(conv) {
-            case Conv::C:
-                filename = "ConvGrids/C_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
-                break;
             case Conv::C1:
                 filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
