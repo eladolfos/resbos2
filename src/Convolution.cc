@@ -382,9 +382,9 @@ namespace Calc {
             fpdf1 = pdfs[id] -> Apdf(pid, x/z, muF);
             fpdf2 = pdfs[id] -> Apdf(pid, x, muF);
         } else {
-            std::map<int, double> hoppetOut = hoppet -> GetConvolution(muF, x/z, 1);
+            std::map<int, double> hoppetOut = hoppet -> GetConvolution(x/z, muF, 1);
             fpdf1 = hoppetOut[pid];
-            hoppetOut = hoppet -> GetConvolution(muF, x, 1);
+            hoppetOut = hoppet -> GetConvolution(x, muF, 1);
             fpdf2 = hoppetOut[pid];
         }
 
