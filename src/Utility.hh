@@ -71,6 +71,7 @@ namespace Utility {
     double xLi(int n, double x);
     double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x);
     double LambertW(double z);
+    void PrintProgBar(int);
 
 }
 
