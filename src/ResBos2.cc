@@ -40,46 +40,22 @@ int main() {
     process -> pdf = pdf;
 
     // Calculate the needed convolution grids if needed
-    Calc::Convolution convolution(91.18,91.18,2,Scheme::CSS,process);
+    Calc::Convolution *convolution = new Calc::Convolution(91.18,91.18,2,Scheme::CSS,process);
     //Check for each grid before generating it. If it exists load it instead
-    if(Calc::CheckGrid(settings,Conv::C1)) convolution.LoadGrid(settings,Conv::C1);
-    else {
-        convolution.GenerateGrid(pdfs,hoppet,Conv::C1);
-        convolution.SaveGrid(settings,Conv::C1);
+    std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1,Conv::C};
+    for(auto conv : convs) {
+        if(Calc::CheckGrid(settings,conv)) convolution->LoadGrid(settings,conv);
+        else {
+            convolution->GenerateGrid(pdfs,hoppet,conv);
+            convolution->SaveGrid(settings,conv);
+        }
     }
-    if(Calc::CheckGrid(settings,Conv::C1P1)) convolution.LoadGrid(settings,Conv::C1P1);
-    else {
-        convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1);
-        convolution.SaveGrid(settings,Conv::C1P1);
-    }
-    if(Calc::CheckGrid(settings,Conv::C1P1P1)) convolution.LoadGrid(settings,Conv::C1P1P1);
-    else {
-        convolution.GenerateGrid(pdfs,hoppet,Conv::C1P1P1);
-        convolution.SaveGrid(settings,Conv::C1P1P1);
-    }
-    if(Calc::CheckGrid(settings,Conv::C1P2)) convolution.LoadGrid(settings,Conv::C1P2);
-    else {
-        convolution.GenerateGrid(pdfs,hoppet,Conv::C1P2);
-        convolution.SaveGrid(settings,Conv::C1P2);
-    }
-    if(Calc::CheckGrid(settings,Conv::C2)) convolution.LoadGrid(settings,Conv::C2);
-    else {
-        convolution.GenerateGrid(pdfs,hoppet,Conv::C2);
-        convolution.SaveGrid(settings,Conv::C2);
-    }
-    if(Calc::CheckGrid(settings,Conv::C2P1)) convolution.LoadGrid(settings,Conv::C2P1);
-    else {
-        convolution.GenerateGrid(pdfs,hoppet,Conv::C2P1);
-        convolution.SaveGrid(settings,Conv::C2P1);
-    }
-    if(Calc::CheckGrid(settings,Conv::C)) convolution.LoadGrid(settings,Conv::C);
-    else {
-        convolution.GenerateGrid(pdfs,hoppet,Conv::C);
-        convolution.SaveGrid(settings,Conv::C);
-    }
-
     delete pool;
-    std::cout << process->pdf->Apdf(2,1.13975E-2,91.18)+convolution.GetConv(2,1.13975E-2,91.18,Conv::C1)*process->pdf->Alpi(91.18)+convolution.GetConv(2,1.13975E-2,91.18,Conv::C2)*pow(process->pdf->Alpi(91.18),2) << std::endl;
-    std::cout << convolution.GetConv(2,1.13975E-2,91.18,Conv::C) << std::endl;
+
+    // Store the grids into the process class for later use
+    process ->  SetConvolutions(convolution);
+
+    std::cout << process->pdf->Apdf(2,1.13975E-2,91.18)+convolution->GetConv(2,1.13975E-2,91.18,Conv::C1)*process->pdf->Alpi(91.18)+convolution->GetConv(2,1.13975E-2,91.18,Conv::C2)*pow(process->pdf->Alpi(91.18),2) << std::endl;
+    std::cout << convolution->GetConv(2,1.13975E-2,91.18,Conv::C) << std::endl;
     return 0;
 }

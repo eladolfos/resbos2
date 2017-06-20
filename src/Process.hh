@@ -20,6 +20,10 @@ namespace Utility {
     class Hoppet;
 }
 
+namespace Calc {
+    class Convolution;
+}
+
 namespace Process {
    
     typedef std::map<int,Utility::Grid2D*> ConvGrid;
@@ -47,13 +51,8 @@ namespace Process {
             inline double GetB1(int nf) {return B1[nf-3];}
             inline double GetB2(int nf) {return B2[nf-3];}
             inline double GetB3(int nf) {return B3[nf-3];}
-            double GetCf(int pid, double x, double Q) {return Cf.at(pid)->Interpolate(x,Q);}
-            double GetC1f(int pid, double x, double Q) {return C1f.at(pid)->Interpolate(x,Q);}
-            double GetC2f(int pid, double x, double Q) {return C2f.at(pid)->Interpolate(x,Q);}
-            double GetC1P1f(int pid, double x, double Q) {return C1P1f.at(pid)->Interpolate(x,Q);}
-            double GetC1P1P1f(int pid, double x, double Q) {return C1P1P1f.at(pid)->Interpolate(x,Q);}
-            double GetC1P2f(int pid, double x, double Q) {return C1P2f.at(pid)->Interpolate(x,Q);}
-            double GetC2P1f(int pid, double x, double Q) {return C2P1f.at(pid)->Interpolate(x,Q);}
+            double GetConvolution(int,double,double,Conv);      
+            void SetConvolutions(Calc::Convolution *c) {conv = c;}
             ConvMap CalcMap(int,int,double,double,double);
             virtual double GetYMax(double,double);
             inline Scheme GetScheme() {return scheme;}
@@ -64,17 +63,11 @@ namespace Process {
             double A1;
             std::vector<double> A2,A3,B1,B2,B3;
             Scheme scheme;
+            Calc::Convolution *conv;
             //PhaseSpace *ps;
             //Output *output;
             //Electroweak *ew;
             //Vegas *v;
-            ConvGrid Cf;
-            ConvGrid C1f;
-            ConvGrid C2f;
-            ConvGrid C1P1f;
-            ConvGrid C1P1P1f;
-            ConvGrid C1P2f;
-            ConvGrid C2P1f;
     };
 
     class ZU : public Process {

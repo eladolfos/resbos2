@@ -152,10 +152,10 @@ namespace Calc {
         double result1 = 0, result2 = 0;
         int nf = process -> pdf -> NF(mu);
         for(auto parton : partons) {
-            convPart1a = process -> GetCf(parton.first,x1,mu);
-            convPart2a = process -> GetCf(parton.first,x2,mu);
-            convPart1b = process -> GetCf(parton.second,x2,mu);
-            convPart2b = process -> GetCf(parton.second,x1,mu);
+            convPart1a = process -> GetConvolution(parton.first,x1,mu,Conv::C);
+            convPart2a = process -> GetConvolution(parton.first,x2,mu,Conv::C);
+            convPart1b = process -> GetConvolution(parton.second,x2,mu,Conv::C);
+            convPart2b = process -> GetConvolution(parton.second,x1,mu,Conv::C);
             
             result1 += convPart1a*convPart1b;
             result2 += convPart2a*convPart2b;
