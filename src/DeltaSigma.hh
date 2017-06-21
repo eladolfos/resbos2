@@ -22,6 +22,7 @@ namespace Calc {
         public:
             DeltaSigma(Process::Process*, IO::Settings*);
             virtual std::vector<double> GetDeltaSigma(double,double,double);
+            void Test();
         private:
             Process::Process *process;
             Partons partons;

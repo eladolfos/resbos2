@@ -9,6 +9,23 @@
 namespace Calc {
     using namespace QCD;
 
+    // For testing purposes
+    void DeltaSigma::Test() {
+        double x = 0.011398524999;
+        double Q = 91.19;
+        int nf = 5;
+        ConvMap cMap1 = process -> CalcMap(2,-2,x,x,Q);
+        std::cout << "0P0: " << process->pdf->Apdf(2,x,Q)*process->pdf->Apdf(-2,x,Q) << std::endl;
+        std::cout << "1P2: " << C12(nf,cMap1) << std::endl;
+        std::cout << "1P1: " << C11(nf,cMap1) << std::endl;
+        std::cout << "1P0: " << C10(nf,cMap1) << std::endl;
+        std::cout << "2P4: " << C24(nf,cMap1) << std::endl;
+        std::cout << "2P3: " << C23(nf,cMap1) << std::endl;
+        std::cout << "2P2: " << C22(nf,cMap1) << std::endl;
+        std::cout << "2P1: " << C21(nf,cMap1) << std::endl;
+        std::cout << "2P0: " << C20(nf,cMap1) << std::endl;
+    }
+
     // Initialize the DeltaSigma class;
     DeltaSigma::DeltaSigma(Process::Process *p, IO::Settings *s) {
         process = p;
@@ -90,6 +107,7 @@ namespace Calc {
 
     // alpha_s Log^0 DeltaSigma function
     double DeltaSigma::C10(int nf, ConvMap convMap) const {
+        std::cout << convMap[cv::C1Fi] << "\t" << convMap[cv::C1Fj] << "\t" << convMap[cv::C1P1Fi] << "\t" << convMap[cv::C1P2Fi] << std::endl;
         return convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi];
     }
 

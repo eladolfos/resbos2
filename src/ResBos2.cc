@@ -67,6 +67,7 @@ int main() {
 
     // Setup DeltaSigma class and test it
     Calc::DeltaSigma delSig(process,settings);
+    delSig.Test();
     std::vector<double> resultDelSig = delSig.GetDeltaSigma(91.18,3,0);
     std::cout << resultDelSig[0] << std::endl;
 
