@@ -42,6 +42,16 @@ namespace Calc {
             double C22(int,ConvMap) const;
             double C21(int,ConvMap) const;
             double C20(int,ConvMap) const;
+
+            // Scale Dependent functions
+            //   alpha_s terms
+            double C10log(int,ConvMap,double,double) const;
+
+            //   alpha_s^2 terms
+            double C22log(int,ConvMap,double,double) const;
+            double C21log(int,ConvMap,double,double) const;
+            double C20log(int,ConvMap,double,double) const;
+
     };
 }
 

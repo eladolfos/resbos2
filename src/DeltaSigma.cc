@@ -57,6 +57,7 @@ namespace Calc {
         double q_qb=0, qb_q=0;
         double dlnQ = 2*log(Q/qt);
         int nf = process -> pdf -> NF(muR*Q); 
+        double lnMuR, lnMuF;
         for(auto parton : partons) {
             // Leading order contribution to DeltaSigma piece
             q_qb += process->pdf->Apdf(parton.first,x1,muF)*process->pdf->Apdf(parton.second,x2,muF*Q);
@@ -68,6 +69,13 @@ namespace Calc {
                 // Alpha_s contribution to DeltaSigm piece
                 q_qb += (C12(nf,cMap1)*pow(dlnQ,2)+C11(nf,cMap1)*dlnQ+C10(nf,cMap1))*process->pdf->Alpi(muR*Q);
                 qb_q += (C12(nf,cMap2)*pow(dlnQ,2)+C11(nf,cMap2)*dlnQ+C10(nf,cMap2))*process->pdf->Alpi(muR*Q);
+
+                if(muF != 1 || muR != 1) {
+                    lnMuR = -2*log((double)muR);
+                    lnMuF = -2*log((double)muF);
+                    q_qb += C10log(nf,cMap1,lnMuR,lnMuF)*process->pdf->Alpi(muR*Q);
+                    qb_q += C10log(nf,cMap2,lnMuR,lnMuF)*process->pdf->Alpi(muR*Q);
+                }
 
                 // Alpha_s^2 contribution to DeltaSigma piece
                 if(order > 1) {
@@ -81,6 +89,17 @@ namespace Calc {
                             +C22(nf,cMap2)*pow(dlnQ,2)
                             +C21(nf,cMap2)*dlnQ
                             +C20(nf,cMap2))*pow(process->pdf->Alpi(muR*Q),2);
+
+                if(muF != 1 || muR != 1) {
+                    lnMuR = -2*log((double)muR);
+                    lnMuF = -2*log((double)muF);
+                    q_qb += (C22log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,2)
+                            +C21log(nf,cMap1,lnMuR,lnMuF)*dlnQ
+                            +C20log(nf,cMap1,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
+                    qb_q += (C22log(nf,cMap2,lnMuR,lnMuF)*pow(dlnQ,2)
+                            +C21log(nf,cMap2,lnMuR,lnMuF)*dlnQ
+                            +C20log(nf,cMap2,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
+                }
                 }
             }
         }
@@ -166,5 +185,25 @@ namespace Calc {
              + convMap[cv::C1Fi]*convMap[cv::C1Fj]+convMap[cv::C2Fi]*convMap[cv::Fj]+convMap[cv::C2Fj]*convMap[cv::Fi];
     }
 
+    // Scale Dependent contributions
+    // alpha_s^1 Log^0 DeltaSigma function
+    double DeltaSigma::C10log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+        return 0.5*lnMuF*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
+    }
+
+    // alpha_s^2 Log^2 DeltaSigma function
+    double DeltaSigma::C22log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+
+    }
+
+    // alpha_s^2 Log^1 DeltaSigma function
+    double DeltaSigma::C21log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+        
+    }
+
+    // alpha_s^2 Log^0 DeltaSigma function
+    double DeltaSigma::C20log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+
+    }
 }
 
