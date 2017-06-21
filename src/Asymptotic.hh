@@ -48,6 +48,17 @@ namespace Calc {
             double C32(int,ConvMap) const;
             double C31(int,ConvMap) const;
             double C30(int,ConvMap) const;
+
+            // Scale Dependent functions
+            //   alpha_s^2 terms
+            double C21log(int,ConvMap,double,double) const;
+            double C20log(int,ConvMap,double,double) const;
+
+            //   alpha_s^3 terms
+            double C33log(int,ConvMap,double,double) const;
+            double C32log(int,ConvMap,double,double) const;
+            double C31log(int,ConvMap,double,double) const;
+            double C30log(int,ConvMap,double,double) const;
     };
 }
 
