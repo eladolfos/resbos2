@@ -39,18 +39,18 @@ namespace Calc {
     std::vector<double> DeltaSigma::CalcTerms(double x1, double x2, double Q, double qt) const {
         double q_qb=0, qb_q=0;
         double dlnQ = 2*log(Q/qt);
-        int nf = process -> pdf -> NF(muR); 
+        int nf = process -> pdf -> NF(muR*Q); 
         for(auto parton : partons) {
             // Leading order contribution to DeltaSigma piece
-            q_qb += process->pdf->Apdf(parton.first,x1,muF)*process->pdf->Apdf(parton.second,x2,muF);
-            qb_q += process->pdf->Apdf(parton.first,x2,muF)*process->pdf->Apdf(parton.second,x1,muF);
+            q_qb += process->pdf->Apdf(parton.first,x1,muF)*process->pdf->Apdf(parton.second,x2,muF*Q);
+            qb_q += process->pdf->Apdf(parton.first,x2,muF)*process->pdf->Apdf(parton.second,x1,muF*Q);
             if(order > 0) {
-                ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF),
-                        cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF);
+                ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF*Q),
+                        cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF*Q);
 
                 // Alpha_s contribution to DeltaSigm piece
-                q_qb += (C12(nf,cMap1)*pow(dlnQ,2)+C11(nf,cMap1)*dlnQ+C10(nf,cMap1))*process->pdf->Alpi(muR);
-                qb_q += (C12(nf,cMap2)*pow(dlnQ,2)+C11(nf,cMap2)*dlnQ+C10(nf,cMap2))*process->pdf->Alpi(muR);
+                q_qb += (C12(nf,cMap1)*pow(dlnQ,2)+C11(nf,cMap1)*dlnQ+C10(nf,cMap1))*process->pdf->Alpi(muR*Q);
+                qb_q += (C12(nf,cMap2)*pow(dlnQ,2)+C11(nf,cMap2)*dlnQ+C10(nf,cMap2))*process->pdf->Alpi(muR*Q);
 
                 // Alpha_s^2 contribution to DeltaSigma piece
                 if(order > 1) {
@@ -58,12 +58,12 @@ namespace Calc {
                             +C23(nf,cMap1)*pow(dlnQ,3)
                             +C22(nf,cMap1)*pow(dlnQ,2)
                             +C21(nf,cMap1)*dlnQ
-                            +C20(nf,cMap1))*pow(process->pdf->Alpi(muR),2);
+                            +C20(nf,cMap1))*pow(process->pdf->Alpi(muR*Q),2);
                     qb_q += (C24(nf,cMap2)*pow(dlnQ,4)
                             +C23(nf,cMap2)*pow(dlnQ,3)
                             +C22(nf,cMap2)*pow(dlnQ,2)
                             +C21(nf,cMap2)*dlnQ
-                            +C20(nf,cMap2))*pow(process->pdf->Alpi(muR),2);
+                            +C20(nf,cMap2))*pow(process->pdf->Alpi(muR*Q),2);
                 }
             }
         }

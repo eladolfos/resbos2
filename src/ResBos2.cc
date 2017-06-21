@@ -8,6 +8,7 @@
 #include "Convolution.hh"
 #include "Resummation.hh"
 #include "Asymptotic.hh"
+#include "DeltaSigma.hh"
 
 std::mutex pdfThreadMutex;
 ThreadPool *pool;
@@ -63,6 +64,11 @@ int main() {
     Calc::Asymptotic asym(process,settings);
     std::vector<double> resultAsym = asym.GetAsymptotic(91.18,3,0);
     std::cout << resultAsym[0] << std::endl;
+
+    // Setup DeltaSigma class and test it
+    Calc::DeltaSigma delSig(process,settings);
+    std::vector<double> resultDelSig = delSig.GetDeltaSigma(91.18,3,0);
+    std::cout << resultDelSig[0] << std::endl;
 
     // Setup resummation class and test it
     Calc::Resummation resum(process,settings);
