@@ -145,6 +145,10 @@ namespace Calc {
         double B1 = process -> GetB1(nf);
         double B2 = process -> GetB2(nf);
 
+        if(process -> GetScheme() == Scheme::CFG) {
+            B2 = B2+beta0(nf)*process->H1();
+        }
+
         return (-2*ZETA3*pow(A1,2)-B2)*convMap[cv::Fi]*convMap[cv::Fj]
              + (beta0(nf)-B1)*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
              - 0.5*(convMap[cv::C1Fi]*convMap[cv::P1Fj]+convMap[cv::C1Fj]*convMap[cv::P1Fi]

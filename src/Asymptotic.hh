@@ -22,6 +22,7 @@ namespace Calc {
         public:
             Asymptotic(Process::Process*, IO::Settings*);
             virtual std::vector<double> GetAsymptotic(double,double,double);
+            void Test();
         private:
             Process::Process *process;
             Partons partons;

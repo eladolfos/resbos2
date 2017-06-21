@@ -62,6 +62,7 @@ int main() {
 
     // Setup asymptotic class and test it
     Calc::Asymptotic asym(process,settings);
+    asym.Test();
     std::vector<double> resultAsym = asym.GetAsymptotic(91.18,3,0);
     std::cout << resultAsym[0] << std::endl;
 

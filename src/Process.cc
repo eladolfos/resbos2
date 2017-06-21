@@ -99,6 +99,10 @@ namespace Process {
         convMap[cv::P3Fj] = hoppet -> GetConvolution(pid2,x2,Q,3);
         convMap[cv::P1P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,1);
         convMap[cv::P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1);
+        convMap[cv::P1P2Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,2);
+        convMap[cv::P1P2Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,2);
+        convMap[cv::P2P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,2,1);
+        convMap[cv::P2P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,2,1);
         convMap[cv::P1P1P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,1,1);
         convMap[cv::P1P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1,1);
         convMap[cv::C1Fi] = GetConvolution(pid1,x1,Q,Conv::C1);
@@ -113,6 +117,23 @@ namespace Process {
         convMap[cv::C2Fj] = GetConvolution(pid2,x2,Q,Conv::C2);
         convMap[cv::C2P1Fi] = GetConvolution(pid1,x1,Q,Conv::C2P1);
         convMap[cv::C2P1Fj] = GetConvolution(pid2,x2,Q,Conv::C2P1);
+
+        if(scheme == Scheme::CFG) {
+            int nf = pdf -> NF(Q);
+
+            convMap[cv::C1Fi] += 0.5*H1()*convMap[cv::Fi];
+            convMap[cv::C1Fj] += 0.5*H1()*convMap[cv::Fj];
+            convMap[cv::C1P1Fi] += 0.5*H1()*convMap[cv::P1Fi];
+            convMap[cv::C1P1Fj] += 0.5*H1()*convMap[cv::P1Fj];
+            convMap[cv::C1P2Fi] += 0.5*H1()*convMap[cv::P2Fi];
+            convMap[cv::C1P2Fj] += 0.5*H1()*convMap[cv::P2Fj];
+            convMap[cv::C1P1P1Fi] += 0.5*H1()*convMap[cv::P1P1Fi];
+            convMap[cv::C1P1P1Fj] += 0.5*H1()*convMap[cv::P1P1Fj];
+            convMap[cv::C2Fi] += 0.5*H1()*convMap[cv::C1Fi]+0.5*(H2(nf)-0.5*pow(H1(),2))*convMap[cv::Fi];
+            convMap[cv::C2Fj] += 0.5*H1()*convMap[cv::C1Fj]+0.5*(H2(nf)-0.5*pow(H1(),2))*convMap[cv::Fj];
+            convMap[cv::C2P1Fi] += 0.5*H1()*convMap[cv::C1P1Fi]+0.5*(H2(nf)-0.5*pow(H1(),2))*convMap[cv::P1Fi];
+            convMap[cv::C2P1Fj] += 0.5*H1()*convMap[cv::C1P1Fj]+0.5*(H2(nf)-0.5*pow(H1(),2))*convMap[cv::P1Fj];
+        }
 
         return convMap;
     }
