@@ -107,7 +107,6 @@ namespace Calc {
             Cf[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
-                    std::cout << order << std::endl;
         for(unsigned int iQ = 0; iQ < nQ; iQ++) {
             double mu = Cf.at(1) -> GetY(iQ);
             int nf = pdfs[mainThread] -> NF(mu);
@@ -432,8 +431,6 @@ namespace Calc {
             CxFQQ += 0.25*CF*(1-y)*p->H1();
         }
         CxFQQ *= fpdf/z;
-
-        return CxFQQ;
 
         // Gluon channel
         CxFQG = CA*(-1.0/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)+(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8+pow(log(1-y),3)/48)
