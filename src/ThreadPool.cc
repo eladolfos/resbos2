@@ -1,6 +1,7 @@
 #include "ThreadPool.hh"
 #include <iostream>
 #include <algorithm>
+#include <iomanip>
 
 ThreadPool::~ThreadPool() {
     {
@@ -24,7 +25,10 @@ void ThreadPool::GetIDs() {
 void WaitAll(std::vector<std::shared_future<void>> futures) {
     size_t cur = 0;
     size_t running = futures.size();
+    size_t totalJobs = running;
 
+    std::chrono::time_point<std::chrono::system_clock> start, end;
+    start = std::chrono::system_clock::now();
     while(running > 1) { //poll vector of futures for one that is ready
         std::shared_future<void> &f = futures[cur];
 
@@ -34,10 +38,25 @@ void WaitAll(std::vector<std::shared_future<void>> futures) {
 
             running--;
             futures.erase(futures.begin()+cur);
+
+            end = std::chrono::system_clock::now();
+            std::chrono::duration<double> elapsed = end-start;
+            double timeRemaining = (double)running/((double)totalJobs-running)*elapsed.count();
+            double percentFinished = (100-(double)running/(double)totalJobs*100);
+            std::cout << std::fixed << std::setprecision(1);
+            std::cout << "\rEstimated time remaining: ";
+            std::cout.width(6);
+            std::cout << timeRemaining;
+            std::cout << " seconds";
+            std::cout << "  Percent complete: ";
+            std::cout.width(6);
+            std::cout << percentFinished << " %";
+            std::cout << std::flush;
         }
 
         cur++; if(cur >= running) cur = 0;
     }
 
     futures[0].get(); //must wait for the last one
+    std::cout << "\rFinished                                                 " << std::endl;
 }
