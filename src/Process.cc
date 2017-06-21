@@ -101,8 +101,6 @@ namespace Process {
         convMap[cv::P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1);
         convMap[cv::P1P1P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,1,1);
         convMap[cv::P1P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1,1);
-        std::cout << conv -> GetConv(pid1,x1,Q,Conv::C1) << std::endl;
-        std::cout << conv -> GetConv(pid2,x1,Q,Conv::C1) << std::endl;
         convMap[cv::C1Fi] = GetConvolution(pid1,x1,Q,Conv::C1);
         convMap[cv::C1Fj] = GetConvolution(pid2,x2,Q,Conv::C1);
         convMap[cv::C1P1Fi] = GetConvolution(pid1,x1,Q,Conv::C1P1);

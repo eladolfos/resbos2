@@ -107,7 +107,6 @@ namespace Calc {
 
     // alpha_s Log^0 DeltaSigma function
     double DeltaSigma::C10(int nf, ConvMap convMap) const {
-        std::cout << convMap[cv::C1Fi] << "\t" << convMap[cv::C1Fj] << "\t" << convMap[cv::C1P1Fi] << "\t" << convMap[cv::C1P2Fi] << std::endl;
         return convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi];
     }
 
@@ -147,7 +146,7 @@ namespace Calc {
         double B2 = process -> GetB2(nf);
 
         return (-2*ZETA3*pow(A1,2)-B2)*convMap[cv::Fi]*convMap[cv::Fj]
-             + (beta0(nf)-B2)*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
+             + (beta0(nf)-B1)*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
              - 0.5*(convMap[cv::C1Fi]*convMap[cv::P1Fj]+convMap[cv::C1Fj]*convMap[cv::P1Fi]
                      +convMap[cv::C1P1Fi]*convMap[cv::Fj]+convMap[cv::C1P1Fj]*convMap[cv::Fi])
              - 0.25*(convMap[cv::P2Fi]*convMap[cv::Fj]+convMap[cv::P2Fj]*convMap[cv::Fi]);
