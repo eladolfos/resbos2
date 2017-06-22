@@ -54,8 +54,8 @@ int main() {
             convolution->SaveGrid(settings,conv);
         }
     }
-    convolution->GenerateGrid(pdfs,hoppet,Conv::C);
     delete pool;
+    convolution->GenerateGrid(pdfs,hoppet,Conv::C);
 
     // Store the grids into the process class for later use
     process ->  SetConvolutions(convolution);

@@ -21,7 +21,7 @@ namespace Utility {
     //      Input: PDF, charm mass, bottom mass, top mass, number of steps in dlnlnQ
     Hoppet::Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt, int nB) {
         double ymax = log(1E8);
-        double dy = 0.01;
+        double dy = 0.1;
         double Qmin = 1.3;
         double Qmax = 40000;
         double dlnlnQ = dy/4;

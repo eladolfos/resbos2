@@ -271,8 +271,6 @@ namespace Calc {
             B3 = B3+beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(nf)-0.5*pow(process->H1(),2));
         }
 
-        std::cout << convMap[cv::C2P1Fi] << "\t" << convMap[cv::C2P1Fj] << std::endl;
-
         return (8*ZETA3*A1*A2-12*ZETA5*pow(A1,3)-8*ZETA3*A1*pow(B1,2)+56*beta0(nf)/3*ZETA3*A1*B1-8*ZETA3*pow(beta0(nf),2)*A1+2*B3)*convMap[cv::Fi]*convMap[cv::Fj]
              + (28*beta0(nf)/3*ZETA3*A1-8*ZETA3*A1*B1)*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
              - 2*ZETA3*A1*(convMap[cv::P1P1Fi]*convMap[cv::Fj]+convMap[cv::P1P1Fj]*convMap[cv::Fi]+2*convMap[cv::P1Fi]*convMap[cv::P1Fj])
@@ -280,9 +278,9 @@ namespace Calc {
              + 0.5*(convMap[cv::C1Fi]*convMap[cv::P2Fj]+convMap[cv::C1Fj]*convMap[cv::P2Fi]+convMap[cv::C1P2Fi]*convMap[cv::Fj]+convMap[cv::C1P2Fj]*convMap[cv::Fi])
              + (2*B1-4*beta0(nf))*(convMap[cv::C2Fi]*convMap[cv::Fj]+convMap[cv::C2Fj]*convMap[cv::Fi])
              + (convMap[cv::C2P1Fi]*convMap[cv::Fj]+convMap[cv::C2P1Fj]*convMap[cv::Fi]+convMap[cv::C2Fi]*convMap[cv::P1Fj]+convMap[cv::C2Fj]*convMap[cv::P1Fi]);
-//             + (2*B1-4*beta0(nf))*(convMap[cv::C1Fi]*convMap[cv::C1Fj])
-//             + (convMap[cv::C1P1Fi]*convMap[cv::C1Fj]+convMap[cv::C1P1Fj]*convMap[cv::C1Fi])
-//             + 0.25*(convMap[cv::P3Fi]*convMap[cv::Fj]+convMap[cv::P3Fj]*convMap[cv::Fi]);
+             + (2*B1-4*beta0(nf))*(convMap[cv::C1Fi]*convMap[cv::C1Fj])
+             + (convMap[cv::C1P1Fi]*convMap[cv::C1Fj]+convMap[cv::C1P1Fj]*convMap[cv::C1Fi])
+             + 0.25*(convMap[cv::P3Fi]*convMap[cv::Fj]+convMap[cv::P3Fj]*convMap[cv::Fi]);
     }
 
     // alpha_s^2 log Asymptotic muF and muR dependence

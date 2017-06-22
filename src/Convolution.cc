@@ -299,6 +299,7 @@ namespace Calc {
         ConvolveWrapper(iQ,g,id,fp);
     }
 
+    std::mutex write;
     void Convolution::ConvolveWrapper(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, std::function<double(int,double,double,std::thread::id)> func) {
         double mu = g.at(1) -> GetY(iQ);
         int nf = pdfs[id] -> NF(mu);
@@ -389,6 +390,7 @@ namespace Calc {
         double fpdf, fpdfg, fpdfqb, fpdfqp=0;
         int nfEff = pdfs[id] -> NF(mu);
         double y = x/z;
+        if(y == 1) return 0;
 
         double CxFQQ, CxFQG, CxFQQB, CxFQQP;
 
@@ -448,7 +450,7 @@ namespace Calc {
         double check = CxFQG;
         CxFQG *= fpdfg/z;
         if(CxFQG!=CxFQG) {
-            std::cout << "CQG " << y << "\t" << z << "\t" << x << "\t" << check << "\t" << fpdfg << std::endl;
+            std::cout << "CQG " << y << "\t" << z << "\t" << x << "\t" << check << "\t" << fpdfg << "\t" << mu << std::endl;
             exit(-1);
         }
 

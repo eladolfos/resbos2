@@ -46,7 +46,7 @@ namespace Calc {
             std::map<std::thread::id,Utility::PDF*> pdfs;
             double muF, muR;
             int order;
-            const int nX = 161, nQ = 72;
+            const int nX = 161, nQ = 36;
             Scheme scheme;
             double C1, C2, C3;
 
