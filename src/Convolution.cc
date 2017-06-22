@@ -122,10 +122,10 @@ namespace Calc {
                     double conv = fpdf*x;
                     if(order>0) {
                         conv +=pdfs[mainThread]->Alpi(mu)*C1f[pid]->FindPoint(iX,iQ);
-                        conv += ScaleVariation(1,pid,x,fpdf);
+                        conv += ScaleVariation(1,pid,x,mu)*x;
                         if(order>1) {
                             conv +=pow(pdfs[mainThread]->Alpi(mu),2)*C2f[pid]->FindPoint(iX,iQ);
-                            conv += ScaleVariation(2,pid,x,fpdf);
+                            conv += ScaleVariation(2,pid,x,mu)*x;
                         }
                     }
                     Cf.at(pid) -> AddPoint(x,mu,conv);
@@ -134,10 +134,10 @@ namespace Calc {
                         double conv2 = fpdf2*x;
                         if(order>0) {
                             conv2 +=pdfs[mainThread]->Alpi(mu)*C1f[-pid]->FindPoint(iX,iQ);
-                            conv2 += ScaleVariation(1,-pid,x,fpdf);
+                            conv2 += ScaleVariation(1,-pid,x,mu)*x;
                             if(order>1) {
                                 conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*C2f[-pid]->FindPoint(iX,iQ);
-                                conv2 += ScaleVariation(2,-pid,x,fpdf);
+                                conv2 += ScaleVariation(2,-pid,x,mu)*x;
                             }
                         }
                         Cf.at(-pid) -> AddPoint(x,mu,conv2);
@@ -150,7 +150,7 @@ namespace Calc {
 
     double Convolution::ScaleVariation(int scaleOrder, int pid, double x, double mu) {
         using namespace QCD;
-        double conv, fpdf = pdfs[mainThread]->Apdf(pid,x,mu);
+        double conv=0, fpdf = pdfs[mainThread]->Apdf(pid,x,mu);
         if(scaleOrder==1) {
             if(C2*B0 != C1) {
                 double logB0C2C1 = 2*log(B0*C2/C1);
@@ -159,7 +159,7 @@ namespace Calc {
             }
             if(C3 != B0) {
                 std::map<int,double> hoppetOut = hoppet->GetConvolution(x,mu,1);
-                conv -= 0.5*hoppetOut[pid]*2*log(C3/B0);
+                conv -= hoppetOut[pid]*log(C3/B0);
             }
             return conv*pdfs[mainThread]->Alpi(mu);
         } else if(scaleOrder==2) {
@@ -171,11 +171,13 @@ namespace Calc {
                 double B2c = p->GetB2c(nf);
                 double logB0C2C1 = 2*log(B0*C2/C1);
                 double logC3B0 = 2*log(C3/B0);
+                double C1Val = C1Conv(pid,x,mu,mainThread,0);
                 conv += (-1.0/4.0*beta0(nf)*A1c*pow(logB0C2C1,2)*logC3B0
                    + 0.5*beta0(nf)*B1c*logB0C2C1*logC3B0+1.0/32.0*pow(A1c,2)*pow(logB0C2C1,4)
                    - 1.0/12.0*beta0(nf)*A1c*pow(logB0C2C1,3)-1.0/8.0*A1c*B1c*pow(logB0C2C1,3)
                    + 0.5*B2c*logB0C2C1-0.25*A2c*pow(logB0C2C1,2)+1.0/8.0*pow(B1c*logB0C2C1,2)
-                   + 0.25*beta0(nf)*B1c*pow(logB0C2C1,2))*fpdf;
+                   + 0.25*beta0(nf)*B1c*pow(logB0C2C1,2))*fpdf
+                   + (0.5*B1c*logB0C2C1-0.25*A1c*pow(logB0C2C1,2))*C1Val;
             }
             if(C3 != B0) {
                 int nf = pdfs[mainThread] -> NF(mu);
@@ -188,10 +190,9 @@ namespace Calc {
                 std::map<int,double> P1f = hoppet->GetConvolution(x,mu,1);
                 std::map<int,double> P1P1f = hoppet->GetConvolution(x,mu,1,1);
                 std::map<int,double> P2f = hoppet->GetConvolution(x,mu,2);
-                double C1Val = C1Conv(pid,x,mu,mainThread,5);
-                double C1P1Val = C1Conv(pid,x,mu,mainThread,6);
-                conv += (0.5*B1c*logB0C2C1-0.25*A1c*pow(logB0C2C1,2))*C1Val
-                   + (beta0(nf)*C1Val-0.5*C1P1Val-0.25*P2f[pid])*logC3B0
+                double C1Val = C1Conv(pid,x,mu,mainThread,0);
+                double C1P1Val = C1Conv(pid,x,mu,mainThread,1);
+                conv += (beta0(nf)*C1Val-0.5*C1P1Val-0.25*P2f[pid])*logC3B0
                    + 1.0/8.0*A1c*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
                    +1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
             }

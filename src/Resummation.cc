@@ -106,9 +106,6 @@ namespace Calc {
         double sud = Sudakov(b,Q);
         double cfcf = CxFCxF(b,x1,x2,mode);
 
-        std::cout << b << "\t" << sud << "\t" << cfcf << std::endl;
-        exit(-1);
-
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
     }
 
@@ -174,11 +171,6 @@ namespace Calc {
             convPart2a = process -> GetConvolution(parton.first,x2,mu,Conv::C);
             convPart1b = process -> GetConvolution(parton.second,x2,mu,Conv::C);
             convPart2b = process -> GetConvolution(parton.second,x1,mu,Conv::C);
-
-            std::cout << parton.first << "\t" << convPart1a << std::endl;
-            std::cout << parton.first << "\t" << convPart2a << std::endl;
-            std::cout << parton.second << "\t" << convPart1b << std::endl;
-            std::cout << parton.second << "\t" << convPart2b << std::endl;
 
             result1 += convPart1a*convPart1b;
             result2 += convPart2a*convPart2b;

@@ -77,7 +77,5 @@ int main() {
     std::vector<double> result = resum.GetResummation(91.18,3,0);
     std::cout << result[0] << std::endl;
 
-    std::cout << process->pdf->Apdf(2,1.13975E-2,91.18)+convolution->GetConv(2,1.13975E-2,91.18,Conv::C1)*process->pdf->Alpi(91.18)+convolution->GetConv(2,1.13975E-2,91.18,Conv::C2)*pow(process->pdf->Alpi(91.18),2) << std::endl;
-    std::cout << convolution->GetConv(2,1.13975E-2,91.18,Conv::C) << std::endl;
     return 0;
 }
