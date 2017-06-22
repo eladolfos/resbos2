@@ -445,7 +445,12 @@ namespace Calc {
         if(scheme == Scheme::CSS) {
             CxFQG += 0.25*y*(1-y)*p->H1();
         }
+        double check = CxFQG;
         CxFQG *= fpdfg/z;
+        if(CxFQG!=CxFQG) {
+            std::cout << "CQG " << y << "\t" << z << "\t" << x << "\t" << check << "\t" << fpdfg << std::endl;
+            exit(-1);
+        }
 
         // QBar channel
         CxFQQB = CF*(CF-0.5*CA)*((1+y*y)/(1+y)*(3*xLi(3,-y)/2.0+xLi(3,y)+xLi(3,1.0/(1+y))-xLi(2,-y)*log(y)/2.0-xLi(2,y)*log(y)/2.0-pow(log(y),3)/24.0-pow(log(1+y),3)/6.0
@@ -454,11 +459,19 @@ namespace Calc {
         CxFQQB += CF*(1.0/(12*y)*(1-y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6.0)+1.0/(432*y)*(1-y)*(136*y*y-143*y+172)-(8*y*y+3*y+3)/96.0*pow(log(y),2)
                 +(32*y*y-30*y+21)/72.0*log(y)+(1+y)/48.0*pow(log(y),3));
         CxFQQB *= fpdfqb/z;
+        if(CxFQQB!=CxFQQB) {
+            std::cout << "CQQB" << std::endl;
+            exit(-1);
+        }
 
         // QPrime channel
         CxFQQP = CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48.0*pow(log(y),3)
                 -(8*y*y+3*y+3)/96.0*pow(log(y),2)+(32*y*y-30*y+21)/72.0*log(y));
         CxFQQP *= fpdfqp/z;
+        if(CxFQQP!=CxFQQP) {
+            std::cout << "CQQP" << std::endl;
+            exit(-1);
+        }
 
         return CxFQQ + CxFQG + CxFQQB + CxFQQP;
     }
