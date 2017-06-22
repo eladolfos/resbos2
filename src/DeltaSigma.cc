@@ -115,12 +115,12 @@ namespace Calc {
     typedef ConvValues cv;
     // alpha_s Log^2 DeltaSigma function
     double DeltaSigma::C12(int nf, ConvMap convMap) const {
-        return -0.5*process->GetA1()*convMap[cv::Fi]*convMap[cv::Fj];
+        return -0.5*process->GetA1c()*convMap[cv::Fi]*convMap[cv::Fj];
     }
 
     // alpha_s Log DeltaSigma function
     double DeltaSigma::C11(int nf, ConvMap convMap) const {
-        return -process->GetB1(nf)*convMap[cv::Fi]*convMap[cv::Fj]
+        return -process->GetB1c(nf)*convMap[cv::Fi]*convMap[cv::Fj]
              - 0.5*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
     }
 
@@ -131,15 +131,15 @@ namespace Calc {
 
     // alpha_s^2 Log^4 DeltaSigma function
     double DeltaSigma::C24(int nf, ConvMap convMap) const {
-        double A1 = process -> GetA1();
+        double A1 = process -> GetA1c();
 
         return 1.0/8.0*pow(A1,2)*convMap[cv::Fi]*convMap[cv::Fj];
     }
 
     // alpha_s^2 Log^3 DeltaSigma function
     double DeltaSigma::C23(int nf, ConvMap convMap) const {
-        double A1 = process -> GetA1();
-        double B1 = process -> GetB1(nf);
+        double A1 = process -> GetA1c();
+        double B1 = process -> GetB1c(nf);
 
         return (0.5*A1*B1-1.0/3.0*beta0(nf)*A1)*convMap[cv::Fi]*convMap[cv::Fj]
              + 0.25*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
@@ -147,9 +147,9 @@ namespace Calc {
 
     // alpha_s^2 Log^2 DeltaSigma function
     double DeltaSigma::C22(int nf, ConvMap convMap) const {
-        double A1 = process -> GetA1();
-        double A2 = process -> GetA2(nf);
-        double B1 = process -> GetB1(nf);
+        double A1 = process -> GetA1c();
+        double A2 = process -> GetA2c(nf);
+        double B1 = process -> GetB1c(nf);
     
         return 0.5*(pow(B1,2)-beta0(nf)*B1-A2)*convMap[cv::Fi]*convMap[cv::Fj]
              - 0.5*A1*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
@@ -159,10 +159,10 @@ namespace Calc {
 
     // alpha_s^2 Log DeltaSigma function
     double DeltaSigma::C21(int nf, ConvMap convMap) const {
-        double A1 = process -> GetA1();
-        double A2 = process -> GetA2(nf);
-        double B1 = process -> GetB1(nf);
-        double B2 = process -> GetB2(nf);
+        double A1 = process -> GetA1c();
+        double A2 = process -> GetA2c(nf);
+        double B1 = process -> GetB1c(nf);
+        double B2 = process -> GetB2c(nf);
 
         if(process -> GetScheme() == Scheme::CFG) {
             B2 = B2+beta0(nf)*process->H1();
@@ -177,8 +177,8 @@ namespace Calc {
 
     // alpha_s^2 Log^0 DeltaSigma function
     double DeltaSigma::C20(int nf, ConvMap convMap) const {
-        double A1 = process -> GetA1();
-        double B1 = process -> GetB1(nf);
+        double A1 = process -> GetA1c();
+        double B1 = process -> GetB1c(nf);
 
         return ZETA3*A1*(-2*B1+4.0/3.0*beta0(nf))*convMap[cv::Fi]*convMap[cv::Fj]
              - ZETA3*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
@@ -193,17 +193,28 @@ namespace Calc {
 
     // alpha_s^2 Log^2 DeltaSigma function
     double DeltaSigma::C22log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
-
+        double A1 = process -> GetA1c();
+        
+        return lnMuR*0.5*beta0(nf)*A1*convMap[cv::Fi]*convMap[cv::Fj]
+             - lnMuF*6.0/24.0*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
     }
 
     // alpha_s^2 Log^1 DeltaSigma function
     double DeltaSigma::C21log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
-        
+        double B1 = process -> GetB1c(nf);
+
+        return lnMuR*beta0(nf)/2*(2*B1*convMap[cv::Fi]*convMap[cv::Fj]+convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1Fj])
+             - lnMuF/4*(2*B1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1Fj])
+                      + 2*convMap[cv::P1Fi]*convMap[cv::P1Fj]+convMap[cv::P1P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1P1Fj]);
     }
 
     // alpha_s^2 Log^0 DeltaSigma function
     double DeltaSigma::C20log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
-
+        return -lnMuR*beta0(nf)*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::C1Fj])
+             + lnMuF/4*(2*convMap[cv::C1Fi]*convMap[cv::P1Fj]+2*convMap[cv::P1Fi]*convMap[cv::C1Fj]
+                      + 2*convMap[cv::C1P1Fi]*convMap[cv::Fj]+2*convMap[cv::Fi]*convMap[cv::C1P1Fj]
+                      + convMap[cv::P2Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P2Fj])
+             - lnMuR*lnMuF/2*beta0(nf)*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1Fj]);
     }
 }
 
