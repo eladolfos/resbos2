@@ -74,8 +74,12 @@ int main() {
 
     // Setup resummation class and test it
     Calc::Resummation resum(process,settings);
-    std::vector<double> result = resum.GetResummation(91.18,3,0);
-    std::cout << result[0] << std::endl;
+    double qt = 0.5;
+    for(int i = 0; i < 60; i++) {
+        std::vector<double> result = resum.GetResummation(91.18,qt,0);
+        std::cout << qt << "\t" << result[0] << std::endl;
+        qt += 0.5;
+    }
 
     return 0;
 }

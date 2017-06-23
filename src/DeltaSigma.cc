@@ -71,8 +71,8 @@ namespace Calc {
                 qb_q += (C12(nf,cMap2)*pow(dlnQ,2)+C11(nf,cMap2)*dlnQ+C10(nf,cMap2))*process->pdf->Alpi(muR*Q);
 
                 if(muF != 1 || muR != 1) {
-                    lnMuR = -2*log((double)muR);
-                    lnMuF = -2*log((double)muF);
+                    lnMuR = -2*log(muR);
+                    lnMuF = -2*log(muF);
                     q_qb += C10log(nf,cMap1,lnMuR,lnMuF)*process->pdf->Alpi(muR*Q);
                     qb_q += C10log(nf,cMap2,lnMuR,lnMuF)*process->pdf->Alpi(muR*Q);
                 }
@@ -90,16 +90,16 @@ namespace Calc {
                             +C21(nf,cMap2)*dlnQ
                             +C20(nf,cMap2))*pow(process->pdf->Alpi(muR*Q),2);
 
-                if(muF != 1 || muR != 1) {
-                    lnMuR = -2*log((double)muR);
-                    lnMuF = -2*log((double)muF);
-                    q_qb += (C22log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,2)
-                            +C21log(nf,cMap1,lnMuR,lnMuF)*dlnQ
-                            +C20log(nf,cMap1,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
-                    qb_q += (C22log(nf,cMap2,lnMuR,lnMuF)*pow(dlnQ,2)
-                            +C21log(nf,cMap2,lnMuR,lnMuF)*dlnQ
-                            +C20log(nf,cMap2,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
-                }
+                    if(muF != 1 || muR != 1) {
+                        lnMuR = -2*log(muR);
+                        lnMuF = -2*log(muF);
+                        q_qb += (C22log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,2)
+                                +C21log(nf,cMap1,lnMuR,lnMuF)*dlnQ
+                                +C20log(nf,cMap1,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
+                        qb_q += (C22log(nf,cMap2,lnMuR,lnMuF)*pow(dlnQ,2)
+                                +C21log(nf,cMap2,lnMuR,lnMuF)*dlnQ
+                                +C20log(nf,cMap2,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
+                    }
                 }
             }
         }
@@ -111,7 +111,7 @@ namespace Calc {
         std::vector<double> DelSig = {DelSig_1,DelSig_2};
         return DelSig;
     }
-            
+
     typedef ConvValues cv;
     // alpha_s Log^2 DeltaSigma function
     double DeltaSigma::C12(int nf, ConvMap convMap) const {
@@ -121,7 +121,7 @@ namespace Calc {
     // alpha_s Log DeltaSigma function
     double DeltaSigma::C11(int nf, ConvMap convMap) const {
         return -process->GetB1c(nf)*convMap[cv::Fi]*convMap[cv::Fj]
-             - 0.5*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
+            - 0.5*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
     }
 
     // alpha_s Log^0 DeltaSigma function
@@ -142,7 +142,7 @@ namespace Calc {
         double B1 = process -> GetB1c(nf);
 
         return (0.5*A1*B1-1.0/3.0*beta0(nf)*A1)*convMap[cv::Fi]*convMap[cv::Fj]
-             + 0.25*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
+            + 0.25*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
     }
 
     // alpha_s^2 Log^2 DeltaSigma function
@@ -150,11 +150,11 @@ namespace Calc {
         double A1 = process -> GetA1c();
         double A2 = process -> GetA2c(nf);
         double B1 = process -> GetB1c(nf);
-    
+
         return 0.5*(pow(B1,2)-beta0(nf)*B1-A2)*convMap[cv::Fi]*convMap[cv::Fj]
-             - 0.5*A1*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
-             + 0.25*(2*B1-beta0(nf))*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
-             + 0.25*(0.5*convMap[cv::P1P1Fi]*convMap[cv::Fj]+0.5*convMap[cv::P1P1Fj]*convMap[cv::Fi]+convMap[cv::P1Fi]*convMap[cv::P1Fj]);
+            - 0.5*A1*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
+            + 0.25*(2*B1-beta0(nf))*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
+            + 0.25*(0.5*convMap[cv::P1P1Fi]*convMap[cv::Fj]+0.5*convMap[cv::P1P1Fj]*convMap[cv::Fi]+convMap[cv::P1Fi]*convMap[cv::P1Fj]);
     }
 
     // alpha_s^2 Log DeltaSigma function
@@ -169,10 +169,10 @@ namespace Calc {
         }
 
         return (-2*ZETA3*pow(A1,2)-B2)*convMap[cv::Fi]*convMap[cv::Fj]
-             + (beta0(nf)-B1)*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
-             - 0.5*(convMap[cv::C1Fi]*convMap[cv::P1Fj]+convMap[cv::C1Fj]*convMap[cv::P1Fi]
-                     +convMap[cv::C1P1Fi]*convMap[cv::Fj]+convMap[cv::C1P1Fj]*convMap[cv::Fi])
-             - 0.25*(convMap[cv::P2Fi]*convMap[cv::Fj]+convMap[cv::P2Fj]*convMap[cv::Fi]);
+            + (beta0(nf)-B1)*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
+            - 0.5*(convMap[cv::C1Fi]*convMap[cv::P1Fj]+convMap[cv::C1Fj]*convMap[cv::P1Fi]
+                    +convMap[cv::C1P1Fi]*convMap[cv::Fj]+convMap[cv::C1P1Fj]*convMap[cv::Fi])
+            - 0.25*(convMap[cv::P2Fi]*convMap[cv::Fj]+convMap[cv::P2Fj]*convMap[cv::Fi]);
     }
 
     // alpha_s^2 Log^0 DeltaSigma function
@@ -181,8 +181,8 @@ namespace Calc {
         double B1 = process -> GetB1c(nf);
 
         return ZETA3*A1*(-2*B1+4.0/3.0*beta0(nf))*convMap[cv::Fi]*convMap[cv::Fj]
-             - ZETA3*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
-             + convMap[cv::C1Fi]*convMap[cv::C1Fj]+convMap[cv::C2Fi]*convMap[cv::Fj]+convMap[cv::C2Fj]*convMap[cv::Fi];
+            - ZETA3*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
+            + convMap[cv::C1Fi]*convMap[cv::C1Fj]+convMap[cv::C2Fi]*convMap[cv::Fj]+convMap[cv::C2Fj]*convMap[cv::Fi];
     }
 
     // Scale Dependent contributions
@@ -194,9 +194,9 @@ namespace Calc {
     // alpha_s^2 Log^2 DeltaSigma function
     double DeltaSigma::C22log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
         double A1 = process -> GetA1c();
-        
+
         return lnMuR*0.5*beta0(nf)*A1*convMap[cv::Fi]*convMap[cv::Fj]
-             - lnMuF*6.0/24.0*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
+            - lnMuF*6.0/24.0*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi]);
     }
 
     // alpha_s^2 Log^1 DeltaSigma function
@@ -204,17 +204,17 @@ namespace Calc {
         double B1 = process -> GetB1c(nf);
 
         return lnMuR*beta0(nf)/2*(2*B1*convMap[cv::Fi]*convMap[cv::Fj]+convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1Fj])
-             - lnMuF/4*(2*B1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1Fj])
-                      + 2*convMap[cv::P1Fi]*convMap[cv::P1Fj]+convMap[cv::P1P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1P1Fj]);
+            - lnMuF/4*(2*B1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1Fj])
+                    + 2*convMap[cv::P1Fi]*convMap[cv::P1Fj]+convMap[cv::P1P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1P1Fj]);
     }
 
     // alpha_s^2 Log^0 DeltaSigma function
     double DeltaSigma::C20log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
         return -lnMuR*beta0(nf)*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::C1Fj])
-             + lnMuF/4*(2*convMap[cv::C1Fi]*convMap[cv::P1Fj]+2*convMap[cv::P1Fi]*convMap[cv::C1Fj]
-                      + 2*convMap[cv::C1P1Fi]*convMap[cv::Fj]+2*convMap[cv::Fi]*convMap[cv::C1P1Fj]
-                      + convMap[cv::P2Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P2Fj])
-             - lnMuR*lnMuF/2*beta0(nf)*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1Fj]);
+            + lnMuF/4*(2*convMap[cv::C1Fi]*convMap[cv::P1Fj]+2*convMap[cv::P1Fi]*convMap[cv::C1Fj]
+                    + 2*convMap[cv::C1P1Fi]*convMap[cv::Fj]+2*convMap[cv::Fi]*convMap[cv::C1P1Fj]
+                    + convMap[cv::P2Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P2Fj])
+            - lnMuR*lnMuF/2*beta0(nf)*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::Fi]*convMap[cv::P1Fj]);
     }
 }
 
