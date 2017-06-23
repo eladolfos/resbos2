@@ -31,8 +31,8 @@ namespace Calc {
         process = p;
         partons = process -> GetIncoming();
         order = s->GetSetting<int>("DeltaSigmaOrder");
-        muF = s->GetSetting<int>("muF");
-        muR = s->GetSetting<int>("muR");
+        muF = s->GetSetting<double>("muF");
+        muR = s->GetSetting<double>("muR");
     }
 
     // Driver function to get DeltaSigma piece
@@ -62,7 +62,6 @@ namespace Calc {
             // Leading order contribution to DeltaSigma piece
             q_qb += process->pdf->Apdf(parton.first,x1,muF*Q)*process->pdf->Apdf(parton.second,x2,muF*Q);
             qb_q += process->pdf->Apdf(parton.first,x2,muF*Q)*process->pdf->Apdf(parton.second,x1,muF*Q);
-            std::cout << q_qb << "\t" << qb_q << std::endl;
             if(order > 0) {
                 ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF*Q),
                         cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF*Q);

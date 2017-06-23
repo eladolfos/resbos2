@@ -164,6 +164,7 @@ namespace Calc {
         double convPart1a, convPart2a, convPart1b, convPart2b;
         double bStar = GetBStar(b);
         double mu = C3/bStar;
+        if(mu < 1.3) mu = 1.3;
         double result1 = 0, result2 = 0;
         int nf = process -> pdf -> NF(mu);
         for(auto parton : partons) {

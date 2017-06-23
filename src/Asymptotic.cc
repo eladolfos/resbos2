@@ -34,8 +34,8 @@ namespace Calc {
         process = p;
         partons = process -> GetIncoming();
         order = s->GetSetting<int>("AsymOrder");
-        muF = s->GetSetting<int>("muF");
-        muR = s->GetSetting<int>("muR");
+        muF = s->GetSetting<double>("muF");
+        muR = s->GetSetting<double>("muR");
     }
 
     // Driver function to get Asymptotic piece
@@ -54,7 +54,7 @@ namespace Calc {
 
         asym = CalcTerms(x1,x2,Q,qt);
         double coupl = process -> GetCoupling(Q);
-        for(int i = 0; i < asym.size(); i++) asym[i] *= hbarc2*process->pdf->Alpi(muR)/qt/pow(process->ECM(),2)*coupl;
+        for(int i = 0; i < asym.size(); i++) asym[i] *= hbarc2*process->pdf->Alpi(muR*Q)/qt/pow(process->ECM(),2)*coupl;
         return asym;
     }
 
