@@ -21,6 +21,7 @@ namespace Calc {
         public: 
             Resummation(Process::Process*, IO::Settings*);
             virtual std::vector<double> GetResummation(double,double,double);
+            void TestBSpace();
         private:
             Process::Process *process;
             Partons partons;

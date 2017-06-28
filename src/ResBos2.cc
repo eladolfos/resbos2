@@ -74,12 +74,9 @@ int main() {
 
     // Setup resummation class and test it
     Calc::Resummation resum(process,settings);
-    double qt = 0.5;
-    for(int i = 0; i < 60; i++) {
-        std::vector<double> result = resum.GetResummation(91.18,qt,0);
-        std::cout << qt << "\t" << result[0] << std::endl;
-        qt += 0.5;
-    }
+    resum.TestBSpace();
+    std::vector<double> result = resum.GetResummation(91.18,4,0);
+    std::cout << result[0] << std::endl;
 
     return 0;
 }

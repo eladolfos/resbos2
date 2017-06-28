@@ -48,6 +48,23 @@ namespace Calc {
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
     }
 
+    void Resummation::TestBSpace() {
+        std::ofstream output("BSpace.out");
+        double b, Q = 91.18, x1=Q/13000, x2=Q/13000;
+        for(int i = 0; i < 300; i++) {
+            b = exp(-(double)i/25.0);
+            double nonPert = NonPert(b,Q,x1,x2);
+
+            double sud = Sudakov(b,Q);
+            double cfcf = CxFCxF(b,x1,x2,0);
+            double eta = b*4;
+
+            output << std::scientific << std::setprecision(3);
+            output << b << "\t" <<  eta*sud*cfcf*nonPert*Utility::BesJ0(eta) << std::endl;
+        }
+        output.close();
+    }
+
     // Driver function to get Resummation piece
     std::vector<double> Resummation::GetResummation(double Q, double qt, double y) {
         std::vector<double> resum = {0,0};
@@ -164,7 +181,7 @@ namespace Calc {
         double convPart1a, convPart2a, convPart1b, convPart2b;
         double bStar = GetBStar(b);
         double mu = C3/bStar;
-        if(mu < 1.3) mu = 1.3;
+        //if(mu < 1.3) mu = 1.3;
         double result1 = 0, result2 = 0;
         int nf = process -> pdf -> NF(mu);
         for(auto parton : partons) {

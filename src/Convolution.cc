@@ -121,10 +121,10 @@ namespace Calc {
                     double fpdf = pdfs[mainThread] -> Apdf(pid,x,mu);
                     double conv = fpdf*x;
                     if(order>0) {
-                        conv +=pdfs[mainThread]->Alpi(mu)*C1f[pid]->FindPoint(iX,iQ);
+                        conv += pdfs[mainThread]->Alpi(mu)*C1f[pid]->FindPoint(iX,iQ);
                         conv += ScaleVariation(1,pid,x,mu)*x;
                         if(order>1) {
-                            conv +=pow(pdfs[mainThread]->Alpi(mu),2)*C2f[pid]->FindPoint(iX,iQ);
+                            conv += pow(pdfs[mainThread]->Alpi(mu),2)*C2f[pid]->FindPoint(iX,iQ);
                             conv += ScaleVariation(2,pid,x,mu)*x;
                         }
                     }
@@ -133,7 +133,7 @@ namespace Calc {
                         double fpdf2 = pdfs[mainThread] -> Apdf(-pid,x,mu);
                         double conv2 = fpdf2*x;
                         if(order>0) {
-                            conv2 +=pdfs[mainThread]->Alpi(mu)*C1f[-pid]->FindPoint(iX,iQ);
+                            conv2 += pdfs[mainThread]->Alpi(mu)*C1f[-pid]->FindPoint(iX,iQ);
                             conv2 += ScaleVariation(1,-pid,x,mu)*x;
                             if(order>1) {
                                 conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*C2f[-pid]->FindPoint(iX,iQ);
@@ -141,8 +141,9 @@ namespace Calc {
                             }
                         }
                         Cf.at(-pid) -> AddPoint(x,mu,conv2);
-                    } else 
+                    } else {
                         Cf.at(-pid) -> AddPoint(x,mu,conv);
+                    }
                 }
             }
         }
@@ -193,7 +194,7 @@ namespace Calc {
                 double C1Val = C1Conv(pid,x,mu,mainThread,0);
                 double C1P1Val = C1Conv(pid,x,mu,mainThread,1);
                 conv += (beta0(nf)*C1Val-0.5*C1P1Val-0.25*P2f[pid])*logC3B0
-                   + 1.0/8.0*A1c*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
+                   + 1.0/8.0*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
                    + 1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
             }
             return conv*pow(pdfs[mainThread]->Alpi(mu),2);

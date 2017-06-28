@@ -83,8 +83,8 @@ namespace Calc {
                         +C20(nf,cMap2))*process->pdf->Alpi(muR*Q);
 
                 if(muF != 1 || muR != 1) {
-                    lnMuR = -2*log((double)muR);
-                    lnMuF = -2*log((double)muF);
+                    lnMuR = -2*log(muR);
+                    lnMuF = -2*log(muF);
                     q_qb += (C21log(nf,cMap1,lnMuR,lnMuF)*dlnQ
                             +C20log(nf,cMap1,lnMuR,lnMuF))*process->pdf->Alpi(muR*Q);
                     qb_q += (C21log(nf,cMap2,lnMuR,lnMuF)*dlnQ
