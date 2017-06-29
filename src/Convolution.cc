@@ -510,22 +510,22 @@ namespace Calc {
         std::string filename; 
         switch(conv) {
             case Conv::C1:
-                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C1P1:
-                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C1P1P1:
-                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C1P2:
-                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C2:
-                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C2P1:
-                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
         }
 
@@ -546,27 +546,27 @@ namespace Calc {
         std::map<int,Utility::Grid2D*> g;
         switch(conv) {
             case Conv::C1:
-                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 g = C1f;
                 break;
             case Conv::C1P1:
-                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 g = C1P1f;
                 break;
             case Conv::C1P1P1:
-                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 g = C1P1P1f;
                 break;
             case Conv::C1P2:
-                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 g = C1P2f;
                 break;
             case Conv::C2:
-                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 g = C2f;
                 break;
             case Conv::C2P1:
-                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 g = C2P1f;
                 break;
         }
@@ -607,22 +607,22 @@ namespace Calc {
         std::string filename; 
         switch(conv) {
             case Conv::C1:
-                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C1P1:
-                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C1P1P1:
-                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C1P2:
-                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C2:
-                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
             case Conv::C2P1:
-                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
                 break;
         }
 
