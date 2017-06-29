@@ -123,8 +123,8 @@ void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
     std::vector<double> resumResult, asymResult, delSigResult;
 
     for(auto q : qGrid) {
-        for(auto qt : qtGrid) {
-            for(auto y : yGrid) {
+        for(auto y : yGrid) {
+            for(auto qt : qtGrid) {
                 switch(g) {
                     case Grids::Tot:
                         resumResult = resum.GetResummation(q,qt,y);

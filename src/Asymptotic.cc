@@ -40,7 +40,7 @@ namespace Calc {
 
     // Driver function to get Asymptotic piece
     std::vector<double> Asymptotic::GetAsymptotic(double Q, double qt, double y) {
-        std::vector<double> asym = {0.0};
+        std::vector<double> asym = {0.0, 0.0};
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>process -> GetYMax(Q,qt)) return asym;
