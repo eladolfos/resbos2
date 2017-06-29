@@ -1,6 +1,9 @@
 #ifndef ENUMS_HH
 #define ENUMS_HH
 
+//Enumerate the different output grids
+enum class Grids {Tot, Resum, Asym, DelSig};
+
 //Enumerate schemes to allow less mistakes
 enum class Scheme {CFG, CSS}; 
 

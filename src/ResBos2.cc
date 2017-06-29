@@ -10,10 +10,19 @@
 #include "Asymptotic.hh"
 #include "DeltaSigma.hh"
 
+#include <algorithm>
+
+// Global Variables
 std::mutex pdfThreadMutex;
 ThreadPool *pool;
 std::thread::id mainThread;
 
+// Grid Generation Functions
+void GridGen(Process::Process* p, IO::Settings* s, Grids g);
+std::vector<double> GetVect(std::string);
+void WriteHeader(IO::Settings* s, std::ofstream &output, Grids g);
+
+// Main function
 int main() {
     // Testing Convolutions
     // Default config file to be used
@@ -78,5 +87,124 @@ int main() {
     std::vector<double> result = resum.GetResummation(91.18,4,0);
     std::cout << result[0] << std::endl;
 
+    // Generate the grid based off of the input
+    Grids g;
+    std::string gridType = settings -> GetSetting<std::string>("XSec");
+    std::cout << gridType << std::endl;
+    std::transform(gridType.begin(),gridType.end(),gridType.begin(),(int(*)(int))std::tolower);
+    if(gridType.compare("resum") == 0) g = Grids::Resum;
+    else if(gridType.compare("tot") == 0) g = Grids::Tot;
+    else if(gridType.compare("asym") == 0) g = Grids::Asym;
+    else if(gridType.compare("delsig") == 0) g = Grids::DelSig;
+    else throw std::runtime_error("Grid: Invalid choice of grid. Valid choices are resum, tot, asym, delsig");
+
+    GridGen(process, settings, g);
+
     return 0;
+}
+
+void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
+    std::string qGridFile = s -> GetSetting<std::string>("QGrid");
+    std::string qtGridFile = s -> GetSetting<std::string>("QtGrid");
+    std::string yGridFile = s -> GetSetting<std::string>("YGrid");
+
+    std::vector<double> qGrid  = GetVect(qGridFile),
+                        qtGrid = GetVect(qtGridFile),
+                        yGrid  = GetVect(yGridFile);
+
+    Calc::Resummation resum(p,s);
+    Calc::Asymptotic asym(p,s);
+    Calc::DeltaSigma delSig(p,s); 
+
+    std::ofstream output(s -> GetSetting<std::string>("GridName"));
+    WriteHeader(s,output, g);
+    output << std::scientific << std::setprecision(5);
+
+    std::vector<double> resumResult, asymResult, delSigResult;
+
+    for(auto q : qGrid) {
+        for(auto qt : qtGrid) {
+            for(auto y : yGrid) {
+                switch(g) {
+                    case Grids::Tot:
+                        resumResult = resum.GetResummation(q,qt,y);
+                        asymResult = asym.GetAsymptotic(q,qt,y);
+                        output << q << "  " << qt << "  " << y << "  ";
+                        for(auto r : resumResult) output << r << "  ";
+                        for(auto a : asymResult) output << a << "  ";
+                        output << std::endl;
+                        break;
+                    case Grids::Resum:
+                        resumResult = resum.GetResummation(q,qt,y);
+                        output << q << "  " << qt << "  " << y << "  ";
+                        for(auto r : resumResult) output << r << "  ";
+                        output << std::endl;
+                        break;
+                    case Grids::Asym:
+                        asymResult = asym.GetAsymptotic(q,qt,y);
+                        output << q << "  " << qt << "  " << y << "  ";
+                        for(auto a : asymResult) output << a << "  ";
+                        output << std::endl;
+                        std::cout << q << "  " << qt << "  " << y << "  ";
+                        for(auto a : asymResult) std::cout << a << "  ";
+                        std::cout << std::endl;
+                        break;
+                    case Grids::DelSig:
+                        delSigResult = delSig.GetDeltaSigma(q,qt,y);
+                        output << q << "  " << qt << "  " << y << "  ";
+                        for(auto d : delSigResult) output << d << "  ";
+                        output << std::endl;
+                        break;
+                }
+            }
+        }
+    }
+}
+
+std::vector<double> GetVect(std::string filename) {
+    std::ifstream input(filename);
+
+    double x;
+    std::vector<double> x_;
+
+    while(input.good()) {
+        input >> x;
+        x_.push_back(x);
+    }
+
+    input.close();
+
+    return x_;
+}
+
+void WriteHeader(IO::Settings *s, std::ofstream &output, Grids g) {
+    int mode;
+    switch(g) {
+        case Grids::Tot:
+            mode = 0;
+            break;
+        case Grids::Resum:
+            mode = 0;
+            break;
+        case Grids::Asym:
+            mode = 2;
+            break;
+        case Grids::DelSig:
+            mode = 1;
+            break;
+    }
+
+    output << " ecm, ibeam, lto, iproc, iResScheme, fract_n, fCxFCxF, fCxF, fSud, i_pma" << std::endl;
+    output << s->GetSetting<double>("ecm") << " 1 " << mode << " 0  0  0  0  0  0" << std::endl;
+    output << "ISET, INONPERT, IFLAG_C3, C1, C2, C3, C4, KinCorr" << std::endl;
+    output << "11900     4   1      1.12292  1\n 1.12292 1 0" << std::endl;
+    output << "MT, MW, MZ, MH, MA" << std::endl;
+    output << s->GetSetting<double>("mt") << "  " << s->GetSetting<double>("mw") << "  " << s->GetSetting<double>("mz") << std::endl;
+    output << s->GetSetting<double>("mh") << "  0" << std::endl;
+    output << "  TYPE_V:   " << s->GetSetting<std::string>("Process") << std::endl;
+    output << "bmax,g1,g2,g3,Q0in: " << s->GetSetting<std::string>("bmax") << "  0.181  0.167  0.003  1.55" << std::endl;
+    output << " Mass of V,h1,A1,A2,A3,B1,B2,Nf,norder,n_sud_a,n_sud_b,n_wil_c,i_fsr,R" << std::endl;
+    output << s->GetSetting<double>("mz") << "  1.12292 1.333333\n 2.30272 -2 1.90086" << std::endl;
+    output << "5 " << s->GetSetting<int>("AOrder") << "  " << s->GetSetting<int>("BOrder") << "  " << s->GetSetting<int>("COrder") << " 0  0" << std::endl;
+    output << "  Q,qT,y, CSS LO, CSS A3, ASY LO, ASY A3" << std::endl;
 }
