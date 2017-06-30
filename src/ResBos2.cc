@@ -63,7 +63,6 @@ int main() {
             convolution->SaveGrid(settings,conv);
         }
     }
-    delete pool;
     convolution->GenerateGrid(pdfs,hoppet,Conv::C);
 
     // Store the grids into the process class for later use
@@ -99,10 +98,12 @@ int main() {
     else throw std::runtime_error("Grid: Invalid choice of grid. Valid choices are resum, tot, asym, delsig");
 
     GridGen(process, settings, g);
+    delete pool;
 
     return 0;
 }
 
+// Function to generate the grids. Currently, only ouputs to file. Probably should write a class for this.
 void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
     std::string qGridFile = s -> GetSetting<std::string>("QGrid");
     std::string qtGridFile = s -> GetSetting<std::string>("QtGrid");
@@ -145,9 +146,6 @@ void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
                         output << q << "  " << qt << "  " << y << "  ";
                         for(auto a : asymResult) output << a << "  ";
                         output << std::endl;
-                        std::cout << q << "  " << qt << "  " << y << "  ";
-                        for(auto a : asymResult) std::cout << a << "  ";
-                        std::cout << std::endl;
                         break;
                     case Grids::DelSig:
                         delSigResult = delSig.GetDeltaSigma(q,qt,y);
@@ -161,6 +159,7 @@ void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
     }
 }
 
+// Read in the grid points to generate the grid at
 std::vector<double> GetVect(std::string filename) {
     std::ifstream input(filename);
 
@@ -177,6 +176,7 @@ std::vector<double> GetVect(std::string filename) {
     return x_;
 }
 
+// Write the header in the old resbos format, should update at the end
 void WriteHeader(IO::Settings *s, std::ofstream &output, Grids g) {
     int mode;
     switch(g) {
