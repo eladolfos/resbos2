@@ -84,8 +84,8 @@ namespace Utility {
 
     void Grid3D::PrintGrid() {
         for(unsigned int i = 0; i < xSize; i++) {
-            for(unsigned int j = 0; j < ySize; j++) {
-                for(unsigned int k = 0; k < zSize; j++) {
+            for(unsigned int k = 0; k < zSize; k++) {
+                for(unsigned int j = 0; j < ySize; j++) {
                     std::cout << x_[i] << "\t" << y_[j] << "\t" << z_[k] << "\t" << FindPoint(i,j,k) << std::endl;
                 }
             }
