@@ -9,6 +9,7 @@
 #include "Resummation.hh"
 #include "Asymptotic.hh"
 #include "DeltaSigma.hh"
+#include "Grid3D.hh"
 
 #include <algorithm>
 
@@ -64,6 +65,7 @@ int main() {
         }
     }
     convolution->GenerateGrid(pdfs,hoppet,Conv::C);
+    delete pool;
 
     // Store the grids into the process class for later use
     process ->  SetConvolutions(convolution);
@@ -98,7 +100,6 @@ int main() {
     else throw std::runtime_error("Grid: Invalid choice of grid. Valid choices are resum, tot, asym, delsig");
 
     GridGen(process, settings, g);
-    delete pool;
 
     return 0;
 }
@@ -123,6 +124,8 @@ void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
 
     std::vector<double> resumResult, asymResult, delSigResult;
 
+    Utility::Grid3D *grid = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+
     for(auto q : qGrid) {
         for(auto y : yGrid) {
             for(auto qt : qtGrid) {
@@ -140,12 +143,18 @@ void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
                         output << q << "  " << qt << "  " << y << "  ";
                         for(auto r : resumResult) output << r << "  ";
                         output << std::endl;
+                        std::cout << q << "  " << qt << "  " << y << "  ";
+                        for(auto r : resumResult) std::cout << r << "  ";
+                        std::cout << std::endl;
                         break;
                     case Grids::Asym:
                         asymResult = asym.GetAsymptotic(q,qt,y);
                         output << q << "  " << qt << "  " << y << "  ";
                         for(auto a : asymResult) output << a << "  ";
                         output << std::endl;
+                        std::cout << q << "  " << qt << "  " << y << "  ";
+                        for(auto a : asymResult) std::cout << a << "  ";
+                        std::cout << std::endl;
                         break;
                     case Grids::DelSig:
                         delSigResult = delSig.GetDeltaSigma(q,qt,y);
@@ -163,12 +172,11 @@ void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
 std::vector<double> GetVect(std::string filename) {
     std::ifstream input(filename);
 
-    double x;
     std::vector<double> x_;
+    std::string dummy;
 
-    while(input.good()) {
-        input >> x;
-        x_.push_back(x);
+    while(std::getline(input,dummy)) {
+        x_.push_back(atof(dummy.c_str()));
     }
 
     input.close();
