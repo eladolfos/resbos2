@@ -673,7 +673,6 @@ namespace Calc {
                 double x = g.at(1) -> GetX(iX);
                 output << mu << "  " << iX << "  ";
                 for(int pid = -5; pid < 6; pid++) {
-                    if(pid==0) continue;
                     output << g.at(pid) -> FindPoint(iX,iQ) << "  ";
                 }
                 output << std::endl;
@@ -723,7 +722,6 @@ namespace Calc {
         //Initialize the Grid2D objects
         std::map<int,Utility::Grid2D*> localConv;
         for(int pid = -5; pid < 6; pid++) {
-            if(pid == 0) continue;
             localConv[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
@@ -736,7 +734,6 @@ namespace Calc {
             for(unsigned int iX = 0; iX < nX; iX++) {
                 input >> mu >> x;
                 for(int pid = -5; pid < 6; pid++) {
-                    if(pid == 0) continue;
                     input >> gridPoint;
                     localConv.at(pid) -> AddPoint(iX, iQ, gridPoint);
                 }

@@ -8,6 +8,7 @@ namespace Process {
         Register("ZU", &ZU::Create);
         Register("ZD", &ZD::Create);
         Register("DYTot", &DYTot::Create);
+        Register("H0", &H0::Create);
     }
 
     // Store all possible processes in a map to find later
