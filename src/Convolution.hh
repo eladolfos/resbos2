@@ -51,7 +51,7 @@ namespace Calc {
             double C1, C2, C3;
 
             // Function to test each convolution to compare to old code
-            void TestConv(Utility::Grid2D* g);
+            void TestConv(Utility::Grid2D* g) const;
 
             // Driver functions to calculate convolutions
             void CalcCf();
@@ -63,7 +63,7 @@ namespace Calc {
             void CalcC2P1f();
 
             // Allow convolutions to be preformed in parallel
-            std::map<int,Utility::Grid2D*> Parallel(std::function<void(int,std::map<int,Utility::Grid2D*>,std::thread::id)>);
+            std::map<int,Utility::Grid2D*> Parallel(std::function<void(int,std::map<int,Utility::Grid2D*>,std::thread::id)>) const;
             void ParallelC1(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, int mode);
             void ParallelC2(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, int mode);
 
@@ -73,6 +73,10 @@ namespace Calc {
             double C2Conv(int pid, double x, double muF,std::thread::id, int mode);
             double G1Conv(int pid, double x, double muF, int mode) const;
             double Convolve(double x, std::function<double(double)>) const;
+
+            // Functions for CSS scheme dependence, must be run each time since grids are stored in CFG format to make more universal
+            double SchemeDependence(int pid, double x, double muF, Conv conv) const;
+            double HCxF(int pid, double x, double muF, double z, int mode) const;
 
             // Integrands and plus functions for convolution calculations
             double C1xF(int pid, double x, double muF, double z, std::thread::id, int mode);

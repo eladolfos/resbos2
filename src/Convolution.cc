@@ -36,30 +36,34 @@ namespace Calc {
     }
 
     double Convolution::GetConv(int pid, double x, double Q, Conv conv) const {
+        double result;
         switch(conv) {
             case Conv::C:
-                return Cf.at(pid) -> Interpolate(x,Q)/x;
+                result = Cf.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1:
-                return C1f.at(pid) -> Interpolate(x,Q)/x;
+                result = C1f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C2:
-                return C2f.at(pid) -> Interpolate(x,Q)/x;
+                result = C2f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1P1:
-                return C1P1f.at(pid) -> Interpolate(x,Q)/x;
+                result = C1P1f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1P1P1:
-                return C1P1P1f.at(pid) -> Interpolate(x,Q)/x;
+                result = C1P1P1f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1P2:
-                return C1P2f.at(pid) -> Interpolate(x,Q)/x;
+                result = C1P2f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C2P1:
-                return C2P1f.at(pid) -> Interpolate(x,Q)/x;
+                result = C2P1f.at(pid) -> Interpolate(x,Q)/x;
             case Conv::G1:
-                return G1Conv(pid,x,Q,0);
+                result = G1Conv(pid,x,Q,0);
             case Conv::G1P1:
-                return G1Conv(pid,x,Q,1);
+                result = G1Conv(pid,x,Q,1);
         }
+        if(scheme == Scheme::CSS) result += SchemeDependence(pid,x,Q,conv);
+
+        return result;
 
     }
 
-    void Convolution::GenerateGrid(std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv) {
+    void Convolution::GenerateGrid(std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv){
         pdfs = pdfs_;
         hoppet = hoppet_;
 
@@ -93,7 +97,7 @@ namespace Calc {
         }
     }
 
-    void Convolution::TestConv(Utility::Grid2D *g) {
+    void Convolution::TestConv(Utility::Grid2D *g) const {
         double x = 0.01, mu = 30.08973; 
         std::cout << g -> Interpolate(x,mu)/x << std::endl;
     }
@@ -126,9 +130,11 @@ namespace Calc {
                     if(order>0) {
                         conv += pdfs[mainThread]->Alpi(mu)*C1f[pid]->FindPoint(iX,iQ);
                         conv += ScaleVariation(1,pid,x,mu)*x;
+                        if(scheme == Scheme::CSS) conv += SchemeDependence(pid,x,mu,Conv::C1)*x;
                         if(order>1) {
                             conv += pow(pdfs[mainThread]->Alpi(mu),2)*C2f[pid]->FindPoint(iX,iQ);
                             conv += ScaleVariation(2,pid,x,mu)*x;
+                            if(scheme == Scheme::CSS) conv += SchemeDependence(pid,x,mu,Conv::C2)*x;
                         }
                     }
                     Cf.at(pid) -> AddPoint(x,mu,conv);
@@ -138,9 +144,11 @@ namespace Calc {
                         if(order>0) {
                             conv2 += pdfs[mainThread]->Alpi(mu)*C1f[-pid]->FindPoint(iX,iQ);
                             conv2 += ScaleVariation(1,-pid,x,mu)*x;
+                            if(scheme == Scheme::CSS) conv2 += SchemeDependence(-pid,x,mu,Conv::C1)*x;
                             if(order>1) {
                                 conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*C2f[-pid]->FindPoint(iX,iQ);
                                 conv2 += ScaleVariation(2,-pid,x,mu)*x;
+                                if(scheme == Scheme::CSS) conv2 += SchemeDependence(-pid,x,mu,Conv::C2)*x;
                             }
                         }
                         Cf.at(-pid) -> AddPoint(x,mu,conv2);
@@ -264,7 +272,7 @@ namespace Calc {
         }
     }
 
-    std::map<int, Utility::Grid2D*> Convolution::Parallel(std::function<void(int,std::map<int,Utility::Grid2D*>,std::thread::id)> func) {
+    std::map<int, Utility::Grid2D*> Convolution::Parallel(std::function<void(int,std::map<int,Utility::Grid2D*>,std::thread::id)> func) const {
         std::map<int, Utility::Grid2D*> localConv;
         //Initialize the Grid2D objects
         for(int pid = -5; pid < 6; pid++) {
@@ -336,9 +344,6 @@ namespace Calc {
             std::map<int, double> hoppetOut = hoppet -> GetConvolution(x, mu, i, j);
             fpdf = hoppetOut[pid];
         }
-        if(scheme == Scheme::CSS) {
-            c +=  fpdf*0.5*p->H1();
-        }
         return c;
     }
 
@@ -355,9 +360,6 @@ namespace Calc {
             fpdf = hoppetOut[pid];
         }
         int nf = pdfs[id] -> NF(mu);
-        if(scheme == Scheme::CSS) {
-            c += 0.5*(p->H2(mu)-0.25*pow(p->H1(),2))*fpdf;
-        }
         auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, mu, _1, id, mode);
         if(pid != 0) {
             return c + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(Convolve(x,plusFunc)+log(1-x)*fpdf);
@@ -369,6 +371,76 @@ namespace Calc {
     double Convolution::G1Conv(int pid, double x, double mu, int mode) const {
         auto fp = std::bind(&Convolution::G1xF, this, pid, x, mu, _1, mode);
         return Convolve(x,fp);
+    }
+
+    double Convolution::SchemeDependence(int pid, double x, double mu, Conv conv) const {
+        double fpdf = 0, result;
+        std::map<int, double> hoppetOut;
+        int mode = -1;
+        switch(conv) {
+            case Conv::C1: 
+                fpdf = p -> pdf -> Apdf(pid,x,mu);
+                result = 0.5*p -> H1()*fpdf;
+            case Conv::C1P1:
+                hoppetOut = hoppet -> GetConvolution(x,mu,1);
+                fpdf = hoppetOut[pid];
+                result = 0.5*p -> H1()*fpdf;
+            case Conv::C1P1P1:
+                hoppetOut = hoppet -> GetConvolution(x,mu,1,1);
+                fpdf = hoppetOut[pid];
+                result = 0.5*p -> H1()*fpdf;
+            case Conv::C1P2:
+                hoppetOut = hoppet -> GetConvolution(x,mu,2);
+                fpdf = hoppetOut[pid];
+                result = 0.5*p -> H1()*fpdf;
+            case Conv::C2:
+                fpdf = p -> pdf -> Apdf(pid,x,mu);
+                result = 0.5*(p -> H2(mu) - 0.25*pow(p->H1(),2))*fpdf;
+                mode = 0;
+            case Conv::C2P1:
+                hoppetOut = hoppet -> GetConvolution(x,mu,1);
+                fpdf = hoppetOut[pid];
+                result = 0.5*(p -> H2(mu) - 0.25*pow(p->H1(),2))*fpdf;
+                mode = 1;
+        }
+
+        if(mode < 0) return result;
+        auto fp = std::bind(&Convolution::HCxF, this, pid, x, mu, _1, mode);
+        return result + Convolve(x,fp);
+    }
+    
+    double Convolution::HCxF(int pid, double x, double mu, double z, int mode) const {
+        double y = x/z, fpdf = 0, fpdfg = 0;
+
+        // Choose whether to convolute with PDF or with Splitting Function and PDF
+        // This is done to only have to code up the convolution function once to reduce typos
+        if(pid != 0) {
+            if(mode == 0) {
+                fpdf = p -> pdf -> Apdf(pid, z, mu);
+                fpdfg = p -> pdf -> Apdf(0,z,mu);
+            } else {
+                std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
+                fpdf = hoppetOut[pid];
+                fpdfg = hoppetOut[0];
+            }
+            return 0.5*p->H1()*(0.5*QCD::CF*(1-y)*fpdf+0.5*y*(1-y)*fpdfg)/z;
+        } else {
+            if(mode == 0) {
+                fpdfg = p -> pdf -> Apdf(pid, z, mu);
+                for(int ipid = -5; ipid < 6; ipid++) {
+                    if(ipid != 0)
+                        fpdf += p -> pdf -> Apdf(ipid, z, mu);
+                }
+            } else {
+                std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
+                fpdfg = hoppetOut[pid];
+                for(int ipid = -5; ipid < 6; ipid++) {
+                    if(ipid != 0)
+                        fpdf += hoppetOut[ipid];
+                }
+            }
+            return 0.5*p->H1()*0.5*QCD::CF*y*fpdf/z;
+        }
     }
 
     double Convolution::C1xF(int pid, double x, double mu, double z, std::thread::id id, int mode) {
@@ -457,9 +529,6 @@ namespace Calc {
             CxFQQ += CF*(1/y*(1-y)*(2*y*y-y+2)*(xLi(2,y)/6.0+1.0/6.0*log(1-y)*log(y)-pi2/36)+1.0/(216*y)*(1-y)*(136*y*y-143*y+172)-1.0/48.0*(8*y*y+3*y+3)*pow(log(y),2)
                     +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
             CxFQQ /= 2.0;
-            if(scheme == Scheme::CSS) {
-                CxFQQ += 0.25*CF*(1-y)*p->H1();
-            }
             CxFQQ *= fpdf/z;
     
             // Gluon channel
@@ -472,9 +541,6 @@ namespace Calc {
                     +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
                     +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0+(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)-(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
             CxFQG -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
-            if(scheme == Scheme::CSS) {
-                CxFQG += 0.25*y*(1-y)*p->H1();
-            }
             CxFQG *= fpdfg/z;
     
             // QBar channel
@@ -538,9 +604,6 @@ namespace Calc {
                     -1.0/12.0*(1+y/2)*pow(log(y),3)+1.0/48.0*(36+9*y+8*y*y)*pow(log(y),2)+(-107/24.0-1/y+y/12-11.0/9.0*y*y)*log(y)
                     +1.0/y*(4*ZETA3-503/54+11.0/36.0*pi2)+1007.0/108.0-pi2/3.0-5.0/2.0*ZETA3+y*(pi2/3.0+2*ZETA3-133.0/108.0)+y*y*(38.0/27.0-pi2/18.0));
             CxFGQ += CF*CF*3.0/4.0*y+CF*CA/y*((1+y)*log(y)+2*(1-y)-(5+pi2)/4.0*y*y);
-            if(scheme == Scheme::CSS) {
-                CxFGQ += 0.25*CF*y*p->H1();
-            }
             CxFGQ *= fpdf/z;
 
             return CxFGG+CxFGQ;
@@ -604,22 +667,22 @@ namespace Calc {
         std::string filename; 
         switch(conv) {
             case Conv::C1:
-                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C1P1:
-                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C1P1P1:
-                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C1P2:
-                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C2:
-                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C2P1:
-                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
         }
 
@@ -640,27 +703,27 @@ namespace Calc {
         std::map<int,Utility::Grid2D*> g;
         switch(conv) {
             case Conv::C1:
-                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 g = C1f;
                 break;
             case Conv::C1P1:
-                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 g = C1P1f;
                 break;
             case Conv::C1P1P1:
-                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 g = C1P1P1f;
                 break;
             case Conv::C1P2:
-                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 g = C1P2f;
                 break;
             case Conv::C2:
-                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 g = C2f;
                 break;
             case Conv::C2P1:
-                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 g = C2P1f;
                 break;
         }
@@ -700,22 +763,22 @@ namespace Calc {
         std::string filename; 
         switch(conv) {
             case Conv::C1:
-                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C1P1:
-                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C1P1P1:
-                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P1P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C1P2:
-                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C1P2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C2:
-                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
             case Conv::C2P1:
-                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+"_"+s -> GetSetting<std::string>("Scheme")+".txt";
+                filename = "ConvGrids/C2P1_"+s->GetSetting<std::string>("PDF")+"_"+s->GetSetting<std::string>("iSet")+".txt";
                 break;
         }
 
