@@ -356,7 +356,7 @@ namespace Calc {
         }
         int nf = pdfs[id] -> NF(mu);
         if(scheme == Scheme::CSS) {
-            c += 0.5*(p->H2(nf)-0.25*pow(p->H1(),2))*fpdf;
+            c += 0.5*(p->H2(mu)-0.25*pow(p->H1(),2))*fpdf;
         }
         auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, mu, _1, id, mode);
         if(pid != 0) {

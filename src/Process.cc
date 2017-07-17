@@ -209,6 +209,7 @@ namespace Process {
     }
 
     double H0::H2(const double Q) {
+        mQ = 172;
         double LQ = 2*log(Q/mQ);
         int nf = pdf -> NF(Q);
         return CA*CA*(3187.0/288.0+7.0/8.0*LQ+157.0/72.0*pi2+13.0/144.0*pi2*pi2-55.0/18.0*ZETA3)+CA*CF*(-145.0/24.0-11.0/8.0*LQ-3.0/4.0*pi2)
