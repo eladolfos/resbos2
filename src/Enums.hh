@@ -8,11 +8,11 @@ enum class Grids {Tot, Resum, Asym, DelSig};
 enum class Scheme {CFG, CSS}; 
 
 //Enumerate for different functions to improve ease of calculation
-enum class Conv {C, C1, C2, C1P1, C1P1P1, C1P2, C2P1}; 
+enum class Conv {C, C1, C2, C1P1, C1P1P1, C1P2, C2P1, G1, G1P1}; 
 
 //Enumerate the different needed convolutions for the asymptotic and delta sigma pieces
 enum class ConvValues {Fi, Fj, P1Fi, P1Fj, P2Fi, P2Fj, P3Fi, P3Fj, P1P1Fi, P1P1Fj, P1P1P1Fi, P1P1P1Fj, P1P2Fi, P1P2Fj, P2P1Fi, P2P1Fj, 
-                       C1Fi, C1Fj, C1P1Fi, C1P1Fj, C1P2Fi, C1P2Fj, C1P1P1Fi, C1P1P1Fj, C2Fi, C2Fj, C2P1Fi, C2P1Fj}; 
+                       C1Fi, C1Fj, C1P1Fi, C1P1Fj, C1P2Fi, C1P2Fj, C1P1P1Fi, C1P1P1Fj, C2Fi, C2Fj, C2P1Fi, C2P1Fj, G1Fi, G1Fj, G1P1Fi, G1P1Fj}; 
 
 // Enumerate the different non-perturbative functions
 enum class NonPertEnum {BLNY,SIYY,Gaussian};

@@ -26,7 +26,7 @@ namespace Calc {
         std::cout << "3C3: " << C33(nf,cMap1) << std::endl;
         std::cout << "3C2: " << C32(nf,cMap1) << std::endl;
         std::cout << "3C1: " << C31(nf,cMap1) << std::endl;
-        std::cout << "3C0: " << C30(nf,cMap1) << std::endl;
+        std::cout << "3C0: " << C30(nf,Q,cMap1) << std::endl;
     }
 
     // Initialize the asymptotic class;
@@ -98,13 +98,13 @@ namespace Calc {
                             +C33(nf,cMap1)*pow(dlnQ,3)
                             +C32(nf,cMap1)*pow(dlnQ,2)
                             +C31(nf,cMap1)*dlnQ
-                            +C30(nf,cMap1))*pow(process->pdf->Alpi(muR*Q),2);
+                            +C30(nf,Q,cMap1))*pow(process->pdf->Alpi(muR*Q),2);
                     qb_q += (C35(nf,cMap2)*pow(dlnQ,5)
                             +C34(nf,cMap2)*pow(dlnQ,4)
                             +C33(nf,cMap2)*pow(dlnQ,3)
                             +C32(nf,cMap2)*pow(dlnQ,2)
                             +C31(nf,cMap2)*dlnQ
-                            +C30(nf,cMap2))*pow(process->pdf->Alpi(muR*Q),2);
+                            +C30(nf,Q,cMap2))*pow(process->pdf->Alpi(muR*Q),2);
                     if(muF != 1 || muR != 1) {
                         q_qb += (C33log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,3) 
                                 +C32log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,2)
@@ -243,7 +243,7 @@ namespace Calc {
             B2 = B2+beta0(nf)*process->H1();
         }
        
-        return (-4*B1*B2-20*ZETA3*pow(A1,2)*B1+80*beta0(nf)/3*ZETA3*pow(A1,2)+2*beta1(nf)*B1+4*beta0(nf)*B2+2*A3)*convMap[cv::Fi]*convMap[cv::Fj]
+        double C31Result = (-4*B1*B2-20*ZETA3*pow(A1,2)*B1+80*beta0(nf)/3*ZETA3*pow(A1,2)+2*beta1(nf)*B1+4*beta0(nf)*B2+2*A3)*convMap[cv::Fi]*convMap[cv::Fj]
              - (10*ZETA3*pow(A1,2)+2*B2-beta1(nf))*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
              - 0.25*(convMap[cv::P2P1Fi]*convMap[cv::Fj]+convMap[cv::P2P1Fj]*convMap[cv::Fi]+convMap[cv::P1P2Fi]*convMap[cv::Fj]+convMap[cv::P1P2Fj]*convMap[cv::Fi])
              - 0.5*(convMap[cv::P2Fi]*convMap[cv::P1Fj]+convMap[cv::P2Fj]*convMap[cv::P1Fi])
@@ -255,10 +255,13 @@ namespace Calc {
              - (convMap[cv::C1P1Fi]*convMap[cv::P1Fj]+convMap[cv::C1P1Fj]*convMap[cv::P1Fi])
              - 0.5*(convMap[cv::C1Fi]*convMap[cv::P1P1Fj]+convMap[cv::C1Fj]*convMap[cv::P1P1Fi]
                      +convMap[cv::C1P1P1Fi]*convMap[cv::Fj]+convMap[cv::C1P1P1Fj]*convMap[cv::Fi]);
+        if(process -> GetInitState() == InitialState::gg) C31Result += 2*A1*convMap[cv::G1Fi]*convMap[cv::G1Fj];
+
+        return C31Result;
     }
 
     // alpha_s^3 Log^0 Asymptotic function
-    double Asymptotic::C30(int nf, ConvMap convMap) const {
+    double Asymptotic::C30(int nf, double Q, ConvMap convMap) const {
         double A1 = process -> GetA1c();
         double A2 = process -> GetA2c(nf); 
         double A3 = process -> GetA3c(nf); 
@@ -268,10 +271,11 @@ namespace Calc {
 
         if(process -> GetScheme() == Scheme::CFG) {
             B2 = B2+beta0(nf)*process->H1();
-            B3 = B3+beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(nf)-0.5*pow(process->H1(),2));
+            B3 = B3+beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(Q)-0.5*pow(process->H1(),2));
         }
 
-        return (8*ZETA3*A1*A2-12*ZETA5*pow(A1,3)-8*ZETA3*A1*pow(B1,2)+56*beta0(nf)/3*ZETA3*A1*B1-8*ZETA3*pow(beta0(nf),2)*A1+2*B3)*convMap[cv::Fi]*convMap[cv::Fj]
+        double C30Result =
+             (8*ZETA3*A1*A2-12*ZETA5*pow(A1,3)-8*ZETA3*A1*pow(B1,2)+56*beta0(nf)/3*ZETA3*A1*B1-8*ZETA3*pow(beta0(nf),2)*A1+2*B3)*convMap[cv::Fi]*convMap[cv::Fj]
              + (28*beta0(nf)/3*ZETA3*A1-8*ZETA3*A1*B1)*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
              - 2*ZETA3*A1*(convMap[cv::P1P1Fi]*convMap[cv::Fj]+convMap[cv::P1P1Fj]*convMap[cv::Fi]+2*convMap[cv::P1Fi]*convMap[cv::P1Fj])
              + (4*ZETA3*pow(A1,2)+2*B2-2*beta1(nf))*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
@@ -281,6 +285,12 @@ namespace Calc {
              + (2*B1-4*beta0(nf))*(convMap[cv::C1Fi]*convMap[cv::C1Fj])
              + (convMap[cv::C1P1Fi]*convMap[cv::C1Fj]+convMap[cv::C1P1Fj]*convMap[cv::C1Fi])
              + 0.25*(convMap[cv::P3Fi]*convMap[cv::Fj]+convMap[cv::P3Fj]*convMap[cv::Fi]);
+    
+        if(process -> GetInitState() == InitialState::gg) C30Result += (2*B1-4*beta0(nf))*convMap[cv::G1Fi]*convMap[cv::G1Fj]
+                                                                    + (convMap[cv::G1P1Fi]*convMap[cv::G1Fj]+convMap[cv::G1P1Fj]*convMap[cv::G1Fi]);
+
+        return C30Result;
+              
     }
 
     // alpha_s^2 log Asymptotic muF and muR dependence

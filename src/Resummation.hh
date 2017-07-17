@@ -25,7 +25,7 @@ namespace Calc {
         private:
             Process::Process *process;
             Partons partons;
-            int AOrder, BOrder, COrder;
+            int AOrder, BOrder, COrder, HOrder;
             double C1, C2, C3;
             double bMax, Q0;
             NonPertEnum iNonPert;

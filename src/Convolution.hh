@@ -71,12 +71,14 @@ namespace Calc {
             void ConvolveWrapper(int, std::map<int,Utility::Grid2D*>, std::thread::id, std::function<double(int,double,double,std::thread::id)>);
             double C1Conv(int pid, double x, double muF,std::thread::id, int mode);
             double C2Conv(int pid, double x, double muF,std::thread::id, int mode);
-            double Convolve(double x, std::function<double(double)>);
+            double G1Conv(int pid, double x, double muF, int mode) const;
+            double Convolve(double x, std::function<double(double)>) const;
 
             // Integrands and plus functions for convolution calculations
             double C1xF(int pid, double x, double muF, double z, std::thread::id, int mode);
             double C2xF(int pid, double x, double muF, double z, std::thread::id, int mode);
             double SxF(int pid, double x, double muF, double z, std::thread::id, int mode);
+            double G1xF(int pid, double x, double muF, double z, int mode) const;
 
             // Scale variation of the C functions
             double ScaleVariation(int,int,double,double);

@@ -47,7 +47,7 @@ namespace Calc {
             double C33(int,ConvMap) const;
             double C32(int,ConvMap) const;
             double C31(int,ConvMap) const;
-            double C30(int,ConvMap) const;
+            double C30(int,double,ConvMap) const;
 
             // Scale Dependent functions
             //   alpha_s^2 terms

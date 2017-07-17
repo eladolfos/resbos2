@@ -37,7 +37,7 @@ namespace Process {
             Utility::PDF *pdf;
             Utility::Hoppet *hoppet;
             virtual double H1() {return 0;};
-            virtual double H2(const int nf = 0) {return 0;};
+            virtual double H2(const double Q = 0) {return 0;};
             inline double ECM() {return ecm;}
             virtual Partons GetIncoming() = 0;
 
@@ -59,8 +59,9 @@ namespace Process {
             ConvMap CalcMap(int,int,double,double,double);
             virtual double GetYMax(double,double);
             inline Scheme GetScheme() {return scheme;}
-            virtual double H(double) {return 1;}
+            virtual double H(const int, const double);
             virtual void SetInitState() = 0;
+            InitialState GetInitState() {return initState;}
 
         protected:
             InitialState initState;
@@ -86,7 +87,7 @@ namespace Process {
             static Process* Create() { return new ZU(); };
             void SetInitState() {initState = InitialState::qq;}
             double H1();
-            double H2(const int nf);
+            double H2(const double nf);
             Partons GetIncoming();
     };
 
@@ -95,7 +96,7 @@ namespace Process {
             static Process* Create() { return new ZD(); };
             void SetInitState() {initState = InitialState::qq;}
             double H1();
-            double H2(const int nf);
+            double H2(const double nf);
             Partons GetIncoming();
     };
 
@@ -104,8 +105,21 @@ namespace Process {
             static Process* Create() { return new DYTot(); };
             void SetInitState() {initState = InitialState::qq;}
             double H1();
-            double H2(const int nf);
+            double H2(const double nf);
             Partons GetIncoming();
+    };
+
+    class H0 : public Process {
+        public:
+            static Process* Create() { return new H0(); };
+            void SetInitState() {initState = InitialState::gg;}
+            double H1();
+            double H2(const double Q);
+            void SetMQ(double mQ) {this -> mQ = mQ;}
+            double Ch() {return 11.0/2.0;}
+            Partons GetIncoming();
+        private:
+            double mQ;
     };
 
 }

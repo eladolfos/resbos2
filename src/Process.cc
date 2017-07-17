@@ -117,6 +117,12 @@ namespace Process {
         convMap[cv::C2Fj] = GetConvolution(pid2,x2,Q,Conv::C2);
         convMap[cv::C2P1Fi] = GetConvolution(pid1,x1,Q,Conv::C2P1);
         convMap[cv::C2P1Fj] = GetConvolution(pid2,x2,Q,Conv::C2P1);
+        if(initState == InitialState::gg) {
+            convMap[cv::G1Fi] = GetConvolution(0,x1,Q,Conv::G1);
+            convMap[cv::G1Fj] = GetConvolution(0,x2,Q,Conv::G1);
+            convMap[cv::G1P1Fi] = GetConvolution(0,x1,Q,Conv::G1P1);
+            convMap[cv::G1P1Fj] = GetConvolution(0,x2,Q,Conv::G1P1);
+        }
 
         if(scheme == Scheme::CFG) {
             int nf = pdf -> NF(Q);
@@ -138,12 +144,18 @@ namespace Process {
         return convMap;
     }
 
+    double Process::H(const int order, const double Q) { 
+        if(order == 0) return 1;
+        else if(order == 1) return 1+pdf->Alpi(Q)*H1();
+        else if(order == 2) return 1+pdf->Alpi(Q)*(H1()+pdf->Alpi(Q)*H2(Q));
+    }
 
     double ZU::H1() { 
         return CF*(pi2/2.0-4); 
     }
 
-    double ZU::H2(const int nf) {
+    double ZU::H2(const double Q) {
+        int nf = pdf -> NF(Q);
         return CF*CA*(59*ZETA3/18.0-1535/192.0+215*pi2/216.0-pow(pi2,2)/240.0)+0.25*CF*CF*(-15*ZETA3+511.0/16.0-67*pi2/12.0+17*pow(pi2,2)/45.0)
             +CF*nf/864.0*(192*ZETA3+1143-152*pi2);
     }
@@ -159,7 +171,8 @@ namespace Process {
         return CF*(pi2/2.0-4); 
     }
 
-    double ZD::H2(const int nf) {
+    double ZD::H2(const double Q) {
+        int nf = pdf -> NF(Q);
         return CF*CA*(59*ZETA3/18.0-1535/192.0+215*pi2/216.0-pow(pi2,2)/240.0)+0.25*CF*CF*(-15*ZETA3+511.0/16.0-67*pi2/12.0+17*pow(pi2,2)/45.0)
             +CF*nf/864.0*(192*ZETA3+1143-152*pi2);
     }
@@ -176,7 +189,8 @@ namespace Process {
         return CF*(pi2/2.0-4); 
     }
 
-    double DYTot::H2(const int nf) {
+    double DYTot::H2(const double Q) {
+        int nf = pdf -> NF(Q);
         return CF*CA*(59*ZETA3/18.0-1535/192.0+215*pi2/216.0-pow(pi2,2)/240.0)+0.25*CF*CF*(-15*ZETA3+511.0/16.0-67*pi2/12.0+17*pow(pi2,2)/45.0)
             +CF*nf/864.0*(192*ZETA3+1143-152*pi2);
     }
@@ -187,6 +201,23 @@ namespace Process {
         partons.push_back(std::make_pair(1,-1));
         partons.push_back(std::make_pair(3,-3));
         partons.push_back(std::make_pair(5,-5));
+        return partons;
+    }
+
+    double H0::H1() { 
+        return CA*pi2/2.0+Ch();
+    }
+
+    double H0::H2(const double Q) {
+        double LQ = 2*log(Q/mQ);
+        int nf = pdf -> NF(Q);
+        return CA*CA*(3187.0/288.0+7.0/8.0*LQ+157.0/72.0*pi2+13.0/144.0*pi2*pi2-55.0/18.0*ZETA3)+CA*CF*(-145.0/24.0-11.0/8.0*LQ-3.0/4.0*pi2)
+            +9.0/4.0*CF*CF-5.0/96.0*CA-1.0/12.0*CF-CA*nf*(287.0/144.0+5.0/36.0*pi2+4.0/9.0*ZETA3)+CF*nf*(-41.0/24.0+0.5*LQ+ZETA3);
+    }
+
+    Partons H0::GetIncoming() {
+        Partons partons;
+        partons.push_back(std::make_pair(0,0));
         return partons;
     }
 
