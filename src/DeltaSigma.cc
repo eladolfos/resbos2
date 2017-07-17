@@ -102,6 +102,10 @@ namespace Calc {
                     }
                 }
             }
+            if(parton.first == parton.second) {
+                q_qb /= 2.0;
+                qb_q /= 2.0;
+            }
         }
 
         // Calculate the symmetric and antisymmetric pieces of the DeltaSigma piece
@@ -180,9 +184,14 @@ namespace Calc {
         double A1 = process -> GetA1c();
         double B1 = process -> GetB1c(nf);
 
-        return ZETA3*A1*(-2*B1+4.0/3.0*beta0(nf))*convMap[cv::Fi]*convMap[cv::Fj]
+        double result =
+            ZETA3*A1*(-2*B1+4.0/3.0*beta0(nf))*convMap[cv::Fi]*convMap[cv::Fj]
             - ZETA3*A1*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
             + convMap[cv::C1Fi]*convMap[cv::C1Fj]+convMap[cv::C2Fi]*convMap[cv::Fj]+convMap[cv::C2Fj]*convMap[cv::Fi];
+
+        if(process -> GetInitState() == InitialState::gg) result += convMap[cv::G1Fi]*convMap[cv::G1Fj];
+
+        return result;
     }
 
     // Scale Dependent contributions

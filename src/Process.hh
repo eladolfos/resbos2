@@ -113,6 +113,7 @@ namespace Process {
         public:
             static Process* Create() { return new H0(); };
             void SetInitState() {initState = InitialState::gg;}
+            double GetCoupling(double);
             double H1();
             double H2(const double Q);
             void SetMQ(double mQ) {this -> mQ = mQ;}

@@ -38,6 +38,7 @@ namespace Calc {
             void SetMuR(double muR);
             void LoadGrid(IO::Settings*,Conv);
             void SaveGrid(IO::Settings*,Conv);
+            void SetHoppet(Utility::Hoppet *h) {hoppet = h;}
         private:
             std::map<int, Utility::Grid2D*> Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f;
             std::vector<double> xVec, qVec;

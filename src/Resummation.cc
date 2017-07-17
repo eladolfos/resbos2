@@ -193,7 +193,16 @@ namespace Calc {
 
             result1 += convPart1a*convPart1b;
             result2 += convPart2a*convPart2b;
+            if(process -> GetInitState() == InitialState::gg) {
+                if(COrder > 1) {
+                    result1 += process -> GetConvolution(parton.first,x1,mu,Conv::G1) * process -> GetConvolution(parton.second,x2,mu,Conv::G1);
+                    result2 += process -> GetConvolution(parton.first,x2,mu,Conv::G1) * process -> GetConvolution(parton.second,x1,mu,Conv::G1);
+                }
+                result1 /= 2.0;
+                result2 /= 2.0;
+            }
         }
+
 
         if(mode == 0) return result1+result2;
         else return result1-result2;

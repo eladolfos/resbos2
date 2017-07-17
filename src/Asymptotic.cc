@@ -117,6 +117,11 @@ namespace Calc {
                     }
                 }
             }
+            if(parton.first == parton.second) {
+                q_qb /= 2.0;
+                qb_q /= 2.0;
+            }
+
         }
 
         // Calculate the symmetric and antisymmetric pieces of the asymptotic piece

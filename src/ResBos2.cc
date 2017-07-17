@@ -58,7 +58,10 @@ int main() {
     //Check for each grid before generating it. If it exists load it instead
     std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
     for(auto conv : convs) {
-        if(Calc::CheckGrid(settings,conv)) convolution->LoadGrid(settings,conv);
+        if(Calc::CheckGrid(settings,conv)) {
+            convolution->SetHoppet(hoppet);
+            convolution->LoadGrid(settings,conv);
+        }
         else {
             convolution->GenerateGrid(pdfs,hoppet,conv);
             convolution->SaveGrid(settings,conv);

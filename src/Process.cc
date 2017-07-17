@@ -18,6 +18,7 @@ namespace Process {
         if(beamStr.compare("ppb") == 0) beam = Beam::ppb;
         else if(beamStr.compare("pp") == 0) beam = Beam::pp;
         else throw std::runtime_error("Process: Invalid beam choice. Check manual for valid options.");
+        SetInitState();
 
         // Initialize Masses
         mt = s -> GetSetting<double>("mt");
@@ -202,6 +203,16 @@ namespace Process {
         partons.push_back(std::make_pair(3,-3));
         partons.push_back(std::make_pair(5,-5));
         return partons;
+    }
+
+    double H0::GetCoupling(double Q) {
+        int nf = pdf -> NF(Q);
+        double zBeta0=4*beta0(nf);
+        double zBeta1=16*beta1(nf);
+        double alpi = pdf -> Alpi(Q);
+        double GMU = 1.1663787E-5;
+        double hcoupl = sqrt(2.0)*GMU*M_PI/576.0;
+        return hcoupl*pow(alpi*Q,2);
     }
 
     double H0::H1() { 
