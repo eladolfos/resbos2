@@ -27,6 +27,62 @@ namespace Calc {
         std::cout << "3C2: " << C32(nf,cMap1) << std::endl;
         std::cout << "3C1: " << C31(nf,cMap1) << std::endl;
         std::cout << "3C0: " << C30(nf,Q,cMap1) << std::endl;
+
+
+        double y = 0;
+        for(int i = 0; i < 100; i++) {
+            double qt = exp(0.1*i);
+            std::vector<double> asym = GetAsymptoticAlphas3(Q, qt, y);
+            std::cout << std::fixed << std::setprecision(6) << 0.1*i << "  " << qt << "  " << asym[0] << std::endl;
+        }
+    }
+
+    // Driver function to get Asymptotic piece only at alpha_s^3(A Log + B)
+    std::vector<double> Asymptotic::GetAsymptoticAlphas3(double Q, double qt, double y) {
+        std::vector<double> asym = {0.0, 0.0};
+
+        // Ensure that the rapidity is in a physically allowed region
+        if(fabs(y)>process -> GetYMax(Q,qt)) return asym;
+
+        double x1 = Q/process->ECM()*exp(y); 
+        double x2 = Q/process->ECM()*exp(-y); 
+
+        if(x1 > 1 || x2 > 1) {
+            return asym;
+        }
+
+        asym = CalcTermsAlphas3(x1,x2,Q,qt);
+        for(int i = 0; i < asym.size(); i++) asym[i] *= process->pdf->Alpi(muR*Q);
+        return asym;
+    }
+
+    // Code to obtain alpha_s^3 (A Log + B) piece needed for testing
+    std::vector<double> Asymptotic::CalcTermsAlphas3(double x1, double x2, double Q, double qt) const {
+        double q_qb=0, qb_q=0;
+        double dlnQ = 2*log(Q/qt);
+        int nf = process -> pdf -> NF(muR*Q); 
+        double lnMuR, lnMuF;
+        for(auto parton : partons) {
+            ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF*Q),
+                    cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF*Q);
+
+            q_qb += (C31(nf,cMap1)*dlnQ
+                    +C30(nf,Q,cMap1))*pow(process->pdf->Alpi(muR*Q),2);
+            qb_q += (C31(nf,cMap2)*dlnQ
+                    +C30(nf,Q,cMap2))*pow(process->pdf->Alpi(muR*Q),2);
+            if(parton.first == parton.second) {
+                q_qb /= 2.0;
+                qb_q /= 2.0;
+            }
+
+        }
+
+        // Calculate the symmetric and antisymmetric pieces of the asymptotic piece
+        double Asym_1 = q_qb+qb_q;
+        double Asym_2 = q_qb-qb_q;
+
+        std::vector<double> Asym = {Asym_1,Asym_2};
+        return Asym;
     }
 
     // Initialize the asymptotic class;

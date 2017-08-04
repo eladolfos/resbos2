@@ -2,7 +2,8 @@ bin_PROGRAMS = resbos
 
 resbos_SOURCES = ResBos2.cc Process.cc ProcessFactory.cc Utility.cc Vegas.cc Pdf.cc CT14Pdf.f \
 				 ConfigParser.cc Settings.cc HoppetInterface.cc \
-				 Grid2D.cc ThreadPool.cc Convolution.cc Asymptotic.cc DeltaSigma.cc Resummation.cc
+				 Grid2D.cc ThreadPool.cc Convolution.cc Asymptotic.cc DeltaSigma.cc Resummation.cc Grid3D.cc \
+				 Crossing.cc PhaseSpace.cc
 
 resbos_CFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@
 resbos_CPPFLAGS = -O2 -std=c++11 @LHAPDF_CPPFLAGS@ @ROOTCFLAGS@

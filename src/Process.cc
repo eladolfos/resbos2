@@ -54,13 +54,13 @@ namespace Process {
             }
             A2c[i] = 0.5*K*A1c;
             A3c[i] = A1c*(CF*nf*0.5*(ZETA3-55.0/48.0)-nf*nf/108.0+CA*CA*(11*ZETA3/24.0+11*pow(M_PI,4)/720.0-67.0*M_PI*M_PI/216.0+245.0/96.0)
-                   + CA*nf*(-7.0*ZETA3/12.0+5.0*M_PI*M_PI/108.0-209.0/432.0));
+                    + CA*nf*(-7.0*ZETA3/12.0+5.0*M_PI*M_PI/108.0-209.0/432.0));
             B2c[i] = gamma/16.0+beta0(nf)*A1c*M_PI*M_PI/6.0;
 
             // Adjust B2 and B3 based on the scheme choice
             if(scheme==Scheme::CSS) {
                 B2c[i] += beta0(nf)*H1();
-                B3c[i] += beta1(nf)*H1()+2*beta0(nf)*(H2(nf)-0.5*H1()*H1());
+                B3c[i] += beta1(nf)*H1()+2*beta0(nf)*(H2(mh)-0.5*H1()*H1());
             }
 
             // Scale Dependent Values
@@ -70,9 +70,11 @@ namespace Process {
             B1[i] = B1c[i] - A1c*logB0C2C1;
             B2[i] = B2c[i] - A2c[i]*logB0C2C1 + 2*beta0(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[i]-A1c*log(C2)));
             B3[i] = B3c[i] - A3c[i]*logB0C2C1 + 2*beta1(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[i]-A1c*log(C2)))
-                           -4.0/3.0*pow(beta0(nf),2)*(2*A1c*pow(logB0C1,3)+pow(log(C2),2)*(2*A1c*log(C2)-3*B1c[i]))
-                           +4*beta0(nf)*(A2c[i]*pow(logB0C1,2)+log(C2)*(B2c[i]-A2c[i]*log(C2)));
+                -4.0/3.0*pow(beta0(nf),2)*(2*A1c*pow(logB0C1,3)+pow(log(C2),2)*(2*A1c*log(C2)-3*B1c[i]))
+                +4*beta0(nf)*(A2c[i]*pow(logB0C1,2)+log(C2)*(B2c[i]-A2c[i]*log(C2)));
         }
+        // Process specific setups for couplings, phase space, etc.
+        Setup(s);
     }
 
     double Process::GetYMax(double Q, double qt) {
@@ -161,7 +163,7 @@ namespace Process {
             +CF*nf/864.0*(192*ZETA3+1143-152*pi2);
     }
 
-    Partons ZU::GetIncoming() {
+    Partons ZU::GetIncoming(int i) {
         Partons partons;
         partons.push_back(std::make_pair(2,-2));
         partons.push_back(std::make_pair(4,-4));
@@ -178,7 +180,7 @@ namespace Process {
             +CF*nf/864.0*(192*ZETA3+1143-152*pi2);
     }
 
-    Partons ZD::GetIncoming() {
+    Partons ZD::GetIncoming(int i) {
         Partons partons;
         partons.push_back(std::make_pair(1,-1));
         partons.push_back(std::make_pair(3,-3));
@@ -195,14 +197,141 @@ namespace Process {
         return CF*CA*(59*ZETA3/18.0-1535/192.0+215*pi2/216.0-pow(pi2,2)/240.0)+0.25*CF*CF*(-15*ZETA3+511.0/16.0-67*pi2/12.0+17*pow(pi2,2)/45.0)
             +CF*nf/864.0*(192*ZETA3+1143-152*pi2);
     }
-    Partons DYTot::GetIncoming() {
+    Partons DYTot::GetIncoming(int i) {
         Partons partons;
-        partons.push_back(std::make_pair(2,-2));
-        partons.push_back(std::make_pair(4,-4));
-        partons.push_back(std::make_pair(1,-1));
-        partons.push_back(std::make_pair(3,-3));
-        partons.push_back(std::make_pair(5,-5));
+        if(i == 0) {
+            partons.push_back(std::make_pair(2,-2));
+            partons.push_back(std::make_pair(4,-4));
+        } else if(i == 1) {
+            partons.push_back(std::make_pair(1,-1));
+            partons.push_back(std::make_pair(3,-3));
+            partons.push_back(std::make_pair(5,-5));
+        }
         return partons;
+    }
+
+    void DYTot::Setup(IO::Settings *s) {
+        const int nBins = 43;
+        const double bins[nBins+1] = { 0,   2, 4,   6, 8,10,12,14,16,18,
+                                      20,22.5,25,27.5,30,33,36,39,42,45,
+                                      48,  51,54,  57,61,65,70,75,80,85,
+                                      95, 105,125,150,175,200,250,300,350,400,
+                                      470,550,650,900};
+        const int nBinsPhiStar = 36;
+        const double binsPhiStar[nBinsPhiStar+1] = {0.000,0.004,0.008,0.012,0.016,0.020,0.024,0.029,0.034,0.039,
+                                                    0.045,0.051,0.057,0.064,0.072,0.081,0.091,0.102,0.114,0.128,
+                                                    0.145,0.165,0.189,0.219,0.258,0.312,0.391,0.524,0.695,0.918,
+                                                    1.153,1.496,1.947,2.522,3.277,  5.0, 10.0};
+    
+        qtHistResum = new TH1D("","",nBins,bins);
+        qtHistAsym = new TH1D("","",nBins,bins);
+        writeHist = false;
+
+        mz = s -> GetSetting<double>("MZ");
+        mw = s -> GetSetting<double>("MW");
+        double cws = mw*mw/mz/mz;
+        double sws = 1 - cws;
+        double aem = sqrt(2.0)*mw*mw*GMU*sws/M_PI;
+        double acoupl=2.0*M_PI*aem;
+        double zcoupl=M_PI*aem/sws/cws;
+        double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
+        //p -> InitSudGrid();
+
+        ps.SetECM(ecm);
+        ps.SetNPrimaryPart(2);
+        ps.SetIMonte(2);
+        ps.SetIQt(0);
+        std::vector<double> Mass = {mz,0,0};
+        ps.SetMass(Mass);
+        ps.SetQRange(s -> GetSetting<double>("Qmin"), s -> GetSetting<double>("Qmax"));
+        ps.SetQtRange(s -> GetSetting<double>("Qtmin"), s -> GetSetting<double>("Qtmax"));
+        //ps.SetQtRange(0, 2);
+        double sw2_eff=1-mw*mw/(mz*mz);
+        double gvu=2*(0.5)-4*2.0/3.0*sw2_eff;
+        double gvd=2*(-0.5)-4*(-1.0/3.0)*sw2_eff;
+        double gvl=2*(-0.5)-4*(-1.0)*sw2_eff;
+        double gau=-1;
+        double gad=1.0;
+        double gal=1.0;
+        gvu=gvu/2.0; 
+        gvd=gvd/2.0;
+        gvl=gvl/2.0;
+        gau=gau/2.0;
+        gad=gad/2.0;
+        gal=gal/2.0;
+
+        double FAC = sqrt(zcoupl);
+        double FAC_A = sqrt(2.0*acoupl)/2.0;
+
+        double EL_Z = (gvl-gal)*FAC/2.0;
+        double ER_Z = (gvl+gal)*FAC/2.0;
+
+        double QL_Z1 = (gvu-gau)*FAC/2.0; 
+        double QR_Z1 = (gvu+gau)*FAC/2.0;
+        double QL_Z2 = (gvd-gad)*FAC/2.0;
+        double QR_Z2 = (gvd+gad)*FAC/2.0;
+
+        double QL_A1 = (2.0/3.0)*FAC_A;
+        double QR_A1 = (2.0/3.0)*FAC_A;
+        double QL_A2 = (-1.0/3.0)*FAC_A;
+        double QR_A2 = (-1.0/3.0)*FAC_A;
+        double EL_A = -1.0*FAC_A;
+        double ER_A = -1.0*FAC_A;
+
+        // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
+        CAA_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
+        CAA_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
+        CZZ_E[0] = ( QL_Z1*QL_Z1 + QR_Z1*QR_Z1 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+        CZZ_O[0] = ( QL_Z1*QL_Z1 - QR_Z1*QR_Z1 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+        CZA_E[0] = ( QL_Z1*QL_A1 + QR_Z1*QR_A1 )*( EL_Z*EL_A + ER_Z*ER_A );
+        CZA_O[0] = ( QL_Z1*QL_A1 - QR_Z1*QR_A1 )*( EL_Z*EL_A - ER_Z*ER_A );
+        CAA_E[1] = ( QL_A2*QL_A2 + QR_A2*QR_A2 )*( EL_A*EL_A + ER_A*ER_A );
+        CAA_O[1] = ( QL_A2*QL_A2 - QR_A2*QR_A2 )*( EL_A*EL_A - ER_A*ER_A );
+        CZZ_E[1] = ( QL_Z2*QL_Z2 + QR_Z2*QR_Z2 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+        CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+        CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
+        CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
+    }
+
+    double DYTot::ME(std::vector<double> point, std::vector<double> wgt) {
+        const double EW_ALFA = 1.0/137.0359895;
+        double Q_V = point[0], gamZ = 2.5;
+        double Propagator = pow(Q_V*Q_V-mz*mz,2)+pow(Q_V,4)*pow(gamZ/mz,2);
+
+        double ZZ_PROP = pow(Q_V,4)/Propagator;
+        double AA_PROP = 1.0;
+        double ZA_PROP = Q_V*Q_V*(Q_V*Q_V-mz*mz)/Propagator;
+
+        double ALFA_Q2 = 1.0/132.3572536;
+        ZA_PROP = ZA_PROP*(ALFA_Q2/EW_ALFA);
+        AA_PROP = AA_PROP*pow(ALFA_Q2/EW_ALFA,2);
+
+        double SigS[2] = {wgt[0],wgt[2]};
+        double SigA[2] = {wgt[1],wgt[3]};
+        double the_sta = point[1];
+
+        double ANGFUNC_ODD[2], ANGFUNC_EVEN[2];
+        ANGFUNC_EVEN[0] = (1.0 + pow(cos(the_sta),2))*(SigS[0]);
+        ANGFUNC_ODD[0] = (2.0*cos(the_sta))*(SigA[0]);
+        ANGFUNC_EVEN[1] = (1.0 + pow(cos(the_sta),2))*(SigS[1]);
+        ANGFUNC_ODD[1] = (2.0*cos(the_sta))*(SigA[1]);
+
+        double COEFF_EVEN[2];
+        COEFF_EVEN[0] = AA_PROP*CAA_E[0] + 2.0*ZA_PROP*CZA_E[0] + ZZ_PROP*CZZ_E[0];
+        COEFF_EVEN[1] = AA_PROP*CAA_E[1] + 2.0*ZA_PROP*CZA_E[1] + ZZ_PROP*CZZ_E[1];
+        double COEFF_ODD[2];
+        COEFF_ODD[0] = AA_PROP*CAA_O[0] + 2.0*ZA_PROP*CZA_O[0] + ZZ_PROP*CZZ_O[0];
+        COEFF_ODD[1] = AA_PROP*CAA_O[1] + 2.0*ZA_PROP*CZA_O[1] + ZZ_PROP*CZZ_O[1];
+
+        double FACTOR=2.0*(M_PI/3.0)*(4.0*2.0);
+
+        return FACTOR*(( COEFF_EVEN[0]*ANGFUNC_EVEN[0] + COEFF_ODD[0]*ANGFUNC_ODD[0])+
+                ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
+    }
+
+    void DYTot::FillHist(int iHist, double var, double wgt) {
+        if(iHist == 0) qtHistResum -> Fill(var,wgt);
+        else if(iHist == 1) qtHistAsym -> Fill(var,wgt);
     }
 
     double H0::GetCoupling(double Q) {
@@ -227,7 +356,7 @@ namespace Process {
             +9.0/4.0*CF*CF-5.0/96.0*CA-1.0/12.0*CF-CA*nf*(287.0/144.0+5.0/36.0*pi2+4.0/9.0*ZETA3)+CF*nf*(-41.0/24.0+0.5*LQ+ZETA3);
     }
 
-    Partons H0::GetIncoming() {
+    Partons H0::GetIncoming(int i) {
         Partons partons;
         partons.push_back(std::make_pair(0,0));
         return partons;

@@ -22,6 +22,7 @@ namespace Calc {
         public:
             Asymptotic(Process::Process*, IO::Settings*);
             virtual std::vector<double> GetAsymptotic(double,double,double);
+            virtual std::vector<double> GetAsymptoticAlphas3(double,double,double);
             void Test();
         private:
             Process::Process *process;
@@ -30,6 +31,7 @@ namespace Calc {
             double muF, muR;
 
             virtual std::vector<double> CalcTerms(double,double,double,double) const;
+            virtual std::vector<double> CalcTermsAlphas3(double,double,double,double) const;
 
             // alpha_s Asymptotic functions
             double C11(int,ConvMap) const;

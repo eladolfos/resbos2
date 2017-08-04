@@ -10,6 +10,8 @@
 #include "Asymptotic.hh"
 #include "DeltaSigma.hh"
 #include "Grid3D.hh"
+#include "Crossing.hh"
+#include "Vegas.hh"
 
 #include <algorithm>
 
@@ -54,9 +56,10 @@ int main() {
     process -> Initialize(settings);
 
     // Calculate the needed convolution grids if needed
-    Calc::Convolution *convolution = new Calc::Convolution(91.18,91.18,settings->GetSetting<int>("COrder"),Scheme::CSS,process, settings);
-    //Check for each grid before generating it. If it exists load it instead
+    Calc::Convolution *convolution = new Calc::Convolution(91.18,91.18,settings->GetSetting<int>("COrder"),process->GetScheme(),process, settings);
     std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
+
+    //Check for each grid before generating it. If it exists load it instead
     for(auto conv : convs) {
         if(Calc::CheckGrid(settings,conv)) {
             convolution->SetHoppet(hoppet);
@@ -91,17 +94,36 @@ int main() {
     std::vector<double> result = resum.GetResummation(91.18,4,0);
     std::cout << result[0] << std::endl;
 
+    // Setup crossing finding and test it 
+    //Brent b(asym, resum, 91.18,0,1E-3);
+    //double qtCross = b.CalcRoot(10,500);
+    //std::cout << qtCross << std::endl;
+    //std::vector<double> resumCross = resum.GetResummation(91.18,qtCross,0);
+    //std::vector<double> asymCross = asym.GetAsymptotic(91.18,qtCross,0);
+    //std::cout << resumCross[0] << "  " << asymCross[0] << std::endl;
+    //exit(-1);
+    
+    Vegas v(6, settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
+    std::vector<double> low = {0,0,0,0,0,0}, high = {1,1,1,1,1,1};
+    v.SetRange(low,high);
+    v.VEGAS(resum.GetXSect());
+    v.init = 1;
+    process -> ToggleWrite();
+    v.itmx = settings -> GetSetting<int>("itmax2");
+    v.SetNCalls(settings -> GetSetting<int>("ncall2"));
+    v.VEGAS(resum.GetXSect());
+
+    exit(-1);
+
     // Generate the grid based off of the input
     Grids g;
     std::string gridType = settings -> GetSetting<std::string>("XSec");
-    std::cout << gridType << std::endl;
     std::transform(gridType.begin(),gridType.end(),gridType.begin(),(int(*)(int))std::tolower);
     if(gridType.compare("resum") == 0) g = Grids::Resum;
     else if(gridType.compare("tot") == 0) g = Grids::Tot;
     else if(gridType.compare("asym") == 0) g = Grids::Asym;
     else if(gridType.compare("delsig") == 0) g = Grids::DelSig;
     else throw std::runtime_error("Grid: Invalid choice of grid. Valid choices are resum, tot, asym, delsig");
-
     GridGen(process, settings, g);
 
     return 0;
@@ -127,7 +149,11 @@ void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
 
     std::vector<double> resumResult, asymResult, delSigResult;
 
-    Utility::Grid3D *grid = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+    std::vector<Utility::Grid3D*> grid;
+    Utility::Grid3D *gridSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+    Utility::Grid3D *gridAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+    grid.push_back(gridSym);
+    grid.push_back(gridAsym);
 
     for(auto q : qGrid) {
         for(auto y : yGrid) {
@@ -149,6 +175,8 @@ void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
                         std::cout << q << "  " << qt << "  " << y << "  ";
                         for(auto r : resumResult) std::cout << r << "  ";
                         std::cout << std::endl;
+                        grid[0] -> AddPoint(q,y,qt,resumResult[0]);
+                        grid[1] -> AddPoint(q,y,qt,resumResult[1]);
                         break;
                     case Grids::Asym:
                         asymResult = asym.GetAsymptotic(q,qt,y);
@@ -158,12 +186,16 @@ void GridGen(Process::Process* p, IO::Settings* s, Grids g) {
                         std::cout << q << "  " << qt << "  " << y << "  ";
                         for(auto a : asymResult) std::cout << a << "  ";
                         std::cout << std::endl;
+                        grid[0] -> AddPoint(q,y,qt,asymResult[0]);
+                        grid[1] -> AddPoint(q,y,qt,asymResult[1]);
                         break;
                     case Grids::DelSig:
                         delSigResult = delSig.GetDeltaSigma(q,qt,y);
                         output << q << "  " << qt << "  " << y << "  ";
                         for(auto d : delSigResult) output << d << "  ";
                         output << std::endl;
+                        grid[0] -> AddPoint(q,y,qt,delSigResult[0]);
+                        grid[1] -> AddPoint(q,y,qt,delSigResult[1]);
                         break;
                 }
             }

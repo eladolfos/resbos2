@@ -23,7 +23,8 @@ namespace Calc {
     // Initialize the Resummation class
     Resummation::Resummation(Process::Process *p, IO::Settings *s) {
         process = p;
-        partons = process -> GetIncoming();
+        partons1 = process -> GetIncoming(0);
+        partons2 = process -> GetIncoming(1);
         AOrder = s->GetSetting<int>("AOrder");
         BOrder = s->GetSetting<int>("BOrder");
         COrder = s->GetSetting<int>("COrder");
@@ -66,6 +67,33 @@ namespace Calc {
         output.close();
     }
 
+    std::function<double(double*,double)> Resummation::GetXSect() {
+        auto func = [this](double *x, double wgt) {return XSect(x,wgt); };
+        return func;
+    }
+
+    double Resummation::XSect(double *x, double wgt) {
+        std::vector<double> Point(6);
+        std::cout << x[0] << "  " << x[1] << "  " << x[2] << "  " << x[3] << "  " << x[4] << "  " << x[5] << std::endl;
+        std::vector<TLorentzVector> momenta;
+        double PSwt = process -> ps.Wresph(x,2.5,Point,momenta);
+        Point[5] = 2*x[5]+1E-6;
+        double wgtB = 2;
+        double Q = Point[0], qt = Point[1], y = Point[2], eta = Point[1]*Point[5];
+        if(2.4 < std::abs(y)) return 0;
+        if(momenta[1].Pt() < 20 || momenta[2].Pt() < 20) return 0;
+        if(fabs(momenta[1].Rapidity()) > 2.4 || fabs(momenta[2].Rapidity()) > 2.4) return 0;
+        if(PSwt == 0) return 0;
+        std::vector<double> resum = GetResummationVegas(Q,qt,y,eta);
+        std::vector<double> MEPoint = {Q, Point[3], Point[4]};
+        double MEwt = process -> ME(MEPoint,resum);
+        if(process -> WriteHist()) {
+            process -> FillHist(0,qt,MEwt*PSwt*wgt*wgtB/20);
+        }
+
+        return MEwt*PSwt*wgtB;
+    }
+
     // Driver function to get Resummation piece
     std::vector<double> Resummation::GetResummation(double Q, double qt, double y) {
         std::vector<double> resum = {0,0};
@@ -103,6 +131,35 @@ namespace Calc {
             double res = FTAsym(bE,x1,x2,Q*Q,qt,resumMode);
             resTot /= (2*qt*qt);
             resTot += res;
+
+            // Calculate the Hard factor if CFG scheme at the scale muR
+            double muR = C2*Q;
+            double HardPart = 1.0;
+            if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(HOrder,muR);
+            double coupl = process -> GetCoupling(Q);
+
+            // Obtain the result in terms of pb instead of 1/GeV^2
+            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*2*qt*HardPart;
+        }
+    }
+
+    // Similar to above but for use in Vegas to also do b-space
+    std::vector<double> Resummation::GetResummationVegas(double Q, double qt, double y, double eta) {
+        std::vector<double> resum = {0,0};
+
+        // Ensure that the rapidity is in a physically allowed region
+        if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
+
+        // Calculate the partonic fractions
+        double x1 = Q/process->ECM()*exp(y);
+        double x2 = Q/process->ECM()*exp(-y);
+
+        // Ensure that the partonic fractions are in a physically allowed region
+        if(x1 > 1 || x2 > 1) return resum;
+
+        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
+        for(int resumMode = 0; resumMode < 4; resumMode++) {
+            double resTot = resTot = FTransform(eta,Q,qt,x1,x2,resumMode)/(2*qt*qt);
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = C2*Q;
@@ -185,6 +242,13 @@ namespace Calc {
         //if(mu < 1.3) mu = 1.3;
         double result1 = 0, result2 = 0;
         int nf = process -> pdf -> NF(mu);
+
+        // Needed for DYTot and other channels with interference
+        Partons partons;
+        if(mode < 2) partons = partons1;
+        else partons = partons2;
+
+        // Loop over the partons interacting
         for(auto parton : partons) {
             convPart1a = process -> GetConvolution(parton.first,x1,mu,Conv::C);
             convPart2a = process -> GetConvolution(parton.first,x2,mu,Conv::C);
@@ -203,8 +267,7 @@ namespace Calc {
             }
         }
 
-
-        if(mode == 0) return result1+result2;
+        if(mode%2 == 0) return result1+result2;
         else return result1-result2;
     }
 

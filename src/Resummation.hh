@@ -4,6 +4,7 @@
 #include <vector>
 #include <cmath>
 #include <map>
+#include <functional>
 #include "Enums.hh"
 
 namespace Process {
@@ -21,10 +22,13 @@ namespace Calc {
         public: 
             Resummation(Process::Process*, IO::Settings*);
             virtual std::vector<double> GetResummation(double,double,double);
+            virtual std::vector<double> GetResummationVegas(double,double,double,double);
             void TestBSpace();
+            std::function<double(double*,double)> GetXSect();
+            double XSect(double*, double);
         private:
             Process::Process *process;
-            Partons partons;
+            Partons partons1, partons2; // To allow for processes with interference such as DY
             int AOrder, BOrder, COrder, HOrder;
             double C1, C2, C3;
             double bMax, Q0;
