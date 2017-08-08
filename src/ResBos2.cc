@@ -12,6 +12,8 @@
 #include "Grid3D.hh"
 #include "Crossing.hh"
 #include "Vegas.hh"
+#include "Variations.hh"
+#include "Utility.hh"
 
 #include <algorithm>
 
@@ -24,6 +26,9 @@ std::thread::id mainThread;
 void GridGen(Process::Process* p, IO::Settings* s, Grids g);
 std::vector<double> GetVect(std::string);
 void WriteHeader(IO::Settings* s, std::ofstream &output, Grids g);
+
+// Variations (Scale and PDF)
+std::vector<Calc::Variation*> GetVariations(IO::Settings *s);
 
 // Main function
 int main() {
@@ -79,8 +84,8 @@ int main() {
     // Setup asymptotic class and test it
     Calc::Asymptotic asym(process,settings);
     asym.Test();
-    std::vector<double> resultAsym = asym.GetAsymptotic(91.18,3,0);
-    std::cout << resultAsym[0] << std::endl;
+    std::vector<double> resultAsym = asym.GetAsymptotic(60.0,1.004,-2.8);
+    std::cout << resultAsym[0] << "  " << resultAsym[2] << std::endl;
 
     // Setup DeltaSigma class and test it
     Calc::DeltaSigma delSig(process,settings);
@@ -91,8 +96,20 @@ int main() {
     // Setup resummation class and test it
     Calc::Resummation resum(process,settings);
     resum.TestBSpace();
-    std::vector<double> result = resum.GetResummation(91.18,4,0);
-    std::cout << result[0] << std::endl;
+    std::vector<double> result = resum.GetResummation(60.0,1.004,-2.8);
+    using namespace std::placeholders;
+    auto FTransformFunc = std::function<double(double)>(std::bind(&Calc::Resummation::GetResummationVegasTest,resum,60.0,1.004,-2.8,_1));
+    Utility::Integrate FTransformInt(FTransformFunc);
+    double res = FTransformInt.Adzint(0,2,1E-16,1E-8,2,2);
+   
+    std::cout << result[0] << "  " << res << std::endl;
+
+    for(int i = 1; i <= 20; i++) {
+        double qt = i*1.0;
+        std::vector<double> result2 = resum.GetResummationVegas(91.18,qt,0,0.2);
+        std::vector<double> result3 = resum.GetResummationVegas(91.18,qt,0,0.5);
+        std::vector<double> result4 = resum.GetResummationVegas(91.18,qt,0,1.0);
+    }
 
     // Setup crossing finding and test it 
     //Brent b(asym, resum, 91.18,0,1E-3);
@@ -112,6 +129,8 @@ int main() {
     v.itmx = settings -> GetSetting<int>("itmax2");
     v.SetNCalls(settings -> GetSetting<int>("ncall2"));
     v.VEGAS(resum.GetXSect());
+
+    process -> FinalizeHist(settings -> GetSetting<int>("itmax2"));
 
     exit(-1);
 
@@ -250,4 +269,8 @@ void WriteHeader(IO::Settings *s, std::ofstream &output, Grids g) {
     output << s->GetSetting<double>("mz") << "  1.12292 1.333333\n 2.30272 -2 1.90086" << std::endl;
     output << "5 " << s->GetSetting<int>("AOrder") << "  " << s->GetSetting<int>("BOrder") << "  " << s->GetSetting<int>("COrder") << " 0  0" << std::endl;
     output << "  Q,qT,y, CSS LO, CSS A3, ASY LO, ASY A3" << std::endl;
+}
+
+std::vector<Calc::Variation*> GetVariations(IO::Settings *s) {
+    
 }

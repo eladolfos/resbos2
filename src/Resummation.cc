@@ -52,7 +52,7 @@ namespace Calc {
 
     void Resummation::TestBSpace() {
         std::ofstream output("BSpace.out");
-        double b, Q = 91.18, x1=Q/13000, x2=Q/13000;
+        double b, Q = 91.18, x1=Q/8000, x2=Q/8000;
         for(int i = 0; i < 300; i++) {
             b = exp(-(double)i/25.0);
             double nonPert = NonPert(b,Q,x1,x2);
@@ -72,23 +72,25 @@ namespace Calc {
         return func;
     }
 
+    std::mutex test;
     double Resummation::XSect(double *x, double wgt) {
         std::vector<double> Point(6);
-        std::cout << x[0] << "  " << x[1] << "  " << x[2] << "  " << x[3] << "  " << x[4] << "  " << x[5] << std::endl;
         std::vector<TLorentzVector> momenta;
         double PSwt = process -> ps.Wresph(x,2.5,Point,momenta);
-        Point[5] = 2*x[5]+1E-6;
-        double wgtB = 2;
-        double Q = Point[0], qt = Point[1], y = Point[2], eta = Point[1]*Point[5];
+        double bMin = 1E-6, bMax = 10;
+        Point[5] = bMin+(bMax-bMin)*x[5];
+        double wgtB = (bMax-bMin);
+        double Q = Point[0], qt = Point[1], y = Point[2], b = Point[5];
         if(2.4 < std::abs(y)) return 0;
         if(momenta[1].Pt() < 20 || momenta[2].Pt() < 20) return 0;
         if(fabs(momenta[1].Rapidity()) > 2.4 || fabs(momenta[2].Rapidity()) > 2.4) return 0;
         if(PSwt == 0) return 0;
-        std::vector<double> resum = GetResummationVegas(Q,qt,y,eta);
+        std::vector<double> resum = GetResummationVegas(Q,qt,y,b);
         std::vector<double> MEPoint = {Q, Point[3], Point[4]};
         double MEwt = process -> ME(MEPoint,resum);
         if(process -> WriteHist()) {
-            process -> FillHist(0,qt,MEwt*PSwt*wgt*wgtB/20);
+            process -> FillHist(0,qt,MEwt*PSwt*wgt*wgtB);
+            process -> FillHist(2,Point[5],MEwt*PSwt*wgt*wgtB);
         }
 
         return MEwt*PSwt*wgtB;
@@ -96,7 +98,7 @@ namespace Calc {
 
     // Driver function to get Resummation piece
     std::vector<double> Resummation::GetResummation(double Q, double qt, double y) {
-        std::vector<double> resum = {0,0};
+        std::vector<double> resum = {0,0,0,0};
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
@@ -109,7 +111,7 @@ namespace Calc {
         if(x1 > 1 || x2 > 1) return resum;
 
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
-        for(int resumMode = 0; resumMode < 2; resumMode++) {
+        for(int resumMode = 0; resumMode < 4; resumMode++) {
             double resTot = 0;
             // Preform integral over the zeros of the bessel function to improve numerical integration of an oscillating function
             int i;
@@ -144,8 +146,8 @@ namespace Calc {
     }
 
     // Similar to above but for use in Vegas to also do b-space
-    std::vector<double> Resummation::GetResummationVegas(double Q, double qt, double y, double eta) {
-        std::vector<double> resum = {0,0};
+    std::vector<double> Resummation::GetResummationVegas(double Q, double qt, double y, double b) {
+        std::vector<double> resum = {0,0,0,0};
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
@@ -159,7 +161,7 @@ namespace Calc {
 
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
         for(int resumMode = 0; resumMode < 4; resumMode++) {
-            double resTot = resTot = FTransform(eta,Q,qt,x1,x2,resumMode)/(2*qt*qt);
+            double resTot = FTransform(b*qt,Q,qt,x1,x2,resumMode);
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = C2*Q;
@@ -168,8 +170,41 @@ namespace Calc {
             double coupl = process -> GetCoupling(Q);
 
             // Obtain the result in terms of pb instead of 1/GeV^2
-            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*2*qt*HardPart;
+            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart/qt;
         }
+
+        return resum;
+    }
+
+    // Similar to above but for use in Vegas to also do b-space
+    double Resummation::GetResummationVegasTest(double Q, double qt, double y, double b) {
+        double resum = 0;
+
+        // Ensure that the rapidity is in a physically allowed region
+        if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
+
+        // Calculate the partonic fractions
+        double x1 = Q/process->ECM()*exp(y);
+        double x2 = Q/process->ECM()*exp(-y);
+
+        // Ensure that the partonic fractions are in a physically allowed region
+        if(x1 > 1 || x2 > 1) return resum;
+
+        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
+        for(int resumMode = 0; resumMode < 1; resumMode++) {
+            double resTot = FTransform(b*qt,Q,qt,x1,x2,resumMode)/qt;
+
+            // Calculate the Hard factor if CFG scheme at the scale muR
+            double muR = C2*Q;
+            double HardPart = 1.0;
+            if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(HOrder,muR);
+            double coupl = process -> GetCoupling(Q);
+
+            // Obtain the result in terms of pb instead of 1/GeV^2
+            resum = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart;
+        }
+
+        return resum;
     }
 
     // The integrand to be Fourier Transformed

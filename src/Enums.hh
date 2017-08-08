@@ -23,4 +23,7 @@ enum class Beam {ppb,pp};
 // Enumerate the different initial states
 enum class InitialState {qq,gg};
 
+// Enumerate the different variations
+enum class VarType {PDF,Scale};
+
 #endif

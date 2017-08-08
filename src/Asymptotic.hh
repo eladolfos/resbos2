@@ -4,7 +4,7 @@
 #include <vector>
 #include <map>
 #include "Enums.hh"
-
+#include <functional>
 
 namespace Process {
     class Process;
@@ -23,6 +23,8 @@ namespace Calc {
             Asymptotic(Process::Process*, IO::Settings*);
             virtual std::vector<double> GetAsymptotic(double,double,double);
             virtual std::vector<double> GetAsymptoticAlphas3(double,double,double);
+            std::function<double(double*,double)> GetXSect();
+            double XSect(double*,double);
             void Test();
         private:
             Process::Process *process;

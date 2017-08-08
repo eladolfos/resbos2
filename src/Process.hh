@@ -70,14 +70,20 @@ namespace Process {
             InitialState GetInitState() {return initState;}
             PhaseSpace ps;
             virtual double ME(std::vector<double>,std::vector<double>) {return 0;};
+
+            int GetChannels() {return nChannels;}
+
+            // Histogram functions
             bool WriteHist() {return writeHist;};
             void ToggleWrite() {writeHist = !writeHist;};
+            virtual void InitHist() {return;};
             virtual void FillHist(int,double,double) {return;};
-
+            virtual void FinalizeHist(double) {return;}
         protected:
             InitialState initState;
             double ecm;
             bool writeHist;
+            int nChannels;
 
         private:
             Beam beam;
@@ -97,7 +103,7 @@ namespace Process {
     class ZU : public Process {
         public:
             static Process* Create() { return new ZU(); };
-            void SetInitState() {initState = InitialState::qq;}
+            void SetInitState() {initState = InitialState::qq; nChannels=1;}
             double H1();
             double H2(const double nf);
             Partons GetIncoming(int i = 0);
@@ -106,7 +112,7 @@ namespace Process {
     class ZD : public Process {
         public:
             static Process* Create() { return new ZD(); };
-            void SetInitState() {initState = InitialState::qq;}
+            void SetInitState() {initState = InitialState::qq; nChannels=1;}
             double H1();
             double H2(const double nf);
             Partons GetIncoming(int i = 0);
@@ -115,13 +121,15 @@ namespace Process {
     class DYTot : public Process {
         public:
             static Process* Create() { return new DYTot(); };
-            void SetInitState() {initState = InitialState::qq;}
+            void SetInitState() {initState = InitialState::qq; nChannels=2;}
             void Setup(IO::Settings *s);
             double H1();
             double H2(const double nf);
             Partons GetIncoming(int i = 0);
             double ME(std::vector<double>,std::vector<double>);
+            void InitHist();
             void FillHist(int,double,double);
+            void FinalizeHist(double);
         private:
             double mz, mw;
             const double GMU = 1.1663787E-5;
@@ -130,12 +138,13 @@ namespace Process {
             double CZZ_E[2], CZZ_O[2];
             TH1D* qtHistResum;
             TH1D* qtHistAsym;
+            TH1D* bHist;
     };
 
     class H0 : public Process {
         public:
             static Process* Create() { return new H0(); };
-            void SetInitState() {initState = InitialState::gg;}
+            void SetInitState() {initState = InitialState::gg; nChannels=1;}
             double GetCoupling(double);
             double H1();
             double H2(const double Q);

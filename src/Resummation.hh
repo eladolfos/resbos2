@@ -23,6 +23,7 @@ namespace Calc {
             Resummation(Process::Process*, IO::Settings*);
             virtual std::vector<double> GetResummation(double,double,double);
             virtual std::vector<double> GetResummationVegas(double,double,double,double);
+            virtual double GetResummationVegasTest(double,double,double,double);
             void TestBSpace();
             std::function<double(double*,double)> GetXSect();
             double XSect(double*, double);

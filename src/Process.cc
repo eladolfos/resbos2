@@ -5,6 +5,8 @@
 #include "Convolution.hh"
 #include "Settings.hh"
 
+#include "TCanvas.h"
+
 namespace Process {
     using namespace QCD;
 
@@ -225,6 +227,7 @@ namespace Process {
     
         qtHistResum = new TH1D("","",nBins,bins);
         qtHistAsym = new TH1D("","",nBins,bins);
+        bHist = new TH1D("","",1000,0,1.5);
         writeHist = false;
 
         mz = s -> GetSetting<double>("MZ");
@@ -235,7 +238,6 @@ namespace Process {
         double acoupl=2.0*M_PI*aem;
         double zcoupl=M_PI*aem/sws/cws;
         double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
-        //p -> InitSudGrid();
 
         ps.SetECM(ecm);
         ps.SetNPrimaryPart(2);
@@ -245,7 +247,6 @@ namespace Process {
         ps.SetMass(Mass);
         ps.SetQRange(s -> GetSetting<double>("Qmin"), s -> GetSetting<double>("Qmax"));
         ps.SetQtRange(s -> GetSetting<double>("Qtmin"), s -> GetSetting<double>("Qtmax"));
-        //ps.SetQtRange(0, 2);
         double sw2_eff=1-mw*mw/(mz*mz);
         double gvu=2*(0.5)-4*2.0/3.0*sw2_eff;
         double gvd=2*(-0.5)-4*(-1.0/3.0)*sw2_eff;
@@ -329,9 +330,32 @@ namespace Process {
                 ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
     }
 
+    void DYTot::InitHist() {
+        return;
+    }
+
     void DYTot::FillHist(int iHist, double var, double wgt) {
         if(iHist == 0) qtHistResum -> Fill(var,wgt);
         else if(iHist == 1) qtHistAsym -> Fill(var,wgt);
+        else if(iHist == 2) bHist -> Fill(var,wgt);
+    }
+
+    void DYTot::FinalizeHist(double scale) {
+        qtHistResum -> Scale(1.0/scale);
+        qtHistAsym -> Scale(1.0/scale);
+        bHist -> Scale(1.0/scale);
+        for(int i = 1; i <= qtHistResum -> GetNbinsX(); i++) {
+            qtHistResum -> SetBinContent(i,qtHistResum -> GetBinContent(i)/qtHistResum -> GetBinWidth(i));
+            qtHistAsym -> SetBinContent(i,qtHistAsym -> GetBinContent(i)/qtHistAsym -> GetBinWidth(i));
+            std::cout << qtHistResum -> GetBinCenter(i) << "  " << qtHistResum -> GetBinContent(i) << "  " << qtHistAsym -> GetBinContent(i) << std::endl;
+        }
+        for(int i = 1; i <= bHist -> GetNbinsX(); i++) {
+            bHist -> SetBinContent(i,bHist -> GetBinContent(i)/bHist -> GetBinWidth(i));
+        }
+        TCanvas *c = new TCanvas();
+        c -> SetLogx();
+        bHist -> Draw();
+        c -> SaveAs("bSpace.eps");
     }
 
     double H0::GetCoupling(double Q) {

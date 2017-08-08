@@ -37,6 +37,31 @@ namespace Calc {
         }
     }
 
+    std::function<double(double*,double)> Asymptotic::GetXSect() {
+        auto func = [this](double *x, double wgt) {return XSect(x,wgt); };
+        return func;
+    }
+
+    std::mutex asymMutex;
+    double Asymptotic::XSect(double *x, double wgt) {
+        std::vector<double> Point(5);
+        std::vector<TLorentzVector> momenta;
+        double PSwt = process -> ps.Wresph(x,2.5,Point,momenta);
+        double Q = Point[0], qt = Point[1], y = Point[2];
+        if(2.4 < std::abs(y)) return 0;
+        if(momenta[1].Pt() < 20 || momenta[2].Pt() < 20) return 0;
+        if(fabs(momenta[1].Rapidity()) > 2.4 || fabs(momenta[2].Rapidity()) > 2.4) return 0;
+        if(PSwt == 0) return 0;
+        std::vector<double> asym = GetAsymptotic(Q,qt,y);
+        std::vector<double> MEPoint = {Q, Point[3], Point[4]};
+        double MEwt = process -> ME(MEPoint,asym);
+        if(process -> WriteHist()) {
+            process -> FillHist(1,qt,MEwt*PSwt*wgt);
+        }
+
+        return MEwt*PSwt;
+    }
+
     // Driver function to get Asymptotic piece only at alpha_s^3(A Log + B)
     std::vector<double> Asymptotic::GetAsymptoticAlphas3(double Q, double qt, double y) {
         std::vector<double> asym = {0.0, 0.0};
@@ -96,7 +121,7 @@ namespace Calc {
 
     // Driver function to get Asymptotic piece
     std::vector<double> Asymptotic::GetAsymptotic(double Q, double qt, double y) {
-        std::vector<double> asym = {0.0, 0.0};
+        std::vector<double> asym(process->GetChannels()*2,0);
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>process -> GetYMax(Q,qt)) return asym;
@@ -115,76 +140,78 @@ namespace Calc {
     }
 
     std::vector<double> Asymptotic::CalcTerms(double x1, double x2, double Q, double qt) const {
-        double q_qb=0, qb_q=0;
         double dlnQ = 2*log(Q/qt);
         int nf = process -> pdf -> NF(muR*Q); 
         double lnMuR, lnMuF;
-        for(auto parton : partons) {
-            ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF*Q),
-                    cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF*Q);
+        std::vector<double> Asym;
+        for(int i = 0; i < process -> GetChannels(); i++) {
+            double q_qb=0, qb_q=0;
+            for(auto parton : process -> GetIncoming(i)) {
+                ConvMap cMap1 = process -> CalcMap(parton.first,parton.second,x1,x2,muF*Q),
+                        cMap2 = process -> CalcMap(parton.second,parton.first,x1,x2,muF*Q);
 
-            // Alpha_s contribution to asymptotic piece
-            q_qb += (C11(nf,cMap1)*dlnQ+C10(nf,cMap1));
-            qb_q += (C11(nf,cMap2)*dlnQ+C10(nf,cMap2));
+                // Alpha_s contribution to asymptotic piece
+                q_qb += (C11(nf,cMap1)*dlnQ+C10(nf,cMap1));
+                qb_q += (C11(nf,cMap2)*dlnQ+C10(nf,cMap2));
 
-            // Alpha_s^2 contribution to asymptotic piece
-            if(order > 1) {
-                q_qb += (C23(nf,cMap1)*pow(dlnQ,3)
-                        +C22(nf,cMap1)*pow(dlnQ,2)
-                        +C21(nf,cMap1)*dlnQ
-                        +C20(nf,cMap1))*process->pdf->Alpi(muR*Q);
-                qb_q += (C23(nf,cMap2)*pow(dlnQ,3)
-                        +C22(nf,cMap2)*pow(dlnQ,2)
-                        +C21(nf,cMap2)*dlnQ
-                        +C20(nf,cMap2))*process->pdf->Alpi(muR*Q);
+                // Alpha_s^2 contribution to asymptotic piece
+                if(order > 1) {
+                    q_qb += (C23(nf,cMap1)*pow(dlnQ,3)
+                            +C22(nf,cMap1)*pow(dlnQ,2)
+                            +C21(nf,cMap1)*dlnQ
+                            +C20(nf,cMap1))*process->pdf->Alpi(muR*Q);
+                    qb_q += (C23(nf,cMap2)*pow(dlnQ,3)
+                            +C22(nf,cMap2)*pow(dlnQ,2)
+                            +C21(nf,cMap2)*dlnQ
+                            +C20(nf,cMap2))*process->pdf->Alpi(muR*Q);
 
-                if(muF != 1 || muR != 1) {
-                    lnMuR = -2*log(muR);
-                    lnMuF = -2*log(muF);
-                    q_qb += (C21log(nf,cMap1,lnMuR,lnMuF)*dlnQ
-                            +C20log(nf,cMap1,lnMuR,lnMuF))*process->pdf->Alpi(muR*Q);
-                    qb_q += (C21log(nf,cMap2,lnMuR,lnMuF)*dlnQ
-                            +C20log(nf,cMap2,lnMuR,lnMuF))*process->pdf->Alpi(muR*Q);
-                }
-
-                // Alpha_s^3 contribution to asymptotic piece
-                if(order > 2) {
-                    q_qb += (C35(nf,cMap1)*pow(dlnQ,5)
-                            +C34(nf,cMap1)*pow(dlnQ,4)
-                            +C33(nf,cMap1)*pow(dlnQ,3)
-                            +C32(nf,cMap1)*pow(dlnQ,2)
-                            +C31(nf,cMap1)*dlnQ
-                            +C30(nf,Q,cMap1))*pow(process->pdf->Alpi(muR*Q),2);
-                    qb_q += (C35(nf,cMap2)*pow(dlnQ,5)
-                            +C34(nf,cMap2)*pow(dlnQ,4)
-                            +C33(nf,cMap2)*pow(dlnQ,3)
-                            +C32(nf,cMap2)*pow(dlnQ,2)
-                            +C31(nf,cMap2)*dlnQ
-                            +C30(nf,Q,cMap2))*pow(process->pdf->Alpi(muR*Q),2);
                     if(muF != 1 || muR != 1) {
-                        q_qb += (C33log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,3) 
-                                +C32log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,2)
-                                +C31log(nf,cMap1,lnMuR,lnMuF)*dlnQ
-                                +C30log(nf,cMap1,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
-                        qb_q += (C33log(nf,cMap2,lnMuR,lnMuF)*pow(dlnQ,3)
-                                +C32log(nf,cMap2,lnMuR,lnMuF)*pow(dlnQ,2)
-                                +C31log(nf,cMap2,lnMuR,lnMuF)*dlnQ
-                                +C30log(nf,cMap2,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
+                        lnMuR = -2*log(muR);
+                        lnMuF = -2*log(muF);
+                        q_qb += (C21log(nf,cMap1,lnMuR,lnMuF)*dlnQ
+                                +C20log(nf,cMap1,lnMuR,lnMuF))*process->pdf->Alpi(muR*Q);
+                        qb_q += (C21log(nf,cMap2,lnMuR,lnMuF)*dlnQ
+                                +C20log(nf,cMap2,lnMuR,lnMuF))*process->pdf->Alpi(muR*Q);
+                    }
+
+                    // Alpha_s^3 contribution to asymptotic piece
+                    if(order > 2) {
+                        q_qb += (C35(nf,cMap1)*pow(dlnQ,5)
+                                +C34(nf,cMap1)*pow(dlnQ,4)
+                                +C33(nf,cMap1)*pow(dlnQ,3)
+                                +C32(nf,cMap1)*pow(dlnQ,2)
+                                +C31(nf,cMap1)*dlnQ
+                                +C30(nf,Q,cMap1))*pow(process->pdf->Alpi(muR*Q),2);
+                        qb_q += (C35(nf,cMap2)*pow(dlnQ,5)
+                                +C34(nf,cMap2)*pow(dlnQ,4)
+                                +C33(nf,cMap2)*pow(dlnQ,3)
+                                +C32(nf,cMap2)*pow(dlnQ,2)
+                                +C31(nf,cMap2)*dlnQ
+                                +C30(nf,Q,cMap2))*pow(process->pdf->Alpi(muR*Q),2);
+                        if(muF != 1 || muR != 1) {
+                            q_qb += (C33log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,3) 
+                                    +C32log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,2)
+                                    +C31log(nf,cMap1,lnMuR,lnMuF)*dlnQ
+                                    +C30log(nf,cMap1,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
+                            qb_q += (C33log(nf,cMap2,lnMuR,lnMuF)*pow(dlnQ,3)
+                                    +C32log(nf,cMap2,lnMuR,lnMuF)*pow(dlnQ,2)
+                                    +C31log(nf,cMap2,lnMuR,lnMuF)*dlnQ
+                                    +C30log(nf,cMap2,lnMuR,lnMuF))*pow(process->pdf->Alpi(muR*Q),2);
+                        }
                     }
                 }
-            }
-            if(parton.first == parton.second) {
-                q_qb /= 2.0;
-                qb_q /= 2.0;
+                if(parton.first == parton.second) {
+                    q_qb /= 2.0;
+                    qb_q /= 2.0;
+                }
+
             }
 
+            // Calculate the symmetric and antisymmetric pieces of the asymptotic piece
+            Asym.push_back(q_qb+qb_q);
+            Asym.push_back(q_qb-qb_q);
         }
 
-        // Calculate the symmetric and antisymmetric pieces of the asymptotic piece
-        double Asym_1 = q_qb+qb_q;
-        double Asym_2 = q_qb-qb_q;
-
-        std::vector<double> Asym = {Asym_1,Asym_2};
         return Asym;
     }
             
