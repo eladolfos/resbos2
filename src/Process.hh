@@ -8,6 +8,7 @@
 #include "PhaseSpace.hh"
 
 #include "TH1.h"
+#include "TFile.h"
 
 namespace IO {
     class Settings;
@@ -84,6 +85,7 @@ namespace Process {
             double ecm;
             bool writeHist;
             int nChannels;
+            TFile *f;
 
         private:
             Beam beam;

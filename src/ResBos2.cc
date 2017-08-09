@@ -59,6 +59,7 @@ int main() {
     if(process == NULL) throw std::runtime_error("Process: Invalid Process type");
     process -> pdf = pdf;
     process -> Initialize(settings);
+    process -> InitHist();
 
     // Calculate the needed convolution grids if needed
     Calc::Convolution *convolution = new Calc::Convolution(91.18,91.18,settings->GetSetting<int>("COrder"),process->GetScheme(),process, settings);
@@ -104,13 +105,6 @@ int main() {
    
     std::cout << result[0] << "  " << res << std::endl;
 
-    for(int i = 1; i <= 20; i++) {
-        double qt = i*1.0;
-        std::vector<double> result2 = resum.GetResummationVegas(91.18,qt,0,0.2);
-        std::vector<double> result3 = resum.GetResummationVegas(91.18,qt,0,0.5);
-        std::vector<double> result4 = resum.GetResummationVegas(91.18,qt,0,1.0);
-    }
-
     // Setup crossing finding and test it 
     //Brent b(asym, resum, 91.18,0,1E-3);
     //double qtCross = b.CalcRoot(10,500);
@@ -129,6 +123,16 @@ int main() {
     v.itmx = settings -> GetSetting<int>("itmax2");
     v.SetNCalls(settings -> GetSetting<int>("ncall2"));
     v.VEGAS(resum.GetXSect());
+
+    //Vegas v2(5, settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
+    //std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
+    //v2.SetRange(low2,high2);
+    //v2.VEGAS(asym.GetXSect());
+    //v2.init = 1;
+    //process -> ToggleWrite();
+    //v2.itmx = settings -> GetSetting<int>("itmax2");
+    //v2.SetNCalls(settings -> GetSetting<int>("ncall2"));
+    //v2.VEGAS(asym.GetXSect());
 
     process -> FinalizeHist(settings -> GetSetting<int>("itmax2"));
 

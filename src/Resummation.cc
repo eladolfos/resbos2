@@ -77,9 +77,11 @@ namespace Calc {
         std::vector<double> Point(6);
         std::vector<TLorentzVector> momenta;
         double PSwt = process -> ps.Wresph(x,2.5,Point,momenta);
-        double bMin = 1E-6, bMax = 10;
+        double bMin = 1E-6, bMax = 2;
         Point[5] = bMin+(bMax-bMin)*x[5];
         double wgtB = (bMax-bMin);
+//        Point[5] = bMin*pow(bMax/bMin,x[5]);
+//        double wgtB = Point[5]*log(bMax/bMin);
         double Q = Point[0], qt = Point[1], y = Point[2], b = Point[5];
         if(2.4 < std::abs(y)) return 0;
         if(momenta[1].Pt() < 20 || momenta[2].Pt() < 20) return 0;
@@ -90,7 +92,7 @@ namespace Calc {
         double MEwt = process -> ME(MEPoint,resum);
         if(process -> WriteHist()) {
             process -> FillHist(0,qt,MEwt*PSwt*wgt*wgtB);
-            process -> FillHist(2,Point[5],MEwt*PSwt*wgt*wgtB);
+            process -> FillHist(2,b*qt,MEwt*PSwt*wgt*wgtB/Utility::BesJ0(b*qt));
         }
 
         return MEwt*PSwt*wgtB;
@@ -161,7 +163,7 @@ namespace Calc {
 
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
         for(int resumMode = 0; resumMode < 4; resumMode++) {
-            double resTot = FTransform(b*qt,Q,qt,x1,x2,resumMode);
+            double resTot = FTransform(qt*b,Q,qt,x1,x2,resumMode);
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = C2*Q;
@@ -170,7 +172,7 @@ namespace Calc {
             double coupl = process -> GetCoupling(Q);
 
             // Obtain the result in terms of pb instead of 1/GeV^2
-            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart/qt;
+            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart;
         }
 
         return resum;

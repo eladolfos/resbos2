@@ -213,23 +213,6 @@ namespace Process {
     }
 
     void DYTot::Setup(IO::Settings *s) {
-        const int nBins = 43;
-        const double bins[nBins+1] = { 0,   2, 4,   6, 8,10,12,14,16,18,
-                                      20,22.5,25,27.5,30,33,36,39,42,45,
-                                      48,  51,54,  57,61,65,70,75,80,85,
-                                      95, 105,125,150,175,200,250,300,350,400,
-                                      470,550,650,900};
-        const int nBinsPhiStar = 36;
-        const double binsPhiStar[nBinsPhiStar+1] = {0.000,0.004,0.008,0.012,0.016,0.020,0.024,0.029,0.034,0.039,
-                                                    0.045,0.051,0.057,0.064,0.072,0.081,0.091,0.102,0.114,0.128,
-                                                    0.145,0.165,0.189,0.219,0.258,0.312,0.391,0.524,0.695,0.918,
-                                                    1.153,1.496,1.947,2.522,3.277,  5.0, 10.0};
-    
-        qtHistResum = new TH1D("","",nBins,bins);
-        qtHistAsym = new TH1D("","",nBins,bins);
-        bHist = new TH1D("","",1000,0,1.5);
-        writeHist = false;
-
         mz = s -> GetSetting<double>("MZ");
         mw = s -> GetSetting<double>("MW");
         double cws = mw*mw/mz/mz;
@@ -331,6 +314,24 @@ namespace Process {
     }
 
     void DYTot::InitHist() {
+        f = new TFile("resbos.root","RECREATE");
+        const int nBins = 43;
+        const double bins[nBins+1] = { 0,   2, 4,   6, 8,10,12,14,16,18,
+                                      20,22.5,25,27.5,30,33,36,39,42,45,
+                                      48,  51,54,  57,61,65,70,75,80,85,
+                                      95, 105,125,150,175,200,250,300,350,400,
+                                      470,550,650,900};
+        const int nBinsPhiStar = 36;
+        const double binsPhiStar[nBinsPhiStar+1] = {0.000,0.004,0.008,0.012,0.016,0.020,0.024,0.029,0.034,0.039,
+                                                    0.045,0.051,0.057,0.064,0.072,0.081,0.091,0.102,0.114,0.128,
+                                                    0.145,0.165,0.189,0.219,0.258,0.312,0.391,0.524,0.695,0.918,
+                                                    1.153,1.496,1.947,2.522,3.277,  5.0, 10.0};
+    
+        qtHistResum = new TH1D("","",nBins,bins);
+        qtHistAsym = new TH1D("","",nBins,bins);
+        bHist = new TH1D("","",1000,0,600);
+        writeHist = false;
+
         return;
     }
 
@@ -353,9 +354,10 @@ namespace Process {
             bHist -> SetBinContent(i,bHist -> GetBinContent(i)/bHist -> GetBinWidth(i));
         }
         TCanvas *c = new TCanvas();
-        c -> SetLogx();
+//        c -> SetLogx();
         bHist -> Draw();
         c -> SaveAs("bSpace.eps");
+        f -> Write();
     }
 
     double H0::GetCoupling(double Q) {
