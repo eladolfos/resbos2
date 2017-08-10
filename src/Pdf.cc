@@ -10,13 +10,31 @@ namespace Utility {
         // Get the set number from the settings
         int iSet = s->GetSetting<int>("iSet");
         // If it is less than 0, run over central PDF and all error sets, else use only given set
+        LHAPDF::PDFSet PDF(pdfName);
+        set = PDF;
         if(iSet >= 0) {
-            LHAPDF::PDFSet PDF(pdfName);
             pdf = PDF.mkPDF(iSet);
         } else {
-            LHAPDF::PDFSet PDF(pdfName);
             pdfSet = PDF.mkPDFs();
         }
+
+        // Set up alphas ode based on PDF to get number of active flavors
+        as.setOrderQCD(4);
+        as.setMZ(s->GetSetting<double>("mz"));
+        as.setAlphaSMZ(Alphas(s->GetSetting<double>("mz")));
+        as.setQuarkMass(1, s -> GetSetting<double>("md"));
+        as.setQuarkMass(2, s -> GetSetting<double>("mu"));
+        as.setQuarkMass(3, s -> GetSetting<double>("ms"));
+        as.setQuarkMass(4, s -> GetSetting<double>("mc"));
+        as.setQuarkMass(5, s -> GetSetting<double>("mb"));
+        as.setQuarkMass(6, s -> GetSetting<double>("mt"));
+    }
+
+    // Initialize the PDF for the calculation for a given set and set index
+    PDF::PDF(std::string pdfName, int iSet, IO::Settings *s) {
+        LHAPDF::PDFSet PDF(pdfName);
+        set = PDF;
+        pdf = PDF.mkPDF(iSet);
 
         // Set up alphas ode based on PDF to get number of active flavors
         as.setOrderQCD(4);
@@ -54,6 +72,10 @@ namespace Utility {
         int nf = as.numFlavorsQ(Q);
         if(nf > 5) nf = 5;
         return nf;
+    }
+
+    LHAPDF::PDFUncertainty PDF::Uncertainty(std::vector<double> data, double CL) {
+        return set.uncertainty(data,CL);
     }
 
 }

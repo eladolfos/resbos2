@@ -28,7 +28,7 @@ std::vector<double> GetVect(std::string);
 void WriteHeader(IO::Settings* s, std::ofstream &output, Grids g);
 
 // Variations (Scale and PDF)
-std::vector<Calc::Variation*> GetVariations(IO::Settings *s);
+std::vector<Calc::Variation*> GetVariations(IO::Settings *s, Process::Process *p, Utility::Hoppet *h, Calc::Convolution *c);
 
 // Main function
 int main() {
@@ -62,7 +62,7 @@ int main() {
     process -> InitHist();
 
     // Calculate the needed convolution grids if needed
-    Calc::Convolution *convolution = new Calc::Convolution(91.18,91.18,settings->GetSetting<int>("COrder"),process->GetScheme(),process, settings);
+    Calc::Convolution *convolution = new Calc::Convolution(settings->GetSetting<int>("COrder"),process->GetScheme(),process, settings);
     std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
 
     //Check for each grid before generating it. If it exists load it instead
@@ -70,13 +70,13 @@ int main() {
         if(Calc::CheckGrid(settings,conv)) {
             convolution->SetHoppet(hoppet);
             convolution->LoadGrid(settings,conv);
-        }
-        else {
+        } else {
             convolution->GenerateGrid(pdfs,hoppet,conv);
             convolution->SaveGrid(settings,conv);
         }
     }
     convolution->GenerateGrid(pdfs,hoppet,Conv::C);
+    if(settings -> KeyExisits("ScaleVar") || settings -> KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
     delete pool;
 
     // Store the grids into the process class for later use
@@ -275,6 +275,75 @@ void WriteHeader(IO::Settings *s, std::ofstream &output, Grids g) {
     output << "  Q,qT,y, CSS LO, CSS A3, ASY LO, ASY A3" << std::endl;
 }
 
-std::vector<Calc::Variation*> GetVariations(IO::Settings *s) {
-    
+std::vector<Calc::Variation*> GetVariations(IO::Settings *s, Process::Process *p, Utility::Hoppet *hoppet, Calc::Convolution *conv) {
+    std::vector<Calc::Variation*> vars;
+    std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
+    if(s -> KeyExisits("ScaleVar")) {
+        if(!s -> GetSetting<std::string>("ScaleVar").empty()) {
+            std::string tmp = s -> GetSetting<std::string>("ScaleVar");
+            size_t pos = 0;
+            std::vector<std::string> tokens;
+            while( (pos = tmp.find(" ")) != std::string::npos) {
+                tokens.push_back(tmp.substr(0,pos));
+                tmp.erase(0, pos+1);
+            }
+            tokens.push_back(tmp);
+            for(auto token : tokens) {
+                if(std::count(token.begin(), token.end(), ',') == 1) {
+                    double muF = std::stod(token.substr(0,token.find(",")));
+                    double muR = std::stod(token.substr(token.find(",")+1,token.length()));
+                    Calc::Convolution *convolution = new Calc::Convolution(*conv);
+                    std::string name = "Scale_muF_"+std::to_string(muF)+"_muR_"+std::to_string(muR);
+                    convolution->GenerateGrid(Conv::C);
+                    Calc::Variation *var = new Calc::Variation(name,convolution);
+                    vars.push_back(var);
+                } else if(std::count(token.begin(), token.end(), ',') == 2) {
+                    double C1 = std::stod(token.substr(0,token.find(",")));
+                    std::string tmp = token.substr(token.find(",")+1,token.length());
+                    double C2 = std::stod(tmp.substr(0,tmp.find(",")));
+                    double C3 = std::stod(tmp.substr(tmp.find(",")+1,tmp.length()));
+                    Calc::Convolution *convolution = new Calc::Convolution(*conv);
+                    convolution -> SetC1C2C3(C1,C2,C3);
+                    convolution->GenerateGrid(Conv::C);
+                    std::string name = "Scale_C1_"+std::to_string(C1)+"_C2_"+std::to_string(C2)+"_C3_"+std::to_string(C3);
+                    Calc::Variation *var = new Calc::Variation(name,convolution);
+                    vars.push_back(var);
+                } else throw std::runtime_error("ScaleVar: Invalid form. For asymptotic piece it should be muF, muR. For resummed piece it should be C1,C2,C3.");
+            }
+        }
+    }
+    if(s -> KeyExisits("PDFVar")) {
+        if(s -> GetSetting<bool>("PDFVar")) {
+            for(int i = 1; i < p -> pdf -> nPDFs(); i++) {
+                // PDF Initialization
+                Utility::PDF* pdf = new Utility::PDF(s->GetSetting<std::string>("PDF"),i,s);
+                std::map<std::thread::id,Utility::PDF*> pdfs;
+                pool -> GetIDs();
+                int nThreads = 4;
+                for(int j = 0; j < nThreads; j++) {
+                    pdfs[pool->GetID(j)] = new Utility::PDF(s->GetSetting<std::string>("PDF"),i,s);
+                }
+                pdfs[std::this_thread::get_id()] = pdf;
+                // Calculate the needed convolution grids if needed
+                Calc::Convolution *convolution = new Calc::Convolution(s->GetSetting<int>("COrder"),p->GetScheme(),p, s);
+                std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
+
+                //Check for each grid before generating it. If it exists load it instead
+                for(auto conv : convs) {
+                    if(Calc::CheckGrid(s,conv)) {
+                        convolution->SetHoppet(hoppet);
+                        convolution->LoadGrid(s,conv);
+                    } else {
+                        convolution->GenerateGrid(pdfs,hoppet,conv);
+                        convolution->SaveGrid(s,conv);
+                    }
+                }
+                convolution->GenerateGrid(pdfs,hoppet,Conv::C);
+                std::string name = "PDF_" + std::to_string(i);
+                Calc::Variation *var = new Calc::Variation(name,convolution);
+                vars.push_back(var);
+            }
+        }
+    }
+    return vars;
 }

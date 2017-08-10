@@ -7,6 +7,7 @@ namespace Utility {
     // Need a global instance of the pdf in order to initialize Hoppet correctly. Put in the namespace to avoid
     // issues in other parts of the code
     LHAPDF::PDF* Instance;
+    std::mutex Hoppet::hoppetMutex;
 
     // Function needed to pass the output of LHAPDF6 to Hoppet
     void LHAsub(const double& x, const double& Q, double *res) {

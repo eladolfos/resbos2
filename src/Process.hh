@@ -6,6 +6,7 @@
 #include "Grid2D.hh"
 #include "Enums.hh"
 #include "PhaseSpace.hh"
+#include "QCDConst.hh"
 
 #include "TH1.h"
 #include "TFile.h"
@@ -24,6 +25,7 @@ namespace Utility {
 }
 
 namespace Calc {
+    class Variation;
     class Convolution;
     class Resummation;
     class Asymptotic;
@@ -39,6 +41,7 @@ namespace Process {
     class Process {
         public:
             Process() : ps() {};
+            virtual Process* Clone() const = 0;
             void Initialize(IO::Settings *s);
             virtual void Setup(IO::Settings *s) {return;};
             Utility::PDF *pdf;
@@ -50,11 +53,16 @@ namespace Process {
 
             virtual double GetCoupling(double) {return 0.5;}
             inline double GetA1() {return A1;}
-            inline double GetA2(int nf) {return A2[nf-3];}
-            inline double GetA3(int nf) {return A3[nf-3];}
-            inline double GetB1(int nf) {return B1[nf-3];}
-            inline double GetB2(int nf) {return B2[nf-3];}
-            inline double GetB3(int nf) {return B3[nf-3];}
+            inline double GetA2(int nf, double logB0C1=0) {return A2[nf-3]-2*A1c*QCD::beta0(nf)*logB0C1;}
+            inline double GetA3(int nf, double logB0C1=0) 
+                {return A3[nf-3]+4*pow(QCD::beta0(nf)*logB0C1,2)*A1c-2*logB0C1*(QCD::beta1(nf)*A1c+2*QCD::beta0(nf)*A2c[nf-3]);}
+            inline double GetB1(int nf, double logB0C2C1=0) {return B1[nf-3]-A1c*logB0C2C1;}
+            inline double GetB2(int nf, double logB0C2C1=0, double logB0C1=0, double C2 = 0) 
+                {return B2[nf-3]- A2c[nf-3]*logB0C2C1 + 2*QCD::beta0(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[nf-3]-A1c*log(C2)));}
+            inline double GetB3(int nf, double logB0C2C1=0, double logB0C1=0, double C2 = 0) 
+                {return B3[nf-3]-A3c[nf-3]*logB0C2C1+2*QCD::beta1(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[nf-3]-A1c*log(C2)))
+                        -4.0/3.0*pow(QCD::beta0(nf),2)*(2*A1c*pow(logB0C1,3)+pow(log(C2),2)*(2*A1c*log(C2)-3*B1c[nf-3]))
+                        +4*QCD::beta0(nf)*(A2c[nf-3]*pow(logB0C1,2)+log(C2)*(B2c[nf-3]-A2c[nf-3]*log(C2)));}
             inline double GetA1c() {return A1c;}
             inline double GetA2c(int nf) {return A2c[nf-3];}
             inline double GetA3c(int nf) {return A3c[nf-3];}
@@ -80,12 +88,19 @@ namespace Process {
             virtual void InitHist() {return;};
             virtual void FillHist(int,double,double) {return;};
             virtual void FinalizeHist(double) {return;}
+
+            // Variations
+            void SetVariations(std::vector<Calc::Variation*> vars) {variations = vars;};
+            std::vector<Calc::Variation*> GetVariations() {return variations;}
+            Calc::Variation* GetVariation(int i) {return variations[i];}
+            int GetVariationHistogram(std::string,int);
         protected:
             InitialState initState;
             double ecm;
             bool writeHist;
             int nChannels;
             TFile *f;
+            std::vector<Calc::Variation*> variations;
 
         private:
             Beam beam;
@@ -105,6 +120,7 @@ namespace Process {
     class ZU : public Process {
         public:
             static Process* Create() { return new ZU(); };
+            virtual Process* Clone() const { return new ZU(*this);}
             void SetInitState() {initState = InitialState::qq; nChannels=1;}
             double H1();
             double H2(const double nf);
@@ -114,6 +130,7 @@ namespace Process {
     class ZD : public Process {
         public:
             static Process* Create() { return new ZD(); };
+            virtual Process* Clone() const { return new ZD(*this);}
             void SetInitState() {initState = InitialState::qq; nChannels=1;}
             double H1();
             double H2(const double nf);
@@ -123,6 +140,7 @@ namespace Process {
     class DYTot : public Process {
         public:
             static Process* Create() { return new DYTot(); };
+            virtual Process* Clone() const { return new DYTot(*this);}
             void SetInitState() {initState = InitialState::qq; nChannels=2;}
             void Setup(IO::Settings *s);
             double H1();
@@ -141,11 +159,13 @@ namespace Process {
             TH1D* qtHistResum;
             TH1D* qtHistAsym;
             TH1D* bHist;
+            std::vector<TH1D*> varHist;
     };
 
     class H0 : public Process {
         public:
             static Process* Create() { return new H0(); };
+            virtual Process* Clone() const { return new H0(*this);}
             void SetInitState() {initState = InitialState::gg; nChannels=1;}
             double GetCoupling(double);
             double H1();

@@ -1,9 +1,9 @@
 #include "Process.hh"
-#include "QCDConst.hh"
 #include "Pdf.hh"
 #include "HoppetInterface.hh"
 #include "Convolution.hh"
 #include "Settings.hh"
+#include "Variations.hh"
 
 #include "TCanvas.h"
 
@@ -65,15 +65,15 @@ namespace Process {
                 B3c[i] += beta1(nf)*H1()+2*beta0(nf)*(H2(mh)-0.5*H1()*H1());
             }
 
-            // Scale Dependent Values
-            double logB0C1 = log(B0/C1), logB0C2C1 = 2*log(B0*C2/C1);
-            A2[i] = A2c[i] - 2*A1c*beta0(nf)*logB0C1;
-            A3[i] = A3c[i] + 4*pow(beta0(nf)*logB0C1,2)*A1c-2*logB0C1*(beta1(nf)*A1c+2*beta0(nf)*A2c[i]);
-            B1[i] = B1c[i] - A1c*logB0C2C1;
-            B2[i] = B2c[i] - A2c[i]*logB0C2C1 + 2*beta0(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[i]-A1c*log(C2)));
-            B3[i] = B3c[i] - A3c[i]*logB0C2C1 + 2*beta1(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[i]-A1c*log(C2)))
-                -4.0/3.0*pow(beta0(nf),2)*(2*A1c*pow(logB0C1,3)+pow(log(C2),2)*(2*A1c*log(C2)-3*B1c[i]))
-                +4*beta0(nf)*(A2c[i]*pow(logB0C1,2)+log(C2)*(B2c[i]-A2c[i]*log(C2)));
+//            // Scale Dependent Values
+//            double logB0C1 = log(B0/C1), logB0C2C1 = 2*log(B0*C2/C1);
+//            A2[i] = A2c[i] - 2*A1c*beta0(nf)*logB0C1;
+//            A3[i] = A3c[i] + 4*pow(beta0(nf)*logB0C1,2)*A1c-2*logB0C1*(beta1(nf)*A1c+2*beta0(nf)*A2c[i]);
+//            B1[i] = B1c[i] - A1c*logB0C2C1;
+//            B2[i] = B2c[i] - A2c[i]*logB0C2C1 + 2*beta0(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[i]-A1c*log(C2)));
+//            B3[i] = B3c[i] - A3c[i]*logB0C2C1 + 2*beta1(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[i]-A1c*log(C2)))
+//                -4.0/3.0*pow(beta0(nf),2)*(2*A1c*pow(logB0C1,3)+pow(log(C2),2)*(2*A1c*log(C2)-3*B1c[i]))
+//                +4*beta0(nf)*(A2c[i]*pow(logB0C1,2)+log(C2)*(B2c[i]-A2c[i]*log(C2)));
         }
         // Process specific setups for couplings, phase space, etc.
         Setup(s);
@@ -327,9 +327,14 @@ namespace Process {
                                                     0.145,0.165,0.189,0.219,0.258,0.312,0.391,0.524,0.695,0.918,
                                                     1.153,1.496,1.947,2.522,3.277,  5.0, 10.0};
     
-        qtHistResum = new TH1D("","",nBins,bins);
+        qtHistResum = new TH1D("qtCentral","qtCentral",nBins,bins);
         qtHistAsym = new TH1D("","",nBins,bins);
         bHist = new TH1D("","",1000,0,600);
+        for(int i = 0; i < variations.size(); i++) {
+            std::string title = "qt"+variations[i]->GetPostfix();
+            TH1D* qtVar = new TH1D(title.c_str(),"",nBins,bins);
+            varHist.push_back(qtVar);
+        }
         writeHist = false;
 
         return;
@@ -339,15 +344,18 @@ namespace Process {
         if(iHist == 0) qtHistResum -> Fill(var,wgt);
         else if(iHist == 1) qtHistAsym -> Fill(var,wgt);
         else if(iHist == 2) bHist -> Fill(var,wgt);
+        else if(iHist > 2) varHist[iHist-3] -> Fill(var,wgt);
     }
 
     void DYTot::FinalizeHist(double scale) {
         qtHistResum -> Scale(1.0/scale);
         qtHistAsym -> Scale(1.0/scale);
+        for(int i = 0; i < varHist.size(); i++) varHist[i] -> Scale(1.0/scale);
         bHist -> Scale(1.0/scale);
         for(int i = 1; i <= qtHistResum -> GetNbinsX(); i++) {
             qtHistResum -> SetBinContent(i,qtHistResum -> GetBinContent(i)/qtHistResum -> GetBinWidth(i));
             qtHistAsym -> SetBinContent(i,qtHistAsym -> GetBinContent(i)/qtHistAsym -> GetBinWidth(i));
+            for(int j = 0; j < varHist.size(); j++) varHist[j] -> SetBinContent(i,varHist[j] -> GetBinContent(i)/varHist[j] -> GetBinWidth(i));
             std::cout << qtHistResum -> GetBinCenter(i) << "  " << qtHistResum -> GetBinContent(i) << "  " << qtHistAsym -> GetBinContent(i) << std::endl;
         }
         for(int i = 1; i <= bHist -> GetNbinsX(); i++) {

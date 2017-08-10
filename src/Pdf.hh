@@ -17,13 +17,18 @@ namespace Utility {
     class PDF{
         public:
             PDF(IO::Settings *s);
+            PDF(std::string pdfName, int iSet, IO::Settings *s);
             double Alphas(double Q);
             double Alpi(double Q) {return Alphas(Q)/M_PI;};
             double Apdf(int pid, double x, double Q);
             int NF(double Q);
             LHAPDF::PDF* GetPDF() {return pdf;}
+            LHAPDF::PDF* GetPDF(int i) {return pdfSet[i];}
+            int nPDFs() {return set.size();}
+            LHAPDF::PDFUncertainty Uncertainty(std::vector<double>,double);
         private:
             LHAPDF::PDF* pdf;
+            LHAPDF::PDFSet set;
             std::vector<LHAPDF::PDF*> pdfSet;
             LHAPDF::AlphaS_ODE as;
             std::mutex alphasMutex, pdfMutex, nfMutex;

@@ -15,8 +15,7 @@ namespace Utility {
             std::map<int,double> GetConvolution(double x, double Q, int i, int j = 0, int k = 0);
             void SwitchSet(LHAPDF::PDF *p);
         private:
-            std::mutex hoppetMutex;
-
+            static std::mutex hoppetMutex;
     };
 
 }

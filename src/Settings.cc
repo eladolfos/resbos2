@@ -43,7 +43,15 @@ namespace IO {
         else if(cfgModel->KeyExisits(key)) return cfgModel->GetValueOfKey<std::string>(key);
         else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) != mandatorySettings.end()) 
             return Convert::TtoString(defaultSettings.find(key)->second);
-        else throw std::runtime_error("Settings: Mandatory option for " + key + " does not exist. Please check your configuration files!");
+        else throw std::runtime_error("Settings: Option for " + key + " does not exist. Please check your configuration files!");
+    }
+
+    template<> bool Settings::GetSetting(std::string key) const {
+        std::string tmp = GetSetting<std::string>(key);
+        std::transform(tmp.begin(), tmp.end(), tmp.begin(), ::tolower);
+        if(tmp == "true") return true;
+        else if(tmp == "false") return false;
+        else throw std::runtime_error("Settings:: Option " + key + " is supposed to be true or false. Please check your configuration files!");
     }
 
 }

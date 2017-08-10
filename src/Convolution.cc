@@ -12,7 +12,7 @@
 #include <fstream>
 
 namespace Calc {
-    Convolution::Convolution(double muF, double muR, int COrder, Scheme scheme, Process::Process *p, IO::Settings *s) : muF(muF), muR(muR), order(COrder), scheme(scheme), p(p) {
+    Convolution::Convolution(int COrder, Scheme scheme, Process::Process *p, IO::Settings *s) : order(COrder), scheme(scheme), p(p) {
         // Initialize C values for scale dependence
         C1 = s->GetSetting<double>("C1")*QCD::B0;
         C2 = s->GetSetting<double>("C2");
@@ -33,6 +33,22 @@ namespace Calc {
             double tt = 1.0+j*dtt;
             qVec.push_back(qBase*exp(exp(tt)));
         }
+    }
+
+    Convolution::Convolution(const Convolution& other) {
+        C1f = other.C1f;
+        C2f = other.C2f;
+        C1P1f = other.C1P1f;
+        C1P2f = other.C1P2f;
+        C1P1P1f = other.C1P1P1f;
+        C2P1f = other.C2P1f;
+        xVec = other.xVec;
+        qVec = other.qVec;
+        p = other.p -> Clone();
+        hoppet = new Utility::Hoppet(*other.hoppet);
+        pdfs = other.pdfs;
+        order = other.order;
+        scheme = other.scheme;
     }
 
     double Convolution::GetConv(int pid, double x, double Q, Conv conv) const {
