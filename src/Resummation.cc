@@ -84,6 +84,7 @@ namespace Calc {
 //        Point[5] = bMin*pow(bMax/bMin,x[5]);
 //        double wgtB = Point[5]*log(bMax/bMin);
         double Q = Point[0], qt = Point[1], y = Point[2], b = Point[5];
+        if(qt > Q) return 0;
         if(2.4 < std::abs(y)) return 0;
         if(momenta[1].Pt() < 20 || momenta[2].Pt() < 20) return 0;
         if(fabs(momenta[1].Rapidity()) > 2.4 || fabs(momenta[2].Rapidity()) > 2.4) return 0;
@@ -92,12 +93,15 @@ namespace Calc {
         std::vector<double> MEPoint = {Q, Point[3], Point[4]};
         double MEwt = process -> ME(MEPoint,resum);
         if(process -> WriteHist()) {
+            double theta = acos(tanh((momenta[1].Eta()-momenta[2].Eta())/2.0));
+            double phiStar = tan((M_PI-momenta[1].DeltaPhi(momenta[2]))/2.0)*sin(theta);
             process -> FillHist(0,qt,MEwt*PSwt*wgt*wgtB);
             process -> FillHist(2,b*qt,MEwt*PSwt*wgt*wgtB/Utility::BesJ0(b*qt));
+            process -> FillHist(3,phiStar,MEwt*PSwt*wgt*wgtB);
             for(int i = 0; i < process -> GetVariations().size(); i++) {
                 std::vector<double> resumVar = GetResummationVegasVar(Q,qt,y,b,process -> GetVariation(i));
                 double MEwtVar = process -> ME(MEPoint, resumVar);
-                process -> FillHist(i+3,qt,MEwt*PSwt*wgt*wgtB);
+                process -> FillHist(i+4,qt,MEwtVar*PSwt*wgt*wgtB);
             }
         }
 
@@ -252,6 +256,7 @@ namespace Calc {
         double sud = Sudakov(b,Q);
         std::vector<double> cfcf = CxFCxFVec(b,x1,x2);
         for(int i = 0; i < result.size(); i++) result[i] = eta*sud*cfcf[i]*nonPert*Utility::BesJ0(eta);
+
         return result;
     }
 

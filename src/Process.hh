@@ -53,14 +53,14 @@ namespace Process {
 
             virtual double GetCoupling(double) {return 0.5;}
             inline double GetA1() {return A1;}
-            inline double GetA2(int nf, double logB0C1=0) {return A2[nf-3]-2*A1c*QCD::beta0(nf)*logB0C1;}
+            inline double GetA2(int nf, double logB0C1=0) {return A2c[nf-3]-2*A1c*QCD::beta0(nf)*logB0C1;}
             inline double GetA3(int nf, double logB0C1=0) 
-                {return A3[nf-3]+4*pow(QCD::beta0(nf)*logB0C1,2)*A1c-2*logB0C1*(QCD::beta1(nf)*A1c+2*QCD::beta0(nf)*A2c[nf-3]);}
-            inline double GetB1(int nf, double logB0C2C1=0) {return B1[nf-3]-A1c*logB0C2C1;}
+                {return A3c[nf-3]+4*pow(QCD::beta0(nf)*logB0C1,2)*A1c-2*logB0C1*(QCD::beta1(nf)*A1c+2*QCD::beta0(nf)*A2c[nf-3]);}
+            inline double GetB1(int nf, double logB0C2C1=0) {return B1c[nf-3]-A1c*logB0C2C1;}
             inline double GetB2(int nf, double logB0C2C1=0, double logB0C1=0, double C2 = 0) 
-                {return B2[nf-3]- A2c[nf-3]*logB0C2C1 + 2*QCD::beta0(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[nf-3]-A1c*log(C2)));}
+                {return B2c[nf-3]- A2c[nf-3]*logB0C2C1 + 2*QCD::beta0(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[nf-3]-A1c*log(C2)));}
             inline double GetB3(int nf, double logB0C2C1=0, double logB0C1=0, double C2 = 0) 
-                {return B3[nf-3]-A3c[nf-3]*logB0C2C1+2*QCD::beta1(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[nf-3]-A1c*log(C2)))
+                {return B3c[nf-3]-A3c[nf-3]*logB0C2C1+2*QCD::beta1(nf)*(A1c*pow(logB0C1,2)+log(C2)*(B1c[nf-3]-A1c*log(C2)))
                         -4.0/3.0*pow(QCD::beta0(nf),2)*(2*A1c*pow(logB0C1,3)+pow(log(C2),2)*(2*A1c*log(C2)-3*B1c[nf-3]))
                         +4*QCD::beta0(nf)*(A2c[nf-3]*pow(logB0C1,2)+log(C2)*(B2c[nf-3]-A2c[nf-3]*log(C2)));}
             inline double GetA1c() {return A1c;}
@@ -101,6 +101,7 @@ namespace Process {
             int nChannels;
             TFile *f;
             std::vector<Calc::Variation*> variations;
+            bool useCKM;
 
         private:
             Beam beam;
@@ -156,10 +157,35 @@ namespace Process {
             double CAA_E[2], CAA_O[2];
             double CZA_E[2], CZA_O[2];
             double CZZ_E[2], CZZ_O[2];
-            TH1D* qtHistResum;
+            TH1D* qtHistResum, *phiStarHistResum;
             TH1D* qtHistAsym;
             TH1D* bHist;
+            TH1D *qtHistAngular, *A0HistAngular, *A1HistAngular, *A2HistAngular;
+            TH1D *A3HistAngular, *A4HistAngular, *A5HistAngular, *A6HistAngular;
+            TH1D *A7HistAngular;
             std::vector<TH1D*> varHist;
+            std::vector<TH1D*> qtAngularVar;
+            std::vector<TH1D*> A0Var, A1Var, A2Var, A3Var, A4Var, A5Var, A6Var, A7Var;
+    };
+
+    class WP : public Process {
+        public:
+            static Process* Create() { return new WP(); };
+            virtual Process* Clone() const { return new WP(*this);}
+            void SetInitState() {initState = InitialState::qq; nChannels=1;}
+            double H1();
+            double H2(const double nf);
+            Partons GetIncoming(int i = 0);
+    };
+
+    class WM : public Process {
+        public:
+            static Process* Create() { return new WM(); };
+            virtual Process* Clone() const { return new WM(*this);}
+            void SetInitState() {initState = InitialState::qq; nChannels=1;}
+            double H1();
+            double H2(const double nf);
+            Partons GetIncoming(int i = 0);
     };
 
     class H0 : public Process {

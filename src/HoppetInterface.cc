@@ -46,6 +46,11 @@ namespace Utility {
         Instance = p;
         hoppetPreEvolve(Instance -> alphasQ(91.18),91.18,3,1,1.3); 
         hoppetCachedEvolve(LHAsub);
+        double f[13];
+        hoppetEval(0.01,91.18,f);
+        for(int i = 0; i < 13; i++) {
+            std::cout << f[i] << "  " << Instance -> xfxQ(i-6,0.01,91.18) << std::endl;
+        }
     }
 
     // Function that interfaces between using 3 one digit numbers to a 3 digit number needed by Hoppet to obtain the different convolutions

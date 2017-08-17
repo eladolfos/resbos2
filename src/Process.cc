@@ -326,9 +326,24 @@ namespace Process {
                                                     0.045,0.051,0.057,0.064,0.072,0.081,0.091,0.102,0.114,0.128,
                                                     0.145,0.165,0.189,0.219,0.258,0.312,0.391,0.524,0.695,0.918,
                                                     1.153,1.496,1.947,2.522,3.277,  5.0, 10.0};
+
+        const int nAngularBins = 23;
+        const double angularBins[nAngularBins+1] = {  0.0,  2.5,  5.0,  8.0, 11.4, 14.9, 18.5, 22.0, 25.5, 29.0,
+                                                     32.6, 36.4, 40.4, 44.9, 50.2, 56.4, 63.9, 73.4, 85.4,105.0,
+                                                    132.0,173.0,253.0,600.0};
     
         qtHistResum = new TH1D("qtCentral","qtCentral",nBins,bins);
+        phiStarHistResum = new TH1D("phiStarCentral","phiStarCentral",nBinsPhiStar,binsPhiStar);
         qtHistAsym = new TH1D("","",nBins,bins);
+        qtHistAngular = new TH1D("qtCentralAngle","",nAngularBins,angularBins);
+        A0HistAngular = new TH1D("A0CentralAngle","",nAngularBins,angularBins);
+        A1HistAngular = new TH1D("A1CentralAngle","",nAngularBins,angularBins);
+        A2HistAngular = new TH1D("A2CentralAngle","",nAngularBins,angularBins);
+        A3HistAngular = new TH1D("A3CentralAngle","",nAngularBins,angularBins);
+        A4HistAngular = new TH1D("A4CentralAngle","",nAngularBins,angularBins);
+        A5HistAngular = new TH1D("A5CentralAngle","",nAngularBins,angularBins);
+        A6HistAngular = new TH1D("A6CentralAngle","",nAngularBins,angularBins);
+        A7HistAngular = new TH1D("A7CentralAngle","",nAngularBins,angularBins);
         bHist = new TH1D("","",1000,0,600);
         for(int i = 0; i < variations.size(); i++) {
             std::string title = "qt"+variations[i]->GetPostfix();
@@ -344,19 +359,24 @@ namespace Process {
         if(iHist == 0) qtHistResum -> Fill(var,wgt);
         else if(iHist == 1) qtHistAsym -> Fill(var,wgt);
         else if(iHist == 2) bHist -> Fill(var,wgt);
-        else if(iHist > 2) varHist[iHist-3] -> Fill(var,wgt);
+        else if(iHist == 3) phiStarHistResum -> Fill(var,wgt);
+        else if(iHist > 3) varHist[iHist-4] -> Fill(var,wgt);
     }
 
     void DYTot::FinalizeHist(double scale) {
         qtHistResum -> Scale(1.0/scale);
-        qtHistAsym -> Scale(1.0/scale);
-        for(int i = 0; i < varHist.size(); i++) varHist[i] -> Scale(1.0/scale);
+        phiStarHistResum -> Scale(1.0/scale);
+        //qtHistAsym -> Scale(1.0/scale);
+        //for(int i = 0; i < varHist.size(); i++) varHist[i] -> Scale(1.0/scale);
         bHist -> Scale(1.0/scale);
         for(int i = 1; i <= qtHistResum -> GetNbinsX(); i++) {
             qtHistResum -> SetBinContent(i,qtHistResum -> GetBinContent(i)/qtHistResum -> GetBinWidth(i));
-            qtHistAsym -> SetBinContent(i,qtHistAsym -> GetBinContent(i)/qtHistAsym -> GetBinWidth(i));
-            for(int j = 0; j < varHist.size(); j++) varHist[j] -> SetBinContent(i,varHist[j] -> GetBinContent(i)/varHist[j] -> GetBinWidth(i));
-            std::cout << qtHistResum -> GetBinCenter(i) << "  " << qtHistResum -> GetBinContent(i) << "  " << qtHistAsym -> GetBinContent(i) << std::endl;
+            //qtHistAsym -> SetBinContent(i,qtHistAsym -> GetBinContent(i)/qtHistAsym -> GetBinWidth(i));
+            //for(int j = 0; j < varHist.size(); j++) varHist[j] -> SetBinContent(i,varHist[j] -> GetBinContent(i)/varHist[j] -> GetBinWidth(i));
+            //std::cout << qtHistResum -> GetBinCenter(i) << "  " << qtHistResum -> GetBinContent(i) << "  " << varHist[0] -> GetBinContent(i) << std::endl;
+        }
+        for(int i = 1; i <= phiStarHistResum -> GetNbinsX(); i++) {
+            phiStarHistResum -> SetBinContent(i,phiStarHistResum -> GetBinContent(i)/phiStarHistResum -> GetBinWidth(i));
         }
         for(int i = 1; i <= bHist -> GetNbinsX(); i++) {
             bHist -> SetBinContent(i,bHist -> GetBinContent(i)/bHist -> GetBinWidth(i));
@@ -366,6 +386,48 @@ namespace Process {
         bHist -> Draw();
         c -> SaveAs("bSpace.eps");
         f -> Write();
+    }
+
+    double WP::H1() { 
+        return CF*(pi2/2.0-4); 
+    }
+
+    double WP::H2(const double Q) {
+        int nf = pdf -> NF(Q);
+        return CF*CA*(59*ZETA3/18.0-1535/192.0+215*pi2/216.0-pow(pi2,2)/240.0)+0.25*CF*CF*(-15*ZETA3+511.0/16.0-67*pi2/12.0+17*pow(pi2,2)/45.0)
+            +CF*nf/864.0*(192*ZETA3+1143-152*pi2);
+    }
+
+    Partons WP::GetIncoming(int i) {
+        Partons partons;
+        partons.push_back(std::make_pair(2,-1));
+        partons.push_back(std::make_pair(2,-3));
+        partons.push_back(std::make_pair(2,-5));
+        partons.push_back(std::make_pair(4,-1));
+        partons.push_back(std::make_pair(4,-3));
+        partons.push_back(std::make_pair(4,-5));
+        return partons;
+    }
+
+    double WM::H1() { 
+        return CF*(pi2/2.0-4); 
+    }
+
+    double WM::H2(const double Q) {
+        int nf = pdf -> NF(Q);
+        return CF*CA*(59*ZETA3/18.0-1535/192.0+215*pi2/216.0-pow(pi2,2)/240.0)+0.25*CF*CF*(-15*ZETA3+511.0/16.0-67*pi2/12.0+17*pow(pi2,2)/45.0)
+            +CF*nf/864.0*(192*ZETA3+1143-152*pi2);
+    }
+
+    Partons WM::GetIncoming(int i) {
+        Partons partons;
+        partons.push_back(std::make_pair(1,-2));
+        partons.push_back(std::make_pair(3,-2));
+        partons.push_back(std::make_pair(5,-2));
+        partons.push_back(std::make_pair(1,-4));
+        partons.push_back(std::make_pair(3,-4));
+        partons.push_back(std::make_pair(5,-4));
+        return partons;
     }
 
     double H0::GetCoupling(double Q) {

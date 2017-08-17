@@ -59,7 +59,6 @@ int main() {
     if(process == NULL) throw std::runtime_error("Process: Invalid Process type");
     process -> pdf = pdf;
     process -> Initialize(settings);
-    process -> InitHist();
 
     // Calculate the needed convolution grids if needed
     Calc::Convolution *convolution = new Calc::Convolution(settings->GetSetting<int>("COrder"),process->GetScheme(),process, settings);
@@ -77,6 +76,7 @@ int main() {
     }
     convolution->GenerateGrid(pdfs,hoppet,Conv::C);
     if(settings -> KeyExisits("ScaleVar") || settings -> KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
+    process -> InitHist();
     delete pool;
 
     // Store the grids into the process class for later use
@@ -98,12 +98,13 @@ int main() {
     Calc::Resummation resum(process,settings);
     resum.TestBSpace();
     std::vector<double> result = resum.GetResummation(60.0,1.004,-2.8);
-    using namespace std::placeholders;
-    auto FTransformFunc = std::function<double(double)>(std::bind(&Calc::Resummation::GetResummationVegasTest,resum,60.0,1.004,-2.8,_1));
-    Utility::Integrate FTransformInt(FTransformFunc);
-    double res = FTransformInt.Adzint(0,2,1E-16,1E-8,2,2);
-   
-    std::cout << result[0] << "  " << res << std::endl;
+    //using namespace std::placeholders;
+    //auto FTransformFunc = std::function<double(double)>(std::bind(&Calc::Resummation::GetResummationVegasTest,resum,60.0,1.004,-2.8,_1));
+    //Utility::Integrate FTransformInt(FTransformFunc);
+    //double res = FTransformInt.Adzint(0,2,1E-16,1E-8,2,2);
+  
+    std::cout << result[0] << std::endl;
+    //std::cout << result[0] << "  " << res << std::endl;
 
     // Setup crossing finding and test it 
     //Brent b(asym, resum, 91.18,0,1E-3);
@@ -296,6 +297,7 @@ std::vector<Calc::Variation*> GetVariations(IO::Settings *s, Process::Process *p
                     std::string name = "Scale_muF_"+std::to_string(muF)+"_muR_"+std::to_string(muR);
                     convolution->GenerateGrid(Conv::C);
                     Calc::Variation *var = new Calc::Variation(name,convolution);
+                    var -> SetScales(muF,muR);
                     vars.push_back(var);
                 } else if(std::count(token.begin(), token.end(), ',') == 2) {
                     double C1 = std::stod(token.substr(0,token.find(",")));
@@ -304,9 +306,11 @@ std::vector<Calc::Variation*> GetVariations(IO::Settings *s, Process::Process *p
                     double C3 = std::stod(tmp.substr(tmp.find(",")+1,tmp.length()));
                     Calc::Convolution *convolution = new Calc::Convolution(*conv);
                     convolution -> SetC1C2C3(C1,C2,C3);
-                    convolution->GenerateGrid(Conv::C);
-                    std::string name = "Scale_C1_"+std::to_string(C1)+"_C2_"+std::to_string(C2)+"_C3_"+std::to_string(C3);
+                    convolution -> GenerateGrid(Conv::C);
+                    std::string name = "Scale_C1_"+std::to_string(C1).substr(0,3)+"_C2_"+std::to_string(C2).substr(0,3)+"_C3_"+std::to_string(C3).substr(0,3);
                     Calc::Variation *var = new Calc::Variation(name,convolution);
+                    var -> SetScales(C1,C2,C3);
+                    var -> SetPostfix();
                     vars.push_back(var);
                 } else throw std::runtime_error("ScaleVar: Invalid form. For asymptotic piece it should be muF, muR. For resummed piece it should be C1,C2,C3.");
             }
@@ -329,6 +333,7 @@ std::vector<Calc::Variation*> GetVariations(IO::Settings *s, Process::Process *p
                 std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
 
                 //Check for each grid before generating it. If it exists load it instead
+                hoppet -> SwitchSet(pdf -> GetPDF());
                 for(auto conv : convs) {
                     if(Calc::CheckGrid(s,conv)) {
                         convolution->SetHoppet(hoppet);
@@ -341,9 +346,13 @@ std::vector<Calc::Variation*> GetVariations(IO::Settings *s, Process::Process *p
                 convolution->GenerateGrid(pdfs,hoppet,Conv::C);
                 std::string name = "PDF_" + std::to_string(i);
                 Calc::Variation *var = new Calc::Variation(name,convolution);
+                var -> SetScales(QCD::B0,1,QCD::B0);
+                var -> SetPDF(i);
+                var -> SetPostfix();
                 vars.push_back(var);
             }
         }
     }
+    hoppet -> SwitchSet(p -> pdf -> GetPDF());
     return vars;
 }
