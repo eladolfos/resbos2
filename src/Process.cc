@@ -366,7 +366,7 @@ namespace Process {
     void DYTot::FinalizeHist(double scale) {
         qtHistResum -> Scale(1.0/scale);
         phiStarHistResum -> Scale(1.0/scale);
-        //qtHistAsym -> Scale(1.0/scale);
+        qtHistAsym -> Scale(1.0/scale);
         //for(int i = 0; i < varHist.size(); i++) varHist[i] -> Scale(1.0/scale);
         bHist -> Scale(1.0/scale);
         for(int i = 1; i <= qtHistResum -> GetNbinsX(); i++) {

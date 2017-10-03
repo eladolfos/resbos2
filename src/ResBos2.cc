@@ -1,42 +1,16 @@
-#include "Process.hh"
-#include "Pdf.hh"
-#include "HoppetInterface.hh"
-#include "Settings.hh"
-#include "ThreadPool.hh"
-#include "ProcessFactory.hh"
-#include "Enums.hh"
-#include "Convolution.hh"
-#include "Resummation.hh"
-#include "Asymptotic.hh"
-#include "DeltaSigma.hh"
-#include "Grid3D.hh"
-#include "Crossing.hh"
-#include "Vegas.hh"
-#include "Variations.hh"
-#include "Utility.hh"
-
-#include <algorithm>
-
-// Global Variables
-std::mutex pdfThreadMutex;
-ThreadPool *pool;
-std::thread::id mainThread;
-
-// Grid Generation Functions
-void GridGen(Process::Process* p, IO::Settings* s, Grids g);
-std::vector<double> GetVect(std::string);
-void WriteHeader(IO::Settings* s, std::ofstream &output, Grids g);
-
-// Variations (Scale and PDF)
-std::vector<Calc::Variation*> GetVariations(IO::Settings *s, Process::Process *p, Utility::Hoppet *h, Calc::Convolution *c);
+#include "ResBos2.hh"
 
 // Main function
-int main() {
-    // Testing Convolutions
+int main(int argc, char* argv[]) {
+    // Parse the command line options
+    InputParser input(argc, argv);
+
     // Default config file to be used
     std::string processFile = "resbos.config";
     std::string modelFile = "standard.dat";
     std::string cutFile = "cuts.dat";
+
+    // Load the settings files
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     IO::Settings *settings = new IO::Settings(cfgFiles);
 
@@ -104,6 +78,7 @@ int main() {
     //double res = FTransformInt.Adzint(0,2,1E-16,1E-8,2,2);
   
     std::cout << result[0] << std::endl;
+    exit(-1);
     //std::cout << result[0] << "  " << res << std::endl;
 
     // Setup crossing finding and test it 

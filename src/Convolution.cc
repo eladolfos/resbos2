@@ -144,6 +144,11 @@ namespace Calc {
                         conv += ScaleVariation(1,pid,x,mu)*x;
                         if(order>1) {
                             conv += pow(pdfs[mainThread]->Alpi(mu),2)*C2f[pid]->FindPoint(iX,iQ);
+//                        if(pid==1 && iX == 36 && iQ == 10) {
+//                            std::cout << x << "\t" << mu << std::endl;
+//                            std::cout << conv << "\t" << ScaleVariation(2,pid,x,mu)*x << std::endl;
+//                            exit(-1);
+//                        }
                             conv += ScaleVariation(2,pid,x,mu)*x;
                         }
                     }
@@ -191,7 +196,7 @@ namespace Calc {
                 double B2c = p->GetB2c(nf);
                 double logB0C2C1 = 2*log(B0*C2/C1);
                 double logC3B0 = 2*log(C3/B0);
-                double C1Val = C1Conv(pid,x,mu,mainThread,0);
+                double C1Val = C1Conv(pid,x,mu,mainThread,0)+0.5*p->H1()*fpdf;
                 conv += (-1.0/4.0*beta0(nf)*A1c*pow(logB0C2C1,2)*logC3B0
                    + 0.5*beta0(nf)*B1c*logB0C2C1*logC3B0+1.0/32.0*pow(A1c,2)*pow(logB0C2C1,4)
                    - 1.0/12.0*beta0(nf)*A1c*pow(logB0C2C1,3)-1.0/8.0*A1c*B1c*pow(logB0C2C1,3)
@@ -210,8 +215,8 @@ namespace Calc {
                 std::map<int,double> P1f = hoppet->GetConvolution(x,mu,1);
                 std::map<int,double> P1P1f = hoppet->GetConvolution(x,mu,1,1);
                 std::map<int,double> P2f = hoppet->GetConvolution(x,mu,2);
-                double C1Val = C1Conv(pid,x,mu,mainThread,0);
-                double C1P1Val = C1Conv(pid,x,mu,mainThread,1);
+                double C1Val = C1Conv(pid,x,mu,mainThread,0)+0.5*p->H1()*fpdf;
+                double C1P1Val = C1Conv(pid,x,mu,mainThread,1)+0.5*p->H1()*P1f[pid];
                 conv += (beta0(nf)*C1Val-0.5*C1P1Val-0.25*P2f[pid])*logC3B0
                    + 1.0/8.0*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
                    + 1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);

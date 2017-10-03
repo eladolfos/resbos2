@@ -333,7 +333,7 @@ namespace Calc {
 
         double sQ = C2*Q;
         double dlQ = log(sQ*sQ)-logMu2;
-        return GetA(nf,alpi)*dlQ+GetB(nf,alpi);
+        return GetA(nf,alpi,C1)*dlQ+GetB(nf,alpi,C1,C2);
     }
 
     // Calculation of the perturbative Sudakov integrand
