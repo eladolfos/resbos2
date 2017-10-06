@@ -4,6 +4,7 @@
 #include <map>
 #include <vector>
 #include "Grid2D.hh"
+#include "Grid3D.hh"
 #include "Enums.hh"
 #include "PhaseSpace.hh"
 #include "QCDConst.hh"
@@ -94,6 +95,11 @@ namespace Process {
             std::vector<Calc::Variation*> GetVariations() {return variations;}
             Calc::Variation* GetVariation(int i) {return variations[i];}
             int GetVariationHistogram(std::string,int);
+
+            // Grid Storage and Loading
+            bool FindGrids(IO::Settings*);
+            std::map<std::string,Utility::Grid3D> LoadGrids(IO::Settings*);
+            void SaveGrids(std::map<std::string,Utility::Grid3D>);
         protected:
             InitialState initState;
             double ecm;
