@@ -42,7 +42,7 @@ int main(int argc, char* argv[]) {
     process -> Initialize(settings);
 
     //Check if the resummation grid has already been generated to save computation time
-    std::map<std::string,Utility::Grid3D> grids;
+    std::map<std::string,Utility::Grid3D*> grids;
     if(process->FindGrids(settings)) {
         grids = process->LoadGrids(settings);
     } else {
@@ -103,14 +103,15 @@ int main(int argc, char* argv[]) {
         grids = GridGen(process, settings, g);
 
         // Setup crossing finding and test it 
-        Brent b(asym, resum, 91.18,0,1E-3);
-        double qtCross = b.CalcRoot(10,500);
-        std::cout << qtCross << std::endl;
-        std::vector<double> resumCross = resum.GetResummation(91.18,qtCross,0);
-        std::vector<double> asymCross = asym.GetAsymptotic(91.18,qtCross,0);
-        std::cout << resumCross[0] << "  " << asymCross[0] << std::endl;
+        // THIS NEEDS WORK!!
+        //Brent b(asym, resum, 91.18,0,1E-3);
+        //double qtCross = b.CalcRoot(10,500);
+        //std::cout << qtCross << std::endl;
+        //std::vector<double> resumCross = resum.GetResummation(91.18,qtCross,0);
+        //std::vector<double> asymCross = asym.GetAsymptotic(91.18,qtCross,0);
+        //std::cout << resumCross[0] << "  " << asymCross[0] << std::endl;
     }
-    
+
 //    Vegas v(6, settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
 //    std::vector<double> low = {0,0,0,0,0,0}, high = {1,1,1,1,1,1};
 //    v.SetRange(low,high);
@@ -137,7 +138,7 @@ int main(int argc, char* argv[]) {
 }
 
 // Function to generate the grids. Currently, only ouputs to file. Probably should write a class for this.
-std::map<std::string,Utility::Grid3D> GridGen(Process::Process* p, IO::Settings* s, Grids g) {
+std::map<std::string,Utility::Grid3D*> GridGen(Process::Process* p, IO::Settings* s, Grids g) {
     // Names of files for the binning of the grid
     std::string qGridFile = s -> GetSetting<std::string>("QGrid");
     std::string qtGridFile = s -> GetSetting<std::string>("QtGrid");
@@ -154,20 +155,29 @@ std::map<std::string,Utility::Grid3D> GridGen(Process::Process* p, IO::Settings*
     Calc::Asymptotic asym(p,s);
     Calc::DeltaSigma delSig(p,s); 
 
-    // Create output file name, write header, and setup how the results should be printed
-    std::ofstream output(s -> GetSetting<std::string>("GridName"));
-    WriteHeader(s,output, g);
-    output << std::scientific << std::setprecision(5);
+    // Move to save area
+    //// Create output file name, write header, and setup how the results should be printed
+    //std::ofstream output("Grids/"+s -> GetSetting<std::string>("GridName"));
+    //WriteHeader(s,output, g);
+    //output << std::scientific << std::setprecision(5);
 
     // Vector to store the results of the calculations at each phase space point
     std::vector<double> resumResult, asymResult, delSigResult;
 
     // Set up the 3D grids to store all the information in
-    std::vector<Utility::Grid3D*> grid;
-    Utility::Grid3D *gridSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
-    Utility::Grid3D *gridAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
-    grid.push_back(gridSym);
-    grid.push_back(gridAsym);
+    std::map<std::string,Utility::Grid3D*> grid;
+    Utility::Grid3D *gridResumSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+    Utility::Grid3D *gridResumAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+    Utility::Grid3D *gridAsymSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+    Utility::Grid3D *gridAsymAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+    Utility::Grid3D *gridDelSigSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+    Utility::Grid3D *gridDelSigAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+    grid["resumSym"]=gridResumSym;
+    grid["resumAsym"]=gridResumAsym;
+    grid["AsymSym"]=gridAsymSym;
+    grid["AsymAsym"]=gridAsymAsym;
+    grid["DelSigSym"]=gridDelSigSym;
+    grid["DelSigAsym"]=gridDelSigAsym;
 
     // Loop over all the points for the grids. Should be parallelized to improve speed!!
     for(auto q : qGrid) {
@@ -177,45 +187,32 @@ std::map<std::string,Utility::Grid3D> GridGen(Process::Process* p, IO::Settings*
                     case Grids::Tot:
                         resumResult = resum.GetResummation(q,qt,y);
                         asymResult = asym.GetAsymptotic(q,qt,y);
-                        output << q << "  " << qt << "  " << y << "  ";
-                        for(auto r : resumResult) output << r << "  ";
-                        for(auto a : asymResult) output << a << "  ";
-                        output << std::endl;
+                        grid["resumSym"] -> AddPoint(q,y,qt,resumResult[0]);
+                        grid["resumAsym"] -> AddPoint(q,y,qt,resumResult[1]);
+                        grid["AsymSym"] -> AddPoint(q,y,qt,asymResult[0]);
+                        grid["AsymAsym"] -> AddPoint(q,y,qt,asymResult[1]);
                         break;
                     case Grids::Resum:
                         resumResult = resum.GetResummation(q,qt,y);
-                        output << q << "  " << qt << "  " << y << "  ";
-                        for(auto r : resumResult) output << r << "  ";
-                        output << std::endl;
-                        std::cout << q << "  " << qt << "  " << y << "  ";
-                        for(auto r : resumResult) std::cout << r << "  ";
-                        std::cout << std::endl;
-                        grid[0] -> AddPoint(q,y,qt,resumResult[0]);
-                        grid[1] -> AddPoint(q,y,qt,resumResult[1]);
+                        grid["resumSym"] -> AddPoint(q,y,qt,resumResult[0]);
+                        grid["resumAsym"] -> AddPoint(q,y,qt,resumResult[1]);
                         break;
                     case Grids::Asym:
                         asymResult = asym.GetAsymptotic(q,qt,y);
-                        output << q << "  " << qt << "  " << y << "  ";
-                        for(auto a : asymResult) output << a << "  ";
-                        output << std::endl;
-                        std::cout << q << "  " << qt << "  " << y << "  ";
-                        for(auto a : asymResult) std::cout << a << "  ";
-                        std::cout << std::endl;
-                        grid[0] -> AddPoint(q,y,qt,asymResult[0]);
-                        grid[1] -> AddPoint(q,y,qt,asymResult[1]);
+                        grid["AsymSym"] -> AddPoint(q,y,qt,asymResult[0]);
+                        grid["AsymAsym"] -> AddPoint(q,y,qt,asymResult[1]);
                         break;
                     case Grids::DelSig:
                         delSigResult = delSig.GetDeltaSigma(q,qt,y);
-                        output << q << "  " << qt << "  " << y << "  ";
-                        for(auto d : delSigResult) output << d << "  ";
-                        output << std::endl;
-                        grid[0] -> AddPoint(q,y,qt,delSigResult[0]);
-                        grid[1] -> AddPoint(q,y,qt,delSigResult[1]);
+                        grid["DelSigSym"] -> AddPoint(q,y,qt,delSigResult[0]);
+                        grid["DelSigAsym"] -> AddPoint(q,y,qt,delSigResult[1]);
                         break;
                 }
             }
         }
     }
+
+    return grid;
 }
 
 // Read in the grid points to generate the grid at

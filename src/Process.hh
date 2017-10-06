@@ -98,8 +98,8 @@ namespace Process {
 
             // Grid Storage and Loading
             bool FindGrids(IO::Settings*);
-            std::map<std::string,Utility::Grid3D> LoadGrids(IO::Settings*);
-            void SaveGrids(std::map<std::string,Utility::Grid3D>);
+            std::map<std::string,Utility::Grid3D*> LoadGrids(IO::Settings*);
+            void SaveGrids(std::map<std::string,Utility::Grid3D*>);
         protected:
             InitialState initState;
             double ecm;

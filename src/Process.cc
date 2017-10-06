@@ -10,6 +10,10 @@
 namespace Process {
     using namespace QCD;
 
+    bool Process::FindGrids(IO::Settings* s) {
+
+    }
+
     void Process::Initialize(IO::Settings *s) {
         std::string schemeStr = s -> GetSetting<std::string>("Scheme");
         if(schemeStr.compare("CSS") == 0) scheme = Scheme::CSS;
