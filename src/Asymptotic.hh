@@ -3,42 +3,37 @@
 
 #include <vector>
 #include <map>
-#include "Enums.hh"
-#include <functional>
 
-namespace Process {
-    class Process;
-}
+#include "Enums.hh"
 
 namespace IO {
     class Settings;
 }
 
-namespace Calc {
-    typedef std::vector<std::pair<int,int>> Partons;
+namespace Process {
+    class Process;
+}
+
+namespace ResBos {
     typedef std::map<ConvValues,double> ConvMap;
 
-    class Asymptotic {
-        public:
-            Asymptotic(Process::Process*, IO::Settings*);
-            virtual std::vector<double> GetAsymptotic(double,double,double);
-            virtual std::vector<double> GetAsymptoticAlphas3(double,double,double);
-            std::function<double(double*,double)> GetXSect();
-            double XSect(double*,double);
-            void Test();
-        private:
-            Process::Process *process;
-            Partons partons;
-            int order;
-            double muF, muR;
+    class ResBos;
 
-            virtual std::vector<double> CalcTerms(double,double,double,double) const;
-            virtual std::vector<double> CalcTermsAlphas3(double,double,double,double) const;
+    class Asymptotic : public ResBos {
+        public:
+            // Initialize Asymptotic class
+            Asymptotic(const IO::Settings &s, Process::Process *p);
+
+            // Calculate Asymptotic piece
+            virtual std::vector<double> GetAsymptotic(double,double,double);
+
+        private:
+            virtual std::vector<double> CalcTerms(double,double,double,double) const; 
 
             // alpha_s Asymptotic functions
             double C11(int,ConvMap) const;
             double C10(int,ConvMap) const;
-
+            
             // alpha_s^2 Asymptotic functions
             double C23(int,ConvMap) const;
             double C22(int,ConvMap) const;
