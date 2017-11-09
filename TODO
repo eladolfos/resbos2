@@ -1,16 +1,18 @@
-- Implement the QCD class
-- Implement the EW class
-- Write the following processes:
-    - WW
-    - ZZ
-    - WJ
-    - ZJ
-    - AJ
-    - AG
-    - ZG
-    - ZA
-- Implement MPI
-- Implement cuts
-- Improve user interface
-- Implement kinematical correction (2)
-- Improve speed
+High Priority
+-Storing Resummation grid
+-Loading Resummation grid
+-Matching efficiently of the resummed and asymptotic grids
+
+Medium Priority
+-Introduce Command Line Parser
+-VEGAS Interface
+-Clean up code
+-Improve speed
+-Make code look more professional
+-Scale variations and PDF variations more efficiently
+-Allow different EW schemes
+-Recode the remaining processes
+
+Low Priority
+-Improve integration of b-space
+-Improve comments
