@@ -23,12 +23,15 @@ namespace ResBos {
         public:
             // Initialize Asymptotic class
             Asymptotic(const IO::Settings &s, Process::Process *p);
+            static ResBos* Create(const IO::Settings &s, Process::Process *p) {return new Asymptotic(s,p);}
 
             // Calculate Asymptotic piece
-            virtual std::vector<double> GetAsymptotic(double,double,double);
+            virtual std::vector<double> GetCalc(double,double,double);
+            virtual std::vector<double> GetAsymptoticAlphas3(double,double,double);
 
         private:
             virtual std::vector<double> CalcTerms(double,double,double,double) const; 
+            std::vector<double> CalcTermsAlphas3(double,double,double,double) const;
 
             // alpha_s Asymptotic functions
             double C11(int,ConvMap) const;
@@ -58,6 +61,9 @@ namespace ResBos {
             double C32log(int,ConvMap,double,double) const;
             double C31log(int,ConvMap,double,double) const;
             double C30log(int,ConvMap,double,double) const;
+
+            // Factory variables
+            static Registrar registrar;
     };
 }
 

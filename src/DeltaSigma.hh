@@ -23,9 +23,10 @@ namespace ResBos {
         public:
             // Initialize Asymptotic class
             DeltaSigma(const IO::Settings &s, Process::Process *p);
+            static ResBos* Create(const IO::Settings &s, Process::Process *p) {return new DeltaSigma(s,p);}
 
             // Calculate Asymptotic piece
-            virtual std::vector<double> GetDeltaSigma(double,double,double);
+            virtual std::vector<double> GetCalc(double,double,double);
 
         private:
             virtual std::vector<double> CalcTerms(double,double,double,double) const; 
@@ -59,6 +60,9 @@ namespace ResBos {
             double V22log(int,ConvMap,double,double) const;
             double V21log(int,ConvMap,double,double) const;
             double V20log(int,ConvMap,double,double) const;
+
+            // Factory variables
+            static Registrar registrar;
     };
 }
 
