@@ -26,4 +26,8 @@ enum class InitialState {qq,gg};
 // Enumerate the different variations
 enum class VarType {PDF,Scale};
 
+// Enumerate the different EW schemes implemented
+enum class EWInputs {GFMWMZ,AMWMZ,ASWMZ,ASWGF,AGFMZ,EMWMZ,ESWMZ,ESWGF};
+enum class EWMassScheme {OnShell,PoleScheme,ComplexMass};
+
 #endif
