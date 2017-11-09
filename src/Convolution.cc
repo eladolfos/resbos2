@@ -1,3 +1,4 @@
+#include "ResBos2.hh"
 #include "Convolution.hh"
 #include "Pdf.hh"
 #include "Grid2D.hh"
@@ -11,8 +12,8 @@
 #include <unistd.h>
 #include <fstream>
 
-namespace Calc {
-    Convolution::Convolution(int COrder, Scheme scheme, Process::Process *p, IO::Settings *s) : order(COrder), scheme(scheme), p(p) {
+namespace ResBos {
+    Convolution::Convolution(int COrder, Scheme scheme, ResBos *r, IO::Settings *s) : order(COrder), scheme(scheme), r(r) {
         // Initialize C values for scale dependence
         C1 = s->GetSetting<double>("C1")*QCD::B0;
         C2 = s->GetSetting<double>("C2");
@@ -44,7 +45,7 @@ namespace Calc {
         C2P1f = other.C2P1f;
         xVec = other.xVec;
         qVec = other.qVec;
-        p = other.p -> Clone();
+//        r = other.r -> Clone();
         hoppet = new Utility::Hoppet(*other.hoppet);
         pdfs = other.pdfs;
         order = other.order;
@@ -75,18 +76,18 @@ namespace Calc {
         }
     }
 
-    void Convolution::GenerateGrid(std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv){
+    void Convolution::GenerateGrid(Process::Process *p, std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv){
         pdfs = pdfs_;
         hoppet = hoppet_;
 
-        GenerateGrid(conv);
+        GenerateGrid(p,conv);
     }
 
-    void Convolution::GenerateGrid(Conv conv) {
+    void Convolution::GenerateGrid(Process::Process *p, Conv conv) {
         if(hoppet==NULL) throw std::runtime_error("Convolution: Called grid generation without first setting PDF and Hoppet members");
         switch(conv) {
             case Conv::C:
-                CalcCf();
+                CalcCf(p);
                 break;
             case Conv::C1:
                 CalcC1f();
@@ -116,7 +117,7 @@ namespace Calc {
 
     using namespace std::placeholders;
 
-    void Convolution::CalcCf() {
+    void Convolution::CalcCf(Process::Process *p) {
         using namespace QCD;
 
         std::cout << "Initializing CxF..." << std::endl;
@@ -141,7 +142,7 @@ namespace Calc {
                     double conv = fpdf*x;
                     if(order>0) {
                         conv += pdfs[mainThread]->Alpi(mu)*C1f[pid]->FindPoint(iX,iQ);
-                        conv += ScaleVariation(1,pid,x,mu)*x;
+                        conv += ScaleVariation(p,1,pid,x,mu)*x;
                         if(order>1) {
                             conv += pow(pdfs[mainThread]->Alpi(mu),2)*C2f[pid]->FindPoint(iX,iQ);
 //                        if(pid==1 && iX == 36 && iQ == 10) {
@@ -149,7 +150,7 @@ namespace Calc {
 //                            std::cout << conv << "\t" << ScaleVariation(2,pid,x,mu)*x << std::endl;
 //                            exit(-1);
 //                        }
-                            conv += ScaleVariation(2,pid,x,mu)*x;
+                            conv += ScaleVariation(p,2,pid,x,mu)*x;
                         }
                     }
                     Cf.at(pid) -> AddPoint(x,mu,conv);
@@ -158,10 +159,10 @@ namespace Calc {
                         double conv2 = fpdf2*x;
                         if(order>0) {
                             conv2 += pdfs[mainThread]->Alpi(mu)*C1f[-pid]->FindPoint(iX,iQ);
-                            conv2 += ScaleVariation(1,-pid,x,mu)*x;
+                            conv2 += ScaleVariation(p,1,-pid,x,mu)*x;
                             if(order>1) {
                                 conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*C2f[-pid]->FindPoint(iX,iQ);
-                                conv2 += ScaleVariation(2,-pid,x,mu)*x;
+                                conv2 += ScaleVariation(p,2,-pid,x,mu)*x;
                             }
                         }
                         Cf.at(-pid) -> AddPoint(x,mu,conv2);
@@ -173,14 +174,14 @@ namespace Calc {
         }
     }
 
-    double Convolution::ScaleVariation(int scaleOrder, int pid, double x, double mu) {
+    double Convolution::ScaleVariation(Process::Process *p, int scaleOrder, int pid, double x, double mu) {
         using namespace QCD;
         double conv=0, fpdf = pdfs[mainThread]->Apdf(pid,x,mu);
         if(scaleOrder==1) {
             if(C2*B0 != C1) {
                 double logB0C2C1 = 2*log(B0*C2/C1);
                 int nf = pdfs[mainThread] -> NF(mu);
-                conv += (-1.0/4.0*p->GetA1c()*pow(logB0C2C1,2)+0.5*p->GetB1c(nf)*logB0C2C1)*fpdf;
+                conv += (-1.0/4.0*r->GetA1()*pow(logB0C2C1,2)+0.5*r->GetB1(nf)*logB0C2C1)*fpdf;
             }
             if(C3 != B0) {
                 std::map<int,double> hoppetOut = hoppet->GetConvolution(x,mu,1);
@@ -190,10 +191,10 @@ namespace Calc {
         } else if(scaleOrder==2) {
             if(C2*B0 != C1) {
                 int nf = pdfs[mainThread] -> NF(mu);
-                double A1c = p->GetA1c();
-                double A2c = p->GetA2c(nf);
-                double B1c = p->GetB1c(nf);
-                double B2c = p->GetB2c(nf);
+                double A1c = r->GetA1();
+                double A2c = r->GetA2(nf);
+                double B1c = r->GetB1(nf);
+                double B2c = r->GetB2(nf);
                 double logB0C2C1 = 2*log(B0*C2/C1);
                 double logC3B0 = 2*log(C3/B0);
                 double C1Val = C1Conv(pid,x,mu,mainThread,0)+0.5*p->H1()*fpdf;
@@ -208,10 +209,10 @@ namespace Calc {
                 int nf = pdfs[mainThread] -> NF(mu);
                 double logB0C2C1 = 2*log(B0*C2/C1);
                 double logC3B0 = 2*log(C3/B0);
-                double A1c = p->GetA1c();
-                double A2c = p->GetA2c(nf);
-                double B1c = p->GetB1c(nf);
-                double B2c = p->GetB2c(nf);
+                double A1c = r->GetA1();
+                double A2c = r->GetA2(nf);
+                double B1c = r->GetB1(nf);
+                double B2c = r->GetB2(nf);
                 std::map<int,double> P1f = hoppet->GetConvolution(x,mu,1);
                 std::map<int,double> P1P1f = hoppet->GetConvolution(x,mu,1,1);
                 std::map<int,double> P2f = hoppet->GetConvolution(x,mu,2);
@@ -386,13 +387,13 @@ namespace Calc {
         return Convolve(x,fp);
     }
 
-    double Convolution::SchemeDependence(int pid, double x, double mu, Conv conv) const {
+    double Convolution::SchemeDependence(Process::Process *p, int pid, double x, double mu, Conv conv) const {
         double fpdf = 0, result;
         std::map<int, double> hoppetOut;
         int mode = -1;
         switch(conv) {
             case Conv::C1: 
-                fpdf = p -> pdf -> Apdf(pid,x,mu);
+                fpdf = r -> GetPDF() -> Apdf(pid,x,mu);
                 return 0.5*p -> H1()*fpdf;
             case Conv::C1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1);
@@ -407,7 +408,7 @@ namespace Calc {
                 fpdf = hoppetOut[pid];
                 return 0.5*p -> H1()*fpdf;
             case Conv::C2:
-                fpdf = p -> pdf -> Apdf(pid,x,mu);
+                fpdf = r -> GetPDF() -> Apdf(pid,x,mu);
                 result = 0.5*(p -> H2(mu) - 0.25*pow(p->H1(),2))*fpdf;
                 mode = 0;
                 break;
@@ -419,19 +420,19 @@ namespace Calc {
                 break;
         }
 
-        auto fp = std::bind(&Convolution::HCxF, this, pid, x, mu, _1, mode);
+        auto fp = std::bind(&Convolution::HCxF, this, p, pid, x, mu, _1, mode);
         return result + Convolve(x,fp);
     }
     
-    double Convolution::HCxF(int pid, double x, double mu, double z, int mode) const {
+    double Convolution::HCxF(Process::Process *p,int pid, double x, double mu, double z, int mode) const {
         double y = x/z, fpdf = 0, fpdfg = 0;
 
         // Choose whether to convolute with PDF or with Splitting Function and PDF
         // This is done to only have to code up the convolution function once to reduce typos
         if(pid != 0) {
             if(mode == 0) {
-                fpdf = p -> pdf -> Apdf(pid, z, mu);
-                fpdfg = p -> pdf -> Apdf(0,z,mu);
+                fpdf = r -> GetPDF() -> Apdf(pid,x,mu);
+                fpdf = r -> GetPDF() -> Apdf(0,x,mu);
             } else {
                 std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
                 fpdf = hoppetOut[pid];
@@ -440,10 +441,10 @@ namespace Calc {
             return 0.5*p->H1()*(0.5*QCD::CF*(1-y)*fpdf+0.5*y*(1-y)*fpdfg)/z;
         } else {
             if(mode == 0) {
-                fpdfg = p -> pdf -> Apdf(pid, z, mu);
+                fpdfg = r -> GetPDF() -> Apdf(pid,z,mu);
                 for(int ipid = -5; ipid < 6; ipid++) {
                     if(ipid != 0)
-                        fpdf += p -> pdf -> Apdf(ipid, z, mu);
+                        fpdf += r -> GetPDF() -> Apdf(ipid,z,mu);
                 }
             } else {
                 std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
@@ -647,10 +648,10 @@ namespace Calc {
         // This is done to only have to code up the convolution function once to reduce typos
         fpdf = 0;
         if(mode == 0) {
-            fpdfg = p -> pdf -> Apdf(0,z,mu);
+            fpdfg = r -> GetPDF() -> Apdf(0,z,mu);
             for(int ipid = -5; ipid < 6; ipid++) {
                 if(ipid == 0) continue;
-                fpdf += p -> pdf -> Apdf(ipid,z,mu);
+                fpdf += r -> GetPDF() -> Apdf(ipid,z,mu);
             }
         } else {
             int j = mode/10;
@@ -772,7 +773,7 @@ namespace Calc {
         //}
     }
 
-    void Convolution::LoadGrid(IO::Settings* s, Conv conv) {
+    void Convolution::LoadGrid(Process::Process *p, IO::Settings* s, Conv conv) {
         // Make the filename consistent with the save and check for existent functions
         std::string filename; 
         switch(conv) {
@@ -818,7 +819,7 @@ namespace Calc {
                 input >> mu >> x;
                 for(int pid = -5; pid < 6; pid++) {
                     input >> gridPoint;
-                    if(scheme == Scheme::CSS) gridPoint += SchemeDependence(pid,xVec[iX],qVec[iQ],conv)*xVec[iX];
+                    if(scheme == Scheme::CSS) gridPoint += SchemeDependence(p,pid,xVec[iX],qVec[iQ],conv)*xVec[iX];
                     localConv.at(pid) -> AddPoint(iX, iQ, gridPoint);
                 }
                 std::getline(input,dummy);
