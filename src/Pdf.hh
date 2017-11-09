@@ -16,8 +16,8 @@ namespace Utility {
     // Class for interfacing to LHAPDF, and ensuring thread safety
     class PDF{
         public:
-            PDF(IO::Settings *s);
-            PDF(std::string pdfName, int iSet, IO::Settings *s);
+            PDF(const IO::Settings &s);
+            PDF(std::string pdfName, int iSet, const IO::Settings &s);
             double Alphas(double Q);
             double Alpi(double Q) {return Alphas(Q)/M_PI;};
             double Apdf(int pid, double x, double Q);
