@@ -1,7 +1,6 @@
 High Priority
--Storing Resummation grid
--Loading Resummation grid
 -Matching efficiently of the resummed and asymptotic grids
+-Resolve linking issues that have been created with the reworking of the code
 
 Medium Priority
 -Introduce Command Line Parser
