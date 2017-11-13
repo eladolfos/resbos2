@@ -27,6 +27,7 @@ namespace ResBos {
             // public function to get the result of the resummation calculation at a fixed
             // value of Q, qt, and y
             virtual std::vector<double> GetCalc(double,double,double);
+            virtual Grid3D GridGen();
 
             // Setters
             void SetNonPert(NonPertEnum iNonPert) {this -> iNonPert = iNonPert;}
