@@ -10,6 +10,7 @@
 
 #include "TLorentzVector.h"
 #include "Enums.hh"
+#include "ThreadPool.hh"
 
 namespace Process {
     class Process;
@@ -20,6 +21,7 @@ namespace IO {
 }
 
 namespace Utility {
+    class Grid3D;
     class Grid2D;
     class PDF;
     class Hoppet;
@@ -31,6 +33,7 @@ namespace ResBos {
 
     typedef std::map<int,Utility::Grid2D*> ConvGrid;
     typedef std::map<ConvValues,double> ConvMap;
+    typedef std::map<int,Utility::Grid3D*> Grid3D;
 
     class Convolution;
     
@@ -39,6 +42,7 @@ namespace ResBos {
             // Initialize the ResBos class for preforming the calculations
             ResBos();
             ResBos(const IO::Settings &s, Process::Process *p);
+            void Setup(const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs);
 
             // Getters
             inline int GetAsymOrder() const {return AsymOrder;}
@@ -83,13 +87,14 @@ namespace ResBos {
                 SetResumScales(C1,C2,C3); SetMuR(muR); SetMuF(muF);
             }
             inline void SetScheme(Scheme s) {scheme = s;}
-            inline void SetConvolution(Convolution *conv) {this -> conv = conv;}
+            inline void SetConvolution(Convolution *conv) {this -> convolution = conv;}
 
             // Other
             double GetYMax(double,double);
             std::function<double(double*,double)> GetXSect();
             virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
+            virtual Grid3D GridGen() = 0;
 
             // Selector for different calculation types
             typedef std::unordered_map<std::string,void*> registryMap;
@@ -109,11 +114,14 @@ namespace ResBos {
             }
 
         protected:
+            double H(const int, const double);
             Utility::PDF *pdf;
             Utility::Hoppet *hoppet;
             Process::Process *process;
             ConvMap CalcMap(int,int,double,double,double) const;
             double GetConvolution(int,double,double,Conv) const;
+            GridType gType; 
+            Grid3D grid;
 
         private:
             Scheme scheme;
@@ -123,7 +131,7 @@ namespace ResBos {
             double A1;
             std::vector<double> A2, A3, B1, B2, B3;
             PhaseSpace* ps;
-            Convolution *conv;
+            Convolution *convolution;
     };
 
     struct Registrar {

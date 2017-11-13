@@ -4,12 +4,48 @@
 #include "Pdf.hh"
 #include "HoppetInterface.hh"
 #include "Convolution.hh"
+#include "GridIO.hh"
 
 namespace ResBos {
     ResBos::ResBos() {}
 
     ResBos::ResBos(const IO::Settings &s, Process::Process *p) : process(p) {
-        
+
+    }
+
+    void ResBos::Setup(const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
+        //Check if the grid has already been generated to save computation time
+        IO::GridIO gridIO(s);
+        if(gridIO.FindGrid3D(gType)) {
+            grid=gridIO.LoadGrid3D();
+        } else {
+            // Calculate the needed convolution grids if needed
+            convolution = new Convolution(s.GetSetting<int>("COrder"),GetScheme(),this,s);
+            std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
+
+            //Check for each grid before generating it. If it exists load it instead
+            for(auto conv : convs) {
+                if(gridIO.FindGrid2D(conv)) {
+                    convolution->SetHoppet(hoppet);
+                    convolution->SetGrid(conv,gridIO.LoadGrid2D());
+                } else {
+                    convolution->GenerateGrid(process,pdfs,hoppet,conv);
+                    gridIO.SaveGrid2D(convolution->GetGrid(conv));
+                }
+            }
+            convolution->GenerateGrid(process,pdfs,hoppet,Conv::C);
+//            if(settings.KeyExisits("ScaleVar") || settings.KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
+//            process -> InitHist();
+            delete pool;
+
+            // Test calculation
+            std::vector<double> result = GetCalc(60.0,1.004,-2.8);
+            std::cout << result[0] << "  " << result[2] << std::endl;
+
+            // Generate the grid 
+            Grid3D grids = GridGen();
+        }
+
     }
 
     double ResBos::GetYMax(double Q, double qt) {
@@ -18,6 +54,12 @@ namespace ResBos {
         double t3 = 2*process->ECM()*t2;
 
         return acosh(t1/t3);
+    }
+
+    double ResBos::H(const int order, const double Q) { 
+        if(order == 0) return 1;
+        else if(order == 1) return 1+pdf->Alpi(Q)*process->H1();
+        else if(order == 2) return 1+pdf->Alpi(Q)*(process->H1()+pdf->Alpi(Q)*process->H2(Q));
     }
 
     std::function<double(double*,double)> ResBos::GetXSect() {
@@ -38,18 +80,18 @@ namespace ResBos {
         std::vector<double> resum = GetCalc(Q,qt,y);
         std::vector<double> MEPoint = {Q, Point[3], Point[4]};
         double MEwt = process -> ME(MEPoint,resum);
-//        if(process -> WriteHist()) {
-//            double theta = acos(tanh((momenta[1].Eta()-momenta[2].Eta())/2.0));
-//            double phiStar = tan((M_PI-momenta[1].DeltaPhi(momenta[2]))/2.0)*sin(theta);
-//            process -> FillHist(0,qt,MEwt*PSwt*wgt*wgtB);
-//            process -> FillHist(2,b*qt,MEwt*PSwt*wgt*wgtB/Utility::BesJ0(b*qt));
-//            process -> FillHist(3,phiStar,MEwt*PSwt*wgt*wgtB);
-//            for(int i = 0; i < process -> GetVariations().size(); i++) {
-//                std::vector<double> resumVar = GetResummationVegasVar(Q,qt,y,b,process -> GetVariation(i));
-//                double MEwtVar = process -> ME(MEPoint, resumVar);
-//                process -> FillHist(i+4,qt,MEwtVar*PSwt*wgt*wgtB);
-//            }
-//        }
+        //        if(process -> WriteHist()) {
+        //            double theta = acos(tanh((momenta[1].Eta()-momenta[2].Eta())/2.0));
+        //            double phiStar = tan((M_PI-momenta[1].DeltaPhi(momenta[2]))/2.0)*sin(theta);
+        //            process -> FillHist(0,qt,MEwt*PSwt*wgt*wgtB);
+        //            process -> FillHist(2,b*qt,MEwt*PSwt*wgt*wgtB/Utility::BesJ0(b*qt));
+        //            process -> FillHist(3,phiStar,MEwt*PSwt*wgt*wgtB);
+        //            for(int i = 0; i < process -> GetVariations().size(); i++) {
+        //                std::vector<double> resumVar = GetResummationVegasVar(Q,qt,y,b,process -> GetVariation(i));
+        //                double MEwtVar = process -> ME(MEPoint, resumVar);
+        //                process -> FillHist(i+4,qt,MEwtVar*PSwt*wgt*wgtB);
+        //            }
+        //        }
 
         return MEwt*PSwt;
     }
@@ -113,7 +155,7 @@ namespace ResBos {
     }
 
     double ResBos::GetConvolution(int pid, double x, double Q, Conv c) const {
-        return conv -> GetConv(pid,x,Q,c);
+        return convolution -> GetConv(pid,x,Q,c);
     }
 
 

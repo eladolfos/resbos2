@@ -2,6 +2,7 @@
 #include "Settings.hh"
 #include "Enums.hh"
 #include "Electroweak.hh"
+#include "QCDConst.hh"
 
 void Process::Process::Initialize(IO::Settings &s) {
     ecm = s.GetSetting<double>("ECM");
@@ -37,9 +38,9 @@ Process::DrellYan::DrellYan(IO::Settings &s) {
 //    ps.SetQRange(s -> GetSetting<double>("Qmin"), s -> GetSetting<double>("Qmax"));
 //    ps.SetQtRange(s -> GetSetting<double>("Qtmin"), s -> GetSetting<double>("Qtmax"));
 
-    double gvu=2*(0.5)-4*2.0/3.0*GetEW()->GetSW2();
-    double gvd=2*(-0.5)-4*(-1.0/3.0)*GetEW()->GetSW2();
-    double gvl=2*(-0.5)-4*(-1.0)*GetEW()->GetSW2();
+    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
+    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
+    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
     double gau=-1;
     double gad=1.0;
     double gal=1.0;
@@ -50,8 +51,8 @@ Process::DrellYan::DrellYan(IO::Settings &s) {
     gad=gad/2.0;
     gal=gal/2.0;
 
-    double FAC = sqrt(GetEW()->GetZCoupl());
-    double FAC_A = sqrt(2.0*GetEW()->GetACoupl())/2.0;
+    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
+    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
 
     double EL_Z = (gvl-gal)*FAC/2.0;
     double ER_Z = (gvl+gal)*FAC/2.0;
@@ -81,4 +82,28 @@ Process::DrellYan::DrellYan(IO::Settings &s) {
     CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
+}
+
+typedef std::vector<std::pair<int,int>> Partons;
+Partons Process::DrellYan::GetPartons(int i) {
+    Partons partons;
+    if(i==0) {
+        partons.push_back(std::make_pair(2,-2));
+        partons.push_back(std::make_pair(4,-4));
+    } else if(i==1) {
+        partons.push_back(std::make_pair(1,-1));
+        partons.push_back(std::make_pair(3,-3));
+        partons.push_back(std::make_pair(5,-5));
+    }
+    return partons;
+}
+
+double Process::DrellYan::H1() const { 
+    return QCD::CF*(QCD::pi2/2.0-4); 
+}
+
+double Process::DrellYan::H2(const int nf, const double Q) const {
+    return QCD::CF*QCD::CA*(59*QCD::ZETA3/18.0-1535/192.0+215*QCD::pi2/216.0-pow(QCD::pi2,2)/240.0)
+         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0+17*pow(QCD::pi2,2)/45.0)
+         + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }

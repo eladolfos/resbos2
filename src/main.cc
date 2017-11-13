@@ -39,76 +39,9 @@ int main(int argc, char* argv[]) {
     Process::Process *process = Process::Process::Instantiate(settings.GetSetting<std::string>("Process"),settings);
     if(process == NULL) throw std::runtime_error("Process: Invalid Process type");
 
-    //Check if the resummation grid has already been generated to save computation time
-    std::map<std::string,Utility::Grid3D*> grids;
-//    if(process->FindGrids(settings)) {
-//        grids = process->LoadGrids(settings);
-//    } else {
-//        // Calculate the needed convolution grids if needed
-//        Calc::Convolution *convolution = new Calc::Convolution(settings.GetSetting<int>("COrder"),process->GetScheme(),process, settings);
-//        std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
-//
-//        //Check for each grid before generating it. If it exists load it instead
-//        for(auto conv : convs) {
-//            if(Calc::CheckGrid(settings,conv)) {
-//                convolution->SetHoppet(hoppet);
-//                convolution->LoadGrid(settings,conv);
-//            } else {
-//                convolution->GenerateGrid(pdfs,hoppet,conv);
-//                convolution->SaveGrid(settings,conv);
-//            }
-//        }
-//        convolution->GenerateGrid(pdfs,hoppet,Conv::C);
-////        if(settings.KeyExisits("ScaleVar") || settings.KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
-////        process -> InitHist();
-//        delete pool;
-//
-//        // Store the grids into the process class for later use
-//        process ->  SetConvolutions(convolution);
-//
-//        // Setup asymptotic class and test it
-//        Calc::Asymptotic asym(process,settings);
-//        asym.Test();
-//        std::vector<double> resultAsym = asym.GetAsymptotic(60.0,1.004,-2.8);
-//        std::cout << resultAsym[0] << "  " << resultAsym[2] << std::endl;
-//
-//        // Setup DeltaSigma class and test it
-//        Calc::DeltaSigma delSig(process,settings);
-//        delSig.Test();
-//        std::vector<double> resultDelSig = delSig.GetDeltaSigma(91.18,3,0);
-//        std::cout << resultDelSig[0] << std::endl;
-//
-//        // Setup resummation class and test it
-//        Calc::Resummation resum(process,settings);
-//        resum.TestBSpace();
-//        std::vector<double> result = resum.GetResummation(60.0,1.004,-2.8);
-//        //using namespace std::placeholders;
-//        //auto FTransformFunc = std::function<double(double)>(std::bind(&Calc::Resummation::GetResummationVegasTest,resum,60.0,1.004,-2.8,_1));
-//        //Utility::Integrate FTransformInt(FTransformFunc);
-//        //double res = FTransformInt.Adzint(0,2,1E-16,1E-8,2,2);
-//  
-//        //std::cout << result[0] << "  " << res << std::endl;
-//   
-//        // Generate the grid based off of the input
-//        Grids g;
-//        std::string gridType = settings -> GetSetting<std::string>("XSec");
-//        std::transform(gridType.begin(),gridType.end(),gridType.begin(),(int(*)(int))std::tolower);
-//        if(gridType.compare("resum") == 0) g = Grids::Resum;
-//        else if(gridType.compare("tot") == 0) g = Grids::Tot;
-//        else if(gridType.compare("asym") == 0) g = Grids::Asym;
-//        else if(gridType.compare("delsig") == 0) g = Grids::DelSig;
-//        else throw std::runtime_error("Grid: Invalid choice of grid. Valid choices are resum, tot, asym, delsig");
-//        grids = GridGen(process, settings, g);
-//
-//        // Setup crossing finding and test it 
-//        // THIS NEEDS WORK!!
-//        //Brent b(asym, resum, 91.18,0,1E-3);
-//        //double qtCross = b.CalcRoot(10,500);
-//        //std::cout << qtCross << std::endl;
-//        //std::vector<double> resumCross = resum.GetResummation(91.18,qtCross,0);
-//        //std::vector<double> asymCross = asym.GetAsymptotic(91.18,qtCross,0);
-//        //std::cout << resumCross[0] << "  " << asymCross[0] << std::endl;
-//    }
+    // Setup the calculation class
+    ResBos::ResBos *resbos = ResBos::ResBos::Instantiate(settings.GetSetting<std::string>("XSec"),settings,process);
+    resbos -> Setup(settings,pdfs);
 
 //    Vegas v(6, settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
 //    std::vector<double> low = {0,0,0,0,0,0}, high = {1,1,1,1,1,1};
@@ -136,131 +69,131 @@ int main(int argc, char* argv[]) {
 }
 
 // Function to generate the grids. Currently, only ouputs to file. Probably should write a class for this.
-std::map<std::string,Utility::Grid3D*> GridGen(Process::Process* p, const IO::Settings &s, Grids g) {
-    // Names of files for the binning of the grid
-    std::string qGridFile = s.GetSetting<std::string>("QGrid");
-    std::string qtGridFile = s.GetSetting<std::string>("QtGrid");
-    std::string yGridFile = s.GetSetting<std::string>("YGrid");
-
-    // Vectors for the grids being used
-    std::vector<double> qGrid  = GetVect(qGridFile),
-                        qtGrid = GetVect(qtGridFile),
-                        yGrid  = GetVect(yGridFile);
-
-    // Initialize the possibly needed classes 
-    // (May put into main class and use polymorphism to reduce code size here.)
-    ResBos::Resummation resum(s,p);
-    ResBos::Asymptotic asym(s,p);
-    ResBos::DeltaSigma delSig(s,p); 
-
-    // Move to save area
-    //// Create output file name, write header, and setup how the results should be printed
-    //std::ofstream output("Grids/"+s -> GetSetting<std::string>("GridName"));
-    //WriteHeader(s,output, g);
-    //output << std::scientific << std::setprecision(5);
-
-    // Vector to store the results of the calculations at each phase space point
-    std::vector<double> resumResult, asymResult, delSigResult;
-
-    // Set up the 3D grids to store all the information in
-    std::map<std::string,Utility::Grid3D*> grid;
-    Utility::Grid3D *gridResumSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
-    Utility::Grid3D *gridResumAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
-    Utility::Grid3D *gridAsymSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
-    Utility::Grid3D *gridAsymAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
-    Utility::Grid3D *gridDelSigSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
-    Utility::Grid3D *gridDelSigAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
-    grid["resumSym"]=gridResumSym;
-    grid["resumAsym"]=gridResumAsym;
-    grid["AsymSym"]=gridAsymSym;
-    grid["AsymAsym"]=gridAsymAsym;
-    grid["DelSigSym"]=gridDelSigSym;
-    grid["DelSigAsym"]=gridDelSigAsym;
-
-    // Loop over all the points for the grids. Should be parallelized to improve speed!!
-    for(auto q : qGrid) {
-        for(auto y : yGrid) {
-            for(auto qt : qtGrid) {
-                switch(g) {
-                    case Grids::Tot:
-                        resumResult = resum.GetCalc(q,qt,y);
-                        asymResult = asym.GetCalc(q,qt,y);
-                        grid["resumSym"] -> AddPoint(q,y,qt,resumResult[0]);
-                        grid["resumAsym"] -> AddPoint(q,y,qt,resumResult[1]);
-                        grid["AsymSym"] -> AddPoint(q,y,qt,asymResult[0]);
-                        grid["AsymAsym"] -> AddPoint(q,y,qt,asymResult[1]);
-                        break;
-                    case Grids::Resum:
-                        resumResult = resum.GetCalc(q,qt,y);
-                        grid["resumSym"] -> AddPoint(q,y,qt,resumResult[0]);
-                        grid["resumAsym"] -> AddPoint(q,y,qt,resumResult[1]);
-                        break;
-                    case Grids::Asym:
-                        asymResult = asym.GetCalc(q,qt,y);
-                        grid["AsymSym"] -> AddPoint(q,y,qt,asymResult[0]);
-                        grid["AsymAsym"] -> AddPoint(q,y,qt,asymResult[1]);
-                        break;
-                    case Grids::DelSig:
-                        delSigResult = delSig.GetCalc(q,qt,y);
-                        grid["DelSigSym"] -> AddPoint(q,y,qt,delSigResult[0]);
-                        grid["DelSigAsym"] -> AddPoint(q,y,qt,delSigResult[1]);
-                        break;
-                }
-            }
-        }
-    }
-
-    return grid;
-}
-
-// Read in the grid points to generate the grid at
-std::vector<double> GetVect(std::string filename) {
-    std::ifstream input(filename);
-
-    std::vector<double> x_;
-    std::string dummy;
-
-    while(std::getline(input,dummy)) {
-        x_.push_back(atof(dummy.c_str()));
-    }
-
-    input.close();
-
-    return x_;
-}
-
-// Write the header in the old resbos format, should update at the end
-void WriteHeader(IO::Settings *s, std::ofstream &output, Grids g) {
-    int mode;
-    switch(g) {
-        case Grids::Tot:
-            mode = 0;
-            break;
-        case Grids::Resum:
-            mode = 0;
-            break;
-        case Grids::Asym:
-            mode = 2;
-            break;
-        case Grids::DelSig:
-            mode = 1;
-            break;
-    }
-
-    output << " ecm, ibeam, lto, iproc, iResScheme, fract_n, fCxFCxF, fCxF, fSud, i_pma" << std::endl;
-    output << s->GetSetting<double>("ecm") << " 1 " << mode << " 0  0  0  0  0  0" << std::endl;
-    output << "ISET, INONPERT, IFLAG_C3, C1, C2, C3, C4, KinCorr" << std::endl;
-    output << "11900     4   1      1.12292  1\n 1.12292 1 0" << std::endl;
-    output << "MT, MW, MZ, MH, MA" << std::endl;
-    output << s->GetSetting<double>("mt") << "  " << s->GetSetting<double>("mw") << "  " << s->GetSetting<double>("mz") << std::endl;
-    output << s->GetSetting<double>("mh") << "  0" << std::endl;
-    output << "  TYPE_V:   " << s->GetSetting<std::string>("Process") << std::endl;
-    output << "bmax,g1,g2,g3,Q0in: " << s->GetSetting<std::string>("bmax") << "  0.181  0.167  0.003  1.55" << std::endl;
-    output << " Mass of V,h1,A1,A2,A3,B1,B2,Nf,norder,n_sud_a,n_sud_b,n_wil_c,i_fsr,R" << std::endl;
-    output << s->GetSetting<double>("mz") << "  1.12292 1.333333\n 2.30272 -2 1.90086" << std::endl;
-    output << "5 " << s->GetSetting<int>("AOrder") << "  " << s->GetSetting<int>("BOrder") << "  " << s->GetSetting<int>("COrder") << " 0  0" << std::endl;
-    output << "  Q,qT,y, CSS LO, CSS A3, ASY LO, ASY A3" << std::endl;
-}
+//std::map<std::string,Utility::Grid3D*> GridGen(Process::Process* p, const IO::Settings &s, Grids g) {
+//    // Names of files for the binning of the grid
+//    std::string qGridFile = s.GetSetting<std::string>("QGrid");
+//    std::string qtGridFile = s.GetSetting<std::string>("QtGrid");
+//    std::string yGridFile = s.GetSetting<std::string>("YGrid");
+//
+//    // Vectors for the grids being used
+//    std::vector<double> qGrid  = GetVect(qGridFile),
+//                        qtGrid = GetVect(qtGridFile),
+//                        yGrid  = GetVect(yGridFile);
+//
+//    // Initialize the possibly needed classes 
+//    // (May put into main class and use polymorphism to reduce code size here.)
+//    ResBos::Resummation resum(s,p);
+//    ResBos::Asymptotic asym(s,p);
+//    ResBos::DeltaSigma delSig(s,p); 
+//
+//    // Move to save area
+//    //// Create output file name, write header, and setup how the results should be printed
+//    //std::ofstream output("Grids/"+s -> GetSetting<std::string>("GridName"));
+//    //WriteHeader(s,output, g);
+//    //output << std::scientific << std::setprecision(5);
+//
+//    // Vector to store the results of the calculations at each phase space point
+//    std::vector<double> resumResult, asymResult, delSigResult;
+//
+//    // Set up the 3D grids to store all the information in
+//    std::map<std::string,Utility::Grid3D*> grid;
+//    Utility::Grid3D *gridResumSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+//    Utility::Grid3D *gridResumAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+//    Utility::Grid3D *gridAsymSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+//    Utility::Grid3D *gridAsymAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+//    Utility::Grid3D *gridDelSigSym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+//    Utility::Grid3D *gridDelSigAsym = new Utility::Grid3D(qGrid,yGrid,qtGrid);
+//    grid["resumSym"]=gridResumSym;
+//    grid["resumAsym"]=gridResumAsym;
+//    grid["AsymSym"]=gridAsymSym;
+//    grid["AsymAsym"]=gridAsymAsym;
+//    grid["DelSigSym"]=gridDelSigSym;
+//    grid["DelSigAsym"]=gridDelSigAsym;
+//
+//    // Loop over all the points for the grids. Should be parallelized to improve speed!!
+//    for(auto q : qGrid) {
+//        for(auto y : yGrid) {
+//            for(auto qt : qtGrid) {
+//                switch(g) {
+//                    case Grids::Tot:
+//                        resumResult = resum.GetCalc(q,qt,y);
+//                        asymResult = asym.GetCalc(q,qt,y);
+//                        grid["resumSym"] -> AddPoint(q,y,qt,resumResult[0]);
+//                        grid["resumAsym"] -> AddPoint(q,y,qt,resumResult[1]);
+//                        grid["AsymSym"] -> AddPoint(q,y,qt,asymResult[0]);
+//                        grid["AsymAsym"] -> AddPoint(q,y,qt,asymResult[1]);
+//                        break;
+//                    case Grids::Resum:
+//                        resumResult = resum.GetCalc(q,qt,y);
+//                        grid["resumSym"] -> AddPoint(q,y,qt,resumResult[0]);
+//                        grid["resumAsym"] -> AddPoint(q,y,qt,resumResult[1]);
+//                        break;
+//                    case Grids::Asym:
+//                        asymResult = asym.GetCalc(q,qt,y);
+//                        grid["AsymSym"] -> AddPoint(q,y,qt,asymResult[0]);
+//                        grid["AsymAsym"] -> AddPoint(q,y,qt,asymResult[1]);
+//                        break;
+//                    case Grids::DelSig:
+//                        delSigResult = delSig.GetCalc(q,qt,y);
+//                        grid["DelSigSym"] -> AddPoint(q,y,qt,delSigResult[0]);
+//                        grid["DelSigAsym"] -> AddPoint(q,y,qt,delSigResult[1]);
+//                        break;
+//                }
+//            }
+//        }
+//    }
+//
+//    return grid;
+//}
+//
+//// Read in the grid points to generate the grid at
+//std::vector<double> GetVect(std::string filename) {
+//    std::ifstream input(filename);
+//
+//    std::vector<double> x_;
+//    std::string dummy;
+//
+//    while(std::getline(input,dummy)) {
+//        x_.push_back(atof(dummy.c_str()));
+//    }
+//
+//    input.close();
+//
+//    return x_;
+//}
+//
+//// Write the header in the old resbos format, should update at the end
+//void WriteHeader(IO::Settings *s, std::ofstream &output, Grids g) {
+//    int mode;
+//    switch(g) {
+//        case Grids::Tot:
+//            mode = 0;
+//            break;
+//        case Grids::Resum:
+//            mode = 0;
+//            break;
+//        case Grids::Asym:
+//            mode = 2;
+//            break;
+//        case Grids::DelSig:
+//            mode = 1;
+//            break;
+//    }
+//
+//    output << " ecm, ibeam, lto, iproc, iResScheme, fract_n, fCxFCxF, fCxF, fSud, i_pma" << std::endl;
+//    output << s->GetSetting<double>("ecm") << " 1 " << mode << " 0  0  0  0  0  0" << std::endl;
+//    output << "ISET, INONPERT, IFLAG_C3, C1, C2, C3, C4, KinCorr" << std::endl;
+//    output << "11900     4   1      1.12292  1\n 1.12292 1 0" << std::endl;
+//    output << "MT, MW, MZ, MH, MA" << std::endl;
+//    output << s->GetSetting<double>("mt") << "  " << s->GetSetting<double>("mw") << "  " << s->GetSetting<double>("mz") << std::endl;
+//    output << s->GetSetting<double>("mh") << "  0" << std::endl;
+//    output << "  TYPE_V:   " << s->GetSetting<std::string>("Process") << std::endl;
+//    output << "bmax,g1,g2,g3,Q0in: " << s->GetSetting<std::string>("bmax") << "  0.181  0.167  0.003  1.55" << std::endl;
+//    output << " Mass of V,h1,A1,A2,A3,B1,B2,Nf,norder,n_sud_a,n_sud_b,n_wil_c,i_fsr,R" << std::endl;
+//    output << s->GetSetting<double>("mz") << "  1.12292 1.333333\n 2.30272 -2 1.90086" << std::endl;
+//    output << "5 " << s->GetSetting<int>("AOrder") << "  " << s->GetSetting<int>("BOrder") << "  " << s->GetSetting<int>("COrder") << " 0  0" << std::endl;
+//    output << "  Q,qT,y, CSS LO, CSS A3, ASY LO, ASY A3" << std::endl;
+//}
 
 //std::vector<Calc::Variation*> GetVariations(IO::Settings *s, Process::Process *p, Utility::Hoppet *hoppet, Calc::Convolution *conv) {
 //    std::vector<Calc::Variation*> vars;

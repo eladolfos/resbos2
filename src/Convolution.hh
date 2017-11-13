@@ -21,18 +21,19 @@ namespace Utility  {
 
 namespace ResBos {
   
+    typedef std::map<int,Utility::Grid2D*> Grid2D;
     // Class to preform the convolutions
     class Convolution {
         public: 
-            Convolution(int COrder, Scheme scheme, ResBos *r, IO::Settings *s);
+            Convolution(int COrder, Scheme scheme, ResBos *r, const IO::Settings &s);
             Convolution(const Convolution&);
             void GenerateGrid(Process::Process *p, std::map<std::thread::id,Utility::PDF*> pdfs, Utility::Hoppet *hoppet, Conv); 
             void GenerateGrid(Process::Process *p, Conv conv);
             double GetConv(int pid, double x, double Q, Conv conv) const;
             std::map<int,double> GetConv(double x, double Q, Conv conv) const;
-            void LoadGrid(Process::Process *p, IO::Settings* s, Conv conv);
-            void SaveGrid(IO::Settings*,Conv);
             void SetHoppet(Utility::Hoppet *h) {hoppet = h;}
+            void SetGrid(Conv,Grid2D);
+            Grid2D GetGrid(Conv);
             void SetC1C2C3(double C1, double C2, double C3) {this -> C1 = C1; this -> C2 = C2; this -> C3 = C3;}
         private:
             std::map<int, Utility::Grid2D*> Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f;
