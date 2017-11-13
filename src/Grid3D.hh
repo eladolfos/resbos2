@@ -9,9 +9,14 @@ namespace Utility {
     class Grid3D {
         public:
             Grid3D(std::vector<double> x, std::vector<double> y, std::vector<double> z) :
-                x_{x}, y_{y}, z_{z} {
+                x_(x), y_(y), z_(z) {
                     xSize = x.size(); ySize = y.size(); zSize = z.size();
                     grid.reserve(x.size()*y.size()*z.size());
+                };
+
+            Grid3D(std::vector<double> x, std::vector<double> y, std::vector<double> z,std::vector<double> g) :
+                x_(x), y_(y), z_(z), grid(g) {
+                    xSize = x.size(); ySize = y.size(); zSize = z.size();
                 };
 
             void AddPoint(unsigned int i, unsigned int j, unsigned int k, double value);
@@ -26,9 +31,12 @@ namespace Utility {
             unsigned int FindPointLocation(double x, double y, double z) const;
 
             //Get returns point at a given grid point
-            double GetX(int i) {return x_[i];};
-            double GetY(int i) {return y_[i];};
-            double GetZ(int i) {return z_[i];};
+            double GetX(int i) const {return x_[i];}
+            double GetY(int i) const {return y_[i];}
+            double GetZ(int i) const {return z_[i];}
+            unsigned int GetXDim() const {return x_.size();}
+            unsigned int GetYDim() const {return y_.size();}
+            unsigned int GetZDim() const {return z_.size();}
 
             // Preforms a 3D interpolation of the grid to find the result at the desired input point
             double Interpolate(double x, double y, double z, int xOrder=4, int yOrder=4, int zOrder=4);
