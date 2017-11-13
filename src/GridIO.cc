@@ -7,7 +7,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <fstream>
-#include <queue>
+#include <deque>
 
 template<typename Out>
 void split(const std::string &s, char delim, Out result) {
@@ -101,18 +101,18 @@ namespace IO {
         std::string dummy;
     
         while(std::getline(input,dummy)) {
-            std::queue<std::string> tokens;
+            std::deque<std::string> tokens;
             split(dummy, ' ', std::back_inserter(tokens));
             if(std::stod(tokens.front()) != x.back()) x.push_back(std::stod(tokens.front()));
-            tokens.pop();
+            tokens.pop_front();
             if(std::stod(tokens.front()) != y.back()) y.push_back(std::stod(tokens.front()));
-            tokens.pop();
+            tokens.pop_front();
             if(std::stod(tokens.front()) != z.back()) z.push_back(std::stod(tokens.front()));
-            tokens.pop();
+            tokens.pop_front();
             std::vector<double> val;
             while(tokens.size()!=0) {
                 val.push_back(std::stod(tokens.front())); 
-                tokens.pop();
+                tokens.pop_front();
             }
             vals.push_back(val);
         }
@@ -199,16 +199,16 @@ namespace IO {
         std::string dummy;
 
         while(std::getline(input,dummy)) {
-            std::queue<std::string> tokens;
+            std::deque<std::string> tokens;
             split(dummy, ' ', std::back_inserter(tokens));
             if(std::stod(tokens.front()) != x.back()) x.push_back(std::stod(tokens.front()));
-            tokens.pop();
+            tokens.pop_front();
             if(std::stod(tokens.front()) != y.back()) y.push_back(std::stod(tokens.front()));
-            tokens.pop();
+            tokens.pop_front();
             std::vector<double> val;
             while(tokens.size()!=0) {
                 val.push_back(std::stod(tokens.front())); 
-                tokens.pop();
+                tokens.pop_front();
             }
             vals.push_back(val);
         }
