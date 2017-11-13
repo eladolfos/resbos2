@@ -10,20 +10,22 @@ Electroweak::Electroweak(IO::Settings &s){
     else throw std::runtime_error("Electroweak: Invalid mass scheme choice. Check manual for valid options.");
 
     // Setup what the EW input parameters
-    bool flagGF = s.KeyExisits("GF");
-    bool flagA0 = s.KeyExisits("alpha0");
-    bool flagAMZ = s.KeyExisits("alphaMz");
-    bool flagMZ = s.KeyExisits("Mz");
-    bool flagMW = s.KeyExisits("Mw");
-    bool flagSW = s.KeyExisits("sw");
-    if(flagGF && flagMW && flagMZ) inputs=EWInputs::GFMWMZ; 
-    else if(flagA0 && flagMW && flagMZ) inputs=EWInputs::AMWMZ; 
-    else if(flagA0 && flagSW && flagMZ) inputs=EWInputs::ASWMZ; 
-    else if(flagA0 && flagSW && flagGF) inputs=EWInputs::ASWGF; 
-    else if(flagA0 && flagGF && flagMZ) inputs=EWInputs::AGFMZ; 
+//    bool flagGF = s.KeyExisits("GF");
+//    bool flagA0 = s.KeyExisits("alpha0");
+//    bool flagAMZ = s.KeyExisits("alphaMz");
+//    bool flagMZ = s.KeyExisits("Mz");
+//    bool flagMW = s.KeyExisits("Mw");
+//    bool flagSW = s.KeyExisits("sw");
+//    std::cout << flagGF << flagA0 << flagAMZ << flagMZ << flagMW << flagSW << std::endl;
+//    if(flagGF && flagMW && flagMZ) {inputs=EWInputs::GFMWMZ; std::cout << "1" << std::endl;}
+//    else if(flagA0 && flagMW && flagMZ) {inputs=EWInputs::AMWMZ;  std::cout << "2" << std::endl;}
+//    else if(flagA0 && flagSW && flagMZ) {inputs=EWInputs::ASWMZ;  std::cout << "3" << std::endl;}
+//    else if(flagA0 && flagSW && flagGF) {inputs=EWInputs::ASWGF;  std::cout << "4" << std::endl;}
+//    else if(flagA0 && flagGF && flagMZ) {inputs=EWInputs::AGFMZ;  std::cout << "5" << std::endl;}
 
-    fixedAlpha = s.GetSetting<bool>("FixedAlpha");
+//    fixedAlpha = s.GetSetting<bool>("FixedAlpha");
 
+    inputs = EWInputs::GFMWMZ;
     switch(inputs) {
         case(EWInputs::GFMWMZ):
             GF = s.GetSetting<double>("GF");
@@ -64,15 +66,26 @@ Electroweak::Electroweak(IO::Settings &s){
     gamH = s.GetSetting<double>("gamH");
 
     if(massScheme==EWMassScheme::ComplexMass) {
-        mHC.real(mH);
-        mHC.imag(gamH);
-        mTC.real(mT);
-        mTC.imag(gamT);
+        mZ.imag(gamZ);
+        mW.imag(gamW);
+        mH.imag(gamH);
+        mT.imag(gamT);
     }
 
     CalculateParams();
 }
 
 void Electroweak::CalculateParams() {
+    if(inputs != EWInputs::GFMWMZ) 
+        throw std::runtime_error("Electroweak: Currently those inputs are not implemented!");
     
+    if(massScheme==EWMassScheme::PoleScheme) 
+        throw std::runtime_error("Electroweak: Currently the Pole Mass Scheme is not implemented!");
+
+    std::complex<double> cws = mW*mW/mZ/mZ;
+    std::complex<double> sws = static_cast<std::complex<double>>(1) - cws;
+    alpha0 = sqrt(2.0)*mW*mW*GF*sws/M_PI;
+    acoupl = 2.0*M_PI*alpha0;
+    zcoupl = M_PI*alpha0/sws/cws;
+    wcoupl = sqrt(2.0)*mW*mW*GF/2.0;
 }
