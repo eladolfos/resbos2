@@ -1,6 +1,6 @@
 High Priority
 -Matching efficiently of the resummed and asymptotic grids
--Resolve linking issues that have been created with the reworking of the code
+-Create GridGen Class
 
 Medium Priority
 -Introduce Command Line Parser
@@ -9,7 +9,7 @@ Medium Priority
 -Improve speed
 -Make code look more professional
 -Scale variations and PDF variations more efficiently
--Allow different EW schemes
+-Allow different EW schemes / Reweighting with a user hook
 -Recode the remaining processes
 
 Low Priority
