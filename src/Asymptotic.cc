@@ -9,6 +9,7 @@
 
 namespace ResBos {
     using namespace QCD;
+    Registrar Asymptotic::registrar("asym",Asymptotic::Create);
 
     // Driver function to get Asymptotic piece only at alpha_s^3(A Log + B)
     std::vector<double> Asymptotic::GetAsymptoticAlphas3(double Q, double qt, double y) {
@@ -60,7 +61,9 @@ namespace ResBos {
 
     // Initialize the asymptotic class;
     Asymptotic::Asymptotic(const IO::Settings &s, Process::Process *p) {
+        std::cout << "here" << std::endl;
         process = p;
+        gType = GridType::Asym;
         SetAsymOrder(s.GetSetting<int>("AsymOrder"));
         SetMuF(s.GetSetting<double>("muF"));
         SetMuR(s.GetSetting<double>("muR"));

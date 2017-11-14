@@ -27,7 +27,7 @@ namespace ResBos {
 
             // Calculate Asymptotic piece
             virtual std::vector<double> GetCalc(double,double,double);
-            virtual Grid3D GridGen();
+//            virtual Grid3D GridGen();
 
         private:
             virtual std::vector<double> CalcTerms(double,double,double,double) const; 

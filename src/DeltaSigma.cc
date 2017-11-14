@@ -9,6 +9,7 @@
 
 namespace ResBos {
     using namespace QCD;
+    Registrar DeltaSigma::registrar("delsig",DeltaSigma::Create);
 
 //    // For testing purposes
 //    void DeltaSigma::Test() {
@@ -30,6 +31,7 @@ namespace ResBos {
     // Initialize the DeltaSigma class;
     DeltaSigma::DeltaSigma(const IO::Settings &s, Process::Process *p) {
         process = p;
+        gType = GridType::DelSig;
         SetDeltaSigmaOrder(s.GetSetting<int>("DeltaSigmaOrder"));
         SetMuF(s.GetSetting<double>("muF"));
         SetMuR(s.GetSetting<double>("muR"));

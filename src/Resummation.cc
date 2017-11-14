@@ -9,6 +9,7 @@
 
 namespace ResBos {
     using namespace std::placeholders;
+    Registrar Resummation::registrar("resum",Resummation::Create);
 
     // Contain the first 59 zeroes of the Bessel funciton, plus a value close to 0 to start the integration at
     const int nBesselJ = 60;
@@ -25,6 +26,7 @@ namespace ResBos {
     // Initialize the Resummation class
     Resummation::Resummation(const IO::Settings &s, Process::Process *p) {
         process = p;
+        gType = GridType::Resum;
         SetAOrder(s.GetSetting<int>("AOrder"));
         SetBOrder(s.GetSetting<int>("BOrder"));
         SetCOrder(s.GetSetting<int>("COrder"));
