@@ -60,9 +60,7 @@ namespace ResBos {
     }
 
     // Initialize the asymptotic class;
-    Asymptotic::Asymptotic(const IO::Settings &s, Process::Process *p) {
-        std::cout << "here" << std::endl;
-        process = p;
+    Asymptotic::Asymptotic(const IO::Settings &s, Process::Process *p) : ResBos(s,p) {
         gType = GridType::Asym;
         SetAsymOrder(s.GetSetting<int>("AsymOrder"));
         SetMuF(s.GetSetting<double>("muF"));

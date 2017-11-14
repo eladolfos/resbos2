@@ -27,7 +27,7 @@ namespace Process {
             Beam GetBeam() {return beam;}
             Electroweak* GetEW() {return ew;}
             virtual Partons GetPartons(int i = 0) = 0;
-            virtual int GetChannels() = 0;
+            int GetChannels() {return nChannels;}
             InitialState GetInitState() {return initState;}
 
             // Information containing to the hard part and matrix element
@@ -57,6 +57,7 @@ namespace Process {
             void Initialize(const IO::Settings &s);
             virtual void SetInitState() = 0;
             InitialState initState;
+            int nChannels;
 
         private:
             double ecm;
@@ -81,7 +82,6 @@ namespace Process {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
-            int GetChannels() {return 2;}
 
         private:
             // Factory variables

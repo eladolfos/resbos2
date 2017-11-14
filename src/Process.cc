@@ -17,6 +17,7 @@ void Process::Process::Initialize(IO::Settings &s) {
 Process::DrellYan::DrellYan(IO::Settings &s) {
     // General Initialization for all process
     Initialize(s);
+    nChannels = 2;
 
     // Process specific initialization
 //    mz = s.GetSetting<double>("MZ");

@@ -5,15 +5,56 @@
 #include "HoppetInterface.hh"
 #include "Convolution.hh"
 #include "GridIO.hh"
+#include "Electroweak.hh"
+#include "Grid3D.hh"
 
 namespace ResBos {
+    using namespace QCD;
+    
     ResBos::ResBos() {}
 
     ResBos::ResBos(const IO::Settings &s, Process::Process *p) : process(p) {
 
     }
 
-    void ResBos::Setup(const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
+    void ResBos::Setup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
+        process = p;
+
+        // Initialize A and B coefficients
+        A2.resize(3); A3.resize(3); B1.resize(3); B2.resize(3); B3.resize(3);
+        if(process->GetInitState() == InitialState::qq) A1 = CF;
+        else if(process->GetInitState() == InitialState::gg) A1 = CA;
+        else throw std::runtime_error("Process: Currently only qq and gg initial states are supported");
+        // Canonical Values
+        for(int i = 0; i < 3; i++) {
+            int nf = i+3;
+            double K = (67.0/18.0 - M_PI*M_PI/6.0)*CA-5.0/9.0*nf;
+            double gamma;
+            if(process->GetInitState() == InitialState::qq) {
+                gamma = (-3+24*M_PI*M_PI/6.0-48*ZETA3)*CF*CF+(-17.0/3.0-88.0/3.0*M_PI*M_PI/6.0+24*ZETA3)*CF*CA+(2.0/3.0+16.0/3.0*M_PI*M_PI/6.0)*CF*nf;
+                B1[i] = CF*(-3.0/2.0);
+                B3[i] = (7358.86-721.516*nf+20.5951*nf*nf)/pow(4.0,3)-(beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(nf)-0.5*pow(process->H1(),2)));
+            } else if(process->GetInitState() == InitialState::gg) {
+                gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
+                B1[i] = -2*beta0(nf);
+                B3[i] = (35134.6-7311.10*nf+293.017*nf*nf-(836+184*nf-14.2222*nf*nf)
+                        *log(pow(process->GetEW()->GetMtReal()/process->GetEW()->GetMhReal(),2)))/pow(4.0,3)
+                        -(beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(nf)-0.5*pow(process->H1(),2)));
+            } else {
+                throw std::runtime_error("Process: Currently only qq and gg initial states are supported");
+            }
+            A2[i] = 0.5*K*A1;
+            A3[i] = A1*(CF*nf*0.5*(ZETA3-55.0/48.0)-nf*nf/108.0+CA*CA*(11*ZETA3/24.0+11*pow(M_PI,4)/720.0-67.0*M_PI*M_PI/216.0+245.0/96.0)
+                    + CA*nf*(-7.0*ZETA3/12.0+5.0*M_PI*M_PI/108.0-209.0/432.0));
+            B2[i] = gamma/16.0+beta0(nf)*A1*M_PI*M_PI/6.0;
+
+            // Adjust B2 and B3 based on the scheme choice
+            if(scheme==Scheme::CSS) {
+                B2[i] += beta0(nf)*process->H1();
+                B3[i] += beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(process->GetEW()->GetMhReal())-0.5*pow(process->H1(),2));
+            }
+        }
+
         //Check if the grid has already been generated to save computation time
         IO::GridIO gridIO(s);
         if(gridIO.FindGrid3D(gType)) {
@@ -43,9 +84,49 @@ namespace ResBos {
             std::cout << result[0] << "  " << result[2] << std::endl;
 
             // Generate the grid 
+            qMin = s.GetSetting<double>("Qmin");
+            qMax = s.GetSetting<double>("Qmax");
+            qTMin = s.GetSetting<double>("qTmin");
+            qTMax = s.GetSetting<double>("qTmax");
+            yMin = s.GetSetting<double>("Ymin");
+            yMax = s.GetSetting<double>("Ymax");
             Grid3D grids = GridGen();
         }
 
+    }
+
+    Grid3D ResBos::GridGen() {
+        int nQ = (qMax-qMin)/5+1;
+        if(qTMin == 0) qTMin += 1E-2;
+        int nQT = 10*log(qTMax/qTMin)+3;
+        int nY = (yMax-yMin)/0.1+1;
+
+        for(int i = 0; i < nQ; i++) qVals.push_back(qMin+i*5);
+        for(int i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
+        for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
+
+        Grid3D grid;
+        std::vector<double> test = GetCalc(qVals[0],qTVals[0],yVals[0]);
+        for(int i = 0; i < test.size(); i++) {
+            Utility::Grid3D *g = new Utility::Grid3D(qVals,yVals,qTVals);
+            grid[i] = g;
+        }
+
+        for(auto q : qVals) {
+            for(auto y : yVals) {
+                for(auto qT : qTVals) {
+                    std::vector<double> result = GetCalc(q,qT,y);
+                    std::cout << q << " " << qT << " " << y << " ";
+                    for(int i = 0; i < result.size(); i++) {
+                        std::cout << result[i] << " ";
+                        grid[i] -> AddPoint(q,y,qT,result[i]);
+                    }
+                    std::cout << std::endl;
+                }
+            }
+        }
+
+        return grid;
     }
 
     double ResBos::GetYMax(double Q, double qt) {

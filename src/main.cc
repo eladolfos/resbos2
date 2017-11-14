@@ -41,7 +41,9 @@ int main(int argc, char* argv[]) {
 
     // Setup the calculation class
     ResBos::ResBos *resbos = ResBos::ResBos::Instantiate(settings.GetSetting<std::string>("XSec"),settings,process);
-    resbos -> Setup(settings,pdfs);
+    if(resbos == NULL) throw std::runtime_error("ResBos2: Invalid calculation mode");
+    resbos -> SetPDF(pdf);
+    resbos -> Setup(process,settings,pdfs);
 
 //    Vegas v(6, settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
 //    std::vector<double> low = {0,0,0,0,0,0}, high = {1,1,1,1,1,1};

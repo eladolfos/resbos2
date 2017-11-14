@@ -42,7 +42,7 @@ namespace ResBos {
             // Initialize the ResBos class for preforming the calculations
             ResBos();
             ResBos(const IO::Settings &s, Process::Process *p);
-            void Setup(const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs);
+            void Setup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs);
 
             // Getters
             inline int GetAsymOrder() const {return AsymOrder;}
@@ -88,13 +88,14 @@ namespace ResBos {
             }
             inline void SetScheme(Scheme s) {scheme = s;}
             inline void SetConvolution(Convolution *conv) {this -> convolution = conv;}
+            inline void SetProcess(Process::Process *p) {process = p;}
 
             // Other
             double GetYMax(double,double);
             std::function<double(double*,double)> GetXSect();
             virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
-            virtual Grid3D GridGen() = 0;
+            virtual Grid3D GridGen();
 
             // Selector for different calculation types
             typedef std::unordered_map<std::string,void*> registryMap;
@@ -122,6 +123,7 @@ namespace ResBos {
             double GetConvolution(int,double,double,Conv) const;
             GridType gType; 
             Grid3D grid;
+            std::vector<double> qVals, qTVals, yVals;
 
         private:
             Scheme scheme;
@@ -130,6 +132,7 @@ namespace ResBos {
             int AOrder, BOrder, COrder, HOrder;
             double A1;
             std::vector<double> A2, A3, B1, B2, B3;
+            double qMin, qMax, qTMin, qTMax, yMin, yMax;
             PhaseSpace* ps;
             Convolution *convolution;
     };

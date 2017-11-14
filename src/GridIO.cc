@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include <fstream>
 #include <deque>
+#include <set>
 
 template<typename Out>
 void split(const std::string &s, char delim, Out result) {
@@ -97,17 +98,18 @@ namespace IO {
         std::ifstream input(fname3D.c_str());
 
         std::vector<double> x, y, z;
+        std::set<double> xSet, ySet, zSet;
         std::vector<std::vector<double>> vals;
         std::string dummy;
-    
+
         while(std::getline(input,dummy)) {
             std::deque<std::string> tokens;
             split(dummy, ' ', std::back_inserter(tokens));
-            if(std::stod(tokens.front()) != x.back()) x.push_back(std::stod(tokens.front()));
+            xSet.insert(std::stod(tokens.front()));
             tokens.pop_front();
-            if(std::stod(tokens.front()) != y.back()) y.push_back(std::stod(tokens.front()));
+            ySet.insert(std::stod(tokens.front()));
             tokens.pop_front();
-            if(std::stod(tokens.front()) != z.back()) z.push_back(std::stod(tokens.front()));
+            zSet.insert(std::stod(tokens.front()));
             tokens.pop_front();
             std::vector<double> val;
             while(tokens.size()!=0) {
@@ -115,6 +117,17 @@ namespace IO {
                 tokens.pop_front();
             }
             vals.push_back(val);
+        }
+
+        std::copy(xSet.begin(),xSet.end(),std::back_inserter(x));
+        std::copy(ySet.begin(),ySet.end(),std::back_inserter(y));
+        std::copy(zSet.begin(),zSet.end(),std::back_inserter(z));
+
+        std::vector<std::vector<double>> valsTranspose(vals[0].size(),std::vector<double>(vals.size()));
+        for(int i = 0; i < vals.size(); i++) {
+            for(int j = 0; j < vals[0].size(); j++) {
+                valsTranspose[j][i] = vals[i][j];
+            }
         }
 
         for(int iGrid = 0; iGrid < vals[0].size(); iGrid++) {
@@ -195,15 +208,17 @@ namespace IO {
         std::ifstream input(fname2D.c_str());
 
         std::vector<double> x, y;
+        std::set<double> xSet, ySet;
         std::vector<std::vector<double>> vals;
         std::string dummy;
 
+        double xLast = 0, yLast = 0;
         while(std::getline(input,dummy)) {
             std::deque<std::string> tokens;
             split(dummy, ' ', std::back_inserter(tokens));
-            if(std::stod(tokens.front()) != x.back()) x.push_back(std::stod(tokens.front()));
+            xSet.insert(std::stod(tokens.front()));
             tokens.pop_front();
-            if(std::stod(tokens.front()) != y.back()) y.push_back(std::stod(tokens.front()));
+            ySet.insert(std::stod(tokens.front()));
             tokens.pop_front();
             std::vector<double> val;
             while(tokens.size()!=0) {
@@ -213,10 +228,20 @@ namespace IO {
             vals.push_back(val);
         }
 
+        std::copy(xSet.begin(),xSet.end(),std::back_inserter(x));
+        std::copy(ySet.begin(),ySet.end(),std::back_inserter(y));
+
+        std::vector<std::vector<double>> valsTranspose(vals[0].size(),std::vector<double>(vals.size()));
+        for(int i = 0; i < vals.size(); i++) {
+            for(int j = 0; j < vals[0].size(); j++) {
+                valsTranspose[j][i] = vals[i][j];
+            }
+        }
+
         Grid2D grid;
         for(int iGrid = 0; iGrid < vals[0].size(); iGrid++) {
-            Utility::Grid2D *g = new Utility::Grid2D(x,y,vals[iGrid]);
-            grid[iGrid] = g;
+            Utility::Grid2D *g = new Utility::Grid2D(x,y,valsTranspose[iGrid]);
+            grid[iGrid-5] = g;
         }
 
         return grid;
