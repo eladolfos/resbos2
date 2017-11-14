@@ -1,6 +1,9 @@
 High Priority
 -Matching efficiently of the resummed and asymptotic grids
--Create GridGen Class
+-Ensure that the grid generation is correct
+-Fix DeltaSigma and Resummation to work correctly
+-Store the generated grid
+-Parallelize grid generation
 
 Medium Priority
 -Introduce Command Line Parser
