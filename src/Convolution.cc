@@ -7,10 +7,14 @@
 #include "Utility.hh"
 #include "QCDConst.hh"
 #include "Process.hh"
+#include "ThreadPool.hh"
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <fstream>
+
+ThreadPool *pool;
+std::thread::id mainThread;
 
 namespace ResBos {
     Convolution::Convolution(int COrder, Scheme scheme, ResBos *r, const IO::Settings &s) : order(COrder), scheme(scheme), r(r) {
