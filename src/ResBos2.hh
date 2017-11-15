@@ -52,11 +52,11 @@ namespace ResBos {
             inline int GetCOrder() const {return COrder;}
             inline int GetHOrder() const {return HOrder;}
             inline double GetA1() const {return A1;}
-            inline double GetA2(int nf) const {return A2[nf];}
-            inline double GetA3(int nf) const {return A3[nf];}
-            inline double GetB1(int nf) const {return B1[nf];}
-            inline double GetB2(int nf) const {return B2[nf];}
-            inline double GetB3(int nf) const {return B3[nf];}
+            inline double GetA2(int nf) const {return A2[nf-3];}
+            inline double GetA3(int nf) const {return A3[nf-3];}
+            inline double GetB1(int nf) const {return B1[nf-3];}
+            inline double GetB2(int nf) const {return B2[nf-3];}
+            inline double GetB3(int nf) const {return B3[nf-3];}
             inline Utility::PDF* GetPDF() const {return pdf;}
             inline Utility::Hoppet* GetHoppet() const {return hoppet;}
             inline double GetC1() const {return C1;}

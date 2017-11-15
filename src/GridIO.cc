@@ -209,7 +209,7 @@ namespace IO {
 
         std::vector<double> x, y;
         std::set<double> xSet, ySet;
-        std::vector<std::vector<double>> vals;
+        std::vector<std::vector<double>> vals(11);
         std::string dummy;
 
         double xLast = 0, yLast = 0;
@@ -221,26 +221,23 @@ namespace IO {
             ySet.insert(std::stod(tokens.front()));
             tokens.pop_front();
             std::vector<double> val;
-            while(tokens.size()!=0) {
-                val.push_back(std::stod(tokens.front())); 
+            for(int i = 0; i < 11; i++) {
+                vals[i].push_back(std::stod(tokens.front())); 
                 tokens.pop_front();
             }
-            vals.push_back(val);
         }
 
         std::copy(xSet.begin(),xSet.end(),std::back_inserter(x));
         std::copy(ySet.begin(),ySet.end(),std::back_inserter(y));
 
-        std::vector<std::vector<double>> valsTranspose(vals[0].size(),std::vector<double>(vals.size()));
-        for(int i = 0; i < vals.size(); i++) {
-            for(int j = 0; j < vals[0].size(); j++) {
-                valsTranspose[j][i] = vals[i][j];
-            }
-        }
-
         Grid2D grid;
-        for(int iGrid = 0; iGrid < vals[0].size(); iGrid++) {
-            Utility::Grid2D *g = new Utility::Grid2D(x,y,valsTranspose[iGrid]);
+        for(unsigned int iGrid = 0; iGrid < vals.size(); iGrid++) {
+            Utility::Grid2D *g = new Utility::Grid2D(x,y);
+            for(unsigned int iX = 0; iX < x.size(); iX++) {
+                for(unsigned int iY = 0; iY < y.size(); iY++) {
+                    g -> AddPoint(iX,iY,vals[iGrid][iY+y.size()*iX]);
+                }
+            }
             grid[iGrid-5] = g;
         }
 

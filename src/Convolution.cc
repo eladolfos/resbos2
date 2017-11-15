@@ -49,30 +49,36 @@ namespace ResBos {
         C2P1f = other.C2P1f;
         xVec = other.xVec;
         qVec = other.qVec;
-//        r = other.r -> Clone();
+        //        r = other.r -> Clone();
         hoppet = new Utility::Hoppet(*other.hoppet);
         pdfs = other.pdfs;
         order = other.order;
         scheme = other.scheme;
     }
 
-    double Convolution::GetConv(int pid, double x, double Q, Conv conv) const {
-        double result;
+    double Convolution::GetConv(Process::Process* p,int pid, double x, double Q, Conv conv) const {
+        double schemeDep;
         switch(conv) {
             case Conv::C:
                 return Cf.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1:
-                return C1f.at(pid) -> Interpolate(x,Q)/x;
+                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1);
+                return C1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C2:
-                return C2f.at(pid) -> Interpolate(x,Q)/x;
+                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2);
+                return C2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P1:
-                return C1P1f.at(pid) -> Interpolate(x,Q)/x;
+                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1);
+                return C1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P1P1:
-                return C1P1P1f.at(pid) -> Interpolate(x,Q)/x;
+                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1P1);
+                return C1P1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P2:
-                return C1P2f.at(pid) -> Interpolate(x,Q)/x;
+                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P2);
+                return C1P2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C2P1:
-                return C2P1f.at(pid) -> Interpolate(x,Q)/x;
+                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2P1);
+                return C2P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::G1:
                 return G1Conv(pid,x,Q,0);
             case Conv::G1P1:
@@ -131,11 +137,11 @@ namespace ResBos {
             Cf[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
-        for(unsigned int iQ = 0; iQ < nQ; iQ++) {
-            double mu = Cf.at(1) -> GetY(iQ);
-            int nf = pdfs[mainThread] -> NF(mu);
-            for(unsigned int iX = 0; iX < nX; iX++) {
-                double x = Cf.at(1) -> GetX(iX);
+        for(unsigned int iX = 0; iX < nX; iX++) {
+            double x = Cf.at(1) -> GetX(iX);
+            for(unsigned int iQ = 0; iQ < nQ; iQ++) {
+                double mu = Cf.at(1) -> GetY(iQ);
+                int nf = pdfs[mainThread] -> NF(mu);
                 for(int pid = 0; pid < 6; pid++) {
                     if(pid > nf) {
                         Cf.at(pid) -> AddPoint(x,mu,0);
@@ -146,14 +152,18 @@ namespace ResBos {
                     double conv = fpdf*x;
                     if(order>0) {
                         conv += pdfs[mainThread]->Alpi(mu)*C1f[pid]->FindPoint(iX,iQ);
+                        if(scheme == Scheme::CSS) 
+                            conv += pdfs[mainThread]->Alpi(mu)*SchemeDependence(p,pid,xVec[iX],qVec[iQ],Conv::C1)*xVec[iX];
                         conv += ScaleVariation(p,1,pid,x,mu)*x;
                         if(order>1) {
                             conv += pow(pdfs[mainThread]->Alpi(mu),2)*C2f[pid]->FindPoint(iX,iQ);
-//                        if(pid==1 && iX == 36 && iQ == 10) {
-//                            std::cout << x << "\t" << mu << std::endl;
-//                            std::cout << conv << "\t" << ScaleVariation(2,pid,x,mu)*x << std::endl;
-//                            exit(-1);
-//                        }
+                            if(scheme == Scheme::CSS) 
+                                conv += pow(pdfs[mainThread]->Alpi(mu),2)*SchemeDependence(p,pid,xVec[iX],qVec[iQ],Conv::C2)*xVec[iX];
+                            //                        if(pid==1 && iX == 36 && iQ == 10) {
+                            //                            std::cout << x << "\t" << mu << std::endl;
+                            //                            std::cout << conv << "\t" << ScaleVariation(2,pid,x,mu)*x << std::endl;
+                            //                            exit(-1);
+                            //                        }
                             conv += ScaleVariation(p,2,pid,x,mu)*x;
                         }
                     }
@@ -203,11 +213,11 @@ namespace ResBos {
                 double logC3B0 = 2*log(C3/B0);
                 double C1Val = C1Conv(pid,x,mu,mainThread,0)+0.5*p->H1()*fpdf;
                 conv += (-1.0/4.0*beta0(nf)*A1c*pow(logB0C2C1,2)*logC3B0
-                   + 0.5*beta0(nf)*B1c*logB0C2C1*logC3B0+1.0/32.0*pow(A1c,2)*pow(logB0C2C1,4)
-                   - 1.0/12.0*beta0(nf)*A1c*pow(logB0C2C1,3)-1.0/8.0*A1c*B1c*pow(logB0C2C1,3)
-                   + 0.5*B2c*logB0C2C1-0.25*A2c*pow(logB0C2C1,2)+1.0/8.0*pow(B1c*logB0C2C1,2)
-                   + 0.25*beta0(nf)*B1c*pow(logB0C2C1,2))*fpdf
-                   + (0.5*B1c*logB0C2C1-0.25*A1c*pow(logB0C2C1,2))*C1Val;
+                        + 0.5*beta0(nf)*B1c*logB0C2C1*logC3B0+1.0/32.0*pow(A1c,2)*pow(logB0C2C1,4)
+                        - 1.0/12.0*beta0(nf)*A1c*pow(logB0C2C1,3)-1.0/8.0*A1c*B1c*pow(logB0C2C1,3)
+                        + 0.5*B2c*logB0C2C1-0.25*A2c*pow(logB0C2C1,2)+1.0/8.0*pow(B1c*logB0C2C1,2)
+                        + 0.25*beta0(nf)*B1c*pow(logB0C2C1,2))*fpdf
+                    + (0.5*B1c*logB0C2C1-0.25*A1c*pow(logB0C2C1,2))*C1Val;
             }
             if(C3 != B0) {
                 int nf = pdfs[mainThread] -> NF(mu);
@@ -223,8 +233,8 @@ namespace ResBos {
                 double C1Val = C1Conv(pid,x,mu,mainThread,0)+0.5*p->H1()*fpdf;
                 double C1P1Val = C1Conv(pid,x,mu,mainThread,1)+0.5*p->H1()*P1f[pid];
                 conv += (beta0(nf)*C1Val-0.5*C1P1Val-0.25*P2f[pid])*logC3B0
-                   + 1.0/8.0*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
-                   + 1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
+                    + 1.0/8.0*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
+                    + 1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
             }
             return conv*pow(pdfs[mainThread]->Alpi(mu),2);
         }
@@ -427,7 +437,7 @@ namespace ResBos {
         auto fp = std::bind(&Convolution::HCxF, this, p, pid, x, mu, _1, mode);
         return result + Convolve(x,fp);
     }
-    
+
     double Convolution::HCxF(Process::Process *p,int pid, double x, double mu, double z, int mode) const {
         double y = x/z, fpdf = 0, fpdfg = 0;
 
@@ -536,11 +546,11 @@ namespace ResBos {
             }
             // Quark channel
             CxFQQ = CA*CF*((1.0+y*y)/(1-y)*(-xLi(3,1-y)/2.0+xLi(3,y)-xLi(2,y)*log(y)/2.0-0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
-                    +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
+                        +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3-1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)*log(y)+pi2*y/4.0)
                     +(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
             CxFQQ += CF*nfEff*((1.0+y*y)/(72.0*(1.0-y))*log(y)*(3.0*log(y)+10.0)+(-19.0*y-37.0)/108.0);
             CxFQQ += CF*CF*((1.0+y*y)/(1.0-y)*(xLi(3,1-y)/2.0+xLi(2,y)*log(1.0-y)/2.0+3.0*xLi(2,y)*log(y)/2.0+3.0/4.0*log(y)*pow(log(1.0-y),2)+pow(log(y),2)*log(1-y)/4.0
-                    -1.0/12.0*pi2*log(1-y))
+                        -1.0/12.0*pi2*log(1-y))
                     +(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2.0*pi2/3.0-29.0/4.0)+1.0/24.0*(1+y)*pow(log(y),3)
                     +1.0/(1.0-y)*(1.0/8.0*(-2*y*y+2*y+3)*pow(log(y),2)+0.25*(17*y*y-13*y+4)*log(y))-y/4.0*log(1-y));
             CxFQQ += CF*CF*((1.0+y*y)/(1.0-y)*(5*(ZETA3-xLi(3,y))/2.0));
@@ -549,7 +559,7 @@ namespace ResBos {
                     +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
             CxFQQ /= 2.0;
             CxFQQ *= fpdf/z;
-    
+
             // Gluon channel
             CxFQG = CA*(-1.0/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)+(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8+pow(log(1-y),3)/48)
                     + (2*y*y+2*y+1)*(3*xLi(3,-y)/8+xLi(3,1/(1+y))/4.0-xLi(2,-y)*log(y)/8-pow(log(1+y),3)/24+pow(log(y),2)*log(1+y)/16.0+pi2/48*log(1+y))
@@ -557,24 +567,24 @@ namespace ResBos {
                     +(68*y*y+6*pi2*y-30*y+21)/72.0*log(y)+pi2*y/24.0+43*y/48.0+43/(108*y)+(2*y+1)/48.0*pow(log(y),3)-0.5*y*log(1-y)*pow(log(y),2)-(1-y)/8.0*y*pow(log(1-y),2)
                     +0.25*y*(1+y)*log(1+y)*log(y)+(3-4*y)/16.0*y*log(1-y)-35.0/48.0);
             CxFQG += CF*((2*y*y-2*y+1)*(ZETA3-xLi(3,1-y)/8.0-xLi(3,y)/8.0+xLi(2,1-y)*log(1-y)/8.0+xLi(2,y)*log(y)/8.0-pow(log(1-y),3)/48.0
-                    +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
+                        +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
                     +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0+(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)-(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
             CxFQG -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
             CxFQG *= fpdfg/z;
-    
+
             // QBar channel
             CxFQQB = CF*(CF-0.5*CA)*((1+y*y)/(1+y)*(3*xLi(3,-y)/2.0+xLi(3,y)+xLi(3,1.0/(1+y))-xLi(2,-y)*log(y)/2.0-xLi(2,y)*log(y)/2.0-pow(log(y),3)/24.0-pow(log(1+y),3)/6.0
-                    +0.25*log(1+y)*pow(log(y),2)+pi2/12.0*log(1+y)-3*ZETA3/4.0)+(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y)+15.0/8.0)
+                        +0.25*log(1+y)*pow(log(y),2)+pi2/12.0*log(1+y)-3*ZETA3/4.0)+(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y)+15.0/8.0)
                     -0.5*(1+y)*(xLi(2,-y)+log(y)*log(1+y))+pi2/24.0*(y-3)+(11*y+3)/8.0*log(y));
             CxFQQB += CF*(1.0/(12*y)*(1-y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6.0)+1.0/(432*y)*(1-y)*(136*y*y-143*y+172)-(8*y*y+3*y+3)/96.0*pow(log(y),2)
                     +(32*y*y-30*y+21)/72.0*log(y)+(1+y)/48.0*pow(log(y),3));
             CxFQQB *= fpdfqb/z;
-    
+
             // QPrime channel
             CxFQQP = CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)+(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48.0*pow(log(y),3)
                     -(8*y*y+3*y+3)/96.0*pow(log(y),2)+(32*y*y-30*y+21)/72.0*log(y));
             CxFQQP *= fpdfqp/z;
-    
+
             return CxFQQ + CxFQG + CxFQQB + CxFQQP;
         } else {
             if(mode == 0) {
@@ -613,15 +623,15 @@ namespace ResBos {
                     +1.0/12.0*(1/y+y/2-1)*pow(log(1-y),3)+1.0/16.0*(y+6/y-6)*pow(log(1-y),2)
                     +(5*y/8+2/y-2)*log(1-y)+5.0/8.0-13.0/16.0*y)
                 +CF*nfEff*(1.0/(24*y)*(1+pow(1-y,2))*pow(log(1-y),2)+1.0/18.0*(y+5/y-5)*log(1-y)
-                    -14.0/27.0+14.0/(27*y)+13.0/108.0*y)
+                        -14.0/27.0+14.0/(27*y)+13.0/108.0*y)
                 +CF*CA*(-(1+pow(1+y,2))/(2*y)*xLi(3,1/(1+y))+(0.5-5/(2*y)-5.0/4.0*y)*xLi(3,y)
-                    -3.0/(4*y)*(1+pow(1+y,2))*xLi(3,-y)+(2-11/(6*y)-y/2+y*y/3+(-0.5+3/(2*y)+3*y/4)*log(y))*xLi(2,y)
-                    +(z/4.0+(1+pow(1+y,2))/(4*y)*log(y))*xLi(2,-y)
-                    +(1+pow(1+y,2))/(12*y)*pow(log(1+y),3)-1.0/(24*y)*((1+pow(1+y,2))*(3*pow(log(y),2)+pi2)-6*y*y*log(y))*log(1+y)
-                    -(1+pow(1-y,2))/(24*y)*pow(log(1-y),3)+1/(48*y)*(6*(1+pow(1-y,2))*log(y)-5*y*y-22*(1-y))*pow(log(1-y),2)
-                    +1.0/(72*y)*(-152+152*y-43*y*y+6*(-22+24*y-9*y*y+4*y*y*y)*log(y)+9*(1+pow(1-y,2))*pow(log(y),2))*log(1-y)
-                    -1.0/12.0*(1+y/2)*pow(log(y),3)+1.0/48.0*(36+9*y+8*y*y)*pow(log(y),2)+(-107/24.0-1/y+y/12-11.0/9.0*y*y)*log(y)
-                    +1.0/y*(4*ZETA3-503/54+11.0/36.0*pi2)+1007.0/108.0-pi2/3.0-5.0/2.0*ZETA3+y*(pi2/3.0+2*ZETA3-133.0/108.0)+y*y*(38.0/27.0-pi2/18.0));
+                        -3.0/(4*y)*(1+pow(1+y,2))*xLi(3,-y)+(2-11/(6*y)-y/2+y*y/3+(-0.5+3/(2*y)+3*y/4)*log(y))*xLi(2,y)
+                        +(z/4.0+(1+pow(1+y,2))/(4*y)*log(y))*xLi(2,-y)
+                        +(1+pow(1+y,2))/(12*y)*pow(log(1+y),3)-1.0/(24*y)*((1+pow(1+y,2))*(3*pow(log(y),2)+pi2)-6*y*y*log(y))*log(1+y)
+                        -(1+pow(1-y,2))/(24*y)*pow(log(1-y),3)+1/(48*y)*(6*(1+pow(1-y,2))*log(y)-5*y*y-22*(1-y))*pow(log(1-y),2)
+                        +1.0/(72*y)*(-152+152*y-43*y*y+6*(-22+24*y-9*y*y+4*y*y*y)*log(y)+9*(1+pow(1-y,2))*pow(log(y),2))*log(1-y)
+                        -1.0/12.0*(1+y/2)*pow(log(y),3)+1.0/48.0*(36+9*y+8*y*y)*pow(log(y),2)+(-107/24.0-1/y+y/12-11.0/9.0*y*y)*log(y)
+                        +1.0/y*(4*ZETA3-503/54+11.0/36.0*pi2)+1007.0/108.0-pi2/3.0-5.0/2.0*ZETA3+y*(pi2/3.0+2*ZETA3-133.0/108.0)+y*y*(38.0/27.0-pi2/18.0));
             CxFGQ += CF*CF*3.0/4.0*y+CF*CA/y*((1+y)*log(y)+2*(1-y)-(5+pi2)/4.0*y*y);
             CxFGQ *= fpdf/z;
 

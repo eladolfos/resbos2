@@ -19,6 +19,10 @@ namespace ResBos {
 
     void ResBos::Setup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
         process = p;
+        std::string schemeStr = s.GetSetting<std::string>("Scheme");
+        if(schemeStr.compare("CSS") == 0) scheme = Scheme::CSS;
+        else if(schemeStr.compare("CFG") == 0) scheme = Scheme::CFG;
+        else throw std::runtime_error("Process: Invalid scheme choice. Valid options are CSS or CFG");
 
         // Initialize A and B coefficients
         A2.resize(3); A3.resize(3); B1.resize(3); B2.resize(3); B3.resize(3);
@@ -68,6 +72,7 @@ namespace ResBos {
             for(auto conv : convs) {
                 if(gridIO.FindGrid2D(conv)) {
                     convolution->SetHoppet(hoppet);
+                    convolution->SetPDFs(pdfs);
                     convolution->SetGrid(conv,gridIO.LoadGrid2D());
                 } else {
                     convolution->GenerateGrid(process,pdfs,hoppet,conv);
@@ -97,7 +102,7 @@ namespace ResBos {
 
     Grid3D ResBos::GridGen() {
         int nQ = (qMax-qMin)/5+1;
-        if(qTMin == 0) qTMin += 1E-2;
+        if(qTMin == 0) qTMin += 1E-1;
         int nQT = 10*log(qTMax/qTMin)+3;
         int nY = (yMax-yMin)/0.1+1;
 
@@ -236,7 +241,7 @@ namespace ResBos {
     }
 
     double ResBos::GetConvolution(int pid, double x, double Q, Conv c) const {
-        return convolution -> GetConv(pid,x,Q,c);
+        return convolution -> GetConv(process,pid,x,Q,c);
     }
 
 

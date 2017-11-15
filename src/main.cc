@@ -43,6 +43,7 @@ int main(int argc, char* argv[]) {
     ResBos::ResBos *resbos = ResBos::ResBos::Instantiate(settings.GetSetting<std::string>("XSec"),settings,process);
     if(resbos == NULL) throw std::runtime_error("ResBos2: Invalid calculation mode");
     resbos -> SetPDF(pdf);
+    resbos -> SetHoppet(hoppet);
     resbos -> Setup(process,settings,pdfs);
 
 //    Vegas v(6, settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));

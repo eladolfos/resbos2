@@ -24,8 +24,7 @@ namespace ResBos {
         175.144504,178.286084,181.427665,184.569246,187.710827};
 
     // Initialize the Resummation class
-    Resummation::Resummation(const IO::Settings &s, Process::Process *p) {
-        process = p;
+    Resummation::Resummation(const IO::Settings &s, Process::Process *p) : ResBos(s,p) {
         gType = GridType::Resum;
         SetAOrder(s.GetSetting<int>("AOrder"));
         SetBOrder(s.GetSetting<int>("BOrder"));
@@ -34,8 +33,8 @@ namespace ResBos {
         Q0 = s.GetSetting<double>("Q0");
         bMax = s.GetSetting<double>("bMax");
         SetC1(s.GetSetting<double>("C1")*QCD::B0);
-        SetC1(s.GetSetting<double>("C2"));
-        SetC1(s.GetSetting<double>("C3")*QCD::B0);
+        SetC2(s.GetSetting<double>("C2"));
+        SetC3(s.GetSetting<double>("C3")*QCD::B0);
         
         std::string gees = s.GetSetting<std::string>("g");
         std::stringstream ss(gees);
@@ -54,7 +53,7 @@ namespace ResBos {
 
     // Driver function to get Resummation piece
     std::vector<double> Resummation::GetCalc(double Q, double qt, double y) {
-        std::vector<double> resum = {0,0,0,0};
+        std::vector<double> resum(process->GetChannels()*2);
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>GetYMax(Q,qt)) return resum;
@@ -66,8 +65,8 @@ namespace ResBos {
         // Ensure that the partonic fractions are in a physically allowed region
         if(x1 > 1 || x2 > 1) return resum;
 
-        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
-        for(int resumMode = 0; resumMode < 4; resumMode++) {
+        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
+        for(int resumMode = 0; resumMode < resum.size(); resumMode++) {
             double resTot = 0;
             // Preform integral over the zeros of the bessel function to improve numerical integration of an oscillating function
             int i;
@@ -310,7 +309,6 @@ namespace ResBos {
         double convPart1a, convPart2a, convPart1b, convPart2b;
         double bStar = GetBStar(b);
         double mu = GetC3()/bStar;
-        //if(mu < 1.3) mu = 1.3;
         double result1 = 0, result2 = 0;
         int nf = pdf -> NF(mu);
 
