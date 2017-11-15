@@ -1,7 +1,8 @@
 High Priority
 -Matching efficiently of the resummed and asymptotic grids
 -Ensure that the grid generation is correct
--Fix DeltaSigma and Resummation to work correctly
+-Fix issue with C1 for resummation. Works well for C0.
+-Fix DeltaSigma and Asymptotic to work correctly
 -Store the generated grid
 -Parallelize grid generation
 
