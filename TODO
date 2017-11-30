@@ -1,7 +1,6 @@
 High Priority
 -Matching efficiently of the resummed and asymptotic grids
 -Ensure that the grid generation is correct
--Fix DeltaSigma and Asymptotic to work correctly
 -Store the generated grid
 -Parallelize grid generation
 
@@ -18,3 +17,4 @@ Medium Priority
 Low Priority
 -Improve integration of b-space
 -Improve comments
+-Polish build pipeline to make the make command look cleaner, and to remove unneeded checks

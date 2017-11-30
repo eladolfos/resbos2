@@ -39,10 +39,13 @@ namespace ResBos {
 
     // Driver function to get DeltaSigma piece
     std::vector<double> DeltaSigma::GetCalc(double Q, double qt, double y) {
+        std::vector<double> delSig(process->GetChannels()*2,0);
+
+        // Ensure that the rapidity is in a physically allowed region
+        if(fabs(y)>GetYMax(Q,qt)) return delSig;
+
         double x1 = Q/process->ECM()*exp(y); 
         double x2 = Q/process->ECM()*exp(-y); 
-
-        std::vector<double> delSig;
 
         if(x1 > 1 || x2 > 1) {
             return delSig;
@@ -56,65 +59,70 @@ namespace ResBos {
 
     // Calculation of the logarithm dependent terms for DeltaSigma
     std::vector<double> DeltaSigma::CalcTerms(double x1, double x2, double Q, double qt) const {
-        double q_qb=0, qb_q=0;
+        std::vector<double> DelSig;
         double dlnQ = 2*log(Q/qt);
         int nf = pdf -> NF(GetMuR()*Q); 
         double lnMuR, lnMuF;
-        for(auto parton : process -> GetPartons()) {
-            // Leading order contribution to DeltaSigma piece
-            q_qb += pdf->Apdf(parton.first,x1,GetMuF()*Q)*pdf->Apdf(parton.second,x2,GetMuF()*Q);
-            qb_q += pdf->Apdf(parton.first,x2,GetMuF()*Q)*pdf->Apdf(parton.second,x1,GetMuF()*Q);
-            if(GetDeltaSigmaOrder() > 0) {
-                ConvMap cMap1 = CalcMap(parton.first,parton.second,x1,x2,GetMuF()*Q),
-                        cMap2 = CalcMap(parton.second,parton.first,x1,x2,GetMuF()*Q);
+        for(int i  = 0; i < process -> GetChannels(); i++) {
+            double q_qb=0, qb_q=0;
+            for(auto parton : process -> GetPartons()) {
+                // Leading order contribution to DeltaSigma piece
+                q_qb += pdf->Apdf(parton.first,x1,GetMuF()*Q)*pdf->Apdf(parton.second,x2,GetMuF()*Q);
+                qb_q += pdf->Apdf(parton.first,x2,GetMuF()*Q)*pdf->Apdf(parton.second,x1,GetMuF()*Q);
+                if(GetDeltaSigmaOrder() > 0) {
+                    ConvMap cMap1 = CalcMap(parton.first,parton.second,x1,x2,GetMuF()*Q),
+                            cMap2 = CalcMap(parton.second,parton.first,x1,x2,GetMuF()*Q);
 
-                // Alpha_s contribution to DeltaSigm piece
-                q_qb += (V12(nf,cMap1)*pow(dlnQ,2)+V11(nf,cMap1)*dlnQ+V10(nf,cMap1))*pdf->Alpi(GetMuR()*Q);
-                qb_q += (V12(nf,cMap2)*pow(dlnQ,2)+V11(nf,cMap2)*dlnQ+V10(nf,cMap2))*pdf->Alpi(GetMuR()*Q);
-
-                if(GetMuF() != 1 || GetMuR() != 1) {
-                    lnMuR = -2*log(GetMuR());
-                    lnMuF = -2*log(GetMuF());
-                    q_qb += V10log(nf,cMap1,lnMuR,lnMuF)*pdf->Alpi(GetMuR()*Q);
-                    qb_q += V10log(nf,cMap2,lnMuR,lnMuF)*pdf->Alpi(GetMuR()*Q);
-                }
-
-                // Alpha_s^2 contribution to DeltaSigma piece
-                if(GetDeltaSigmaOrder() > 1) {
-                    q_qb += (V24(nf,cMap1)*pow(dlnQ,4)
-                            +V23(nf,cMap1)*pow(dlnQ,3)
-                            +V22(nf,cMap1)*pow(dlnQ,2)
-                            +V21(nf,cMap1)*dlnQ
-                            +V20(nf,cMap1))*pow(pdf->Alpi(GetMuR()*Q),2);
-                    qb_q += (V24(nf,cMap2)*pow(dlnQ,4)
-                            +V23(nf,cMap2)*pow(dlnQ,3)
-                            +V22(nf,cMap2)*pow(dlnQ,2)
-                            +V21(nf,cMap2)*dlnQ
-                            +V20(nf,cMap2))*pow(pdf->Alpi(GetMuR()*Q),2);
+                    // Alpha_s contribution to DeltaSigm piece
+                    q_qb += (V12(nf,cMap1)*pow(dlnQ,2)+V11(nf,cMap1)*dlnQ+V10(nf,cMap1))*pdf->Alpi(GetMuR()*Q);
+                    qb_q += (V12(nf,cMap2)*pow(dlnQ,2)+V11(nf,cMap2)*dlnQ+V10(nf,cMap2))*pdf->Alpi(GetMuR()*Q);
 
                     if(GetMuF() != 1 || GetMuR() != 1) {
                         lnMuR = -2*log(GetMuR());
                         lnMuF = -2*log(GetMuF());
-                        q_qb += (V22log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,2)
-                                +V21log(nf,cMap1,lnMuR,lnMuF)*dlnQ
-                                +V20log(nf,cMap1,lnMuR,lnMuF))*pow(pdf->Alpi(GetMuR()*Q),2);
-                        qb_q += (V22log(nf,cMap2,lnMuR,lnMuF)*pow(dlnQ,2)
-                                +V21log(nf,cMap2,lnMuR,lnMuF)*dlnQ
-                                +V20log(nf,cMap2,lnMuR,lnMuF))*pow(pdf->Alpi(GetMuR()*Q),2);
+                        q_qb += V10log(nf,cMap1,lnMuR,lnMuF)*pdf->Alpi(GetMuR()*Q);
+                        qb_q += V10log(nf,cMap2,lnMuR,lnMuF)*pdf->Alpi(GetMuR()*Q);
+                    }
+
+                    // Alpha_s^2 contribution to DeltaSigma piece
+                    if(GetDeltaSigmaOrder() > 1) {
+                        q_qb += (V24(nf,cMap1)*pow(dlnQ,4)
+                                +V23(nf,cMap1)*pow(dlnQ,3)
+                                +V22(nf,cMap1)*pow(dlnQ,2)
+                                +V21(nf,cMap1)*dlnQ
+                                +V20(nf,cMap1))*pow(pdf->Alpi(GetMuR()*Q),2);
+                        qb_q += (V24(nf,cMap2)*pow(dlnQ,4)
+                                +V23(nf,cMap2)*pow(dlnQ,3)
+                                +V22(nf,cMap2)*pow(dlnQ,2)
+                                +V21(nf,cMap2)*dlnQ
+                                +V20(nf,cMap2))*pow(pdf->Alpi(GetMuR()*Q),2);
+
+                        if(GetMuF() != 1 || GetMuR() != 1) {
+                            lnMuR = -2*log(GetMuR());
+                            lnMuF = -2*log(GetMuF());
+                            q_qb += (V22log(nf,cMap1,lnMuR,lnMuF)*pow(dlnQ,2)
+                                    +V21log(nf,cMap1,lnMuR,lnMuF)*dlnQ
+                                    +V20log(nf,cMap1,lnMuR,lnMuF))*pow(pdf->Alpi(GetMuR()*Q),2);
+                            qb_q += (V22log(nf,cMap2,lnMuR,lnMuF)*pow(dlnQ,2)
+                                    +V21log(nf,cMap2,lnMuR,lnMuF)*dlnQ
+                                    +V20log(nf,cMap2,lnMuR,lnMuF))*pow(pdf->Alpi(GetMuR()*Q),2);
+                        }
                     }
                 }
+                if(parton.first == parton.second) {
+                    q_qb /= 2.0;
+                    qb_q /= 2.0;
+                }
             }
-            if(parton.first == parton.second) {
-                q_qb /= 2.0;
-                qb_q /= 2.0;
-            }
+
+            // Calculate the symmetric and antisymmetric pieces of the DeltaSigma piece
+            double DelSig_1 = q_qb+qb_q;
+            double DelSig_2 = q_qb-qb_q;
+
+            DelSig.push_back(DelSig_1);
+            DelSig.push_back(DelSig_2);
         }
 
-        // Calculate the symmetric and antisymmetric pieces of the DeltaSigma piece
-        double DelSig_1 = q_qb+qb_q;
-        double DelSig_2 = q_qb-qb_q;
-
-        std::vector<double> DelSig = {DelSig_1,DelSig_2};
         return DelSig;
     }
 
