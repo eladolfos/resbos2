@@ -56,10 +56,17 @@ namespace ResBos {
         scheme = other.scheme;
     }
 
-    double Convolution::GetConv(Process::Process* p,int pid, double x, double Q, Conv conv) const {
+    double Convolution::GetConv(Process::Process* p,int pid, double x, double Q, Conv conv) {
         double schemeDep;
+        double fpdf = pdfs[mainThread] -> Apdf(pid,x,Q);
+        double c = fpdf;
         switch(conv) {
             case Conv::C:
+//                c += pdfs[mainThread]->Alpi(Q)*C1Conv(pid,x,Q,mainThread,0);
+//                c += SchemeDependence(p,pid,x,Q,Conv::C1);
+//                std::cout << Cf.at(pid) -> Interpolate(x,Q)/x << "  ";
+//                std::cout << c << "  ";
+//                std::cout << fpdf+GetConv(p,pid,x,Q,Conv::C1) << std::endl;
                 return Cf.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1:
                 schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1);
@@ -151,14 +158,10 @@ namespace ResBos {
                     double fpdf = pdfs[mainThread] -> Apdf(pid,x,mu);
                     double conv = fpdf*x;
                     if(order>0) {
-                        conv += pdfs[mainThread]->Alpi(mu)*C1f[pid]->FindPoint(iX,iQ);
-                        if(scheme == Scheme::CSS) 
-                            conv += pdfs[mainThread]->Alpi(mu)*SchemeDependence(p,pid,xVec[iX],qVec[iQ],Conv::C1)*xVec[iX];
+                        conv += pdfs[mainThread]->Alpi(mu)*GetConv(p,pid,x,mu,Conv::C1)*x;
                         conv += ScaleVariation(p,1,pid,x,mu)*x;
                         if(order>1) {
-                            conv += pow(pdfs[mainThread]->Alpi(mu),2)*C2f[pid]->FindPoint(iX,iQ);
-                            if(scheme == Scheme::CSS) 
-                                conv += pow(pdfs[mainThread]->Alpi(mu),2)*SchemeDependence(p,pid,xVec[iX],qVec[iQ],Conv::C2)*xVec[iX];
+                            conv += pow(pdfs[mainThread]->Alpi(mu),2)*GetConv(p,pid,x,mu,Conv::C2)*x;
                             //                        if(pid==1 && iX == 36 && iQ == 10) {
                             //                            std::cout << x << "\t" << mu << std::endl;
                             //                            std::cout << conv << "\t" << ScaleVariation(2,pid,x,mu)*x << std::endl;
@@ -172,10 +175,12 @@ namespace ResBos {
                         double fpdf2 = pdfs[mainThread] -> Apdf(-pid,x,mu);
                         double conv2 = fpdf2*x;
                         if(order>0) {
-                            conv2 += pdfs[mainThread]->Alpi(mu)*C1f[-pid]->FindPoint(iX,iQ);
+//                            conv2 += pdfs[mainThread]->Alpi(mu)*C1f[-pid]->FindPoint(iX,iQ);
+                            conv2 += pdfs[mainThread]->Alpi(mu)*GetConv(p,-pid,x,mu,Conv::C1)*x;
                             conv2 += ScaleVariation(p,1,-pid,x,mu)*x;
                             if(order>1) {
-                                conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*C2f[-pid]->FindPoint(iX,iQ);
+//                                conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*C2f[-pid]->FindPoint(iX,iQ);
+                                conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*GetConv(p,-pid,x,mu,Conv::C2)*x;
                                 conv2 += ScaleVariation(p,2,-pid,x,mu)*x;
                             }
                         }

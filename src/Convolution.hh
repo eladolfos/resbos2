@@ -30,7 +30,7 @@ namespace ResBos {
             void SetPDFs(std::map<std::thread::id,Utility::PDF*> pdfs) {this -> pdfs = pdfs;}
             void GenerateGrid(Process::Process *p, std::map<std::thread::id,Utility::PDF*> pdfs, Utility::Hoppet *hoppet, Conv); 
             void GenerateGrid(Process::Process *p, Conv conv);
-            double GetConv(Process::Process* p, int pid, double x, double Q, Conv conv) const;
+            double GetConv(Process::Process* p, int pid, double x, double Q, Conv conv);
             std::map<int,double> GetConv(Process::Process* p, double x, double Q, Conv conv) const;
             void SetHoppet(Utility::Hoppet *h) {hoppet = h;}
             void SetGrid(Conv,Grid2D);
