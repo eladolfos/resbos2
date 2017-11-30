@@ -46,6 +46,7 @@ int main(int argc, char* argv[]) {
     resbos -> SetHoppet(hoppet);
     resbos -> Setup(process,settings,pdfs);
 
+    delete pool;
 //    Vegas v(6, settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
 //    std::vector<double> low = {0,0,0,0,0,0}, high = {1,1,1,1,1,1};
 //    v.SetRange(low,high);

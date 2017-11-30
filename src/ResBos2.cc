@@ -82,7 +82,6 @@ namespace ResBos {
             convolution->GenerateGrid(process,pdfs,hoppet,Conv::C);
 //            if(settings.KeyExisits("ScaleVar") || settings.KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
 //            process -> InitHist();
-            delete pool;
 
             // Test calculation
             std::vector<double> result = GetCalc(60.0,1.004,-2.8);
@@ -96,6 +95,9 @@ namespace ResBos {
             yMin = s.GetSetting<double>("Ymin");
             yMax = s.GetSetting<double>("Ymax");
             Grid3D grids = GridGen();
+
+            // Print out grid for debugging
+            grids[0] -> PrintGrid();
         }
 
     }
@@ -117,19 +119,22 @@ namespace ResBos {
             grid[i] = g;
         }
 
+        std::cout << "Generating the grid for the calculation: " << std::endl;
+        std::vector<std::shared_future<void>> futures;
         for(auto q : qVals) {
             for(auto y : yVals) {
-                for(auto qT : qTVals) {
-                    std::vector<double> result = GetCalc(q,qT,y);
-                    std::cout << q << " " << qT << " " << y << " ";
-                    for(int i = 0; i < result.size(); i++) {
-                        std::cout << result[i] << " ";
-                        grid[i] -> AddPoint(q,y,qT,result[i]);
-                    }
-                    std::cout << std::endl;
-                }
+                futures.emplace_back(
+                    pool->enqueue([this,q,y,&grid] {
+                        for(auto qT : qTVals) {
+                                std::vector<double> result = GetCalc(q,qT,y);
+                                for(int i = 0; i < result.size(); i++) {
+                                    grid[i] -> AddPoint(q,y,qT,result[i]);
+                                }
+                        }
+                }));
             }
         }
+        WaitAll(futures);
 
         return grid;
     }
