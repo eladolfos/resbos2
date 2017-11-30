@@ -19,6 +19,13 @@ void split(const std::string &s, char delim, Out result) {
     }
 }
 
+template<typename T>
+std::string to_string(const T a, const int n=3){
+    std::ostringstream out;
+    out << std::fixed << std::setprecision(n) << a;
+    return out.str();
+}
+
 namespace IO {
     GridIO::GridIO(const Settings &s) {
         processName = s.GetSetting<std::string>("Process");
@@ -31,23 +38,81 @@ namespace IO {
         C3 = s.GetSetting<double>("C3");
         muF = s.GetSetting<double>("muF");
         muR = s.GetSetting<double>("muR");
+        qMin = s.GetSetting<double>("Qmin");
+        qMax = s.GetSetting<double>("Qmax");
+        qtMin = s.GetSetting<double>("qTmin");
+        qtMax = s.GetSetting<double>("qTmax");
+        yMin = s.GetSetting<double>("Ymin");
+        yMax = s.GetSetting<double>("Ymax");
     }
 
     bool GridIO::FindGrid3D(GridType mode) {
         // Create filename, and store for later
-        fname3D = "Grids/"+processName+beam+std::to_string(ecm)+pdfName+std::to_string(iSet);
+        fname3D = "Grids/"+processName+"_"+beam+"_"+to_string(ecm/1000,1)+"_"
+            +pdfName+std::to_string(iSet)+"_"+std::to_string((int)qMin)+"."
+            +std::to_string((int)qMax)+"_"+std::to_string((int)qtMin)+"."
+            +std::to_string((int)qtMax)+"_"+to_string(yMin,1)+"."
+            +to_string(yMax,1)+"_";
         if(mode == GridType::Tot) {
-            fname3D += std::to_string(C1)+std::to_string(C2)+std::to_string(C3)+std::to_string(muR)+std::to_string(muF)+".grid";
+            fname3D += to_string(C1,1)+"_"+to_string(C2,1)+"_"+to_string(C3,1)+"_"
+                +to_string(muR,1)+"_"+to_string(muF,1)+"T.grid";
         } else if(mode == GridType::Resum) {
-            fname3D += std::to_string(C1)+std::to_string(C2)+std::to_string(C3)+".grid";
+            fname3D += to_string(C1,1)+"_"+to_string(C2,1)+"_"+to_string(C3,1)+"R.grid";
         } else if(mode == GridType::Asym) {
-            fname3D += std::to_string(muR)+std::to_string(muF)+"A.grid";
+            fname3D += to_string(muR,1)+"_"+to_string(muF,1)+"A.grid";
         } else if(mode == GridType::DelSig) {
-            fname3D += std::to_string(muR)+std::to_string(muF)+"D.grid";
+            fname3D += to_string(muR,1)+"_"+to_string(muF,1)+"D.grid";
         }
 
         struct stat buffer;
-        return stat(fname3D.c_str(),&buffer) == 0;
+
+        //Check for exactMatch
+        bool exactMatch = stat(fname3D.c_str(),&buffer) == 0;
+        if(exactMatch) return true;
+
+        //Check if the range has been generated before in a larger grid
+        Directory gridDir("Grids/");
+        gridDir.ls();
+        std::vector<std::string> grids = gridDir.GetFiles();
+        for(auto grid : grids) {
+            if(CheckGrid(grid,mode)) return true;
+            std::cout << grid << std::endl;
+        }
+        exit(-1);
+        return false;
+    }
+
+    bool GridIO::CheckGrid(std::string grid,GridType mode) const {
+        // Check GridType
+        if(ToGridType(grid[grid.size()-6]) != mode) return false;
+        
+        // Parse grid name into tokens for comparison
+        size_t pos = 0;
+        std::vector<std::string> tokens;
+        while((pos=grid.find("_")) != std::string::npos) {
+            tokens.push_back(grid.substr(0,pos));
+            grid.erase(0,pos+1);
+        }
+
+        // Check Process
+        if(tokens[0].compare(processName) != 0) return false;
+        // Check Beam
+        if(tokens[1].compare(beam) != 0) return false;
+        // Check ECM
+        if(tokens[2].compare(to_string(ecm/1000,1)) != 0) return false;
+        // Check PDF
+        if(tokens[3].compare(pdfName+std::to_string(iSet)) != 0) return false;
+        // Check Q Range
+        pos=tokens[4].find(".");
+        double qMinGrid = std::stod(tokens[4].substr(0,pos));
+        double qMaxGrid = std::stod(tokens[4].substr(pos+1,tokens[3].size()));
+        if(qMin < qMinGrid || qMax > qMaxGrid) return false;
+        std::cout << qMinGrid << "  " << qMaxGrid << std::endl;
+        // Check Qt Range
+        // Check y Range
+        // Check Scales
+
+        return false;
     }
 
     void GridIO::SaveGrid3D(Grid3D grid) const {

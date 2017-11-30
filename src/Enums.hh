@@ -20,4 +20,12 @@ enum class VarType {PDF,Scale};
 enum class EWInputs {GFMWMZ,AMWMZ,ASWMZ,ASWGF,AGFMZ,EMWMZ,ESWMZ,ESWGF};
 enum class EWMassScheme {OnShell,PoleScheme,ComplexMass};
 
+// Compare grid type to letter from saved grid
+inline GridType ToGridType(const char s) {
+    if(s == 'T') return GridType::Tot;
+    else if(s == 'R') return GridType::Resum;
+    else if(s == 'A') return GridType::Asym;
+    else if(s == 'D') return GridType::DelSig;
+}
+
 #endif

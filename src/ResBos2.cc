@@ -98,6 +98,7 @@ namespace ResBos {
 
             // Print out grid for debugging
             grids[0] -> PrintGrid();
+            gridIO.SaveGrid3D(grids);
         }
 
     }
