@@ -29,7 +29,7 @@ namespace IO {
                     std::string file = pdir->d_name;
                     if(file.size() < 5) continue;
                     if(file.compare(file.size()-5,5,".grid") == 0)
-                        files.push_back(pdir->d_name);
+                        files.push_back(file);
                 }
                 closedir(directory);
             }

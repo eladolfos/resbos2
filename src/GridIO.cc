@@ -75,8 +75,10 @@ namespace IO {
         gridDir.ls();
         std::vector<std::string> grids = gridDir.GetFiles();
         for(auto grid : grids) {
-            if(CheckGrid(grid,mode)) return true;
-            std::cout << grid << std::endl;
+            if(CheckGrid(grid,mode)) {
+                fname3D = "Grids/" + grid;
+                return true;
+            }
         }
         exit(-1);
         return false;
@@ -85,6 +87,7 @@ namespace IO {
     bool GridIO::CheckGrid(std::string grid,GridType mode) const {
         // Check GridType
         if(ToGridType(grid[grid.size()-6]) != mode) return false;
+        grid.erase(grid.end()-6,grid.end());
         
         // Parse grid name into tokens for comparison
         size_t pos = 0;
@@ -93,6 +96,7 @@ namespace IO {
             tokens.push_back(grid.substr(0,pos));
             grid.erase(0,pos+1);
         }
+        tokens.push_back(grid);
 
         // Check Process
         if(tokens[0].compare(processName) != 0) return false;
@@ -105,14 +109,35 @@ namespace IO {
         // Check Q Range
         pos=tokens[4].find(".");
         double qMinGrid = std::stod(tokens[4].substr(0,pos));
-        double qMaxGrid = std::stod(tokens[4].substr(pos+1,tokens[3].size()));
+        double qMaxGrid = std::stod(tokens[4].substr(pos+1,tokens[4].size()));
         if(qMin < qMinGrid || qMax > qMaxGrid) return false;
-        std::cout << qMinGrid << "  " << qMaxGrid << std::endl;
         // Check Qt Range
+        pos=tokens[5].find(".");
+        double qtMinGrid = std::stod(tokens[5].substr(0,pos));
+        double qtMaxGrid = std::stod(tokens[5].substr(pos+1,tokens[5].size()));
+        if(qtMin < qtMinGrid || qtMax > qtMaxGrid) return false;
         // Check y Range
+        pos=tokens[6].find(".");
+        double yMinGrid = std::stod(tokens[6].substr(0,pos+2));
+        double yMaxGrid = std::stod(tokens[6].substr(pos+3,tokens[6].size()));
+        if(yMin < yMinGrid || yMax > yMaxGrid) return false;
         // Check Scales
+        if(mode == GridType::Tot) {
+            if(std::stod(tokens[7]) != C1) return false;
+            if(std::stod(tokens[8]) != C2) return false;
+            if(std::stod(tokens[9]) != C3) return false;
+            if(std::stod(tokens[10]) != muR) return false;
+            if(std::stod(tokens[11]) != muF) return false;
+        } else if(mode == GridType::Resum) {
+            if(std::stod(tokens[7]) != C1) return false;
+            if(std::stod(tokens[8]) != C2) return false;
+            if(std::stod(tokens[9]) != C3) return false;
+        } else {
+            if(std::stod(tokens[10]) != muR) return false;
+            if(std::stod(tokens[11]) != muF) return false;
+        }
 
-        return false;
+        return true;
     }
 
     void GridIO::SaveGrid3D(Grid3D grid) const {
