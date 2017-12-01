@@ -1,8 +1,7 @@
 High Priority
 -Matching efficiently of the resummed and asymptotic grids
 -Ensure that the grid generation is correct
--Store the generated grid
--Parallelize grid generation
+-Interfaces to SHERPA and MCFM for the perturbative piece
 
 Medium Priority
 -Introduce Command Line Parser
