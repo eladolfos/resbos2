@@ -19,7 +19,7 @@ namespace ResBos {
 
     class ResBos;
 
-    class Asymptotic : public ResBos {
+    class Asymptotic : virtual public ResBos {
         public:
             // Initialize Asymptotic class
             Asymptotic(const IO::Settings &s, Process::Process *p);

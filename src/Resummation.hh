@@ -30,7 +30,7 @@ namespace ResBos {
         153.153458,156.295034,159.436611,162.578189,165.719767,168.861345,172.002924,
         175.144504,178.286084,181.427665,184.569246,187.710827};
 
-    class Resummation : public ResBos {
+    class Resummation : virtual public ResBos {
         public:
             // Initialize Resummation class
             Resummation(const IO::Settings &s, Process::Process *p);

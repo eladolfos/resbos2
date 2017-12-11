@@ -83,9 +83,6 @@ namespace ResBos {
 //            if(settings.KeyExisits("ScaleVar") || settings.KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
 //            process -> InitHist();
 
-            // Test calculation
-//            std::vector<double> result = GetCalc(60.0,1.004,-2.8);
-//            std::cout << result[0] << "  " << result[2] << std::endl;
 
             // Generate the grid 
             qMin = s.GetSetting<double>("Qmin");
@@ -96,8 +93,6 @@ namespace ResBos {
             yMax = s.GetSetting<double>("Ymax");
             Grid3D grids = GridGen();
 
-            // Print out grid for debugging
-//            grids[0] -> PrintGrid();
             gridIO.SaveGrid3D(grids);
         }
 
