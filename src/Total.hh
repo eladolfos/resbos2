@@ -19,13 +19,31 @@ namespace ResBos {
     class Resummation;
     class Asymptotic;
 
-    class Total : public ResBos {
+    class Total : public Resummation, public Asymptotic {
         public:
             Total(const IO::Settings &s, Process::Process *p);
             static ResBos* Create(const IO::Settings &s, Process::Process *p) {return new Total(s,p);}
+            virtual std::vector<double> GetCalcCrossing(double Q, double qT, double y);
             virtual std::vector<double> GetCalc(double,double,double);
             std::vector<Conv> GetNeededConvs() const;
         private:
+            virtual std::vector<double> GetResummation(double,double,double);
+            virtual std::vector<double> GetAsymptotic(double,double,double);
+
+            // Resummation functions
+            double FTransform(double eta, double Q, double qt, double x1, double x2, int mode);
+            double NonPert(double b, double Q, double x1, double x2);
+            double Sudakov(double b, double Q);
+            double SudInt(double logMu2, double Q);
+            double GetA(int nf, double alpi, double C1) const;
+            double GetB(int nf, double alpi, double C1, double C2) const;
+            double CxFCxF(double b, double x1, double x2, int mode);
+            double FTAsym(double b, double x1, double x2, double s, double qt, int mode);
+            std::vector<double> FICIS(double b, double x1, double x2, double s, double qt, int mode);
+            double FIC(double b, double x1, double x2, double s, double qt, int mode);
+            double FIS(double b, double x1, double x2, double s, double qt, int mode);
+            inline double GetBStar(double b) {return b/sqrt(1+pow(b/bMax,2));}
+
             // Private variables
             NonPertEnum iNonPert;
             std::vector<double> g;
