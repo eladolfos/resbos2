@@ -65,6 +65,7 @@ namespace ResBos {
             inline double GetMuR() const {return muR;}
             inline double GetMuF() const {return muR;}
             inline Scheme GetScheme() const {return scheme;}
+            virtual std::vector<Conv> GetNeededConvs() const = 0;
 
             // Setters
             inline void SetAsymOrder(int order) {AsymOrder = order;}

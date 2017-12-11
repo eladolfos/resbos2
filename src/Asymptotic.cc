@@ -30,6 +30,20 @@ namespace ResBos {
         return asym;
     }
 
+    std::vector<Conv> Asymptotic::GetNeededConvs() const{
+        std::vector<Conv> neededGrids;
+        if(GetAsymOrder()>1) {
+            neededGrids.push_back(Conv::C1);
+            neededGrids.push_back(Conv::C1P1);
+            if(GetAsymOrder()>2) {
+                neededGrids.push_back(Conv::C2);
+                neededGrids.push_back(Conv::C1P1P1);
+                neededGrids.push_back(Conv::C1P2);
+            }
+        }
+        return neededGrids;
+    }
+
     // Code to obtain alpha_s^3 (A Log + B) piece needed for testing
     std::vector<double> Asymptotic::CalcTermsAlphas3(double x1, double x2, double Q, double qt) const {
         double q_qb=0, qb_q=0;

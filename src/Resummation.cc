@@ -100,6 +100,17 @@ namespace ResBos {
         }
     }
 
+    std::vector<Conv> Resummation::GetNeededConvs() const{
+        std::vector<Conv> neededGrids;
+        if(GetCOrder()>0) {
+            neededGrids.push_back(Conv::C1);
+            if(GetCOrder()>1) {
+                neededGrids.push_back(Conv::C2);
+            }
+        }
+        return neededGrids;
+    }
+
 //    // Similar to above but for use in Vegas to also do b-space
 //    std::vector<double> Resummation::GetResummationVegas(double Q, double qt, double y, double b) {
 //        std::vector<double> resum = {0,0,0,0};

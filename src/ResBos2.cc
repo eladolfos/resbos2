@@ -66,7 +66,7 @@ namespace ResBos {
         } else {
             // Calculate the needed convolution grids if needed
             convolution = new Convolution(s.GetSetting<int>("COrder"),GetScheme(),this,s);
-            std::vector<Conv> convs = {Conv::C1,Conv::C1P1,Conv::C1P1P1,Conv::C1P2,Conv::C2,Conv::C2P1};
+            std::vector<Conv> convs = GetNeededConvs();
 
             //Check for each grid before generating it. If it exists load it instead
             for(auto conv : convs) {
@@ -84,8 +84,8 @@ namespace ResBos {
 //            process -> InitHist();
 
             // Test calculation
-            std::vector<double> result = GetCalc(60.0,1.004,-2.8);
-            std::cout << result[0] << "  " << result[2] << std::endl;
+//            std::vector<double> result = GetCalc(60.0,1.004,-2.8);
+//            std::cout << result[0] << "  " << result[2] << std::endl;
 
             // Generate the grid 
             qMin = s.GetSetting<double>("Qmin");
@@ -97,7 +97,7 @@ namespace ResBos {
             Grid3D grids = GridGen();
 
             // Print out grid for debugging
-            grids[0] -> PrintGrid();
+//            grids[0] -> PrintGrid();
             gridIO.SaveGrid3D(grids);
         }
 

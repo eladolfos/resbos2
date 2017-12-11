@@ -80,7 +80,10 @@ namespace IO {
                 return true;
             }
         }
-        exit(-1);
+        //TODO: Generate only the missing phase space points if a smaller grid already exists.
+        //      This requires a lot more work, in adjusting the code for how the grids are generated to allow
+        //      for this possibility. This is not important for now, if we say in the manual to generate the largest
+        //      phase space first, and then in subsequent runs, focus in a more specific region (enhance statistics in corners)
         return false;
     }
 

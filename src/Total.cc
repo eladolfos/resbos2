@@ -44,6 +44,20 @@ namespace ResBos{
         SetMuR(s.GetSetting<double>("muR"));
     }
 
+    std::vector<Conv> Total::GetNeededConvs() const{
+        std::vector<Conv> neededGrids;
+        if(GetAsymOrder()>1 || GetCOrder()>0) {
+            neededGrids.push_back(Conv::C1);
+            neededGrids.push_back(Conv::C1P1);
+            if(GetAsymOrder()>2 || GetCOrder()>1) {
+                neededGrids.push_back(Conv::C2);
+                neededGrids.push_back(Conv::C1P1P1);
+                neededGrids.push_back(Conv::C1P2);
+            }
+        }
+        return neededGrids;
+    }
+
     std::vector<double> Total::GetCalc(double Q, double qT, double y) {
         std::vector<double> x = {0};
         return x;

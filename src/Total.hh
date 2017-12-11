@@ -24,6 +24,7 @@ namespace ResBos {
             Total(const IO::Settings &s, Process::Process *p);
             static ResBos* Create(const IO::Settings &s, Process::Process *p) {return new Total(s,p);}
             virtual std::vector<double> GetCalc(double,double,double);
+            std::vector<Conv> GetNeededConvs() const;
         private:
             // Private variables
             NonPertEnum iNonPert;

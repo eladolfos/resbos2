@@ -24,6 +24,7 @@ namespace ResBos {
             // Initialize Asymptotic class
             DeltaSigma(const IO::Settings &s, Process::Process *p);
             static ResBos* Create(const IO::Settings &s, Process::Process *p) {return new DeltaSigma(s,p);}
+            std::vector<Conv> GetNeededConvs() const;
 
             // Calculate Asymptotic piece
             virtual std::vector<double> GetCalc(double,double,double);

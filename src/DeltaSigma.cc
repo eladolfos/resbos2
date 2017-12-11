@@ -37,6 +37,20 @@ namespace ResBos {
         SetMuR(s.GetSetting<double>("muR"));
     }
 
+    std::vector<Conv> DeltaSigma::GetNeededConvs() const{
+        std::vector<Conv> neededGrids;
+        if(GetDeltaSigmaOrder()>0) {
+            neededGrids.push_back(Conv::C1);
+            neededGrids.push_back(Conv::C1P1);
+            if(GetDeltaSigmaOrder()>1) {
+                neededGrids.push_back(Conv::C2);
+                neededGrids.push_back(Conv::C1P1P1);
+                neededGrids.push_back(Conv::C1P2);
+            }
+        }
+        return neededGrids;
+    }
+
     // Driver function to get DeltaSigma piece
     std::vector<double> DeltaSigma::GetCalc(double Q, double qt, double y) {
         std::vector<double> delSig(process->GetChannels()*2,0);

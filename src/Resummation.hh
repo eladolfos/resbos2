@@ -23,6 +23,7 @@ namespace ResBos {
             // Initialize Resummation class
             Resummation(const IO::Settings &s, Process::Process *p);
             static ResBos* Create(const IO::Settings &s, Process::Process *p) {return new Resummation(s,p);}
+            std::vector<Conv> GetNeededConvs() const;
 
             // public function to get the result of the resummation calculation at a fixed
             // value of Q, qt, and y
