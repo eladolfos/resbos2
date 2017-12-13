@@ -42,10 +42,11 @@ double Brent::CalcRoot(double a, double b) {
 }
 
 double Brent::GetFunctionValue(double a) {
+    std::vector<double> WmA = tot->GetCalcCrossing(Q,a,y);
+    return WmA[0];
     std::map<double, double>::iterator it = functionGrid.find(a);
     double fa;
     if(it == functionGrid.end()) {
-        std::vector<double> WmA = tot->GetCalc(Q,a,y);
         fa = WmA[0];
         functionGrid[a] = WmA[0];
     } else {

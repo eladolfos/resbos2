@@ -86,6 +86,8 @@ namespace ResBos {
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*2*qt*HardPart;
         }
+
+        return resum;
     }
 
     std::vector<Conv> Resummation::GetNeededConvs() const{

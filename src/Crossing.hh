@@ -14,6 +14,7 @@ class Brent {
         double CalcRoot(double a, double b);
         inline void SetQ(double Q) {this -> Q = Q;};
         inline void SetRapidity(double y) {this -> y = y;};
+        inline int Size() {return functionGrid.size();}
     private:
         double GetFunctionValue(double a);
         inline void swap(double &fa, double &fb, double &a, double &b) {

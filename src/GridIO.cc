@@ -72,7 +72,6 @@ namespace IO {
 
         //Check if the range has been generated before in a larger grid
         Directory gridDir("Grids/");
-        gridDir.ls();
         std::vector<std::string> grids = gridDir.GetFiles();
         for(auto grid : grids) {
             if(CheckGrid(grid,mode)) {

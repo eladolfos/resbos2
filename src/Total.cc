@@ -7,6 +7,8 @@
 #include "Utility.hh"
 #include "Pdf.hh"
 
+#include <chrono>
+
 namespace ResBos{
     Registrar Total::registrar("tot",Total::Create);
 
@@ -18,10 +20,20 @@ namespace ResBos{
 
     void Total::CalcCrossing() {
         // Find W-A=0 points
-        Brent crossing(this,90,0);
-        double result = crossing.CalcRoot(10,100);
-        std::cout << result << std::endl;
-        exit(-1);
+        for(int i = 0; i < 6; i++) {
+            for(int j = 0; j < 6; j++) {
+                double Q = 60+10*i;
+                double y = 0.2*j;
+                auto start = std::chrono::system_clock::now();
+                Brent crossing(this,Q,y);
+                double result = crossing.CalcRoot(15,150);
+                auto end = std::chrono::system_clock::now();
+                std::chrono::duration<double> elapsed_seconds = end-start;
+                std::vector<double> resum = GetResummation(Q,result,y);
+                std::vector<double> asym = GetAsymptotic(Q,result,y);
+                std::cout << Q << "  " << y << "  " << result << "  " << resum[0] << "  " << asym[0] << "  " << elapsed_seconds.count() << std::endl;
+            }
+        }
     }
 
     std::vector<Conv> Total::GetNeededConvs() const{
@@ -48,8 +60,10 @@ namespace ResBos{
     }
 
     std::vector<double> Total::GetCalc(double Q, double qT, double y) {
+        std::cout << "here1" << std::endl;
         CalcCrossing();
-        std::cout << "here" << std::endl;
+        std::cout << "here2" << std::endl;
+        exit(-1);
         std::vector<double> res = GetResummation(Q,qT,y);
         std::vector<double> asym = GetAsymptotic(Q,qT,y);
         for(int i = 0; i < res.size(); i++) {

@@ -22,6 +22,7 @@ namespace Utility {
         as.setOrderQCD(4);
         as.setMZ(s.GetSetting<double>("mz"));
         as.setAlphaSMZ(Alphas(s.GetSetting<double>("mz")));
+//        as.setAlphaSMZ(0.120);
         as.setQuarkMass(1, s.GetSetting<double>("md"));
         as.setQuarkMass(2, s.GetSetting<double>("mu"));
         as.setQuarkMass(3, s.GetSetting<double>("ms"));
@@ -51,6 +52,7 @@ namespace Utility {
     // Return the alphas value, ensuring that it is accesssed only on one thread
     double PDF::Alphas(double Q){
         std::lock_guard<std::mutex> lock(alphasMutex);
+//        return as.alphasQ2(Q*Q);
         return pdf -> alphasQ(Q);
     }
 
