@@ -2,6 +2,7 @@ High Priority
 -Matching efficiently of the resummed and asymptotic grids
 -Ensure that the grid generation is correct
 -Interfaces to SHERPA and MCFM for the perturbative piece
+-Validate scale variations
 
 Medium Priority
 -Introduce Command Line Parser
@@ -12,6 +13,7 @@ Medium Priority
 -Scale variations and PDF variations more efficiently
 -Allow different EW schemes / Reweighting with a user hook
 -Recode the remaining processes
+-Work on the peak finding algorithm and the width of it for alpha_s extraction
 
 Low Priority
 -Improve integration of b-space
