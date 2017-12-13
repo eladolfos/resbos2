@@ -13,10 +13,12 @@
 #include <unistd.h>
 #include <fstream>
 
+// Store information about the ThreadPool and the mainThread id
 ThreadPool *pool;
 std::thread::id mainThread;
 
 namespace ResBos {
+    // Convolution class constructor
     Convolution::Convolution(int COrder, Scheme scheme, ResBos *r, const IO::Settings &s) : order(COrder), scheme(scheme), r(r) {
         // Initialize C values for scale dependence
         C1 = s.GetSetting<double>("C1")*QCD::B0;
@@ -40,6 +42,7 @@ namespace ResBos {
         }
     }
 
+    // Copy constructor
     Convolution::Convolution(const Convolution& other) {
         C1f = other.C1f;
         C2f = other.C2f;
@@ -49,24 +52,20 @@ namespace ResBos {
         C2P1f = other.C2P1f;
         xVec = other.xVec;
         qVec = other.qVec;
-        //        r = other.r -> Clone();
         hoppet = new Utility::Hoppet(*other.hoppet);
         pdfs = other.pdfs;
         order = other.order;
         scheme = other.scheme;
     }
 
+    // Get the Convolution (conv) for a given pid, x and Q value
+    // Process is passed to calculate scheme dependence
     double Convolution::GetConv(Process::Process* p,int pid, double x, double Q, Conv conv) {
         double schemeDep;
         double fpdf = pdfs[mainThread] -> Apdf(pid,x,Q);
         double c = fpdf;
         switch(conv) {
             case Conv::C:
-//                c += pdfs[mainThread]->Alpi(Q)*C1Conv(pid,x,Q,mainThread,0);
-//                c += SchemeDependence(p,pid,x,Q,Conv::C1);
-//                std::cout << Cf.at(pid) -> Interpolate(x,Q)/x << "  ";
-//                std::cout << c << "  ";
-//                std::cout << fpdf+GetConv(p,pid,x,Q,Conv::C1) << std::endl;
                 return Cf.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1:
                 schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1);
@@ -93,6 +92,7 @@ namespace ResBos {
         }
     }
 
+    // Helper function to generate Convolution grids
     void Convolution::GenerateGrid(Process::Process *p, std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv){
         pdfs = pdfs_;
         hoppet = hoppet_;
@@ -100,6 +100,7 @@ namespace ResBos {
         GenerateGrid(p,conv);
     }
 
+    // Calculate the requested convolution 
     void Convolution::GenerateGrid(Process::Process *p, Conv conv) {
         if(hoppet==NULL) throw std::runtime_error("Convolution: Called grid generation without first setting PDF and Hoppet members");
         switch(conv) {
@@ -127,6 +128,7 @@ namespace ResBos {
         }
     }
 
+    // For testing purposes only
     void Convolution::TestConv(Utility::Grid2D *g) const {
         double x = 0.01, mu = 30.08973; 
         std::cout << g -> Interpolate(x,mu)/x << std::endl;
@@ -134,6 +136,7 @@ namespace ResBos {
 
     using namespace std::placeholders;
 
+    // Calculate the CxF that appears inside the b-space integration
     void Convolution::CalcCf(Process::Process *p) {
         using namespace QCD;
 
@@ -144,6 +147,7 @@ namespace ResBos {
             Cf[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
+        //Calculate the convolutions
         for(unsigned int iX = 0; iX < nX; iX++) {
             double x = Cf.at(1) -> GetX(iX);
             for(unsigned int iQ = 0; iQ < nQ; iQ++) {
@@ -162,11 +166,6 @@ namespace ResBos {
                         conv += ScaleVariation(p,1,pid,x,mu)*x;
                         if(order>1) {
                             conv += pow(pdfs[mainThread]->Alpi(mu),2)*GetConv(p,pid,x,mu,Conv::C2)*x;
-                            //                        if(pid==1 && iX == 36 && iQ == 10) {
-                            //                            std::cout << x << "\t" << mu << std::endl;
-                            //                            std::cout << conv << "\t" << ScaleVariation(2,pid,x,mu)*x << std::endl;
-                            //                            exit(-1);
-                            //                        }
                             conv += ScaleVariation(p,2,pid,x,mu)*x;
                         }
                     }
@@ -175,11 +174,9 @@ namespace ResBos {
                         double fpdf2 = pdfs[mainThread] -> Apdf(-pid,x,mu);
                         double conv2 = fpdf2*x;
                         if(order>0) {
-//                            conv2 += pdfs[mainThread]->Alpi(mu)*C1f[-pid]->FindPoint(iX,iQ);
                             conv2 += pdfs[mainThread]->Alpi(mu)*GetConv(p,-pid,x,mu,Conv::C1)*x;
                             conv2 += ScaleVariation(p,1,-pid,x,mu)*x;
                             if(order>1) {
-//                                conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*C2f[-pid]->FindPoint(iX,iQ);
                                 conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*GetConv(p,-pid,x,mu,Conv::C2)*x;
                                 conv2 += ScaleVariation(p,2,-pid,x,mu)*x;
                             }
@@ -193,6 +190,7 @@ namespace ResBos {
         }
     }
 
+    // Calculate Scale Variations for the resummed CxF piece
     double Convolution::ScaleVariation(Process::Process *p, int scaleOrder, int pid, double x, double mu) {
         using namespace QCD;
         double conv=0, fpdf = pdfs[mainThread]->Apdf(pid,x,mu);

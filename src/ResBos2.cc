@@ -86,11 +86,11 @@ namespace ResBos {
 //            process -> InitHist();
 
             // Find the peak location for the resummed piece
-            qMin = s.GetSetting<double>("Qmin");
-            qMax = s.GetSetting<double>("Qmax");
-            PeakFinder p(this);
-            p.FindPeaks(qMin,qMax);
-            exit(-1);
+            //qMin = s.GetSetting<double>("Qmin");
+            //qMax = s.GetSetting<double>("Qmax");
+            //PeakFinder p(this);
+            //p.FindPeaks(qMin,qMax);
+            //exit(-1);
 
 
             // Generate the grid 
