@@ -3,6 +3,7 @@ High Priority
 -Ensure that the grid generation is correct
 -Interfaces to SHERPA and MCFM for the perturbative piece
 -Validate scale variations
+-Interface grid generation with the VEGAS integration
 
 Medium Priority
 -Introduce Command Line Parser
