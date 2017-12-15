@@ -1,7 +1,0 @@
-before_script:
-    - apt-get update -qq
-    - apt-get install -y cmake gcc g++ gfortran git libx11-dev libxpm-dev libxft-dev libxext-dev make python-dev wget
-
-build:
-    script:
-        - ./configure && make && make install
