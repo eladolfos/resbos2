@@ -100,14 +100,14 @@ namespace ResBos {
             qTMax = s.GetSetting<double>("qTmax");
             yMin = s.GetSetting<double>("Ymin");
             yMax = s.GetSetting<double>("Ymax");
-            Grid3D grids = GridGen();
+            GridGen();
 
-            gridIO.SaveGrid3D(grids);
+            gridIO.SaveGrid3D(grid);
         }
 
     }
 
-    Grid3D ResBos::GridGen() {
+    void ResBos::GridGen() {
         int nQ = (qMax-qMin)/5+1;
         if(qTMin == 0) qTMin += 1E-1;
         int nQT = 10*log(qTMax/qTMin)+3;
@@ -117,7 +117,6 @@ namespace ResBos {
         for(int i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
         for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
 
-        Grid3D grid;
         std::vector<double> test = GetCalc(qVals[0],qTVals[0],yVals[0]);
         for(int i = 0; i < test.size(); i++) {
             Utility::Grid3D *g = new Utility::Grid3D(qVals,yVals,qTVals);
@@ -129,7 +128,7 @@ namespace ResBos {
         for(auto q : qVals) {
             for(auto y : yVals) {
                 futures.emplace_back(
-                    pool->enqueue([this,q,y,&grid] {
+                    pool->enqueue([this,q,y] {
                         for(auto qT : qTVals) {
                                 std::vector<double> result = GetCalc(q,qT,y);
                                 for(int i = 0; i < result.size(); i++) {
@@ -140,8 +139,6 @@ namespace ResBos {
             }
         }
         WaitAll(futures);
-
-        return grid;
     }
 
     double ResBos::GetYMax(double Q, double qt) {

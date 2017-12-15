@@ -254,7 +254,7 @@ namespace ResBos {
         double A2 = GetA2(nf);
         double B1 = GetB1(nf);
 
-        return (-2*A2*A1+2*A1*pow(B1,2)-14.0/3.0*beta0(nf)*A1*B1+2*pow(beta0(nf),2)*A1)*convMap[cv::Fi]*convMap[cv::Fj]
+        return (-2*A2+2*pow(B1,2)-14.0/3.0*beta0(nf)*B1+2*pow(beta0(nf),2))*A1*convMap[cv::Fi]*convMap[cv::Fj]
              - pow(A1,2)*(convMap[cv::C1Fi]*convMap[cv::Fj]+convMap[cv::C1Fj]*convMap[cv::Fi])
              + (2*A1*B1-7.0*beta0(nf)*A1/3.0)*(convMap[cv::P1Fi]*convMap[cv::Fj]+convMap[cv::P1Fj]*convMap[cv::Fi])
              + A1*(convMap[cv::P1Fi]*convMap[cv::P1Fj]+0.5*convMap[cv::P1P1Fi]*convMap[cv::Fj]+0.5*convMap[cv::P1P1Fj]*convMap[cv::Fi]);

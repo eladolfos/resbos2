@@ -19,14 +19,23 @@ namespace ResBos{
     }
 
     void Total::CalcCrossing() {
+        for(int i = 0; i < 1500; i++) {
+            double Q = 80;
+            double y = 0;
+            double qt = 0.1+0.1*i;
+            std::vector<double> resum = GetResummation(Q,qt,y);
+            std::vector<double> asym = GetAsymptotic(Q,qt,y);
+            std::cout << qt << "  " << resum[0] << "  " << resum[2] << "  " << asym[0] << "  " << asym[2] << std::endl;
+        }
+        exit(-1);
         // Find W-A=0 points
-        for(int i = 0; i < 6; i++) {
-            for(int j = 0; j < 6; j++) {
-                double Q = 60+10*i;
-                double y = 0.2*j;
+        for(int i = 0; i < 1; i++) {
+            for(int j = 0; j < 100; j++) {
+                double Q = 80;
+                double y = 0.1*j;
                 auto start = std::chrono::system_clock::now();
-                Brent crossing(this,Q,y);
-                double result = crossing.CalcRoot(15,150);
+                Brent crossing(this,Q,y,0.1);
+                double result = crossing.CalcRoot(30,250);
                 auto end = std::chrono::system_clock::now();
                 std::chrono::duration<double> elapsed_seconds = end-start;
                 std::vector<double> resum = GetResummation(Q,result,y);

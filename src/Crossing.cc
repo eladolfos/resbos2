@@ -2,7 +2,7 @@
 
 double Brent::CalcRoot(double a, double b) {
     double fa = GetFunctionValue(a), fb = GetFunctionValue(b), fc;
-    if(fa*fb > 0) throw std::runtime_error("No root in given range");
+    if(fa*fb >= 0) throw std::runtime_error("No root in given range");
     swap(fa,fb,a,b);
     double c = a;
     mflag = true;
@@ -44,13 +44,4 @@ double Brent::CalcRoot(double a, double b) {
 double Brent::GetFunctionValue(double a) {
     std::vector<double> WmA = tot->GetCalcCrossing(Q,a,y);
     return WmA[0];
-    std::map<double, double>::iterator it = functionGrid.find(a);
-    double fa;
-    if(it == functionGrid.end()) {
-        fa = WmA[0];
-        functionGrid[a] = WmA[0];
-    } else {
-        fa = it -> second;
-    }
-    return fa;
 }

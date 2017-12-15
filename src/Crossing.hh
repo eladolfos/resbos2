@@ -10,11 +10,8 @@
 
 class Brent {
     public:
-        Brent(ResBos::Total* tot, double Q, double y, double tol=1E-8) : tot(tot), tol(tol), Q(Q), y(y) {};
+        Brent(ResBos::Total* tot, double Q, double y, double tol=1E-3) : tot(tot), tol(tol), Q(Q), y(y) {};
         double CalcRoot(double a, double b);
-        inline void SetQ(double Q) {this -> Q = Q;};
-        inline void SetRapidity(double y) {this -> y = y;};
-        inline int Size() {return functionGrid.size();}
     private:
         double GetFunctionValue(double a);
         inline void swap(double &fa, double &fb, double &a, double &b) {
@@ -29,7 +26,6 @@ class Brent {
             return;
         };
         ResBos::Total* tot;
-        std::map<double,double> functionGrid;
         double tol;
         bool mflag;
         double Q, y;

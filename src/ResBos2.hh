@@ -96,7 +96,7 @@ namespace ResBos {
             std::function<double(double*,double)> GetXSect();
             virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
-            virtual Grid3D GridGen();
+            virtual void GridGen();
 
             // Selector for different calculation types
             typedef std::unordered_map<std::string,void*> registryMap;
