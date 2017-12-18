@@ -33,7 +33,7 @@ namespace ResBos {
 
     typedef std::map<int,Utility::Grid2D*> ConvGrid;
     typedef std::map<ConvValues,double> ConvMap;
-    typedef std::map<int,Utility::Grid3D*> Grid3D;
+    typedef std::map<int,Utility::Grid3D*> MapGrid3D;
 
     class Convolution;
     
@@ -66,6 +66,7 @@ namespace ResBos {
             inline double GetMuF() const {return muR;}
             inline Scheme GetScheme() const {return scheme;}
             virtual std::vector<Conv> GetNeededConvs() const = 0;
+            std::vector<double> GetPoint(double,double,double);
 
             // Setters
             inline void SetAsymOrder(int order) {AsymOrder = order;}
@@ -93,6 +94,7 @@ namespace ResBos {
 
             // Other
             double GetYMax(double,double);
+            double GetYMax(double);
             std::function<double(double*,double)> GetXSect();
             virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
@@ -123,7 +125,7 @@ namespace ResBos {
             ConvMap CalcMap(int,int,double,double,double) const;
             double GetConvolution(int,double,double,Conv) const;
             GridType gType; 
-            Grid3D grid;
+            MapGrid3D grid;
             std::vector<double> qVals, qTVals, yVals;
 
         private:
@@ -134,7 +136,6 @@ namespace ResBos {
             double A1;
             std::vector<double> A2, A3, B1, B2, B3;
             double qMin, qMax, qTMin, qTMax, yMin, yMax;
-            PhaseSpace* ps;
             Convolution *convolution;
     };
 

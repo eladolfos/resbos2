@@ -47,25 +47,16 @@ int main(int argc, char* argv[]) {
     resbos -> Setup(process,settings,pdfs);
 
     delete pool;
-//    Vegas v(6, settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
-//    std::vector<double> low = {0,0,0,0,0,0}, high = {1,1,1,1,1,1};
-//    v.SetRange(low,high);
-//    v.VEGAS(resum.GetXSect());
-//    v.init = 1;
-//    process -> ToggleWrite();
-//    v.itmx = settings -> GetSetting<int>("itmax2");
-//    v.SetNCalls(settings -> GetSetting<int>("ncall2"));
-//    v.VEGAS(resum.GetXSect());
 
-    //Vegas v2(5, settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
-    //std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
-    //v2.SetRange(low2,high2);
-    //v2.VEGAS(asym.GetXSect());
-    //v2.init = 1;
-    //process -> ToggleWrite();
-    //v2.itmx = settings -> GetSetting<int>("itmax2");
-    //v2.SetNCalls(settings -> GetSetting<int>("ncall2"));
-    //v2.VEGAS(asym.GetXSect());
+    Vegas v2(5, settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"));
+    std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
+    v2.SetRange(low2,high2);
+    v2.VEGAS(resbos->GetXSect());
+    v2.init = 1;
+//    process -> ToggleWrite();
+    v2.itmx = settings.GetSetting<int>("itmax2");
+    v2.SetNCalls(settings.GetSetting<int>("ncall2"));
+    v2.VEGAS(resbos->GetXSect());
 
 //    process -> FinalizeHist(settings -> GetSetting<int>("itmax2"));
 

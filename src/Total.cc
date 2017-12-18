@@ -19,30 +19,35 @@ namespace ResBos{
     }
 
     void Total::CalcCrossing() {
-        for(int i = 0; i < 1500; i++) {
-            double Q = 80;
-            double y = 0;
-            double qt = 0.1+0.1*i;
-            std::vector<double> resum = GetResummation(Q,qt,y);
-            std::vector<double> asym = GetAsymptotic(Q,qt,y);
-            std::cout << qt << "  " << resum[0] << "  " << resum[2] << "  " << asym[0] << "  " << asym[2] << std::endl;
-        }
-        exit(-1);
+//        for(int i = 0; i < 1500; i++) {
+//            double Q = 80;
+//            double y = 0;
+//            double qt = 0.1+0.1*i;
+//            std::vector<double> resum = GetResummation(Q,qt,y);
+//            std::vector<double> asym = GetAsymptotic(Q,qt,y);
+//            std::cout << qt << "  " << resum[0] << "  " << resum[2] << "  " << asym[0] << "  " << asym[2] << std::endl;
+//        }
+//        exit(-1);
         // Find W-A=0 points
-        for(int i = 0; i < 1; i++) {
-            for(int j = 0; j < 100; j++) {
-                double Q = 80;
-                double y = 0.1*j;
-                auto start = std::chrono::system_clock::now();
-                Brent crossing(this,Q,y,0.1);
-                double result = crossing.CalcRoot(30,250);
-                auto end = std::chrono::system_clock::now();
-                std::chrono::duration<double> elapsed_seconds = end-start;
-                std::vector<double> resum = GetResummation(Q,result,y);
-                std::vector<double> asym = GetAsymptotic(Q,result,y);
-                std::cout << Q << "  " << y << "  " << result << "  " << resum[0] << "  " << asym[0] << "  " << elapsed_seconds.count() << std::endl;
-            }
-        }
+        double Q = 80;
+        auto start = std::chrono::system_clock::now();
+        Brent crossing(this,Q,0,1);
+        double result = crossing.CalcRoot(10,250);
+        auto end = std::chrono::system_clock::now();
+        std::chrono::duration<double> elapsed_seconds = end-start;
+        std::vector<double> resum = GetResummation(Q,result,0);
+        std::vector<double> asym = GetAsymptotic(Q,result,0);
+        std::cout << Q << "  " << 0 << "  " << result << "  " << resum[0] << "  " << asym[0] << "  " << elapsed_seconds.count() << std::endl;
+        start = std::chrono::system_clock::now();
+        double yMax = GetYMax(Q,10*result);
+        std::cout << yMax << std::endl;
+        Brent crossing2(this,Q,yMax,1);
+        result = crossing2.CalcRoot(30,250);
+        end = std::chrono::system_clock::now();
+        elapsed_seconds = end-start;
+        resum = GetResummation(Q,result,yMax);
+        asym = GetAsymptotic(Q,result,yMax);
+        std::cout << Q << "  " << yMax << "  " << result << "  " << resum[0] << "  " << asym[0] << "  " << elapsed_seconds.count() << std::endl;
     }
 
     std::vector<Conv> Total::GetNeededConvs() const{

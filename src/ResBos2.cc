@@ -141,6 +141,12 @@ namespace ResBos {
         WaitAll(futures);
     }
 
+    // Returns maximum rapidity for qt=0
+    double ResBos::GetYMax(double Q) {
+        return acosh(process->ECM()/(2*Q)); 
+    }
+
+    // Returns maximum rapidity for given qt
     double ResBos::GetYMax(double Q, double qt) {
         double t1 = pow(process->ECM(),2);
         double t2 = sqrt(qt*qt+Q*Q);
@@ -160,19 +166,18 @@ namespace ResBos {
         return func;
     }
 
+    std::mutex testing;
     double ResBos::XSect(double *x, double wgt) {
-        std::vector<double> Point(5);
+        std::vector<double> Point(process -> GetNDim());
         std::vector<TLorentzVector> momenta;
-        double PSwt = ps->Wresph(x,2.5,Point,momenta);
-        double Q = Point[0], qt = Point[1], y = Point[2], b = Point[5];
-        if(qt > Q) return 0;
+        double PSwt = process->GetPS()->Wresph(x,2.5,Point,momenta);
+        double Q = Point[0], qt = Point[1], y = Point[2];
         if(2.4 < std::abs(y)) return 0;
         if(momenta[1].Pt() < 20 || momenta[2].Pt() < 20) return 0;
         if(fabs(momenta[1].Rapidity()) > 2.4 || fabs(momenta[2].Rapidity()) > 2.4) return 0;
         if(PSwt == 0) return 0;
-        std::vector<double> resum = GetCalc(Q,qt,y);
-        std::vector<double> MEPoint = {Q, Point[3], Point[4]};
-        double MEwt = process -> ME(MEPoint,resum);
+        std::vector<double> result = GetPoint(Q,y,qt);
+        double MEwt = process -> ME(Point,result);
         //        if(process -> WriteHist()) {
         //            double theta = acos(tanh((momenta[1].Eta()-momenta[2].Eta())/2.0));
         //            double phiStar = tan((M_PI-momenta[1].DeltaPhi(momenta[2]))/2.0)*sin(theta);
@@ -187,6 +192,12 @@ namespace ResBos {
         //        }
 
         return MEwt*PSwt;
+    }
+
+    std::vector<double> ResBos::GetPoint(double Q, double qt, double y) {
+        std::vector<double> result;
+        for(int i = 0; i < grid.size(); ++i) result.push_back(grid[i] -> Interpolate(Q,qt,y));
+        return result;
     }
 
     typedef ConvValues cv;

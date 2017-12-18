@@ -3,6 +3,7 @@
 #include "Enums.hh"
 #include "Electroweak.hh"
 #include "QCDConst.hh"
+#include "PhaseSpace.hh"
 
 void Process::Process::Initialize(IO::Settings &s) {
     ecm = s.GetSetting<double>("ECM");
@@ -18,8 +19,9 @@ Process::DrellYan::DrellYan(IO::Settings &s) {
     // General Initialization for all process
     Initialize(s);
     nChannels = 2;
+    nDim = 5;
 
-    // Process specific initialization
+// Process specific initialization
 //    mz = s.GetSetting<double>("MZ");
 //    mw = s.GetSetting<double>("MW");
 //    double cws = mw*mw/mz/mz;
@@ -30,14 +32,11 @@ Process::DrellYan::DrellYan(IO::Settings &s) {
 //    double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
 //    double sw2_eff=1-mw*mw/(mz*mz);
 
-//    ps.SetECM(ecm);
-//    ps.SetNPrimaryPart(2);
-//    ps.SetIMonte(2);
-//    ps.SetIQt(0);
-//    std::vector<double> Mass = {mz,0,0};
-//    ps.SetMass(Mass);
-//    ps.SetQRange(s -> GetSetting<double>("Qmin"), s -> GetSetting<double>("Qmax"));
-//    ps.SetQtRange(s -> GetSetting<double>("Qtmin"), s -> GetSetting<double>("Qtmax"));
+    ps = new PhaseSpace(ECM()*ECM());
+    std::vector<double> Mass = {GetEW()->GetMzReal(),0,0};
+    ps->SetMass(Mass);
+    ps->SetQRange(s.GetSetting<double>("Qmin"), s.GetSetting<double>("Qmax"));
+    ps->SetQtRange(s.GetSetting<double>("Qtmin"), s.GetSetting<double>("Qtmax"));
 
     double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
     double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
@@ -85,6 +84,50 @@ Process::DrellYan::DrellYan(IO::Settings &s) {
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 }
 
+double Process::DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) {
+    // psPoint[0] = Q
+    // psPoint[1] = q_T
+    // psPoint[2] = y
+    // psPoint[3] = theta_star
+    // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
+    const double EW_ALFA = 1.0/137.0359895;
+    double Q_V = psPoint[0];
+    double mz = GetEW() -> GetMzReal();
+    double gamZ = GetEW() -> GetGamZ();
+    double Propagator = pow(Q_V*Q_V-mz*mz,2)+pow(Q_V,4)*pow(gamZ/mz,2);
+
+    double ZZ_PROP = pow(Q_V,4)/Propagator;
+    double AA_PROP = 1.0;
+    double ZA_PROP = Q_V*Q_V*(Q_V*Q_V-mz*mz)/Propagator;
+
+    double ALFA_Q2 = 1.0/132.3572536;
+    ZA_PROP = ZA_PROP*(ALFA_Q2/EW_ALFA);
+    AA_PROP = AA_PROP*pow(ALFA_Q2/EW_ALFA,2);
+
+    double SigS[2] = {wgt[0],wgt[2]};
+    double SigA[2] = {wgt[1],wgt[3]};
+    double the_sta = psPoint[3];
+
+    double ANGFUNC_ODD[2], ANGFUNC_EVEN[2];
+    ANGFUNC_EVEN[0] = (1.0 + pow(cos(the_sta),2))*(SigS[0]);
+    ANGFUNC_ODD[0] = (2.0*cos(the_sta))*(SigA[0]);
+    ANGFUNC_EVEN[1] = (1.0 + pow(cos(the_sta),2))*(SigS[1]);
+    ANGFUNC_ODD[1] = (2.0*cos(the_sta))*(SigA[1]);
+
+    double COEFF_EVEN[2];
+    COEFF_EVEN[0] = AA_PROP*CAA_E[0] + 2.0*ZA_PROP*CZA_E[0] + ZZ_PROP*CZZ_E[0];
+    COEFF_EVEN[1] = AA_PROP*CAA_E[1] + 2.0*ZA_PROP*CZA_E[1] + ZZ_PROP*CZZ_E[1];
+    double COEFF_ODD[2];
+    COEFF_ODD[0] = AA_PROP*CAA_O[0] + 2.0*ZA_PROP*CZA_O[0] + ZZ_PROP*CZZ_O[0];
+    COEFF_ODD[1] = AA_PROP*CAA_O[1] + 2.0*ZA_PROP*CZA_O[1] + ZZ_PROP*CZZ_O[1];
+
+    double FACTOR=2.0*(M_PI/3.0)*(4.0*2.0);
+
+    return FACTOR*(( COEFF_EVEN[0]*ANGFUNC_EVEN[0] + COEFF_ODD[0]*ANGFUNC_ODD[0])+
+            ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
+
+}
+
 typedef std::vector<std::pair<int,int>> Partons;
 Partons Process::DrellYan::GetPartons(int i) {
     Partons partons;
@@ -105,6 +148,6 @@ double Process::DrellYan::H1() const {
 
 double Process::DrellYan::H2(const int nf, const double Q) const {
     return QCD::CF*QCD::CA*(59*QCD::ZETA3/18.0-1535/192.0+215*QCD::pi2/216.0-pow(QCD::pi2,2)/240.0)
-         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0+17*pow(QCD::pi2,2)/45.0)
-         + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
+        + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0+17*pow(QCD::pi2,2)/45.0)
+        + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }

@@ -215,16 +215,23 @@ namespace IO {
         std::copy(ySet.begin(),ySet.end(),std::back_inserter(y));
         std::copy(zSet.begin(),zSet.end(),std::back_inserter(z));
 
-        std::vector<std::vector<double>> valsTranspose(vals[0].size(),std::vector<double>(vals.size()));
-        for(int i = 0; i < vals.size(); i++) {
-            for(int j = 0; j < vals[0].size(); j++) {
-                valsTranspose[j][i] = vals[i][j];
-            }
-        }
+//        std::vector<std::vector<double>> valsTranspose(vals[0].size(),std::vector<double>(vals.size()));
+//        for(int i = 0; i < vals.size(); i++) {
+//            for(int j = 0; j < vals[0].size(); j++) {
+//                valsTranspose[j][i] = vals[i][j];
+//            }
+//        }
 
-        for(int iGrid = 0; iGrid < vals[0].size(); iGrid++) {
-            Utility::Grid3D *g = new Utility::Grid3D(x,y,z,vals[iGrid]);
-            grid[iGrid] = g;
+        for(unsigned int iGrid = 0; iGrid < vals[0].size(); ++iGrid) {
+            Utility::Grid3D *g = new Utility::Grid3D(x,y,z);
+            for(unsigned int iX = 0; iX < x.size(); ++iX) {
+                for(unsigned int iY = 0; iY < y.size(); ++iY) {
+                    for(unsigned int iZ = 0; iZ < z.size(); ++iZ) {
+                        g -> AddPoint(iX,iY,iZ,vals[y.size()*z.size()*iX+z.size()*iY+iZ][iGrid]);
+                    }
+                }
+                grid[iGrid] = g;
+            }
         }
 
         return grid;
