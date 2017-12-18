@@ -3,7 +3,7 @@ High Priority
 -Ensure that the grid generation is correct
 -Interfaces to SHERPA and MCFM for the perturbative piece
 -Validate scale variations
--Interface grid generation with the VEGAS integration
+-Interface histogram output to VEGAS code
 
 Medium Priority
 -Introduce Command Line Parser
@@ -15,6 +15,7 @@ Medium Priority
 -Allow different EW schemes / Reweighting with a user hook
 -Recode the remaining processes
 -Work on the peak finding algorithm and the width of it for alpha_s extraction
+-Remove mandatory requirements of having ROOT
 
 Low Priority
 -Improve integration of b-space
