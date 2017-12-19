@@ -30,7 +30,6 @@ tmp/
 inp/*
 *.mc
 resbos.config
-aclocal.m4
 ConvGrids/
 Grids/
 *.tar.gz

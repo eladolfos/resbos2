@@ -1,2 +1,8 @@
 image:
     name: "registry.gitlab.com/resbos2/resbos2:latest"
+
+build:
+    script:
+        - ./configure
+        - make -j4
+        - make install
