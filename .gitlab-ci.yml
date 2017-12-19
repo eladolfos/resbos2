@@ -3,7 +3,6 @@ image:
 
 build:
     script:
-        - autoreconf -fvi
         - ./configure
         - make -j4
         - make install
