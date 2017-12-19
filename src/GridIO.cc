@@ -44,6 +44,13 @@ namespace IO {
         qtMax = s.GetSetting<double>("qTmax");
         yMin = s.GetSetting<double>("Ymin");
         yMax = s.GetSetting<double>("Ymax");
+        asymOrder = s.GetSetting<int>("AsymOrder");
+        delSigOrder = s.GetSetting<int>("DeltaSigmaOrder");
+        scheme = s.GetSetting<std::string>("scheme");
+        AOrder = s.GetSetting<int>("AOrder");
+        BOrder = s.GetSetting<int>("BOrder");
+        COrder = s.GetSetting<int>("COrder");
+        HOrder = s.GetSetting<int>("HOrder");
     }
 
     bool GridIO::FindGrid3D(GridType mode) {
@@ -54,14 +61,19 @@ namespace IO {
             +std::to_string((int)qtMax)+"_"+to_string(yMin,1)+"."
             +to_string(yMax,1)+"_";
         if(mode == GridType::Tot) {
+            fname3D += scheme+"_"+std::to_string(AOrder)+std::to_string(BOrder)+std::to_string(COrder);
+            if(scheme.compare("CFG") == 0) fname3D += std::to_string(HOrder);
+            fname3D += "_"+std::to_string(asymOrder)+"_";
             fname3D += to_string(C1,1)+"_"+to_string(C2,1)+"_"+to_string(C3,1)+"_"
                 +to_string(muR,1)+"_"+to_string(muF,1)+"T.grid";
         } else if(mode == GridType::Resum) {
-            fname3D += to_string(C1,1)+"_"+to_string(C2,1)+"_"+to_string(C3,1)+"R.grid";
+            fname3D += scheme+"_"+std::to_string(AOrder)+std::to_string(BOrder)+std::to_string(COrder);
+            if(scheme.compare("CFG") == 0) fname3D += std::to_string(HOrder);
+            fname3D +="_"+to_string(C1,1)+"_"+to_string(C2,1)+"_"+to_string(C3,1)+"R.grid";
         } else if(mode == GridType::Asym) {
-            fname3D += to_string(muR,1)+"_"+to_string(muF,1)+"A.grid";
+            fname3D += std::to_string(asymOrder)+"_"+to_string(muR,1)+"_"+to_string(muF,1)+"A.grid";
         } else if(mode == GridType::DelSig) {
-            fname3D += to_string(muR,1)+"_"+to_string(muF,1)+"D.grid";
+            fname3D += std::to_string(delSigOrder)+"_"+to_string(muR,1)+"_"+to_string(muF,1)+"D.grid";
         }
 
         struct stat buffer;
@@ -123,20 +135,48 @@ namespace IO {
         double yMinGrid = std::stod(tokens[6].substr(0,pos+2));
         double yMaxGrid = std::stod(tokens[6].substr(pos+3,tokens[6].size()));
         if(yMin < yMinGrid || yMax > yMaxGrid) return false;
-        // Check Scales
+        // Check Scheme, Orders, and Scales
         if(mode == GridType::Tot) {
-            if(std::stod(tokens[7]) != C1) return false;
-            if(std::stod(tokens[8]) != C2) return false;
-            if(std::stod(tokens[9]) != C3) return false;
-            if(std::stod(tokens[10]) != muR) return false;
-            if(std::stod(tokens[11]) != muF) return false;
+            if(tokens[7].compare(scheme) != 0) return false;
+            if(scheme.compare("CSS") == 0) {
+                if(std::stoi(tokens[8])%10 != COrder) return false;
+                if(std::stoi(tokens[8])/10%10 != BOrder) return false;
+                if(std::stoi(tokens[8])/100%10 != AOrder) return false;
+            } else {
+                if(std::stoi(tokens[8])%10 != HOrder) return false;
+                if(std::stoi(tokens[8])/10%10 != COrder) return false;
+                if(std::stoi(tokens[8])/100%10 != BOrder) return false;
+                if(std::stoi(tokens[8])/1000%10 != AOrder) return false;
+            }
+            if(std::stoi(tokens[9]) != asymOrder) return false;
+            if(std::stod(tokens[10]) != C1) return false;
+            if(std::stod(tokens[11]) != C2) return false;
+            if(std::stod(tokens[12]) != C3) return false;
+            if(std::stod(tokens[13]) != muR) return false;
+            if(std::stod(tokens[14]) != muF) return false;
         } else if(mode == GridType::Resum) {
-            if(std::stod(tokens[7]) != C1) return false;
-            if(std::stod(tokens[8]) != C2) return false;
-            if(std::stod(tokens[9]) != C3) return false;
-        } else {
-            if(std::stod(tokens[10]) != muR) return false;
-            if(std::stod(tokens[11]) != muF) return false;
+            if(tokens[7].compare(scheme) != 0) return false;
+            if(scheme.compare("CSS") == 0) {
+                if(std::stoi(tokens[8])%10 != COrder) return false;
+                if(std::stoi(tokens[8])/10%10 != BOrder) return false;
+                if(std::stoi(tokens[8])/100%10 != AOrder) return false;
+            } else {
+                if(std::stoi(tokens[8])%10 != HOrder) return false;
+                if(std::stoi(tokens[8])/10%10 != COrder) return false;
+                if(std::stoi(tokens[8])/100%10 != BOrder) return false;
+                if(std::stoi(tokens[8])/1000%10 != AOrder) return false;
+            }
+            if(std::stod(tokens[9]) != C1) return false;
+            if(std::stod(tokens[10]) != C2) return false;
+            if(std::stod(tokens[11]) != C3) return false;
+        } else if(mode==GridType::Asym) {
+            if(std::stoi(tokens[7]) != asymOrder) return false;
+            if(std::stod(tokens[8]) != muR) return false;
+            if(std::stod(tokens[9]) != muF) return false;
+        } else if(mode==GridType::DelSig) {
+            if(std::stoi(tokens[7]) != delSigOrder) return false;
+            if(std::stod(tokens[8]) != muR) return false;
+            if(std::stod(tokens[9]) != muF) return false;
         }
 
         return true;

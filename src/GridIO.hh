@@ -63,6 +63,8 @@ namespace IO {
             double muR, muF;
             std::string fname3D,fname2D;
             double qMin, qMax, yMin, yMax, qtMin, qtMax;
+            int asymOrder, delSigOrder, AOrder, BOrder, COrder, HOrder;
+            std::string scheme;
     };
 }
 
