@@ -81,7 +81,8 @@ namespace ResBos {
                     gridIO.SaveGrid2D(convolution->GetGrid(conv));
                 }
             }
-            convolution->GenerateGrid(process,pdfs,hoppet,Conv::C);
+            if(gType==GridType::Resum || gType==GridType::Tot)
+                convolution->GenerateGrid(process,pdfs,hoppet,Conv::C);
 //            if(settings.KeyExisits("ScaleVar") || settings.KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
 //            process -> InitHist();
 

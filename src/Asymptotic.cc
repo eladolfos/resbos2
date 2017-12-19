@@ -39,6 +39,7 @@ namespace ResBos {
                 neededGrids.push_back(Conv::C2);
                 neededGrids.push_back(Conv::C1P1P1);
                 neededGrids.push_back(Conv::C1P2);
+                neededGrids.push_back(Conv::C2P1);
             }
         }
         return neededGrids;

@@ -68,22 +68,22 @@ namespace ResBos {
             case Conv::C:
                 return Cf.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1);
                 return C1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C2:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2);
                 return C2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P1:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1);
                 return C1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P1P1:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1P1);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1P1);
                 return C1P1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P2:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P2);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P2);
                 return C1P2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C2P1:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2P1);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2P1);
                 return C2P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::G1:
                 return G1Conv(pid,x,Q,0);
