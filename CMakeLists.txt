@@ -92,7 +92,7 @@ set(Resbos_ENABLE_ALL_PACKAGES FALSE CACHE BOOL "" FORCE)
 
 configure_file(${Resbos_CONFIG_INPUT} ${Resbos_CONFIG_OUTPUT} @ONLY)
 
-include_directories(${Resbos_BUILD_INSTALL_PREFIX}/include)
+include_directories(${Resbos_BUILD_INSTALL_PREFIX}/include/ResBos)
 link_directories(${Resbos_BUILD_INSTALL_PREFIX}/lib)
 
 add_subdirectory(src)
