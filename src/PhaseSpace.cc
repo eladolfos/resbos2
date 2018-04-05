@@ -4,16 +4,10 @@
 
 #define pi M_PI
 
-PhaseSpace::PhaseSpace() {
-    return;
-}
+PhaseSpace::PhaseSpace(const Random& ran) : rand{ran} {}
 
-PhaseSpace::PhaseSpace(double S, int iMonte, int iQt, int nPrimaryPart) {
-    this->iMonte = iMonte;
-    this->iQt = iQt;
-    this->S = S;
-    this->nPrimaryPart = nPrimaryPart;
-}
+PhaseSpace::PhaseSpace(const Random& ran, const double& S_, const int& iMonte_, const int& iQt_, const int& nPrimaryPart_) :
+    rand{ran}, S{S_}, iMonte{iMonte_}, iQt{iQt_}, nPrimaryPart{nPrimaryPart_} {}
 
 double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {
     // Initialize
@@ -318,7 +312,7 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
     r[0] = x[3];
 
     if(phiDep) r[1] = x[4];
-    else r[1] = rand.Uniform();
+    else r[1] = rand.Get();
 
     double theSta = acos(2.0*r[0]-1.0);
     double phiSta = 2.0*pi*r[1];
@@ -349,7 +343,7 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
     FourVector pNbar(0,0,r2inv,r2inv), pN(0,0,-r2inv,r2inv);
 
     //Give a random choice of azimuthal angle in lab frame
-    double phiQ = 2.0*pi*rand.Uniform();
+    double phiQ = 2.0*pi*rand.Get();
     double tm2Q=Q2+qt2;
     double tmQ = sqrt(tm2Q);
 

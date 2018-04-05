@@ -8,7 +8,7 @@
 #include <fstream>
 #include <cmath>
 #include <iostream>
-#include "TRandom3.h"
+#include "ResBos/Random.hh"
 
 #define ndmx 100
 #define TINY 1.0E-30
@@ -25,7 +25,7 @@ class KBNSummation{
 
 class Vegas{
     public:
-        Vegas(int,int,int,int) noexcept;
+        Vegas(Random, const int&, const int&, const int&, const int&) noexcept;
         void SetRange(std::vector<double>,std::vector<double>);
         inline void SetNCalls(int nCalls) noexcept {ncall = nCalls;};
         double VEGAS(std::function<double(double*,double)> f) noexcept;
@@ -38,7 +38,7 @@ class Vegas{
         void rebin(double ra, int j) noexcept;
         void threadIntegrate(int calls, int iThread) noexcept;
         std::function<double(double*,double)> func;
-        TRandom3 ran;
+        Random ran;
         int ndo, nd, ng, npg, kd[ndmx], nDim;
         double dxg, dv2g, xjac, dx[ndmx], xu[ndmx], xl[ndmx];
         double ti, tsi, D[ndmx][nGrid], Di[ndmx][ndmx], fb, f2b, calls, ti2;

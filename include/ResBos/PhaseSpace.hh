@@ -6,12 +6,12 @@
 #include <iostream>
 
 #include "ResBos/FourVector.hh"
-#include "TRandom3.h"
+#include "ResBos/Random.hh"
 
 class PhaseSpace {
     public:
-        PhaseSpace();
-        PhaseSpace(double S,int iMonte=2,int iQt=0,int nPrimaryPart=2);
+        PhaseSpace(const Random&);
+        PhaseSpace(const Random&, const double& S, const int& iMonte=2, const int& iQt=0, const int& nPrimaryPart=2);
         double PhaseGen(double *x, std::vector<FourVector> &p);
         double PhaseSpace3(double *x, double &lx1, double &lx2, std::vector<FourVector> &p);
         double x2Phase(double *x, double m12, double m1, double m2, FourVector &p1, FourVector &p2) const;
@@ -39,7 +39,7 @@ class PhaseSpace {
         std::vector<double> Mass;//, phaseSpace;
         double S, qMin, qMax, qtMin, qtMax;
         bool phiDep;
-        TRandom3 rand;
+        Random rand;
 
 };
 

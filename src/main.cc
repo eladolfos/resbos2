@@ -1,4 +1,5 @@
 #include "ResBos/main.hh"
+#include "ResBos/Random.hh"
 
 // Main function
 int main(int argc, char* argv[]) {
@@ -48,7 +49,9 @@ int main(int argc, char* argv[]) {
 
     delete pool;
 
-    Vegas v2(5, settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"));
+    Random rand;
+
+    Vegas v2(rand,5, settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"));
     std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
     v2.SetRange(low2,high2);
     v2.VEGAS(resbos->GetXSect());

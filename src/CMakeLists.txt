@@ -20,6 +20,7 @@ target_sources(resboslib
     PhaseSpace.cc
     Process.cc
     ProcessList.cc
+    Random.cc
     ResBos2.cc
     Resummation.cc
     Settings.cc

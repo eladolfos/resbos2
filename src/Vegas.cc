@@ -15,9 +15,10 @@
 #include <algorithm>
 
 
-Vegas::Vegas(int dim, int seed, int itmax, int calls) noexcept{ ///Vegas initialization function
+Vegas::Vegas(Random rand, const int& dim, const int& seed, const int& itmax, const int& calls) noexcept :
+    nDim{dim}, ran{rand}, itmx{itmax}, ncall{calls} { ///Vegas initialization function
     nDim = dim;
-    ran.SetSeed(seed); 
+    ran.Seed(seed); 
     ncall = calls;
     init = 0;
     mds = 1;
@@ -240,12 +241,12 @@ void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the p
     //Loop over the number of calls that need to be made in each thread
     for(unsigned call = 0; call < nCubes; call++){         
         lwgt = xjac;
-        double xArr[nDim];
+        std::vector<double> xArr(nDim);
 
         //Obtain random number for this iteration, the random number generator is not thread safe,
         //and therefore needs to be surrounded by a mutex
         RandomNumber.lock();
-        ran.RndmArray(nDim,xArr);
+        xArr = ran.Get(nDim);
         RandomNumber.unlock();
 
         //Loop over the number of dimensions inside the integral
