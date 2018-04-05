@@ -1,4 +1,6 @@
-#include "PhaseSpace.hh"
+#include "ResBos/PhaseSpace.hh"
+#include "ResBos/FourVector.hh"
+#include "ResBos/ThreeVector.hh"
 
 #define pi M_PI
 
@@ -13,7 +15,7 @@ PhaseSpace::PhaseSpace(double S, int iMonte, int iQt, int nPrimaryPart) {
     this->nPrimaryPart = nPrimaryPart;
 }
 
-double PhaseSpace::PhaseGen(double *x, std::vector<TLorentzVector> &p) {
+double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {
     // Initialize
     static int init=0;
     static double z[200];
@@ -54,8 +56,8 @@ double PhaseSpace::PhaseGen(double *x, std::vector<TLorentzVector> &p) {
         }
         double Q=-log(fac);
         extraWeight*=Q;
-        TVector3 q;
-        q.SetXYZ(Q*sn*sin(f),Q*sn*cos(f),Q*cs);
+        ThreeVector q;
+        q.SetPxPyPz(Q*sn*sin(f),Q*sn*cos(f),Q*cs);
         p[i].SetVectM(q,0);
     }
 
@@ -141,7 +143,7 @@ double PhaseSpace::PhaseGen(double *x, std::vector<TLorentzVector> &p) {
     else return wt;
 }
 
-double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<TLorentzVector> &p){
+double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<FourVector> &p){
     //Mass[0] is mass of intermediate boson 
     //Mass[1] is mass of p3 
     //Mass[2] is mass of p4
@@ -168,9 +170,9 @@ double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<TL
     return wt*jacobian*0.5/(x1*x2*S);
 }
 
-double PhaseSpace::FillMomenta3(double *r, std::vector<TLorentzVector> &p){
+double PhaseSpace::FillMomenta3(double *r, std::vector<FourVector> &p){
     double wt=-1.0;
-    TLorentzVector pLab, pCM1,pCM2;
+    FourVector pLab, pCM1,pCM2;
     pLab=p[0]+p[1];
     double sh = pLab[3]*pLab[3]-pLab[2]*pLab[2];
     double rsh = sqrt(sh);
@@ -189,7 +191,7 @@ double PhaseSpace::FillMomenta3(double *r, std::vector<TLorentzVector> &p){
         rrsh[i]=r[i+1]; 
     }
 
-    TLorentzVector pWp;
+    FourVector pWp;
     double wt1 = x2Phase(rrsh,rsh,Mass[3],yM34,p[4],pWp);
 
     //Generate: p34 --> p3 p4
@@ -219,7 +221,7 @@ double PhaseSpace::FillMomenta3(double *r, std::vector<TLorentzVector> &p){
     return wtYM34*wt1*wt2/(2.0*pi);
 }
 
-double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,TLorentzVector &p1,TLorentzVector &p2) const {
+double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,FourVector &p1,FourVector &p2) const {
     double costh=2.0*x[0]-1.0;
     double sinth=sqrt(1-costh*costh);
     double phiSta=2.0*pi*x[1];
@@ -239,7 +241,7 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,TLorentzVect
     return yJaco1*yJaco2*pow(2.0*pi,4)*dPhase2;
 }
 
-double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace, std::vector<TLorentzVector> &p){
+double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace, std::vector<FourVector> &p){
     double YM = Mass[0];
     double YM1 = Mass[1];
     double YM2 = Mass[2];
@@ -344,25 +346,25 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
 
     double r2inv = 1.0/sqrt(2.0);
 
-    TLorentzVector pNbar(0,0,r2inv,r2inv), pN(0,0,-r2inv,r2inv);
+    FourVector pNbar(0,0,r2inv,r2inv), pN(0,0,-r2inv,r2inv);
 
     //Give a random choice of azimuthal angle in lab frame
     double phiQ = 2.0*pi*rand.Uniform();
     double tm2Q=Q2+qt2;
     double tmQ = sqrt(tm2Q);
 
-    TLorentzVector pL1CS(pCMl1*sThe*cPhi,pCMl1*sThe*sPhi,pCMl1*cThe,ECMl1);
-    TLorentzVector pQ(qt*cos(phiQ),qt*sin(phiQ),tmQ*sinh(yb),tmQ*cosh(yb));
+    FourVector pL1CS(pCMl1*sThe*cPhi,pCMl1*sThe*sPhi,pCMl1*cThe,ECMl1);
+    FourVector pQ(qt*cos(phiQ),qt*sin(phiQ),tmQ*sinh(yb),tmQ*cosh(yb));
     
     double qPlus = r2inv*(pQ.E()+pQ.Pz());
     double qMinus = r2inv*(pQ.E()-pQ.Pz());
 
     //X, Y, Z unit vectors in the CS frame, given in the lab frame
-    TLorentzVector pX(tmQ*cos(phiQ)/Q,tmQ*sin(phiQ)/Q,pQ.Pz()*qt/tmQ/Q,pQ.E()*qt/tmQ/Q);
-    TLorentzVector pZ(0,0,pQ.E()/tmQ,pQ.Pz()/tmQ);
-    TLorentzVector pY = GetYVect(Q,pQ,pX,pZ);
+    FourVector pX(tmQ*cos(phiQ)/Q,tmQ*sin(phiQ)/Q,pQ.Pz()*qt/tmQ/Q,pQ.E()*qt/tmQ/Q);
+    FourVector pZ(0,0,pQ.E()/tmQ,pQ.Pz()/tmQ);
+    FourVector pY = GetYVect(Q,pQ,pX,pZ);
 
-    TLorentzVector pL1, pL2;
+    FourVector pL1, pL2;
     for(int i = 0; i < 4; i++) {
         pL1[i] = ECMl1*pQ[i]/Q+pCMl1*(sThe*cPhi*pX[i]+sThe*sPhi*pY[i]+cThe*pZ[i]); 
         pL2[i] = ECMl2*pQ[i]/Q-pCMl1*(sThe*cPhi*pX[i]+sThe*sPhi*pY[i]+cThe*pZ[i]); 
@@ -394,8 +396,8 @@ constexpr int LeviCevita(const int i, const int j, const int k, const int l) {
     return (i==j||i==k||i==l||j==k||j==l||k==l) ? 0 : (i-j)*(i-k)*(i-l)*(j-k)*(j-l)*(k-l)/12;
 }
 
-TLorentzVector PhaseSpace::GetYVect(const double dQ, const TLorentzVector Q, const TLorentzVector X, const TLorentzVector Z) const {
-    TLorentzVector Y;
+FourVector PhaseSpace::GetYVect(const double dQ, const FourVector Q, const FourVector X, const FourVector Z) const {
+    FourVector Y;
     for(int i = 0; i < 4; i++){
         for(int j = 0; j < 4; j++) {
             for(int k = 0; k < 4; k++) {

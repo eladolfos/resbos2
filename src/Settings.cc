@@ -1,4 +1,4 @@
-#include "Settings.hh"
+#include "ResBos/Settings.hh"
 
 namespace IO {
 

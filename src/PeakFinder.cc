@@ -1,4 +1,4 @@
-#include "PeakFinder.hh"
+#include "ResBos/PeakFinder.hh"
 
 #include <iostream>
 

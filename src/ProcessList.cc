@@ -1,4 +1,4 @@
-#include "Process.hh"
+#include "ResBos/Process.hh"
 
 using namespace Process;
 

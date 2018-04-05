@@ -1,6 +1,6 @@
 #include <functional>
-#include "../include/hoppet_v1.h"
-#include "HoppetInterface.hh"
+#include "hoppet_v1.h"
+#include "ResBos/HoppetInterface.hh"
 
 namespace Utility {
 

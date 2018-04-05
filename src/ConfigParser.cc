@@ -1,4 +1,4 @@
-#include "ConfigParser.hh"
+#include "ResBos/ConfigParser.hh"
 
 namespace IO {
 

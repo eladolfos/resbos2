@@ -1,5 +1,5 @@
-#include "Pdf.hh"
-#include "Settings.hh"
+#include "ResBos/Pdf.hh"
+#include "ResBos/Settings.hh"
 
 namespace Utility {
 

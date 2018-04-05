@@ -1,5 +1,5 @@
-#include "Electroweak.hh"
-#include "Settings.hh"
+#include "ResBos/Electroweak.hh"
+#include "ResBos/Settings.hh"
 
 Electroweak::Electroweak(IO::Settings &s){ 
     // Setup how the vector boson masses are to be handled

@@ -1,4 +1,4 @@
-#include "Crossing.hh"
+#include "ResBos/Crossing.hh"
 
 double Brent::CalcRoot(double a, double b) {
     double fa = GetFunctionValue(a), fb = GetFunctionValue(b), fc;

@@ -1,11 +1,11 @@
-#include "ResBos2.hh"
-#include "Total.hh"
-#include "Crossing.hh"
-#include "Process.hh"
-#include "Settings.hh"
-#include "QCDConst.hh"
-#include "Utility.hh"
-#include "Pdf.hh"
+#include "ResBos/ResBos2.hh"
+#include "ResBos/Total.hh"
+#include "ResBos/Crossing.hh"
+#include "ResBos/Process.hh"
+#include "ResBos/Settings.hh"
+#include "ResBos/QCDConst.hh"
+#include "ResBos/Utility.hh"
+#include "ResBos/Pdf.hh"
 
 #include <chrono>
 

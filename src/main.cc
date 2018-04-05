@@ -1,4 +1,4 @@
-#include "main.hh"
+#include "ResBos/main.hh"
 
 // Main function
 int main(int argc, char* argv[]) {

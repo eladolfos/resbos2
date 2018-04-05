@@ -1,5 +1,5 @@
-#include "Grid3D.hh"
-#include "Utility.hh"
+#include "ResBos/Grid3D.hh"
+#include "ResBos/Utility.hh"
 
 template class std::vector<double>;
 

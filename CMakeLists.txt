@@ -22,6 +22,13 @@ add_custom_target(Resbos-build-install)
 set(CMAKE_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
 
+list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS})
+find_package(ROOT REQUIRED)
+include(${ROOT_USE_FILE})
+
+find_package(LHAPDF REQUIRED)
+find_package(Hoppet REQUIRED)
+
 if(NOT Resbos_BUILD_INSTALL_PREFIX)
     set(Resbos_BUILD_INSTALL_PREFIX ${CMAKE_CURRENT_BINARY_DIR})
     set(Resbos_CONFIG_OUTPUT ${Resbos_BINARY_DIR}/ResbosConfig.cmake)

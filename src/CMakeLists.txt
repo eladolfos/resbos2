@@ -1,14 +1,6 @@
 set(CMAKE_CXX_STANDARD 11)
 
-#include_directories(${Resbos_SOURCE_DIR}/include)
-list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS})
-find_package(ROOT REQUIRED)
-include(${ROOT_USE_FILE})
-
-find_package(LHAPDF REQUIRED)
-find_package(Hoppet REQUIRED)
-
-include_directories(${Resbos_SOURCE_DIR}/include/ResBos)
+include_directories(${Resbos_SOURCE_DIR}/include)
 add_library(resboslib "")
 target_link_libraries(resboslib ${ROOT_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
 target_sources(resboslib
@@ -19,6 +11,7 @@ target_sources(resboslib
     Crossing.cc
     DeltaSigma.cc
     Electroweak.cc
+    FourVector.cc
     Grid2D.cc
     Grid3D.cc
     GridIO.cc
@@ -31,6 +24,7 @@ target_sources(resboslib
     Resummation.cc
     Settings.cc
     ThreadPool.cc
+    ThreeVector.cc
     Total.cc
     Utility.cc
     Variations.cc
@@ -38,6 +32,6 @@ target_sources(resboslib
     )
 
 
-target_include_directories(resboslib PUBLIC ${Resbos_SOURCE_DIR}/include/ResBos)
+target_include_directories(resboslib PUBLIC ${Resbos_SOURCE_DIR}/include)
 add_executable(resbos main.cc)
 target_link_libraries(resbos resboslib)

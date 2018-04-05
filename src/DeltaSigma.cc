@@ -1,11 +1,11 @@
-#include "ResBos2.hh"
-#include "DeltaSigma.hh"
-#include "Process.hh"
-#include "Convolution.hh"
-#include "Pdf.hh"
-#include "HoppetInterface.hh"
-#include "QCDConst.hh"
-#include "Settings.hh"
+#include "ResBos/ResBos2.hh"
+#include "ResBos/DeltaSigma.hh"
+#include "ResBos/Process.hh"
+#include "ResBos/Convolution.hh"
+#include "ResBos/Pdf.hh"
+#include "ResBos/HoppetInterface.hh"
+#include "ResBos/QCDConst.hh"
+#include "ResBos/Settings.hh"
 
 namespace ResBos {
     using namespace QCD;

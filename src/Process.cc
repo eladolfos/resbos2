@@ -1,9 +1,9 @@
-#include "Process.hh"
-#include "Settings.hh"
-#include "Enums.hh"
-#include "Electroweak.hh"
-#include "QCDConst.hh"
-#include "PhaseSpace.hh"
+#include "ResBos/Process.hh"
+#include "ResBos/Settings.hh"
+#include "ResBos/Enums.hh"
+#include "ResBos/Electroweak.hh"
+#include "ResBos/QCDConst.hh"
+#include "ResBos/PhaseSpace.hh"
 
 void Process::Process::Initialize(IO::Settings &s) {
     ecm = s.GetSetting<double>("ECM");

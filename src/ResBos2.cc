@@ -1,14 +1,14 @@
-#include "ResBos2.hh"
-#include "Process.hh"
-#include "PhaseSpace.hh"
-#include "Pdf.hh"
-#include "HoppetInterface.hh"
-#include "Convolution.hh"
-#include "GridIO.hh"
-#include "Electroweak.hh"
-#include "Grid3D.hh"
+#include "ResBos/ResBos2.hh"
+#include "ResBos/Process.hh"
+#include "ResBos/PhaseSpace.hh"
+#include "ResBos/Pdf.hh"
+#include "ResBos/HoppetInterface.hh"
+#include "ResBos/Convolution.hh"
+#include "ResBos/GridIO.hh"
+#include "ResBos/Electroweak.hh"
+#include "ResBos/Grid3D.hh"
 
-#include "PeakFinder.hh"
+#include "ResBos/PeakFinder.hh"
 
 namespace ResBos {
     using namespace QCD;
@@ -170,7 +170,7 @@ namespace ResBos {
     std::mutex testing;
     double ResBos::XSect(double *x, double wgt) {
         std::vector<double> Point(process -> GetNDim());
-        std::vector<TLorentzVector> momenta;
+        std::vector<FourVector> momenta;
         double PSwt = process->GetPS()->Wresph(x,2.5,Point,momenta);
         double Q = Point[0], qt = Point[1], y = Point[2];
         if(2.4 < std::abs(y)) return 0;

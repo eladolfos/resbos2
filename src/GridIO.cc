@@ -1,7 +1,7 @@
-#include "GridIO.hh"
-#include "Settings.hh"
-#include "Grid3D.hh"
-#include "Grid2D.hh"
+#include "ResBos/GridIO.hh"
+#include "ResBos/Settings.hh"
+#include "ResBos/Grid3D.hh"
+#include "ResBos/Grid2D.hh"
 
 #include <sys/types.h>
 #include <sys/stat.h>

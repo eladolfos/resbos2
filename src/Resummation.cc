@@ -1,11 +1,11 @@
-#include "ResBos2.hh"
-#include "Resummation.hh"
-#include "Process.hh"
-#include "Settings.hh"
-#include "Pdf.hh"
-#include "Utility.hh"
-#include "Variations.hh"
-#include "Convolution.hh"
+#include "ResBos/ResBos2.hh"
+#include "ResBos/Resummation.hh"
+#include "ResBos/Process.hh"
+#include "ResBos/Settings.hh"
+#include "ResBos/Pdf.hh"
+#include "ResBos/Utility.hh"
+#include "ResBos/Variations.hh"
+#include "ResBos/Convolution.hh"
 
 namespace ResBos {
     using namespace std::placeholders;
