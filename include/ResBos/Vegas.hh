@@ -8,7 +8,8 @@
 #include <fstream>
 #include <cmath>
 #include <iostream>
-#include "ResBos/Random.hh"
+
+class Random;
 
 #define ndmx 100
 #define TINY 1.0E-30
@@ -25,12 +26,12 @@ class KBNSummation{
 
 class Vegas{
     public:
-        Vegas(Random, const int&, const int&, const int&, const int&) noexcept;
+        Vegas(const int&, const int&, const int&, const int&, const int&) noexcept;
         void SetRange(std::vector<double>,std::vector<double>);
         inline void SetNCalls(int nCalls) noexcept {ncall = nCalls;};
         double VEGAS(std::function<double(double*,double)> f) noexcept;
         int init, mds, ncall, nprn, itmx, refine;
-        double alph, wgt, chi2a, avgi, rand[ndmx];
+        double alph, wgt, chi2a, avgi;
         
     private:
         std::mutex GridRefine, RandomNumber;
@@ -38,8 +39,9 @@ class Vegas{
         void rebin(double ra, int j) noexcept;
         void threadIntegrate(int calls, int iThread) noexcept;
         std::function<double(double*,double)> func;
-        Random ran;
-        int ndo, nd, ng, npg, kd[ndmx], nDim;
+        std::vector<Random> rand;
+        int ndo, nd, ng, npg, kd[ndmx];
+        const int nDim;
         double dxg, dv2g, xjac, dx[ndmx], xu[ndmx], xl[ndmx];
         double ti, tsi, D[ndmx][nGrid], Di[ndmx][ndmx], fb, f2b, calls, ti2;
         double cd[ndmx][ndmx];

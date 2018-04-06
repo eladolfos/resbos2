@@ -21,7 +21,7 @@ namespace Process {
             // General setup for the process class
             Process() {}
 //            virtual Process* Clone() const = 0;
-            void Initialize(IO::Settings &s);
+            void Initialize(IO::Settings&);
 
             // Information about the calculation
             double ECM() {return ecm;}
@@ -80,7 +80,7 @@ namespace Process {
 
     class DrellYan : public Process {
         public:
-            DrellYan(IO::Settings &s);
+            DrellYan(IO::Settings &);
             static Process* create(IO::Settings &s) {return new DrellYan(s);}
 //            virtual Process* Clone() const;
             virtual Partons GetPartons(int i = 0);

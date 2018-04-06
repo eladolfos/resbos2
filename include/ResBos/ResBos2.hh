@@ -8,7 +8,6 @@
 #include <cmath>
 #include <unordered_map>
 
-#include "TLorentzVector.h"
 #include "ResBos/Enums.hh"
 #include "ResBos/ThreadPool.hh"
 

@@ -9,20 +9,19 @@
  **************************************************************************/
 
 #include "ResBos/Vegas.hh"
+#include "ResBos/Random.hh"
 #include <stdexcept>
 #include <chrono>
 #include <ctime>
 #include <algorithm>
 
 
-Vegas::Vegas(Random rand, const int& dim, const int& seed, const int& itmax, const int& calls) noexcept :
-    nDim{dim}, ran{rand}, itmx{itmax}, ncall{calls} { ///Vegas initialization function
-    nDim = dim;
-    ran.Seed(seed); 
-    ncall = calls;
+Vegas::Vegas(const int& dim, const int& iseed, const int& itmax, const int& calls, const int& nThreads_) noexcept :
+        nDim{dim}, itmx{itmax}, ncall{calls}, nThreads{nThreads_} { ///Vegas initialization function
+    rand.push_back(Random(iseed));
+    for(int iThread = 1; iThread < nThreads; ++iThread) rand.push_back(Random(rand[iThread-1].Get()));
     init = 0;
     mds = 1;
-    itmx = itmax;
     nprn = 0;
 }
 
@@ -37,7 +36,6 @@ void Vegas::SetRange(std::vector<double> low, std::vector<double> high){ ///Set 
 double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///Main function for vegas integration
     func = inFunc;
     int k;
-    nThreads = 4;
 
     mds = 0;
     if(init <= 0) ///Entry point for a fresh integration
@@ -239,15 +237,13 @@ void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the p
     int k;
 
     //Loop over the number of calls that need to be made in each thread
-    for(unsigned call = 0; call < nCubes; call++){         
+    std::vector<double> xArr;
+    for(int call = 0; call < nCubes; call++){         
         lwgt = xjac;
-        std::vector<double> xArr(nDim);
 
         //Obtain random number for this iteration, the random number generator is not thread safe,
         //and therefore needs to be surrounded by a mutex
-        RandomNumber.lock();
-        xArr = ran.Get(nDim);
-        RandomNumber.unlock();
+        xArr = rand[iThread].Get(nDim);
 
         //Loop over the number of dimensions inside the integral
         for(int iDim = 0; iDim < nDim; iDim++){

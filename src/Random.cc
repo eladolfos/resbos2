@@ -21,7 +21,7 @@ void Random::Seed(const int& seed) {
 
 std::vector<double> Random::Get(const unsigned int& n) {
     std::vector<double> result(n);
-    for(unsigned int i = 0; i < n; ++i) result.push_back(dist(mt));
+    for(unsigned int i = 0; i < n; ++i) result[i]=(dist(mt));
     return result;
 }
 

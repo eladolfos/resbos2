@@ -1,13 +1,20 @@
+#include <cmath>
+
 #include "ResBos/PhaseSpace.hh"
 #include "ResBos/FourVector.hh"
 #include "ResBos/ThreeVector.hh"
+#include "ResBos/Random.hh"
 
 #define pi M_PI
 
-PhaseSpace::PhaseSpace(const Random& ran) : rand{ran} {}
+PhaseSpace::PhaseSpace() {
+    rand = Random();
+}
 
-PhaseSpace::PhaseSpace(const Random& ran, const double& S_, const int& iMonte_, const int& iQt_, const int& nPrimaryPart_) :
-    rand{ran}, S{S_}, iMonte{iMonte_}, iQt{iQt_}, nPrimaryPart{nPrimaryPart_} {}
+PhaseSpace::PhaseSpace(const double& S_, const int& iMonte_, const int& iQt_, const int& nPrimaryPart_) :
+    S{S_}, iMonte{iMonte_}, iQt{iQt_}, nPrimaryPart{nPrimaryPart_} {
+    rand = Random();
+}
 
 double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {
     // Initialize

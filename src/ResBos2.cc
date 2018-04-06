@@ -7,6 +7,7 @@
 #include "ResBos/GridIO.hh"
 #include "ResBos/Electroweak.hh"
 #include "ResBos/Grid3D.hh"
+#include "ResBos/FourVector.hh"
 
 #include "ResBos/PeakFinder.hh"
 
@@ -191,7 +192,7 @@ namespace ResBos {
         //                process -> FillHist(i+4,qt,MEwtVar*PSwt*wgt*wgtB);
         //            }
         //        }
-
+        
         return MEwt*PSwt;
     }
 

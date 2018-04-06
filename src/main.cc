@@ -49,9 +49,7 @@ int main(int argc, char* argv[]) {
 
     delete pool;
 
-    Random rand;
-
-    Vegas v2(rand,5, settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"));
+    Vegas v2(5, settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
     std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
     v2.SetRange(low2,high2);
     v2.VEGAS(resbos->GetXSect());

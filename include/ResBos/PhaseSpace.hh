@@ -5,13 +5,14 @@
 #include <map>
 #include <iostream>
 
-#include "ResBos/FourVector.hh"
 #include "ResBos/Random.hh"
+
+class FourVector;
 
 class PhaseSpace {
     public:
-        PhaseSpace(const Random&);
-        PhaseSpace(const Random&, const double& S, const int& iMonte=2, const int& iQt=0, const int& nPrimaryPart=2);
+        PhaseSpace();
+        PhaseSpace(const double& S, const int& iMonte=2, const int& iQt=0, const int& nPrimaryPart=2);
         double PhaseGen(double *x, std::vector<FourVector> &p);
         double PhaseSpace3(double *x, double &lx1, double &lx2, std::vector<FourVector> &p);
         double x2Phase(double *x, double m12, double m1, double m2, FourVector &p1, FourVector &p2) const;
