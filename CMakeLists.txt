@@ -22,10 +22,12 @@ add_custom_target(Resbos-build-install)
 set(CMAKE_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
 
-list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS})
-find_package(ROOT REQUIRED)
-include(${ROOT_USE_FILE})
+#list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS})
+#find_package(ROOT REQUIRED)
+#include(${ROOT_USE_FILE})
 
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
 find_package(LHAPDF REQUIRED)
 find_package(Hoppet REQUIRED)
 

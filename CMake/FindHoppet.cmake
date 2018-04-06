@@ -10,7 +10,7 @@
 find_library(Hoppet_LIBRARY NAMES hoppet_v1
     HINTS $ENV{Hoppet_ROOT_DIR}/lib ${Hoppet_ROOT_DIR}/lib)
 
-find_path(hoppet_INCLUDE_DIR hoppet_v1.h
+find_path(Hoppet_INCLUDE_DIR hoppet_v1.h
     HINTS $ENV{Hoppet_ROOT_DIR}/include ${Hoppet_ROOT_DIR}/include)
 
 mark_as_advanced(Hoppet_LIBRARY Hoppet_INCLUDE_DIR)

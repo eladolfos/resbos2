@@ -2,7 +2,9 @@ set(CMAKE_CXX_STANDARD 11)
 
 include_directories(${Resbos_SOURCE_DIR}/include)
 add_library(resboslib "")
-target_link_libraries(resboslib ${ROOT_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
+include_directories(${LHAPDF_INCLUDE_DIR})
+include_directories(${Hoppet_INCLUDE_DIR})
+target_link_libraries(resboslib ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
 target_sources(resboslib
     PRIVATE
     Asymptotic.cc
@@ -35,4 +37,4 @@ target_sources(resboslib
 
 target_include_directories(resboslib PUBLIC ${Resbos_SOURCE_DIR}/include)
 add_executable(resbos main.cc)
-target_link_libraries(resbos resboslib)
+target_link_libraries(resbos resboslib Threads::Threads)
