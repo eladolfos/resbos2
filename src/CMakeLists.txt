@@ -17,6 +17,7 @@ target_sources(resboslib
     Grid2D.cc
     Grid3D.cc
     GridIO.cc
+    Histogram.cc
     HoppetInterface.cc
     Pdf.cc
     PhaseSpace.cc
