@@ -1,7 +1,5 @@
 set(CMAKE_CXX_STANDARD 11)
 
-MESSAGE(${RESBOS_LIBRARIES})
-
 include_directories(${Resbos_SOURCE_DIR}/include)
 add_library(resboslib "")
 include_directories(${LHAPDF_INCLUDE_DIR})
@@ -23,6 +21,7 @@ target_sources(resboslib
     GridIO.cc
     Histogram.cc
     HoppetInterface.cc
+    LHEF3.cc
     Pdf.cc
     PhaseSpace.cc
     Process.cc
