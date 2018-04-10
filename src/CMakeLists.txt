@@ -1,10 +1,14 @@
 set(CMAKE_CXX_STANDARD 11)
 
+MESSAGE(${RESBOS_LIBRARIES})
+
 include_directories(${Resbos_SOURCE_DIR}/include)
 add_library(resboslib "")
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
-target_link_libraries(resboslib ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
+include_directories(${ROOT_INCLUDE_DIR})
+include_directories(${YODA_INCLUDE_DIR})
+target_link_libraries(resboslib ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
 target_sources(resboslib
     PRIVATE
     Asymptotic.cc

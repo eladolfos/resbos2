@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.1.3)
-project(Resbos)
+project(RESBOS)
 
 # Policy to address @foo@ variable expansion
 if(POLICY CMP0053)
@@ -7,53 +7,81 @@ if(POLICY CMP0053)
 endif()
 
 # Setup version numbers
-set(Resbos_VERSION_MAJOR 2)
-set(Resbos_VERSION_MINOR 0)
-set(Resbos_VERSION_PATCH 0)
-set(Resbos_VERSION "${Resbos_VERSION_MAJOR}.${Resbos_VERSION_MINOR}.${Resbos_VERSION_PATCH}")
+set(RESBOS_VERSION_MAJOR 2)
+set(RESBOS_VERSION_MINOR 0)
+set(RESBOS_VERSION_PATCH 0)
+set(RESBOS_VERSION "${RESBOS_VERSION_MAJOR}.${RESBOS_VERSION_MINOR}.${RESBOS_VERSION_PATCH}")
 
-set(Resbos_CMAKE_DIR "${Resbos_SOURCE_DIR}/CMake")
-set(CMAKE_MODULE_PATH ${Resbos_CMAKE_DIR} ${CMAKE_MODULE_PATH})
+set(RESBOS_CMAKE_DIR "${RESBOS_SOURCE_DIR}/CMake")
+set(CMAKE_MODULE_PATH ${RESBOS_CMAKE_DIR} ${CMAKE_MODULE_PATH})
 
-include(${Resbos_CMAKE_DIR}/Utils.cmake)
+option(USE-ROOT "Enable histogramming with ROOT" OFF)
+option(USE-YODA "Enable histogramming with YODA" OFF)
+
+include(${RESBOS_CMAKE_DIR}/Utils.cmake)
+include(FindPkgConfig)
 
 add_custom_target(Resbos-build-install)
 
 set(CMAKE_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
 
-#list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS})
-#find_package(ROOT REQUIRED)
-#include(${ROOT_USE_FILE})
+if(USE_ROOT)
+    MESSAGE(STATUS "Building with ROOT histograms")
+    list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS})
+    find_package(ROOT)
+    if(NOT ROOT_FOUND)
+        message(FATAL_ERROR "Failed to find ROOT environment"
+            " (use -DUSE-ROOT=OFF if you didn't want to build with ROOT).")
+    endif(NOT ROOT_FOUND)
+    add_definitions(-DHAVE_ROOT)
+    include(${ROOT_USE_FILE})
+    set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${ROOT_LIBRARIES})
+else(USE_ROOT)
+    MESSAGE(STATUS "Building ResBos without ROOT.")
+endif(USE_ROOT)
+
+if(USE_YODA)
+    MESSAGE(STATUS "Building with YODA histograms.")
+    find_package(YODA)
+    if(NOT YODA_FOUND)
+        message(FATAL_ERROR "Failed to find YODA environment"
+            " (use -DUSE_YODA=OFF if you didn't want to build with YODA).")
+    endif(NOT YODA_FOUND)
+    add_definitions(-DHAVE_YODA)
+    set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${YODA_LIBRARY})
+else(USE_YODA)
+    message(STATUS "Building ResBos without YODA.")
+endif(USE_YODA)
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_package(LHAPDF REQUIRED)
 find_package(Hoppet REQUIRED)
 
-if(NOT Resbos_BUILD_INSTALL_PREFIX)
-    set(Resbos_BUILD_INSTALL_PREFIX ${CMAKE_CURRENT_BINARY_DIR})
-    set(Resbos_CONFIG_OUTPUT ${Resbos_BINARY_DIR}/ResbosConfig.cmake)
+if(NOT RESBOS_BUILD_INSTALL_PREFIX)
+    set(RESBOS_BUILD_INSTALL_PREFIX ${CMAKE_CURRENT_BINARY_DIR})
+    set(RESBOS_CONFIG_OUTPUT ${RESBOS_BINARY_DIR}/ResbosConfig.cmake)
 else()
-    set(Resbos_CONFIG_OUTPUT ${Resbos_BUILD_INSTALL_PREFIX}/share/cmake/ResbosConfig.cmake)
+    set(RESBOS_CONFIG_OUTPUT ${RESBOS_BUILD_INSTALL_PREFIX}/share/cmake/ResbosConfig.cmake)
 endif()
 
-set(Resbos_BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR})
+set(RESBOS_BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR})
 configure_file(
-    ${Resbos_SOURCE_DIR}/ResbosConfig-version.cmake.in
-    ${Resbos_BUILD_DIR}/ResbosConfig-version.cmake
+    ${RESBOS_SOURCE_DIR}/ResbosConfig-version.cmake.in
+    ${RESBOS_BUILD_DIR}/ResbosConfig-version.cmake
     @ONLY IMMEDIATE)
 
-# External projects are responsible for updating, so that Resbos can find dependent projects
-set(Resbos_CONFIG_INPUT ${Resbos_BINARY_DIR}/ResbosConfig.cmake.in)
-set(Resbos_BUILD_PREFIX ${CMAKE_CURRENT_BINARY_DIR}/build)
+# External projects are responsible for updating, so that RESBOS can find dependent projects
+set(RESBOS_CONFIG_INPUT ${RESBOS_BINARY_DIR}/ResbosConfig.cmake.in)
+set(RESBOS_BUILD_PREFIX ${CMAKE_CURRENT_BINARY_DIR}/build)
 
-# Using Resbos_INSTALL_BUILD_DIR to define where Resbos_ROOT is at configure time
-set(Resbos_INSTALL_BUILD_DIR ${Resbos_BUILD_INSTALL_PREFIX})
-file(WRITE ${Resbos_CONFIG_INPUT} "
-# Configuration file for the Resbos build
-set(Resbos_VERSION ${Resbos_VERSION})
-set(Resbos_ROOT @Resbos_INSTALL_BUILD_DIR@)
+# Using RESBOS_INSTALL_BUILD_DIR to define where RESBOS_ROOT is at configure time
+set(RESBOS_INSTALL_BUILD_DIR ${RESBOS_BUILD_INSTALL_PREFIX})
+file(WRITE ${RESBOS_CONFIG_INPUT} "
+# Configuration file for the RESBOS build
+set(RESBOS_VERSION ${RESBOS_VERSION})
+set(RESBOS_ROOT @RESBOS_INSTALL_BUILD_DIR@)
 ")
 
 option(BUILD_SHARED_LIBS "Build shared libraries where possible." ON)
@@ -63,23 +91,23 @@ include(Resbos-tarballs)
 include(ExternalProject)
 
 set(COMMON_CMAKE_ARGS
-    -DCMAKE_INSTALL_PREFIX:PATH=${Resbos_BUILD_INSTALL_PREFIX}
+    -DCMAKE_INSTALL_PREFIX:PATH=${RESBOS_BUILD_INSTALL_PREFIX}
     -DBUILD_SHARED_LIBS:BOOL=${BUILD_SHARED_LIBS}
     -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
-    -DCMAKE_PREFIX_PATH:PATH=${Resbos_BUILD_INSTALL_PREFIX}
+    -DCMAKE_PREFIX_PATH:PATH=${RESBOS_BUILD_INSTALL_PREFIX}
     )
 
-# Setup Resbos targets
+# Setup RESBOS targets
 set_property(DIRECTORY PROPERTY EP_STEP_TARGETS download)
-foreach(source ${Resbos_external_sources})
+foreach(source ${RESBOS_external_sources})
     include(External_${source})
-    set(Resbos_current_package ${source})
+    set(RESBOS_current_package ${source})
     add_dependencies(Download ${source}-download)
 
     if(TARGET ${source}-install)
-        add_dependencies(Resbos-build-install ${source}-install)
-        add_custom_command(TARGET Resbos-build-install
-            COMMAND ${CMAKE_COMMAND} --build ${Resbos_BINARY_DIR} --target ${source}-install
+        add_dependencies(RESBOS-build-install ${source}-install)
+        add_custom_command(TARGET RESBOS-build-install
+            COMMAND ${CMAKE_COMMAND} --build ${RESBOS_BINARY_DIR} --target ${source}-install
             )
         set_target_properties(${source}-install PROPERTIES EXCLUDE_FROM_DEFAULT_BUILD True)
         set_target_properties(${source}-install PROPERTIES EXCLUDE_FROM_ALL True)
@@ -88,21 +116,21 @@ foreach(source ${Resbos_external_sources})
     set(select_version_key ${source}_SELECT_VERSION)
     set(select_version_val ${${select_version_key}})
     if(select_version_val)
-        file(APPEND ${Resbos_CONFIG_INPUT} "set(${select_version_key} ${select_version_val})")
+        file(APPEND ${RESBOS_CONFIG_INPUT} "set(${select_version_key} ${select_version_val})")
     endif()
 endforeach()
 
-get_property(Resbos_INSTALL_STAMP_FILES GLOBAL PROPERTY Resbos_INSTALL_STAMP_FILES)
-foreach(install_stamp_file ${Resbos_INSTALL_STAMP_FILES})
-    remove_file_before(TARGET Resbos-build-install FILE ${install_stamp_file})
+get_property(RESBOS_INSTALL_STAMP_FILES GLOBAL PROPERTY RESBOS_INSTALL_STAMP_FILES)
+foreach(install_stamp_file ${RESBOS_INSTALL_STAMP_FILES})
+    remove_file_before(TARGET RESBOS-build-install FILE ${install_stamp_file})
 endforeach()
 
-set(Resbos_ENABLE_ALL_PACKAGES FALSE CACHE BOOL "" FORCE)
+set(RESBOS_ENABLE_ALL_PACKAGES FALSE CACHE BOOL "" FORCE)
 
-configure_file(${Resbos_CONFIG_INPUT} ${Resbos_CONFIG_OUTPUT} @ONLY)
+configure_file(${RESBOS_CONFIG_INPUT} ${RESBOS_CONFIG_OUTPUT} @ONLY)
 
-include_directories(${Resbos_BUILD_INSTALL_PREFIX}/include/ResBos)
-link_directories(${Resbos_BUILD_INSTALL_PREFIX}/lib)
+include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include/RESBOS)
+link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
 
 add_subdirectory(src)
 

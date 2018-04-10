@@ -1,5 +1,6 @@
 #include "ResBos/main.hh"
 #include "ResBos/Random.hh"
+#include "ResBos/Histogram.hh"
 
 // Main function
 int main(int argc, char* argv[]) {
@@ -60,6 +61,12 @@ int main(int argc, char* argv[]) {
     v2.VEGAS(resbos->GetXSect());
 
 //    process -> FinalizeHist(settings -> GetSetting<int>("itmax2"));
+
+    // Clean-up
+    delete pdf;
+    delete hoppet;
+    delete process;
+    delete resbos;
 
     return 0;
 }
