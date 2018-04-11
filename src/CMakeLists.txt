@@ -22,6 +22,7 @@ target_sources(resboslib
     Histogram.cc
     HoppetInterface.cc
     LHEF3.cc
+    LHEFResBos.cc
     Pdf.cc
     PhaseSpace.cc
     Process.cc
