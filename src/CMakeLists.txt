@@ -15,6 +15,7 @@ target_sources(resboslib
     Crossing.cc
     DeltaSigma.cc
     Electroweak.cc
+    Event.cc
     FourVector.cc
     Grid2D.cc
     Grid3D.cc
@@ -23,6 +24,7 @@ target_sources(resboslib
     HoppetInterface.cc
     LHEF3.cc
     LHEFResBos.cc
+    Particle.cc
     Pdf.cc
     PhaseSpace.cc
     Process.cc

@@ -2,6 +2,9 @@
 // LHEF3.h contains the main class for LHEF 3.0 functionalities.
 // Header file.
 
+#ifndef LHEF3_H
+#define LHEF3_H
+
 #include <iostream>
 #include <iomanip>
 #include <sstream>
@@ -983,3 +986,4 @@ private:
 
 } // end namespace LHEF
 
+#endif

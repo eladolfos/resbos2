@@ -8,15 +8,26 @@
 
 #include "LHEF/LHEF3.h"
 
+class Event;
+
 class LHEF3FromResBos {
     public:
         bool OpenLHEF(std::string);
-        bool SetInit();
-        bool SetEvent(int);
+        bool SetInit(const Event&);
+        bool SetEvent(const Event&);
         bool CloseLHEF(bool);
 
     private:
+        // LHEF3 writer
         LHEF::Writer writer;
+
+        // Number of digits to set width of double write out
+        int pDigits;
+        bool writeToFile;
+
+        // Some internal init and event block objects for convenience
+        LHEF::HEPRUP heprup;
+        LHEF::HEPEUP hepeup;
 };
 
 
