@@ -5,6 +5,7 @@
 #include <map>
 
 #include "ResBos/Enums.hh"
+#include "ResBos/ResBos2.hh"
 
 namespace IO {
     class Settings;
@@ -16,8 +17,6 @@ namespace Process {
 
 namespace ResBos {
     typedef std::map<ConvValues,double> ConvMap;
-
-    class ResBos;
 
     class Asymptotic : virtual public ResBos {
         public:

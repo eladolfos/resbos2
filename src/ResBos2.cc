@@ -61,7 +61,9 @@ namespace ResBos {
                 B3[i] += beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(process->GetEW()->GetMhReal())-0.5*pow(process->H1(),2));
             }
         }
+    }
 
+    void ResBos::GridSetup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
         //Check if the grid has already been generated to save computation time
         IO::GridIO gridIO(s);
         if(gridIO.FindGrid3D(gType)) {
@@ -95,7 +97,8 @@ namespace ResBos {
             //exit(-1);
 
 
-            // Generate the grid 
+            // Generate the grid if not fitting
+            if(s.GetSetting<std::string>("Mode") == "Fit") return;
             qMin = s.GetSetting<double>("Qmin");
             qMax = s.GetSetting<double>("Qmax");
             qTMin = s.GetSetting<double>("qTmin");

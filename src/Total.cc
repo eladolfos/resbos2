@@ -74,10 +74,7 @@ namespace ResBos{
     }
 
     std::vector<double> Total::GetCalc(double Q, double qT, double y) {
-        std::cout << "here1" << std::endl;
         CalcCrossing();
-        std::cout << "here2" << std::endl;
-        exit(-1);
         std::vector<double> res = GetResummation(Q,qT,y);
         std::vector<double> asym = GetAsymptotic(Q,qT,y);
         for(int i = 0; i < res.size(); i++) {

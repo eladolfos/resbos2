@@ -43,9 +43,10 @@ namespace ResBos {
 //            virtual Grid3D GridGen();
 
             // Setters
-            void SetNonPert(NonPertEnum iNonPert) {this -> iNonPert = iNonPert;}
-            void SetNonPertCoefficients(std::vector<double> g) {this -> g = g;}      
-            void SetBMax(double bMax) {this -> bMax = bMax;}
+            void SetNonPert(NonPertEnum iNonPert_) {iNonPert = iNonPert_;}
+            void SetNonPertCoefficients(std::vector<double> g_) {g = g_;}      
+            void SetBMax(double bMax_) {bMax = bMax_;}
+            void SetQ0(double Q0_) {Q0 = Q0_;}
 
         private:
             // Private functions

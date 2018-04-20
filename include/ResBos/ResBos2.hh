@@ -42,6 +42,7 @@ namespace ResBos {
             ResBos();
             ResBos(const IO::Settings &s, Process::Process *p);
             void Setup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs);
+            void GridSetup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs);
 
             // Getters
             inline int GetAsymOrder() const {return AsymOrder;}
