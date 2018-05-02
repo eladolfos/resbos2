@@ -10,7 +10,7 @@ enum class ConvValues {Fi, Fj, P1Fi, P1Fj, P2Fi, P2Fj, P3Fi, P3Fj, P1P1Fi, P1P1F
 enum class NonPertEnum {BLNY,SIYY,Gaussian};
 
 // Enumerate the process enums
-enum class Beam {ppb,pp};
+enum class Beam {ppb,pp,pCu};
 enum class InitialState {qq,gg};
 
 // Enumerate the different variations

@@ -123,7 +123,7 @@ namespace ResBos {
             Utility::Hoppet *hoppet;
             Process::Process *process;
             ConvMap CalcMap(int,int,double,double,double) const;
-            double GetConvolution(int,double,double,Conv) const;
+            double GetConvolution(int,int,double,double,Conv) const;
             GridType gType; 
             MapGrid3D grid;
             std::vector<double> qVals, qTVals, yVals;

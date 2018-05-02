@@ -12,6 +12,7 @@ void Process::Process::Initialize(IO::Settings &s) {
     std::string beamStr = s.GetSetting<std::string>("Beam");
     if(beamStr.compare("ppb") == 0) beam = Beam::ppb;
     else if(beamStr.compare("pp") == 0) beam = Beam::pp;
+    else if(beamStr.compare("pCu") == 0) beam = Beam::pCu;
     else throw std::runtime_error("Process: Invalid beam choice. Check manual for valid options.");
 }
 
@@ -125,7 +126,44 @@ double Process::DrellYan::ME(std::vector<double> psPoint, std::vector<double> wg
 
     return FACTOR*(( COEFF_EVEN[0]*ANGFUNC_EVEN[0] + COEFF_ODD[0]*ANGFUNC_ODD[0])+
             ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
+}
 
+double Process::DrellYan::MEIntegrated(double Q_V, std::vector<double> wgt) {
+    const double EW_ALFA = 1.0/137.0359895;
+    double mz = GetEW() -> GetMzReal();
+    double gamZ = GetEW() -> GetGamZ();
+    double Propagator = pow(Q_V*Q_V-mz*mz,2)+pow(Q_V,4)*pow(gamZ/mz,2);
+
+    double ZZ_PROP = pow(Q_V,4)/Propagator;
+    double AA_PROP = 1.0;
+    double ZA_PROP = Q_V*Q_V*(Q_V*Q_V-mz*mz)/Propagator;
+
+    double ALFA_Q2 = 1.0/132.3572536;
+    ZA_PROP = ZA_PROP*(ALFA_Q2/EW_ALFA);
+    AA_PROP = AA_PROP*pow(ALFA_Q2/EW_ALFA,2);
+
+    double SigS[2] = {wgt[0],wgt[2]};
+    double SigA[2] = {wgt[1],wgt[3]};
+
+    double ANGFUNC_ODD[2], ANGFUNC_EVEN[2];
+    ANGFUNC_EVEN[0] = 2*M_PI*8.0/3.0*(SigS[0]);
+    ANGFUNC_EVEN[1] = 2*M_PI*8.0/3.0*(SigS[1]);
+
+    double COEFF_EVEN[2];
+    COEFF_EVEN[0] = AA_PROP*CAA_E[0] + 2.0*ZA_PROP*CZA_E[0] + ZZ_PROP*CZZ_E[0];
+    COEFF_EVEN[1] = AA_PROP*CAA_E[1] + 2.0*ZA_PROP*CZA_E[1] + ZZ_PROP*CZZ_E[1];
+    double COEFF_ODD[2];
+    COEFF_ODD[0] = AA_PROP*CAA_O[0] + 2.0*ZA_PROP*CZA_O[0] + ZZ_PROP*CZZ_O[0];
+    COEFF_ODD[1] = AA_PROP*CAA_O[1] + 2.0*ZA_PROP*CZA_O[1] + ZZ_PROP*CZZ_O[1];
+
+    double FACTOR=2.0*(M_PI/3.0)*(4.0*2.0);
+
+    double xsec = FACTOR*(( COEFF_EVEN[0]*ANGFUNC_EVEN[0] + COEFF_ODD[0]*ANGFUNC_ODD[0])+
+            ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
+
+    if(Q_V < 60) xsec *= ALFA_Q2/(3*M_PI*Q_V*Q_V);
+
+    return xsec;
 }
 
 typedef std::vector<std::pair<int,int>> Partons;

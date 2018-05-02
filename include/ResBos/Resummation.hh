@@ -6,6 +6,10 @@
 
 #include "ResBos/Enums.hh"
 
+#ifdef FITTING
+#include "ResBos/Grid3D.hh"
+#endif
+
 namespace IO {
     class Settings;
 }
@@ -47,7 +51,6 @@ namespace ResBos {
             void SetNonPertCoefficients(std::vector<double> g_) {g = g_;}      
             void SetBMax(double bMax_) {bMax = bMax_;}
             void SetQ0(double Q0_) {Q0 = Q0_;}
-
         private:
             // Private functions
             double FTransform(double,double,double,double,double,int);
@@ -75,6 +78,17 @@ namespace ResBos {
             
             // Factory variables
             static Registrar registrar;
+
+        // Functions and variables for Non-pert fitting only
+        #ifdef FITTING
+        public:
+            void GenerateBGrid(std::vector<double>,std::vector<double>,std::vector<double>);    
+        private:
+            double FTransformFit(double,double,double,double,double,int);
+            double SudCxFCxFInterp(double,double,double,int);
+            std::map<int,Utility::Grid3D*> sSudCxFGrid1;
+            std::map<int,Utility::Grid3D*> sSudCxFGrid2;
+        #endif
     };
 }
 

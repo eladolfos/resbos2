@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <vector>
+#include <array>
 #include <algorithm>
 #include <iterator>
 
@@ -48,7 +49,7 @@ namespace Utility {
             std::map<double, double> functionGrid;
             static const int maxint = 5000;
             static const int maxintC2 = 1000;
-            std::vector<double> err, u, v, result, fu, fv, fw;
+            std::array<double,maxint> err, u, v, result, fu, fv, fw;
             double fa, fb;
             int ib, iacta, iactb, ier, scaleFac;
             int numint;

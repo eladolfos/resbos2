@@ -61,7 +61,11 @@ namespace ResBos {
             for(i = 0; i < nBesselJ; i++) {
                 double dnlim = besselZero[i];
                 double uplim = besselZero[i+1];
+                #ifndef FITTING
                 auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
+                #else
+                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransformFit,this,_1,Q,qt,x1,x2,resumMode));
+                #endif
                 Utility::Integrate FTransformInt(FTransformFunc);
                 double res = FTransformInt.Adzint(dnlim,uplim,1E-8,1E-4,2,2);
 
@@ -320,17 +324,17 @@ namespace ResBos {
 
         // Loop over the partons interacting
         for(auto parton : partons) {
-            convPart1a = GetConvolution(parton.first,x1,mu,Conv::C);
-            convPart2a = GetConvolution(parton.first,x2,mu,Conv::C);
-            convPart1b = GetConvolution(parton.second,x2,mu,Conv::C);
-            convPart2b = GetConvolution(parton.second,x1,mu,Conv::C);
+            convPart1a = GetConvolution(1,parton.first,x1,mu,Conv::C);
+            convPart2a = GetConvolution(2,parton.first,x2,mu,Conv::C);
+            convPart1b = GetConvolution(1,parton.second,x2,mu,Conv::C);
+            convPart2b = GetConvolution(2,parton.second,x1,mu,Conv::C);
 
             result1 += convPart1a*convPart1b;
             result2 += convPart2a*convPart2b;
             if(process -> GetInitState() == InitialState::gg) {
                 if(GetCOrder() > 1) {
-                    result1 += GetConvolution(parton.first,x1,mu,Conv::G1)*GetConvolution(parton.second,x2,mu,Conv::G1);
-                    result2 += GetConvolution(parton.first,x2,mu,Conv::G1)* GetConvolution(parton.second,x1,mu,Conv::G1);
+                    result1 += GetConvolution(1,parton.first,x1,mu,Conv::G1)*GetConvolution(2,parton.second,x2,mu,Conv::G1);
+                    result2 += GetConvolution(1,parton.first,x2,mu,Conv::G1)* GetConvolution(2,parton.second,x1,mu,Conv::G1);
                 }
             }
             if(parton.first==parton.second) {
@@ -453,7 +457,12 @@ namespace ResBos {
 
         results[0] = 1.0/(b*qt);
         results[1] = sqrt(2*b/M_PI/qt);
+        #ifndef FITTING
         results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*CxFCxF(b,x1,x2,mode);
+        #else
+        double y = 0.5*log(x1/x2);
+        results[2] = NonPert(b,sqrt(s),x1,x2)*SudCxFCxFInterp(b,sqrt(s),y,mode);
+        #endif
         
         return results;
     }
@@ -471,10 +480,51 @@ namespace ResBos {
         double t3 = q01*results[0]+q03*pow(results[0],3);
         return results[1]*t3*results[2];
     }
+
+    // Fitting functions
+    #ifdef FITTING
+    void Resummation::GenerateBGrid(std::vector<double> bVec, std::vector<double> qVec, std::vector<double> yVec) {
+        std::cout << "Generating b-space grid..." << std::endl;
+        for(int i = -5; i < 6; ++i) {
+            Utility::Grid3D* temp1 = new Utility::Grid3D(bVec,qVec,yVec);
+            Utility::Grid3D* temp2 = new Utility::Grid3D(bVec,qVec,yVec);
+            sSudCxFGrid1[i] = temp1;
+            sSudCxFGrid2[i] = temp2;
+        }
+        for(auto b : bVec) {
+            for(auto q : qVec) {
+                for(auto y : yVec) {
+                    double sqrtSud = sqrt(Sudakov(b,q));
+                    double x1 = q/process->ECM()*exp(y);
+                    double x2 = q/process->ECM()*exp(-y);
+                    double bStar = GetBStar(b);
+                    double mu = GetC3()/bStar;
+                    for(int i = -5; i < 6; ++i) {
+                        sSudCxFGrid1[i]->AddPoint(b,q,y,sqrtSud*GetConvolution(1,i,x1,mu,Conv::C));
+                        sSudCxFGrid2[i]->AddPoint(b,q,y,sqrtSud*GetConvolution(2,i,x2,mu,Conv::C));
+                    }
+                }
+            }
+        }
+        std::cout << "Finished generating b-space grid." << std::endl;
+    }
+
+    double Resummation::FTransformFit(double eta, double Q, double qt, double x1, double x2, int mode) {
+        double b = eta/qt;
+        double nonPert = NonPert(b,Q,x1,x2);
+        if(nonPert < 1E-16) return 0;
+
+        double y = 0.5*log(x1/x2); 
+        double sudcfcf = SudCxFCxFInterp(b,Q,y,mode);
+
+        return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
+    }
+
+    double Resummation::SudCxFCxFInterp(double b, double Q, double y, int mode) {
+        return 0;
+    }
+
+
+    #endif
 }
-
-
-
-
-
 

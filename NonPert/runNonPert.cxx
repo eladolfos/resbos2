@@ -22,7 +22,7 @@ int main()
     NonPertFit m("SIYY-g");
 
     // set precision
-    m.SetPrecision(BCEngineMCMC::kMedium);
+    m.SetPrecision(BCEngineMCMC::kQuick);
 
     BCLog::OutSummary("Test model created");
 

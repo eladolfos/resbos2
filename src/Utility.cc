@@ -307,22 +307,6 @@ namespace Utility {
         double  errest;
         double ddx = b - a;
 
-        result.resize(maxint);
-        err.resize(maxint); 
-        u.resize(maxint);
-        v.resize(maxint);
-        fu.resize(maxint);
-        fv.resize(maxint);
-        fw.resize(maxint);
-
-        result.clear();
-        err.clear(); 
-        u.clear();
-        v.clear();
-        fu.clear();
-        fv.clear();
-        fw.clear();
-
         fa = 0; fb = 0; ib = 0; ier = 0;
 
         if(ddx==0) {
@@ -404,22 +388,6 @@ namespace Utility {
         double  errest;
         double ddx = b - a;
 
-        result.resize(maxint);
-        err.resize(maxint); 
-        u.resize(maxint);
-        v.resize(maxint);
-        fu.resize(maxint);
-        fv.resize(maxint);
-        fw.resize(maxint);
-
-        result.clear();
-        err.clear(); 
-        u.clear();
-        v.clear();
-        fu.clear();
-        fv.clear();
-        fw.clear();
-
         fa = 0; fb = 0; ib = 0; ier = 0;
 
         if(ddx<0) {
@@ -500,22 +468,6 @@ namespace Utility {
         int numold;
         double  errest;
         double ddx = b - a;
-
-        result.resize(maxintC2);
-        err.resize(maxintC2); 
-        u.resize(maxintC2);
-        v.resize(maxintC2);
-        fu.resize(maxintC2);
-        fv.resize(maxintC2);
-        fw.resize(maxintC2);
-
-        result.clear();
-        err.clear(); 
-        u.clear();
-        v.clear();
-        fu.clear();
-        fv.clear();
-        fw.clear();
 
         fa = 0; fb = 0; ib = 0; ier = 0;
 

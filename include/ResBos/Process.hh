@@ -37,7 +37,12 @@ namespace Process {
             virtual double H1() const {return 0;} 
             virtual double H2(const int nf = 5, const double Q = 0) const {return 0;}
             virtual double ME(std::vector<double>,std::vector<double>) = 0;
+            virtual double MEIntegrated(double,std::vector<double>) = 0;
             virtual double GetCoupling(const double) {return 0.5;}
+
+            // Set information about the calculation
+            void SetECM(const double& ecm_) {ecm = ecm_;}
+            void SetBeam(const Beam& beam_) {beam = beam_;}
 
             // Selector for different process types
             typedef std::unordered_map<std::string,void*> registryMap;
@@ -88,6 +93,7 @@ namespace Process {
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
             virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
 
         private:
             // Factory variables

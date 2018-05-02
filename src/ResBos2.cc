@@ -1,3 +1,5 @@
+#include <cmath>
+
 #include "ResBos/ResBos2.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/PhaseSpace.hh"
@@ -97,17 +99,18 @@ namespace ResBos {
             //exit(-1);
 
 
-            // Generate the grid if not fitting
-            if(s.GetSetting<std::string>("Mode") == "Fit") return;
-            qMin = s.GetSetting<double>("Qmin");
-            qMax = s.GetSetting<double>("Qmax");
-            qTMin = s.GetSetting<double>("qTmin");
-            qTMax = s.GetSetting<double>("qTmax");
-            yMin = s.GetSetting<double>("Ymin");
-            yMax = s.GetSetting<double>("Ymax");
-            GridGen();
+            // Generate Q, qt, y grid if not fitting
+            if(s.GetSetting<std::string>("Mode") != "Fit") {
+                qMin = s.GetSetting<double>("Qmin");
+                qMax = s.GetSetting<double>("Qmax");
+                qTMin = s.GetSetting<double>("qTmin");
+                qTMax = s.GetSetting<double>("qTmax");
+                yMin = s.GetSetting<double>("Ymin");
+                yMax = s.GetSetting<double>("Ymax");
+                GridGen();
 
-            gridIO.SaveGrid3D(grid);
+                gridIO.SaveGrid3D(grid);
+            }
         }
 
     }
@@ -211,8 +214,8 @@ namespace ResBos {
         // Needed at alpha_s for Asymptotic and leading for DeltaSigma
         convMap[cv::Fi] = pdf -> Apdf(pid1,x1,Q);
         convMap[cv::Fj] = pdf -> Apdf(pid2,x2,Q);
-        convMap[cv::P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1);
-        convMap[cv::P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1);
+        convMap[cv::P1Fi] = hoppet -> GetConvolution(1,pid1,x1,Q,1);
+        convMap[cv::P1Fj] = hoppet -> GetConvolution(2,pid2,x2,Q,1);
 
         // Needed at alpha_s^2 for Asymptotic and alpha_s for DeltaSigma
         if((gType==GridType::DelSig && GetDeltaSigmaOrder() > 0) || (gType==GridType::Asym && GetAsymOrder() > 1)) {
@@ -220,10 +223,10 @@ namespace ResBos {
             convMap[cv::P2Fj] = hoppet -> GetConvolution(pid2,x2,Q,2);
             convMap[cv::P1P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,1);
             convMap[cv::P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1);
-            convMap[cv::C1Fi] = GetConvolution(pid1,x1,Q,Conv::C1);
-            convMap[cv::C1Fj] = GetConvolution(pid2,x2,Q,Conv::C1);
-            convMap[cv::C1P1Fi] = GetConvolution(pid1,x1,Q,Conv::C1P1);
-            convMap[cv::C1P1Fj] = GetConvolution(pid2,x2,Q,Conv::C1P1);
+            convMap[cv::C1Fi] = GetConvolution(1,pid1,x1,Q,Conv::C1);
+            convMap[cv::C1Fj] = GetConvolution(2,pid2,x2,Q,Conv::C1);
+            convMap[cv::C1P1Fi] = GetConvolution(1,pid1,x1,Q,Conv::C1P1);
+            convMap[cv::C1P1Fj] = GetConvolution(2,pid2,x2,Q,Conv::C1P1);
 
             // Needed at alpha_s^3 for Asymptotic and alpha_s^2 for DeltaSigma
             if((gType==GridType::DelSig && GetDeltaSigmaOrder() > 1) || (gType==GridType::Asym && GetAsymOrder() > 2)) {
@@ -235,22 +238,22 @@ namespace ResBos {
                 convMap[cv::P2P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,2,1);
                 convMap[cv::P1P1P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,1,1);
                 convMap[cv::P1P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1,1);
-                convMap[cv::C1P2Fi] = GetConvolution(pid1,x1,Q,Conv::C1P2);
-                convMap[cv::C1P2Fj] = GetConvolution(pid2,x2,Q,Conv::C1P2);
-                convMap[cv::C1P1P1Fi] = GetConvolution(pid1,x1,Q,Conv::C1P1P1);
-                convMap[cv::C1P1P1Fj] = GetConvolution(pid2,x2,Q,Conv::C1P1P1);
-                convMap[cv::C2Fi] = GetConvolution(pid1,x1,Q,Conv::C2);
-                convMap[cv::C2Fj] = GetConvolution(pid2,x2,Q,Conv::C2);
-                convMap[cv::C2P1Fi] = GetConvolution(pid1,x1,Q,Conv::C2P1);
-                convMap[cv::C2P1Fj] = GetConvolution(pid2,x2,Q,Conv::C2P1);
+                convMap[cv::C1P2Fi] = GetConvolution(1,pid1,x1,Q,Conv::C1P2);
+                convMap[cv::C1P2Fj] = GetConvolution(2,pid2,x2,Q,Conv::C1P2);
+                convMap[cv::C1P1P1Fi] = GetConvolution(1,pid1,x1,Q,Conv::C1P1P1);
+                convMap[cv::C1P1P1Fj] = GetConvolution(2,pid2,x2,Q,Conv::C1P1P1);
+                convMap[cv::C2Fi] = GetConvolution(1,pid1,x1,Q,Conv::C2);
+                convMap[cv::C2Fj] = GetConvolution(2,pid2,x2,Q,Conv::C2);
+                convMap[cv::C2P1Fi] = GetConvolution(1,pid1,x1,Q,Conv::C2P1);
+                convMap[cv::C2P1Fj] = GetConvolution(2,pid2,x2,Q,Conv::C2P1);
             }
         }
 
         if(process -> GetInitState() == InitialState::gg) {
-            convMap[cv::G1Fi] = GetConvolution(0,x1,Q,Conv::G1);
-            convMap[cv::G1Fj] = GetConvolution(0,x2,Q,Conv::G1);
-            convMap[cv::G1P1Fi] = GetConvolution(0,x1,Q,Conv::G1P1);
-            convMap[cv::G1P1Fj] = GetConvolution(0,x2,Q,Conv::G1P1);
+            convMap[cv::G1Fi] = GetConvolution(1,0,x1,Q,Conv::G1);
+            convMap[cv::G1Fj] = GetConvolution(2,0,x2,Q,Conv::G1);
+            convMap[cv::G1P1Fi] = GetConvolution(1,0,x1,Q,Conv::G1P1);
+            convMap[cv::G1P1Fj] = GetConvolution(2,0,x2,Q,Conv::G1P1);
         }
 
         if(scheme == Scheme::CFG) {
@@ -280,8 +283,23 @@ namespace ResBos {
         return convMap;
     }
 
-    double ResBos::GetConvolution(int pid, double x, double Q, Conv c) const {
-        return convolution -> GetConv(process,pid,x,Q,c);
+    double ResBos::GetConvolution(int hadron, int pid, double x, double Q, Conv c) const {
+        if(hadron == 1) {
+            return convolution -> GetConv(process,pid,x,Q,c);
+        } else {
+            if(process -> GetBeam() == Beam::pp)
+                return convolution -> GetConv(process,pid,x,Q,c);
+            else if(process -> GetBeam() == Beam::ppb)
+                return convolution -> GetConv(process,-pid,x,Q,c);
+            else if(process -> GetBeam() == Beam::pCu) {
+                int pid2;
+                if(abs(pid) == 1) pid2 = 2*std::signbit(pid);
+                else if(abs(pid) == 2) pid2 = 1*std::signbit(pid);
+                else pid2 = pid;
+                return (1-0.6)*convolution -> GetConv(process,pid,x,Q,c)
+                    + 0.6*convolution -> GetConv(process,pid2,x,Q,c);
+            }
+        }
     }
 
 

@@ -2,6 +2,9 @@
 #include "ResBos/Random.hh"
 #include "ResBos/Histogram.hh"
 
+#define LOGGING_LEVEL_1
+#include "ResBos/Logger.hh"
+
 // Main function
 int main(int argc, char* argv[]) {
     // Parse the command line options
@@ -13,17 +16,23 @@ int main(int argc, char* argv[]) {
 //
 //    options.parse(argc, argv);
 
-
     // Default config file to be used
     std::string processFile = "resbos.config";
     std::string modelFile = "standard.dat";
     std::string cutFile = "cuts.dat";
 
+    LOG("Starting ResBos");
+    LOG("Process File: " + processFile);
+    LOG("Model File: " + modelFile);
+    LOG("Cuts File: " + cutFile);
+
     // Load the settings files
+    LOG("Loading the settings files");
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     IO::Settings settings(cfgFiles);
 
     // PDF Initialization
+    LOG("Initializing PDF");
     Utility::PDF* pdf = new Utility::PDF(settings);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     int nThreads = 4;
@@ -38,18 +47,22 @@ int main(int argc, char* argv[]) {
     Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"), settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"), 36);
 
     // Setup the process class
+    LOG("Setting up the Process");
     Process::Process *process = Process::Process::Instantiate(settings.GetSetting<std::string>("Process"),settings);
     if(process == NULL) throw std::runtime_error("Process: Invalid Process type");
 
     // Setup the calculation class
+    LOG("Setting up the calculation"); 
     ResBos::ResBos *resbos = ResBos::ResBos::Instantiate(settings.GetSetting<std::string>("XSec"),settings,process);
     if(resbos == NULL) throw std::runtime_error("ResBos2: Invalid calculation mode");
     resbos -> SetPDF(pdf);
     resbos -> SetHoppet(hoppet);
     resbos -> Setup(process,settings,pdfs);
+    resbos -> GridSetup(process,settings,pdfs); 
 
     delete pool;
 
+    LOG("Beginning VEGAS integration");
     Vegas v2(5, settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
     std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
     v2.SetRange(low2,high2);
