@@ -5,6 +5,7 @@
 #include <unordered_map>
 
 #include "ResBos/Enums.hh"
+#include "ResBos/Beam.hh"
 
 class Electroweak;
 class PhaseSpace;
@@ -13,7 +14,7 @@ namespace IO {
     class Settings;
 }
 
-namespace Process {
+namespace ResBos {
     typedef std::vector<std::pair<int,int>> Partons;
 
     class Process {
@@ -24,13 +25,17 @@ namespace Process {
             void Initialize(IO::Settings&);
 
             // Information about the calculation
-            double ECM() {return ecm;}
-            Beam GetBeam() {return beam;}
-            Electroweak* GetEW() {return ew;}
-            PhaseSpace* GetPS() {return ps;}
-            virtual Partons GetPartons(int i = 0) = 0;
-            int GetChannels() {return nChannels;}
-            InitialState GetInitState() {return initState;}
+            Electroweak* GetEW() const {return ew;}
+            PhaseSpace* GetPS() const {return ps;}
+            double ECM() const;
+            virtual void InitPartons() = 0;
+            virtual Partons GetPartons(int i = 0) const = 0;
+            int GetChannels() const {return nChannels;}
+            InitialState GetInitState() const {return initState;}
+            Beam GetBeam(int) const;
+            std::pair<Beam,Beam> GetBeams() const;
+            double Alpi(double) const;
+            int NF(double) const;
 
             // Information containing to the hard part and matrix element
             virtual int GetNDim() const {return nDim;}
@@ -39,10 +44,6 @@ namespace Process {
             virtual double ME(std::vector<double>,std::vector<double>) = 0;
             virtual double MEIntegrated(double,std::vector<double>) = 0;
             virtual double GetCoupling(const double) {return 0.5;}
-
-            // Set information about the calculation
-            void SetECM(const double& ecm_) {ecm = ecm_;}
-            void SetBeam(const Beam& beam_) {beam = beam_;}
 
             // Selector for different process types
             typedef std::unordered_map<std::string,void*> registryMap;
@@ -68,17 +69,16 @@ namespace Process {
             int nChannels;
             int nDim;
             PhaseSpace* ps;
+            Partons partons;
 
         private:
-            double ecm;
-            Beam beam;
             Electroweak *ew;
-
+            std::pair<Beam,Beam> beams;
     };
 
-    struct Registrar {
+    struct ProcessRegistrar {
         template<typename F>
-        Registrar(std::string name, F func) {
+        ProcessRegistrar(std::string name, F func) {
             Process::registry()[name] = reinterpret_cast<void*>(func);
         }
     };
@@ -88,7 +88,8 @@ namespace Process {
             DrellYan(IO::Settings &);
             static Process* create(IO::Settings &s) {return new DrellYan(s);}
 //            virtual Process* Clone() const;
-            virtual Partons GetPartons(int i = 0);
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
@@ -97,7 +98,307 @@ namespace Process {
 
         private:
             // Factory variables
-            static Registrar registrar;
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class A0 : public Process {
+        public:
+            A0(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new DrellYan(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class Z0 : public Process {
+        public:
+            Z0(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new Z0(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class Wpm : public Process {
+        public:
+            Wpm(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new Wpm(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class WPlus : public Wpm {
+        public:
+            WPlus(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new WPlus(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class WMinus : public Wpm {
+        public:
+            WMinus(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new WMinus(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class Higgs : public Process {
+        public:
+            Higgs(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new Higgs(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::gg;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class HiggsJet : public Process {
+        public:
+            HiggsJet(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new HiggsJet(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class Diboson : public Process {
+        public:
+            Diboson(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new Diboson(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class ZZ : public Diboson {
+        public:
+            ZZ(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new ZZ(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class WW : public Diboson {
+        public:
+            WW(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new WW(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class AA : public Diboson {
+        public:
+            AA(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new AA(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class HiggsAssociated : public Process {
+        public:
+            HiggsAssociated(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new HiggsAssociated(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class HiggsW : public HiggsAssociated {
+        public:
+            HiggsW(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new HiggsW(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class HiggsZ : public HiggsAssociated {
+        public:
+            HiggsZ(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new HiggsZ(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class HiggsBbar : public Process {
+        public:
+            HiggsBbar(IO::Settings &);
+            static Process* create(IO::Settings &s) {return new HiggsBbar(s);}
+//            virtual Process* Clone() const;
+            virtual void InitPartons();
+            virtual Partons GetPartons(int i = 0) const;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            double H1() const; 
+            double H2(const int nf = 5, const double Q = 0) const;
+            virtual double ME(std::vector<double>,std::vector<double>);
+            virtual double MEIntegrated(double,std::vector<double>);
+
+        private:
+            // Factory variables
+            static ProcessRegistrar registrar;
 
             double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
     };

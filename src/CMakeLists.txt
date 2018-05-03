@@ -10,6 +10,7 @@ target_link_libraries(resboslib ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_L
 target_sources(resboslib
     PRIVATE
     Asymptotic.cc
+    Beam.cc
     ConfigParser.cc
     Convolution.cc
     Crossing.cc
@@ -58,6 +59,7 @@ target_link_libraries(resbosfitlib ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppe
 target_sources(resbosfitlib
     PRIVATE
     Asymptotic.cc
+    Beam.cc
     ConfigParser.cc
     Convolution.cc
     Crossing.cc
