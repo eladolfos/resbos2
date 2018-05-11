@@ -81,4 +81,11 @@ namespace Utility {
         return f[pid+6]/x;
     }
 
+    double Hoppet::GetConvolution(int pid, double x, double Q, Splitting split) {
+        double f[13];
+        int nloop = static_cast<int>split;
+        hoppetEvalSplit(x,Q,nloop,-1,f);
+        return f[pid+6]/x;
+    }
+
 }

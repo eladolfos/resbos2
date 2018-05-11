@@ -55,10 +55,10 @@ namespace ResBos {
         double alpi = process -> Alpi(GetMuR()*Q);
         std::pair<Beam,Beam> beams = process -> GetBeams();
         for(auto parton : process->GetPartons()) {
-            ConvMap cMap11 = beams.first.CalcMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
-                    cMap12 = beams.first.CalcMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
-                    cMap21 = beams.second.CalcMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
-                    cMap22 = beams.second.CalcMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
+            ConvMap cMap11 = beams.first.BeamMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
+                    cMap12 = beams.first.BeamMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
+                    cMap21 = beams.second.BeamMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
+                    cMap22 = beams.second.BeamMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
 
             q_qb += (C31(nf,cMap11,cMap22)*dlnQ
                     +C30(nf,Q,cMap11,cMap22))*pow(alpi,2);
@@ -120,10 +120,10 @@ namespace ResBos {
         for(int i = 0; i < process -> GetChannels(); i++) {
             double q_qb=0, qb_q=0;
             for(auto parton : process -> GetPartons(i)) {
-                ConvMap cMap11=beams.first.CalcMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
-                        cMap12=beams.first.CalcMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
-                        cMap21=beams.second.CalcMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
-                        cMap22=beams.second.CalcMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
+                ConvMap cMap11=beams.first.BeamMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
+                        cMap12=beams.first.BeamMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
+                        cMap21=beams.second.BeamMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
+                        cMap22=beams.second.BeamMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
 
                 // Alpha_s contribution to asymptotic piece
                 q_qb += (C11(nf,cMap11,cMap22)*dlnQ+C10(nf,cMap11,cMap22));
@@ -190,29 +190,29 @@ namespace ResBos {
         return Asym;
     }
             
-    typedef ConvValues cv;
+    typedef BDF cv;
     // alpha_s Log Asymptotic function
     double Asymptotic::C11(int nf, ConvMap cmap1, ConvMap cmap2) const {
-        return 2*GetA1()*cmap1[cv::F]*cmap2[cv::F];
+        return 2*GetA1()*cmap1[cv::PDF]*cmap2[cv::PDF];
     }
 
     // alpha_s Log^0 Asymptotic function
     double Asymptotic::C10(int nf, ConvMap cmap1, ConvMap cmap2) const {
-        return 2*GetB1(nf)*cmap1[cv::F]*cmap2[cv::F]
-             + cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F];
+        return 2*GetB1(nf)*cmap1[cv::PDF]*cmap2[cv::PDF]
+             + cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF];
     }
 
     // alpha_s^2 Log^3 Asymptotic function
     double Asymptotic::C23(int nf, ConvMap cmap1, ConvMap cmap2) const {
-        return -pow(GetA1(),2)*cmap1[cv::F]*cmap2[cv::F];
+        return -pow(GetA1(),2)*cmap1[cv::PDF]*cmap2[cv::PDF];
     }
 
     // alpha_s^2 Log^2 Asymptotic function
     double Asymptotic::C22(int nf, ConvMap cmap1, ConvMap cmap2) const {
         double A1 = GetA1();
 
-        return A1*(-3*GetB1(nf)+2*beta0(nf))*cmap1[cv::F]*cmap2[cv::F]
-             - 1.5*A1*(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F]);
+        return A1*(-3*GetB1(nf)+2*beta0(nf))*cmap1[cv::PDF]*cmap2[cv::PDF]
+             - 1.5*A1*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]);
     }
 
     // alpha_s^2 Log Asymptotic function
@@ -221,11 +221,11 @@ namespace ResBos {
         double B1 = GetB1(nf);
         double A2 = GetA2(nf);
 
-        return 2*A1*(cmap1[cv::F]*cmap2[cv::C1F]+cmap2[cv::F]*cmap1[cv::C1F])
-             + 2*(-pow(B1,2)+beta0(nf)*B1+A2)*cmap1[cv::F]*cmap2[cv::F]
-             + (beta0(nf)-2*B1)*(cmap1[cv::F]*cmap2[cv::P1F]+cmap2[cv::F]*cmap1[cv::P1F])
-             - cmap1[cv::P1F]*cmap2[cv::P1F]
-             -0.5*(cmap1[cv::P1P1F]*cmap2[cv::F]+cmap2[cv::P1P1F]*cmap1[cv::F]);
+        return 2*A1*(cmap1[cv::PDF]*cmap2[cv::C1]+cmap2[cv::PDF]*cmap1[cv::C1])
+             + 2*(-pow(B1,2)+beta0(nf)*B1+A2)*cmap1[cv::PDF]*cmap2[cv::PDF]
+             + (beta0(nf)-2*B1)*(cmap1[cv::PDF]*cmap2[cv::P1]+cmap2[cv::PDF]*cmap1[cv::P1])
+             - cmap1[cv::P1]*cmap2[cv::P1]
+             -0.5*(cmap1[cv::P1P1]*cmap2[cv::PDF]+cmap2[cv::P1P1]*cmap1[cv::PDF]);
     }
 
     // alpha_s^2 Log^0 Asymptotic function
@@ -239,16 +239,16 @@ namespace ResBos {
             B2 = B2+beta0(nf)*process->H1();
         }
 
-        return (4*ZETA3*pow(A1,2)+2*B2)*cmap1[cv::F]*cmap2[cv::F]
-             + 2*(B1-beta0(nf))*(cmap1[cv::C1F]*cmap2[cv::F]+cmap2[cv::C1F]*cmap1[cv::F])
-             + cmap1[cv::C1F]*cmap2[cv::P1F]+cmap2[cv::C1F]*cmap1[cv::P1F]
-             + cmap1[cv::C1P1F]*cmap2[cv::F]+cmap2[cv::C1P1F]*cmap1[cv::F]
-             + 0.5*(cmap1[cv::P2F]*cmap2[cv::F]+cmap2[cv::P2F]*cmap1[cv::F]);
+        return (4*ZETA3*pow(A1,2)+2*B2)*cmap1[cv::PDF]*cmap2[cv::PDF]
+             + 2*(B1-beta0(nf))*(cmap1[cv::C1]*cmap2[cv::PDF]+cmap2[cv::C1]*cmap1[cv::PDF])
+             + cmap1[cv::C1]*cmap2[cv::P1]+cmap2[cv::C1]*cmap1[cv::P1]
+             + cmap1[cv::C1P1]*cmap2[cv::PDF]+cmap2[cv::C1P1]*cmap1[cv::PDF]
+             + 0.5*(cmap1[cv::P2]*cmap2[cv::PDF]+cmap2[cv::P2]*cmap1[cv::PDF]);
     }
 
     // alpha_s^3 Log^5 Asymptotic function
     double Asymptotic::C35(int nf, ConvMap cmap1, ConvMap cmap2) const {
-        return 0.25*pow(GetA1(),3)*cmap1[cv::F]*cmap2[cv::F];
+        return 0.25*pow(GetA1(),3)*cmap1[cv::PDF]*cmap2[cv::PDF];
     }
 
     // alpha_s^3 Log^4 Asymptotic function
@@ -256,8 +256,8 @@ namespace ResBos {
         double A1 = GetA1();
         double B1 = GetB1(nf);
 
-        return (5.0/4.0*B1-5.0/3.0*beta0(nf))*pow(A1,2)*cmap1[cv::F]*cmap2[cv::F]
-             + 5.0/8.0*pow(A1,2)*(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F]);
+        return (5.0/4.0*B1-5.0/3.0*beta0(nf))*pow(A1,2)*cmap1[cv::PDF]*cmap2[cv::PDF]
+             + 5.0/8.0*pow(A1,2)*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]);
     }
 
 
@@ -268,12 +268,12 @@ namespace ResBos {
         double B1 = GetB1(nf);
 
         return A1*((-2*A2+2*pow(B1,2)-14.0/3.0*beta0(nf)*B1
-                    +2*pow(beta0(nf),2))*cmap1[cv::F]*cmap2[cv::F]
-             + (2*B1-7.0*beta0(nf)/3.0)*(cmap1[cv::P1F]*cmap2[cv::F]
-                                        +cmap2[cv::P1F]*cmap1[cv::F])
-             + (cmap1[cv::P1F]*cmap2[cv::P1F]
-                 +0.5*cmap1[cv::P1P1F]*cmap2[cv::F]+0.5*cmap2[cv::P1P1F]*cmap1[cv::F]))
-             - pow(A1,2)*(cmap1[cv::C1F]*cmap2[cv::F]+cmap2[cv::C1F]*cmap1[cv::F]);
+                    +2*pow(beta0(nf),2))*cmap1[cv::PDF]*cmap2[cv::PDF]
+             + (2*B1-7.0*beta0(nf)/3.0)*(cmap1[cv::P1]*cmap2[cv::PDF]
+                                        +cmap2[cv::P1]*cmap1[cv::PDF])
+             + (cmap1[cv::P1]*cmap2[cv::P1]
+                 +0.5*cmap1[cv::P1P1]*cmap2[cv::PDF]+0.5*cmap2[cv::P1P1]*cmap1[cv::PDF]))
+             - pow(A1,2)*(cmap1[cv::C1]*cmap2[cv::PDF]+cmap2[cv::C1]*cmap1[cv::PDF]);
     }
 
     // alpha_s^3 Log^2 Asymptotic function
@@ -288,18 +288,18 @@ namespace ResBos {
         }
 
         return (-3*B1*A2-3*A1*B2-10*ZETA3*pow(A1,3)+2*beta1(nf)*A1-3*beta0(nf)*pow(B1,2)
-                +pow(B1,3)+2*pow(beta0(nf),2)*B1+4*beta0(nf)*A2)*cmap1[cv::F]*cmap2[cv::F]
+                +pow(B1,3)+2*pow(beta0(nf),2)*B1+4*beta0(nf)*A2)*cmap1[cv::PDF]*cmap2[cv::PDF]
              + (3.0/2.0*pow(B1,2)-3*beta0(nf)*B1-3.0/2.0*A2+pow(beta0(nf),2))
-                *(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F])
-             - 3.0/4.0*A1*(cmap1[cv::P2F]*cmap2[cv::F]+cmap2[cv::P2F]*cmap1[cv::F])
+                *(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF])
+             - 3.0/4.0*A1*(cmap1[cv::P2]*cmap2[cv::PDF]+cmap2[cv::P2]*cmap1[cv::PDF])
              + (5*beta0(nf)*A1-3*A1*B1)
-                *(cmap1[cv::C1F]*cmap2[cv::F]+cmap2[cv::C1F]*cmap1[cv::F])
-             - 3.0/2.0*A1*(cmap1[cv::C1P1F]*cmap2[cv::F]+cmap1[cv::C1P1F]*cmap2[cv::F]
-                     +cmap1[cv::C1F]*cmap2[cv::P1F]+cmap2[cv::C1F]*cmap1[cv::P1F])
-             + 3.0/2.0*(B1-beta0(nf))*(cmap1[cv::P1F]*cmap2[cv::P1F]
-                     +0.5*(cmap1[cv::P1P1F]*cmap2[cv::F]+cmap2[cv::P1P1F]*cmap1[cv::F]))
-             + 1.0/8.0*(cmap1[cv::P1P1P1F]*cmap2[cv::F]+cmap2[cv::P1P1P1F]*cmap1[cv::F]
-                     +3*cmap1[cv::P1P1F]*cmap2[cv::P1F]+3*cmap2[cv::P1P1F]*cmap1[cv::P1F]);
+                *(cmap1[cv::C1]*cmap2[cv::PDF]+cmap2[cv::C1]*cmap1[cv::PDF])
+             - 3.0/2.0*A1*(cmap1[cv::C1P1]*cmap2[cv::PDF]+cmap1[cv::C1P1]*cmap2[cv::PDF]
+                     +cmap1[cv::C1]*cmap2[cv::P1]+cmap2[cv::C1]*cmap1[cv::P1])
+             + 3.0/2.0*(B1-beta0(nf))*(cmap1[cv::P1]*cmap2[cv::P1]
+                     +0.5*(cmap1[cv::P1P1]*cmap2[cv::PDF]+cmap2[cv::P1P1]*cmap1[cv::PDF]))
+             + 1.0/8.0*(cmap1[cv::P1P1P1]*cmap2[cv::PDF]+cmap2[cv::P1P1P1]*cmap1[cv::PDF]
+                     +3*cmap1[cv::P1P1]*cmap2[cv::P1]+3*cmap2[cv::P1P1]*cmap1[cv::P1]);
     }
 
     // alpha_s^3 Log Asymptotic function
@@ -315,24 +315,24 @@ namespace ResBos {
         }
        
         double C31Result = (-4*B1*B2-20*ZETA3*pow(A1,2)*B1+80*beta0(nf)/3.0*ZETA3*pow(A1,2)
-                +2*beta1(nf)*B1+4*beta0(nf)*B2+2*A3)*cmap1[cv::F]*cmap2[cv::F]
+                +2*beta1(nf)*B1+4*beta0(nf)*B2+2*A3)*cmap1[cv::PDF]*cmap2[cv::PDF]
              - (10*ZETA3*pow(A1,2)+2*B2-beta1(nf))
-                *(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F])
-             - 0.25*(cmap1[cv::P2P1F]*cmap2[cv::F]+cmap2[cv::P2P1F]*cmap1[cv::F]
-                     +cmap1[cv::P1P2F]*cmap2[cv::F]+cmap2[cv::P1P2F]*cmap1[cv::F])
-             - 0.5*(cmap1[cv::P2F]*cmap2[cv::P1F]+cmap2[cv::P2F]*cmap1[cv::P1F])
-             + (beta0(nf)-B1)*(cmap1[cv::P2F]*cmap2[cv::F]+cmap2[cv::P2F]*cmap1[cv::F])
+                *(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF])
+             - 0.25*(cmap1[cv::P2P1]*cmap2[cv::PDF]+cmap2[cv::P2P1]*cmap1[cv::PDF]
+                     +cmap1[cv::P1P2]*cmap2[cv::PDF]+cmap2[cv::P1P2]*cmap1[cv::PDF])
+             - 0.5*(cmap1[cv::P2]*cmap2[cv::P1]+cmap2[cv::P2]*cmap1[cv::P1])
+             + (beta0(nf)-B1)*(cmap1[cv::P2]*cmap2[cv::PDF]+cmap2[cv::P2]*cmap1[cv::PDF])
              + (6*beta0(nf)*B1-2*pow(B1,2)+2*A2-4*pow(beta0(nf),2))
-                *(cmap1[cv::C1F]*cmap2[cv::F]+cmap2[cv::C1F]*cmap1[cv::F])
-             + (3*beta0(nf)-2*B1)*(cmap1[cv::C1P1F]*cmap2[cv::F]+cmap2[cv::C1P1F]*cmap1[cv::F]
-                     +cmap1[cv::C1F]*cmap2[cv::P1F]+cmap2[cv::C1F]*cmap1[cv::P1F])
-             + 2*A1*(cmap1[cv::C2F]*cmap2[cv::F]+cmap2[cv::C2F]*cmap1[cv::F]
-                     +cmap1[cv::C1F]*cmap2[cv::C1F])
-             - (cmap1[cv::C1P1F]*cmap2[cv::P1F]+cmap2[cv::C1P1F]*cmap1[cv::P1F])
-             - 0.5*(cmap1[cv::C1F]*cmap2[cv::P1P1F]+cmap2[cv::C1F]*cmap1[cv::P1P1F]
-                     +cmap1[cv::C1P1P1F]*cmap2[cv::F]+cmap2[cv::C1P1P1F]*cmap1[cv::F]);
+                *(cmap1[cv::C1]*cmap2[cv::PDF]+cmap2[cv::C1]*cmap1[cv::PDF])
+             + (3*beta0(nf)-2*B1)*(cmap1[cv::C1P1]*cmap2[cv::PDF]+cmap2[cv::C1P1]*cmap1[cv::PDF]
+                     +cmap1[cv::C1]*cmap2[cv::P1]+cmap2[cv::C1]*cmap1[cv::P1])
+             + 2*A1*(cmap1[cv::C2]*cmap2[cv::PDF]+cmap2[cv::C2]*cmap1[cv::PDF]
+                     +cmap1[cv::C1]*cmap2[cv::C1])
+             - (cmap1[cv::C1P1]*cmap2[cv::P1]+cmap2[cv::C1P1]*cmap1[cv::P1])
+             - 0.5*(cmap1[cv::C1]*cmap2[cv::P1P1]+cmap2[cv::C1]*cmap1[cv::P1P1]
+                     +cmap1[cv::C1P1P1]*cmap2[cv::PDF]+cmap2[cv::C1P1P1]*cmap1[cv::PDF]);
         if(process -> GetInitState() == InitialState::gg) 
-            C31Result += 2*A1*cmap1[cv::G1F]*cmap2[cv::G1F];
+            C31Result += 2*A1*cmap1[cv::G1]*cmap2[cv::G1];
 
         return C31Result;
     }
@@ -354,72 +354,77 @@ namespace ResBos {
         double C30Result =
              (8*ZETA3*A1*A2-12*ZETA5*pow(A1,3)-8*ZETA3*A1*pow(B1,2)+
               56*beta0(nf)/3.0*ZETA3*A1*B1-8*ZETA3*pow(beta0(nf),2)*A1+2*B3)
-                *cmap1[cv::F]*cmap2[cv::F]
+                *cmap1[cv::PDF]*cmap2[cv::PDF]
              + (28*beta0(nf)/3.0*ZETA3*A1-8*ZETA3*A1*B1)
-                *(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F])
-             - 2*ZETA3*A1*(cmap1[cv::P1P1F]*cmap2[cv::F]+cmap2[cv::P1P1F]*cmap1[cv::F]
-                     +2*cmap1[cv::P1F]*cmap2[cv::P1F])
+                *(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF])
+             - 2*ZETA3*A1*(cmap1[cv::P1P1]*cmap2[cv::PDF]+cmap2[cv::P1P1]*cmap1[cv::PDF]
+                     +2*cmap1[cv::P1]*cmap2[cv::P1])
              + (4*ZETA3*pow(A1,2)+2*B2-2*beta1(nf))
-                *(cmap1[cv::C1F]*cmap2[cv::F]+cmap2[cv::C1F]*cmap1[cv::F])
-             + 0.5*(cmap1[cv::C1F]*cmap2[cv::P2F]+cmap2[cv::C1F]*cmap1[cv::P2F]
-                     +cmap1[cv::C1P2F]*cmap2[cv::F]+cmap2[cv::C1P2F]*cmap1[cv::F])
-             + (2*B1-4*beta0(nf))*(cmap1[cv::C2F]*cmap2[cv::F]+cmap2[cv::C2F]*cmap1[cv::F])
-             + (cmap1[cv::C2P1F]*cmap2[cv::F]+cmap2[cv::C2P1F]*cmap1[cv::F]
-                     +cmap1[cv::C2F]*cmap2[cv::P1F]+cmap2[cv::C2F]*cmap1[cv::P1F]);
-             + (2*B1-4*beta0(nf))*(cmap1[cv::C1F]*cmap2[cv::C1F])
-             + (cmap1[cv::C1P1F]*cmap2[cv::C1F]+cmap2[cv::C1P1F]*cmap1[cv::C1F])
-             + 0.25*(cmap1[cv::P3F]*cmap2[cv::F]+cmap2[cv::P3F]*cmap1[cv::F]);
+                *(cmap1[cv::C1]*cmap2[cv::PDF]+cmap2[cv::C1]*cmap1[cv::PDF])
+             + 0.5*(cmap1[cv::C1]*cmap2[cv::P2]+cmap2[cv::C1]*cmap1[cv::P2]
+                     +cmap1[cv::C1P2]*cmap2[cv::PDF]+cmap2[cv::C1P2]*cmap1[cv::PDF])
+             + (2*B1-4*beta0(nf))*(cmap1[cv::C2]*cmap2[cv::PDF]+cmap2[cv::C2]*cmap1[cv::PDF])
+             + (cmap1[cv::C2P1]*cmap2[cv::PDF]+cmap2[cv::C2P1]*cmap1[cv::PDF]
+                     +cmap1[cv::C2]*cmap2[cv::P1]+cmap2[cv::C2]*cmap1[cv::P1])
+             + (2*B1-4*beta0(nf))*(cmap1[cv::C1]*cmap2[cv::C1])
+             + (cmap1[cv::C1P1]*cmap2[cv::C1]+cmap2[cv::C1P1]*cmap1[cv::C1])
+             + 0.25*(cmap1[cv::P3]*cmap2[cv::PDF]+cmap2[cv::P3]*cmap1[cv::PDF]);
     
         if(process -> GetInitState() == InitialState::gg) 
-            C30Result += (2*B1-4*beta0(nf))*cmap1[cv::G1F]*cmap2[cv::G1F]
-                      + (cmap1[cv::G1P1F]*cmap2[cv::G1F]+cmap2[cv::G1P1F]*cmap1[cv::G1F]);
+            C30Result += (2*B1-4*beta0(nf))*cmap1[cv::G1]*cmap2[cv::G1]
+                      + (cmap1[cv::G1P1]*cmap2[cv::G1]+cmap2[cv::G1P1]*cmap1[cv::G1]);
 
         return C30Result;
               
     }
 
     // alpha_s^2 log Asymptotic muF and muR dependence
-    double Asymptotic::C21log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+    double Asymptotic::C21log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
         double A1 = GetA1();
 
-        return -2*A1*beta0(nf)*convMap[cv::F]*convMap[cv::F]*lnMuR+lnMuF*A1*(convMap[cv::P1F]*convMap[cv::F]+convMap[cv::P1F]*convMap[cv::F]);
+        return -2*A1*beta0(nf)*cmap1[cv::PDF]*cmap2[cv::PDF]*lnMuR
+            +lnMuF*A1*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]);
     }
 
     // alpha_s^2 log^0 Asymptotic muF and muR dependence
-    double Asymptotic::C20log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+    double Asymptotic::C20log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
         double B1 = GetB1(nf);
 
-        return lnMuR*(-2*B1*beta0(nf)*convMap[cv::F]*convMap[cv::F]-beta0(nf)*(convMap[cv::P1F]*convMap[cv::F]+convMap[cv::P1F]*convMap[cv::F]))
-             + lnMuF*(B1*(convMap[cv::P1F]*convMap[cv::F]+convMap[cv::P1F]*convMap[cv::F])+convMap[cv::P1F]*convMap[cv::P1F]
-                     +0.5*(convMap[cv::P1P1F]*convMap[cv::F]+convMap[cv::P1P1F]*convMap[cv::F]));
+        return lnMuR*(-2*B1*beta0(nf)*cmap1[cv::PDF]*cmap2[cv::PDF]
+                -beta0(nf)*(cmap1[cv::P1]*cmap1[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]))
+             + lnMuF*(B1*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF])
+                     +cmap1[cv::P1]*cmap2[cv::P1]
+                     +0.5*(cmap1[cv::P1P1]*cmap2[cv::PDF]+cmap2[cv::P1P1]*cmap1[cv::PDF]));
     }
 
     // alpha_s^3 log^3 Asymptotic muF and muR dependence
-    double Asymptotic::C33log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+    double Asymptotic::C33log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
         double A1 = GetA1();
 
-        return pow(A1,2)*(lnMuR*2*beta0(nf)*convMap[cv::F]*convMap[cv::F]
-                        - 0.5*lnMuF*(convMap[cv::P1F]*convMap[cv::F]+convMap[cv::P1F]*convMap[cv::F]));
+        return pow(A1,2)*(lnMuR*2*beta0(nf)*cmap1[cv::PDF]*cmap2[cv::PDF]
+                        - 0.5*lnMuF*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]));
     }
 
     // alpha_s^3 log^2 Asymptotic muF and muR dependence
-    double Asymptotic::C32log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+    double Asymptotic::C32log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
         double A1 = GetA1();
         double B1 = GetB1(nf);
 
-        return A1*(lnMuR*((6*B1*beta0(nf)-4*pow(beta0(nf),2))*convMap[cv::F]*convMap[cv::F]
-                         +3*beta0(nf)*(convMap[cv::P1F]*convMap[cv::F]+convMap[cv::P1F]*convMap[cv::F]))
-                 + lnMuF*((beta0(nf)-3.0/2.0*B1)*(convMap[cv::P1F]*convMap[cv::F]+convMap[cv::P1F]*convMap[cv::F])
-                         -3.0/2.0*(convMap[cv::P1F]*convMap[cv::P1F]+0.5*convMap[cv::P1P1F]*convMap[cv::F]+0.5*convMap[cv::P1P1F]*convMap[cv::F])));
+        return A1*(lnMuR*((6*B1*beta0(nf)-4*pow(beta0(nf),2))*cmap1[cv::PDF]*cmap2[cv::PDF]
+                        +3*beta0(nf)*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]))
+                 + lnMuF*((beta0(nf)-3.0/2.0*B1)*(
+                        cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF])
+                        -3.0/2.0*(cmap1[cv::P1]*cmap2[cv::P1]
+                        +0.5*cmap1[cv::P1P1]*cmap2[cv::PDF]+0.5*cmap2[cv::P1P1]*cmap1[cv::PDF])));
     }
 
     // alpha_s^3 log Asymptotic muF and muR dependence
-    double Asymptotic::C31log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+    double Asymptotic::C31log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
 
     }
 
     // alpha_s^3 log^0 Asymptotic muF and muR dependence
-    double Asymptotic::C30log(int nf, ConvMap convMap, double lnMuR, double lnMuF) const {
+    double Asymptotic::C30log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
 
     }
 

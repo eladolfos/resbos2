@@ -20,6 +20,9 @@ namespace Utility  {
 }
 
 namespace ResBos {
+
+    class Process;
+    class ResBos;
   
     typedef std::map<int,Utility::Grid2D*> Grid2D;
     // Class to preform the convolutions
@@ -29,9 +32,9 @@ namespace ResBos {
             Convolution(const Convolution&);
             void SetPDFs(std::map<std::thread::id,Utility::PDF*> pdfs) {this -> pdfs = pdfs;}
             void GenerateGrid(Process *p, std::map<std::thread::id,Utility::PDF*> pdfs, Utility::Hoppet *hoppet, Conv); 
-            void GenerateGrid(Process *p, Conv conv);
-            double GetConv(Process* p, int pid, double x, double Q, Conv conv);
-            std::map<int,double> GetConv(Process* p, double x, double Q, Conv conv) const;
+            void GenerateGrid(Conv conv);
+            double GetConv(int pid, double x, double Q, Conv conv);
+            std::map<int,double> GetConv(double x, double Q, Conv conv) const;
             void SetHoppet(Utility::Hoppet *h) {hoppet = h;}
             void SetGrid(Conv,Grid2D);
             Grid2D GetGrid(Conv);
@@ -40,6 +43,7 @@ namespace ResBos {
             std::map<int, Utility::Grid2D*> Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f;
             std::vector<double> xVec, qVec;
             ResBos *r;
+            Process *p;
             Utility::Hoppet *hoppet;
             std::map<std::thread::id,Utility::PDF*> pdfs;
             double muF, muR;
@@ -52,7 +56,7 @@ namespace ResBos {
             void TestConv(Utility::Grid2D* g) const;
 
             // Driver functions to calculate convolutions
-            void CalcCf(Process *p);
+            void CalcCf();
             void CalcC1f();
             void CalcC2f();
             void CalcC1P1f();
@@ -73,8 +77,8 @@ namespace ResBos {
             double Convolve(double x, std::function<double(double)>) const;
 
             // Functions for CSS scheme dependence, must be run each time since grids are stored in CFG format to make more universal
-            double SchemeDependence(Process*,int,double,double,Conv) const;
-            double HCxF(Process*,int,double,double,double,int) const;
+            double SchemeDependence(int,double,double,Conv) const;
+            double HCxF(int,double,double,double,int) const;
 
             // Integrands and plus functions for convolution calculations
             double C1xF(int pid, double x, double muF, double z, std::thread::id, int mode);
@@ -83,7 +87,7 @@ namespace ResBos {
             double G1xF(int pid, double x, double muF, double z, int mode) const;
 
             // Scale variation of the C functions
-            double ScaleVariation(Process*,int,int,double,double);
+            double ScaleVariation(int,int,double,double);
 
             // sqlite3 Database information for loading and storing the grids from run to run
             //sqlite3 *db;

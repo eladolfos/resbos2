@@ -44,6 +44,7 @@ namespace ResBos {
             virtual double ME(std::vector<double>,std::vector<double>) = 0;
             virtual double MEIntegrated(double,std::vector<double>) = 0;
             virtual double GetCoupling(const double) {return 0.5;}
+            virtual double CxFCxF(double,double,double,int) = 0;
 
             // Selector for different process types
             typedef std::unordered_map<std::string,void*> registryMap;
@@ -93,6 +94,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -113,6 +115,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -120,7 +123,7 @@ namespace ResBos {
             // Factory variables
             static ProcessRegistrar registrar;
 
-            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+            double C_E[2],C_O[2];
     };
 
     class Z0 : public Process {
@@ -133,6 +136,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -153,6 +157,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -173,6 +178,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -193,6 +199,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -213,6 +220,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::gg;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -233,6 +241,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -253,6 +262,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -273,6 +283,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -293,6 +304,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -313,6 +325,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -333,6 +346,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -353,6 +367,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -373,6 +388,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 
@@ -393,6 +409,7 @@ namespace ResBos {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            virtual double CxFCxF(double,double,double,int);
             virtual double ME(std::vector<double>,std::vector<double>);
             virtual double MEIntegrated(double,std::vector<double>);
 

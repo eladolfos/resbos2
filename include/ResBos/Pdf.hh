@@ -22,9 +22,9 @@ namespace Utility {
             double Alpi(double Q) {return Alphas(Q)/M_PI;};
             double Apdf(int pid, double x, double Q);
             int NF(double Q);
-            LHAPDF::PDF* GetPDF() {return pdf;}
-            LHAPDF::PDF* GetPDF(int i) {return pdfSet[i];}
-            int nPDFs() {return set.size();}
+            LHAPDF::PDF* GetPDF() const {return pdf;}
+            LHAPDF::PDF* GetPDF(int i) const {return pdfSet[i];}
+            int nPDFs() const {return set.size();}
             LHAPDF::PDFUncertainty Uncertainty(std::vector<double>,double);
         private:
             LHAPDF::PDF* pdf;

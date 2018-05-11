@@ -18,11 +18,11 @@ namespace ResBos {
     
     ResBos::ResBos() {}
 
-    ResBos::ResBos(const IO::Settings &s, Process::Process *p) : process(p) {
+    ResBos::ResBos(const IO::Settings &s, Process *p) : process(p) {
 
     }
 
-    void ResBos::Setup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
+    void ResBos::Setup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
         process = p;
         std::string schemeStr = s.GetSetting<std::string>("Scheme");
         if(schemeStr.compare("CSS") == 0) scheme = Scheme::CSS;
@@ -65,7 +65,7 @@ namespace ResBos {
         }
     }
 
-    void ResBos::GridSetup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
+    void ResBos::GridSetup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
         //Check if the grid has already been generated to save computation time
         IO::GridIO gridIO(s);
         if(gridIO.FindGrid3D(gType)) {
@@ -97,7 +97,6 @@ namespace ResBos {
             //PeakFinder p(this);
             //p.FindPeaks(qMin,qMax);
             //exit(-1);
-
 
             // Generate Q, qt, y grid if not fitting
             if(s.GetSetting<std::string>("Mode") != "Fit") {

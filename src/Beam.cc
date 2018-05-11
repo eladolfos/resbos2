@@ -1,7 +1,12 @@
+#include <cmath>
 #include <exception>
-#include <stdexcpet>
+#include <map>
+#include <stdexcept>
 
 #include "ResBos/Beam.hh"
+#include "ResBos/Convolution.hh"
+#include "ResBos/HoppetInterface.hh"
+#include "ResBos/Pdf.hh"
 #include "ResBos/Settings.hh"
 
 namespace ResBos {
@@ -12,109 +17,133 @@ Beam::Beam(int beamNum, IO::Settings settings) {
 
 }
 
+Beam::Beam(BeamType type, FourVector mom) : beamType{type}, beamMom{mom} {
+    energy = mom.E();
+}
+
 Beam::~Beam() {
     delete pdf;
     delete hoppet;
     delete convolution;
 }
 
-typedef ConvValues cv;
-ConvMap Beam::CalcMap(int order, int pid, double x, double Q) const {
-    ConvMap convMap;
+BDFMap Beam::BeamMap(const int order, const int pid, const double x, const double Q) const {
+    BDFMap result;
     // Needed at alpha_s for Asymptotic and leading for DeltaSigma
-    convMap[cv::F] = BeamPDF(pid,x,Q);
-    convMap[cv::P1F] = BeamHoppet(pid,x,Q,1);
+    result[BDF::PDF] = PDF(BDF::PDF,pid,x,Q);
+    result[BDF::P1] = PDF(BDF::P1,pid,x,Q);
 
     // Needed at alpha_s^2 for Asymptotic and alpha_s for DeltaSigma
     if(order > 0) {
-        convMap[cv::P2F] = BeamHoppet(pid,x,Q,2);
-        convMap[cv::P1P1F] = BeamHoppet(pid,x,Q,1,1);
-        convMap[cv::C1F] = BeamConvolution(pid,x,Q,Conv::C1);
-        convMap[cv::C1P1F] = BeamConvolution(pid,x,Q,Conv::C1P1);
+        result[BDF::P2] = PDF(BDF::P2,pid,x,Q);
+        result[BDF::P1P1] = PDF(BDF::P1P1,pid,x,Q);
+        result[BDF::C1] = PDF(BDF::C1,pid,x,Q);
+        result[BDF::C1P1] = PDF(BDF::C1P1,pid,x,Q);
 
         // Gluon Inital states only
         if(pid == 0) {
-            convMap[cv::G1Fi] = BeamConvolution(pid,x,Q,Conv::G1);
+            result[BDF::G1] = PDF(BDF::G1,pid,x,Q);
         }
 
         // Needed at alpha_s^3 for Asymptotic and alpha_s^2 for DeltaSigma
         if(order > 1) {
-            convMap[cv::P3F] = BeamHoppet(pid,x,Q,3);
-            convMap[cv::P1P2F] = BeamHoppet(pid,x,Q,1,2);
-            convMap[cv::P2P1F] = BeamHoppet(pid,x,Q,2,1);
-            convMap[cv::P1P1P1F] = BeamHoppet(pid,x,Q,1,1,1);
-            convMap[cv::C1P2F] = BeamConvolution(pid,x,Q,Conv::C1P2);
-            convMap[cv::C1P1P1F] = BeamConvolution(pid,x,Q,Conv::C1P1P1);
-            convMap[cv::C2F] = BeamConvolution(pid,x,Q,Conv::C2);
-            convMap[cv::C2P1F] = BeamConvolution(pid,x,Q,Conv::C2P1);
+            result[BDF::P3] = PDF(BDF::P3,pid,x,Q); 
+            result[BDF::P1P2] = PDF(BDF::P1P2,pid,x,Q);
+            result[BDF::P2P1] = PDF(BDF::P2P1,pid,x,Q);
+            result[BDF::P1P1P1] = PDF(BDF::P1P1P1,pid,x,Q);
+            result[BDF::C1P2] = PDF(BDF::C1P2,pid,x,Q); 
+            result[BDF::C1P1P1] = PDF(BDF::C1P1P1,pid,x,Q);
+            result[BDF::C2] = PDF(BDF::C2,pid,x,Q);
+            result[BDF::C2P1] = PDF(BDF::C2P1,pid,x,Q);
 
             // Gluon Initial states only
             if(pid == 0) {
-                convMap[cv::G1P1Fi] = BeamConvolution(pid,x,Q,Conv::G1P1);
+                result[BDF::G1P1] = PDF(BDF::G1P1,pid,x,Q);
             }
         }
     }
 
-    return convMap;
+    return result;
 }
 
-double BeamPDF(int pid, double x, double Q) const {
+double Beam::PDF(const BDF bdf, const int pid, const double x, const double Q) const {
+    switch(bdf) {
+        case BDF::PDF:
+            return BeamPDF(pid,x,Q); 
+        case BDF::C:
+        case BDF::C1:
+        case BDF::C2:
+        case BDF::C1P1:
+        case BDF::C1P1P1:
+        case BDF::C1P2:
+        case BDF::C2P1:
+        case BDF::G1:
+        case BDF::G1P1:
+            return BeamConv(pid,x,Q,BDF2Conv.at(bdf));
+        case BDF::P1:
+        case BDF::P2:
+        case BDF::P3:
+        case BDF::P1P1:
+        case BDF::P1P1P1:
+        case BDF::P1P2:
+        case BDF::P2P1:
+            return BeamHoppet(pid,x,Q,BDF2Splitting.at(bdf));
+        default:
+            throw std::runtime_error("Invalid beam distribution function");
+    }
+}
+
+double Beam::BeamPDF(const int pid, const double x, const double Q) const {
     if(beamType == BeamType::p) 
         return pdf -> Apdf(pid,x,Q);
     else if(beamType == BeamType::pb) 
         return pdf -> Apdf(-pid,x,Q);
     else if(beamType == BeamType::n) {
-        if(abs(pid) == 1) pid = signbit(pid)*2;
-        else if(abs(pid) == 2) pid = signbit(pid)*1;
-        return pdf -> Apdf(pid,x,Q);
+        return pdf -> Apdf(Neutron(pid),x,Q);
     } else if(beamType == BeamType::Cu) {
-        int pid2 = pid;
-        if(abs(pid) == 1) pid2 = signbit(pid)*2;
-        else if(abs(pid) == 2) pid2 = signbit(pid)*1;
+        int pid2 = Neutron(pid);
         return 0.4*pdf -> Apdf(pid,x,Q) + 0.6*pdf -> Apdf(pid2,x,Q);
     } else {
         throw std::runtime_error("Beam: Invalid beam type");
     }
 }
 
-double BeamHoppet(int pid, double x, double Q, int i, int j, int k) const {
+double Beam::BeamHoppet(const int pid, const double x, const double Q, const Splitting split) const {
     if(beamType == BeamType::p) 
-        return hoppet -> GetConvolution(pid,x,Q,i,j,k);
+        return hoppet -> GetConvolution(pid,x,Q,split);
     else if(beamType == BeamType::pb) 
-        return hoppet -> GetConvolution(-pid,x,Q,i,j,k);
+        return hoppet -> GetConvolution(-pid,x,Q,split);
     else if(beamType == BeamType::n) {
-        if(abs(pid) == 1) pid = signbit(pid)*2;
-        else if(abs(pid) == 2) pid = signbit(pid)*1;
-        return hoppet -> GetConvolution(pid,x,Q,i,j,k);
+        return hoppet -> GetConvolution(Neutron(pid),x,Q,split);
     } else if(beamType == BeamType::Cu) {
-        int pid2 = pid;
-        if(abs(pid) == 1) pid2 = signbit(pid)*2;
-        else if(abs(pid) == 2) pid2 = signbit(pid)*1;
-        return 0.4*hoppet -> GetConvolution(pid,x,Q,i,j,k) 
-             + 0.6*hoppet -> GetConvolution(pid2,x,Q,i,j,k);
+        int pid2 = Neutron(pid);
+        return 0.4*hoppet -> GetConvolution(pid,x,Q,split) 
+             + 0.6*hoppet -> GetConvolution(pid2,x,Q,split);
     } else {
         throw std::runtime_error("Beam: Invalid beam type");
     }
 }
 
-double BeamConvolution(int pid, double x, double Q, Conv conv) const {
+double Beam::BeamConv(const int pid, const double x, const double Q, const Conv conv) const {
     if(beamType == BeamType::p) 
-        return convolution -> GetConvolution(pid,x,Q,conv);
+        return convolution -> GetConv(pid,x,Q,conv);
     else if(beamType == BeamType::pb) 
-        return convolution -> GetConvolution(-pid,x,Q,conv);
+        return convolution -> GetConv(-pid,x,Q,conv);
     else if(beamType == BeamType::n) {
-        if(abs(pid) == 1) pid = signbit(pid)*2;
-        else if(abs(pid) == 2) pid = signbit(pid)*1;
-        return convolution -> GetConvolution(pid,x,Q,conv);
+        return convolution -> GetConv(Neutron(pid),x,Q,conv);
     } else if(beamType == BeamType::Cu) {
-        int pid2 = pid;
-        if(abs(pid) == 1) pid2 = signbit(pid)*2;
-        else if(abs(pid) == 2) pid2 = signbit(pid)*1;
-        return 0.4*convolution -> GetConvolution(pid,x,Q,conv) 
-             + 0.6*convolution -> GetConvolution(pid2,x,Q,conv);
+        int pid2 = Neutron(pid);
+        return 0.4*convolution -> GetConv(pid,x,Q,conv) 
+             + 0.6*convolution -> GetConv(pid2,x,Q,conv);
     } else {
         throw std::runtime_error("Beam: Invalid beam type");
     }
+}
+
+int Beam::Neutron(const int pid) const {
+    if(abs(pid) == 1) return std::signbit(pid)*2;
+    else if(abs(pid) == 2) return std::signbit(pid)*1;
+    return pid;
 }
 
 }

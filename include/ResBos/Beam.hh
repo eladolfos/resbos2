@@ -2,6 +2,7 @@
 #define BEAM_HH
 
 #include <iosfwd>
+#include <map>
 
 #include "ResBos/Enums.hh"
 #include "ResBos/FourVector.hh"
@@ -10,18 +11,62 @@ namespace IO {
     class Settings;
 }
 
+namespace Utility {
+    class Grid2D;
+    class Grid3D;
+    class PDF;
+    class Hoppet;
+}
+
 namespace ResBos {
 
 class Convolution;
+class Process;
+
+// Beam related Enums
+enum class BeamType {p,pb,n,Cu};
+enum class BDF {
+    // Default PDF
+    PDF,
+    // Convolutions with C function and PDF
+    C,C1,C2,G1,
+    // Convolutions with C function and splitting functions
+    C1P1,C1P1P1,C1P2,C2P1,G1P1,
+    // Convolutions with the splitting functions
+    P1,P2,P3,P1P1,P1P1P1,P1P2,P2P1
+};
 
 typedef std::map<int,Utility::Grid2D*> ConvGrid;
-typedef std::map<ConvValues,double> ConvMap;
+typedef std::map<BDF,double> BDFMap;
+
+const std::map<BDF,Splitting> BDF2Splitting = {
+    {BDF::P1,     Splitting::P1},
+    {BDF::P2,     Splitting::P2},
+    {BDF::P3,     Splitting::P3},
+    {BDF::P1P1,   Splitting::P1P1},
+    {BDF::P1P2,   Splitting::P1P2},
+    {BDF::P2P1,   Splitting::P2P1},
+    {BDF::P1P1P1, Splitting::P1P1P1}
+};
+
+const std::map<BDF,Conv> BDF2Conv = {
+    {BDF::C,      Conv::C},    
+    {BDF::C1,     Conv::C1},    
+    {BDF::C2,     Conv::C2},    
+    {BDF::C1P1,   Conv::C1P1},    
+    {BDF::C1P1P1, Conv::C1P1P1},    
+    {BDF::C1P2,   Conv::C1P2},    
+    {BDF::C2P1,   Conv::C2P1},    
+    {BDF::G1,     Conv::G1},    
+    {BDF::G1P1,   Conv::G1P1},    
+};
 
 class Beam {
     public:
         // Constructors / Destructor
         Beam();
         Beam(int, IO::Settings);
+        Beam(BeamType, FourVector);
         ~Beam();
 
         // Get information about the beam
@@ -30,8 +75,7 @@ class Beam {
         inline Utility::PDF* GetPDF() const {return pdf;}
         inline Utility::Hoppet* GetHoppet() const {return hoppet;}
         inline Convolution* GetConvolution() {return convolution;}
-        ConvMap CalcMap(int,int,double,double) const;
-        double BeamConvolution(int,double,double,Conv) const;
+        BDFMap BeamMap(const int, const int, const double, const double) const;
 
         // Set information about the beam
         void SetBeamEnergy(const double& energy_) {energy = energy_;}
@@ -41,13 +85,18 @@ class Beam {
         inline void SetHoppet(Utility::Hoppet* hoppet_) {hoppet = hoppet_;}
         inline void SetConvolution(Convolution *conv) {convolution = conv;}
 
+        // Functions
+        double PDF(const BDF, const int, const double, const double) const;
+        
         // Stream Operators
         friend std::ostream& operator<<(std::ostream&, const Beam&);
 
     private:
         // Functions
-        double BeamPDF(int,double,double) const;
-        double BeamHoppet(int,double,double,int,int j=0,int k=0) const;
+        double BeamPDF(const int, const double, const double) const;
+        double BeamHoppet(const int, const double, const double, const Splitting) const;
+        double BeamConv(const int, const double, const double, const Conv) const;
+        int Neutron(const int) const;
 
         // Variables
         double energy;

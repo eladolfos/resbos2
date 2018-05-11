@@ -12,7 +12,9 @@ namespace IO {
 }
 
 namespace ResBos {
-    typedef std::map<ConvValues,double> ConvMap;
+    enum class BDF;
+    typedef std::map<BDF,double> ConvMap;
+
     class Process;
 
     class Asymptotic : virtual public ResBos {

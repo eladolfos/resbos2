@@ -8,17 +8,24 @@
 using namespace ResBos;
 
 void Process::Initialize(IO::Settings &s) {
-    ecm = s.GetSetting<double>("ECM");
+    double ecm = s.GetSetting<double>("ECM");
     SetInitState();
     ew = new Electroweak(s);
     std::string beamStr = s.GetSetting<std::string>("Beam");
-    if(beamStr.compare("ppb") == 0) beam = Beam::ppb;
-    else if(beamStr.compare("pp") == 0) beam = Beam::pp;
-    else if(beamStr.compare("pCu") == 0) beam = Beam::pCu;
-    else throw std::runtime_error("Process: Invalid beam choice. Check manual for valid options.");
+    if(beamStr.compare("ppb") == 0) {
+        beams.first = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
+        beams.second = Beam(BeamType::pb, FourVector(ecm/2.0,0,0,-ecm/2.0));
+    } else if(beamStr.compare("pp") == 0) {
+        beams.first = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
+        beams.second = Beam(BeamType::p, FourVector(ecm/2.0,0,0,-ecm/2.0));
+    } else if(beamStr.compare("pCu") == 0) {
+        beams.first = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
+        beams.second = Beam(BeamType::Cu, FourVector(ecm/2.0,0,0,-ecm/2.0));
+    } else 
+        throw std::runtime_error("Invalid beam choice. Check manual for valid options.");
 }
 
-double Process::ECM() {
+double Process::ECM() const {
     return beams.first.Energy()*beams.second.Energy();
 }
 
@@ -180,7 +187,7 @@ void DrellYan::InitPartons() {
     partons.push_back(std::make_pair(5,-5));
 }
 
-Partons DrellYan::GetPartons(int i) {
+Partons DrellYan::GetPartons(int i) const {
     Partons partons;
     if(i==0) {
         partons.push_back(std::make_pair(2,-2));
@@ -316,7 +323,7 @@ void A0::InitPartons() {
     partons.push_back(std::make_pair(5,-5));
 }
 
-Partons A0::GetPartons(int i) {
+Partons A0::GetPartons(int i) const {
     Partons results;
     if(i==0) {
         results.push_back(partons[0]);
@@ -329,11 +336,11 @@ Partons A0::GetPartons(int i) {
     return results;
 }
 
-double CxFCxF(Convolution *conv, double mu, double x1, double x2, int mode) {
+double A0::CxFCxF(double mu, double x1, double x2, int mode) {
     double total;
     for(auto parton : partons) {
         if(parton.first % 2 == 0) {
-            total += pow(2.0/3.0,2)*
+
         } else {
 
         }

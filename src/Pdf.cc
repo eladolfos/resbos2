@@ -50,7 +50,7 @@ namespace Utility {
     }
 
     // Return the alphas value, ensuring that it is accesssed only on one thread
-    double PDF::Alphas(double Q){
+    double PDF::Alphas(double Q) {
         std::lock_guard<std::mutex> lock(alphasMutex);
 //        return as.alphasQ2(Q*Q);
         return pdf -> alphasQ(Q);

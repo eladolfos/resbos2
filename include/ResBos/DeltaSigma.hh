@@ -10,20 +10,17 @@ namespace IO {
     class Settings;
 }
 
-namespace Process {
-    class Process;
-}
-
 namespace ResBos {
     typedef std::map<ConvValues,double> ConvMap;
 
+    class Process;
     class ResBos;
 
     class DeltaSigma : public ResBos {
         public:
             // Initialize Asymptotic class
-            DeltaSigma(const IO::Settings &s, Process::Process *p);
-            static ResBos* Create(const IO::Settings &s, Process::Process *p) {return new DeltaSigma(s,p);}
+            DeltaSigma(const IO::Settings &s, Process *p);
+            static ResBos* Create(const IO::Settings &s, Process *p) {return new DeltaSigma(s,p);}
             std::vector<Conv> GetNeededConvs() const;
 
             // Calculate Asymptotic piece
@@ -34,34 +31,34 @@ namespace ResBos {
             virtual std::vector<double> CalcTerms(double,double,double,double) const; 
 
             // alpha_s DeltaSigma functions
-            double V12(int,ConvMap) const;
-            double V11(int,ConvMap) const;
-            double V10(int,ConvMap) const;
+            double V12(int,ConvMap,ConvMap) const;
+            double V11(int,ConvMap,ConvMap) const;
+            double V10(int,ConvMap,ConvMap) const;
             
             // alpha_s^2 DeltaSigma functions
-            double V24(int,ConvMap) const;
-            double V23(int,ConvMap) const;
-            double V22(int,ConvMap) const;
-            double V21(int,ConvMap) const;
-            double V20(int,ConvMap) const;
+            double V24(int,ConvMap,ConvMap) const;
+            double V23(int,ConvMap,ConvMap) const;
+            double V22(int,ConvMap,ConvMap) const;
+            double V21(int,ConvMap,ConvMap) const;
+            double V20(int,ConvMap,ConvMap) const;
 
             // alpha_s^3 DeltaSigma functions
-            double V36(int,ConvMap) const;
-            double V35(int,ConvMap) const;
-            double V34(int,ConvMap) const;
-            double V33(int,ConvMap) const;
-            double V32(int,ConvMap) const;
-            double V31(int,double,ConvMap) const;
-            double V30(int,double,ConvMap) const;
+            double V36(int,ConvMap,ConvMap) const;
+            double V35(int,ConvMap,ConvMap) const;
+            double V34(int,ConvMap,ConvMap) const;
+            double V33(int,ConvMap,ConvMap) const;
+            double V32(int,ConvMap,ConvMap) const;
+            double V31(int,double,ConvMap,ConvMap) const;
+            double V30(int,double,ConvMap,ConvMap) const;
 
             // Scale Dependent functions
             //   alpha_s terms
-            double V10log(int,ConvMap,double,double) const;
+            double V10log(int,ConvMap,ConvMap,double,double) const;
 
             //   alpha_s^2 terms
-            double V22log(int,ConvMap,double,double) const;
-            double V21log(int,ConvMap,double,double) const;
-            double V20log(int,ConvMap,double,double) const;
+            double V22log(int,ConvMap,ConvMap,double,double) const;
+            double V21log(int,ConvMap,ConvMap,double,double) const;
+            double V20log(int,ConvMap,ConvMap,double,double) const;
 
             // Factory variables
             static Registrar registrar;
