@@ -22,7 +22,7 @@ namespace ResBos {
 
     }
 
-    void ResBos::Setup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
+    void ResBos::Setup(Process *p, const IO::Settings &s) {
         process = p;
         std::string schemeStr = s.GetSetting<std::string>("Scheme");
         if(schemeStr.compare("CSS") == 0) scheme = Scheme::CSS;
@@ -65,14 +65,14 @@ namespace ResBos {
         }
     }
 
-    void ResBos::GridSetup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs) {
+    void ResBos::GridSetup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs, Utility::Hoppet* hoppet) {
         //Check if the grid has already been generated to save computation time
         IO::GridIO gridIO(s);
         if(gridIO.FindGrid3D(gType)) {
             grid=gridIO.LoadGrid3D();
         } else {
             // Calculate the needed convolution grids if needed
-            convolution = new Convolution(s.GetSetting<int>("COrder"),GetScheme(),this,s);
+            Convolution *convolution = new Convolution(s.GetSetting<int>("COrder"),GetScheme(),this,s);
             std::vector<Conv> convs = GetNeededConvs();
 
             //Check for each grid before generating it. If it exists load it instead
@@ -87,7 +87,7 @@ namespace ResBos {
                 }
             }
             if(gType==GridType::Resum || gType==GridType::Tot)
-                convolution->GenerateGrid(process,pdfs,hoppet,Conv::C);
+//                convolution->GenerateGrid(process,pdfs,hoppet,Conv::C);
 //            if(settings.KeyExisits("ScaleVar") || settings.KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
 //            process -> InitHist();
 
@@ -110,6 +110,10 @@ namespace ResBos {
 
                 gridIO.SaveGrid3D(grid);
             }
+
+            beams.first.SetConvolution(convolution);
+            beams.second.SetConvolution(convolution);
+
         }
 
     }
@@ -164,8 +168,8 @@ namespace ResBos {
 
     double ResBos::H(const int order, const double Q) { 
         if(order == 0) return 1;
-        else if(order == 1) return 1+pdf->Alpi(Q)*process->H1();
-        else if(order == 2) return 1+pdf->Alpi(Q)*(process->H1()+pdf->Alpi(Q)*process->H2(Q));
+        else if(order == 1) return 1+process->Alpi(Q)*process->H1();
+        else if(order == 2) return 1+process->Alpi(Q)*(process->H1()+process->Alpi(Q)*process->H2(Q));
     }
 
     std::function<double(double*,double)> ResBos::GetXSect() {
@@ -207,98 +211,44 @@ namespace ResBos {
         return result;
     }
 
-    typedef ConvValues cv;
-    ConvMap ResBos::CalcMap(int pid1, int pid2, double x1, double x2, double Q) const {
-        ConvMap convMap;
-        // Needed at alpha_s for Asymptotic and leading for DeltaSigma
-        convMap[cv::Fi] = pdf -> Apdf(pid1,x1,Q);
-        convMap[cv::Fj] = pdf -> Apdf(pid2,x2,Q);
-        convMap[cv::P1Fi] = hoppet -> GetConvolution(1,pid1,x1,Q,1);
-        convMap[cv::P1Fj] = hoppet -> GetConvolution(2,pid2,x2,Q,1);
+    std::pair<BDFMap,BDFMap> ResBos::CalcMap(int pid1, int pid2, double x1, double x2, double Q) const {
+        int order = 0;
+        if((gType==GridType::DelSig && GetDeltaSigmaOrder() > 0) || (gType==GridType::Asym && GetAsymOrder() > 1)) order++;
+        if((gType==GridType::DelSig && GetDeltaSigmaOrder() > 1) || (gType==GridType::Asym && GetAsymOrder() > 2)) order++;
 
-        // Needed at alpha_s^2 for Asymptotic and alpha_s for DeltaSigma
-        if((gType==GridType::DelSig && GetDeltaSigmaOrder() > 0) || (gType==GridType::Asym && GetAsymOrder() > 1)) {
-            convMap[cv::P2Fi] = hoppet -> GetConvolution(pid1,x1,Q,2);
-            convMap[cv::P2Fj] = hoppet -> GetConvolution(pid2,x2,Q,2);
-            convMap[cv::P1P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,1);
-            convMap[cv::P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1);
-            convMap[cv::C1Fi] = GetConvolution(1,pid1,x1,Q,Conv::C1);
-            convMap[cv::C1Fj] = GetConvolution(2,pid2,x2,Q,Conv::C1);
-            convMap[cv::C1P1Fi] = GetConvolution(1,pid1,x1,Q,Conv::C1P1);
-            convMap[cv::C1P1Fj] = GetConvolution(2,pid2,x2,Q,Conv::C1P1);
-
-            // Needed at alpha_s^3 for Asymptotic and alpha_s^2 for DeltaSigma
-            if((gType==GridType::DelSig && GetDeltaSigmaOrder() > 1) || (gType==GridType::Asym && GetAsymOrder() > 2)) {
-                convMap[cv::P3Fi] = hoppet -> GetConvolution(pid1,x1,Q,3);
-                convMap[cv::P3Fj] = hoppet -> GetConvolution(pid2,x2,Q,3);
-                convMap[cv::P1P2Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,2);
-                convMap[cv::P1P2Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,2);
-                convMap[cv::P2P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,2,1);
-                convMap[cv::P2P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,2,1);
-                convMap[cv::P1P1P1Fi] = hoppet -> GetConvolution(pid1,x1,Q,1,1,1);
-                convMap[cv::P1P1P1Fj] = hoppet -> GetConvolution(pid2,x2,Q,1,1,1);
-                convMap[cv::C1P2Fi] = GetConvolution(1,pid1,x1,Q,Conv::C1P2);
-                convMap[cv::C1P2Fj] = GetConvolution(2,pid2,x2,Q,Conv::C1P2);
-                convMap[cv::C1P1P1Fi] = GetConvolution(1,pid1,x1,Q,Conv::C1P1P1);
-                convMap[cv::C1P1P1Fj] = GetConvolution(2,pid2,x2,Q,Conv::C1P1P1);
-                convMap[cv::C2Fi] = GetConvolution(1,pid1,x1,Q,Conv::C2);
-                convMap[cv::C2Fj] = GetConvolution(2,pid2,x2,Q,Conv::C2);
-                convMap[cv::C2P1Fi] = GetConvolution(1,pid1,x1,Q,Conv::C2P1);
-                convMap[cv::C2P1Fj] = GetConvolution(2,pid2,x2,Q,Conv::C2P1);
-            }
-        }
-
-        if(process -> GetInitState() == InitialState::gg) {
-            convMap[cv::G1Fi] = GetConvolution(1,0,x1,Q,Conv::G1);
-            convMap[cv::G1Fj] = GetConvolution(2,0,x2,Q,Conv::G1);
-            convMap[cv::G1P1Fi] = GetConvolution(1,0,x1,Q,Conv::G1P1);
-            convMap[cv::G1P1Fj] = GetConvolution(2,0,x2,Q,Conv::G1P1);
-        }
+        BDFMap map1 = beams.first.BeamMap(order, pid1, x1, Q);
+        BDFMap map2 = beams.first.BeamMap(order, pid2, x2, Q);
 
         if(scheme == Scheme::CFG) {
-            int nf = pdf -> NF(Q);
+            int nf = process -> NF(Q);
 
             // Needed at alpha_s^2 for Asymptotic and alpha_s for DeltaSigma
-            if((gType==GridType::DelSig && GetDeltaSigmaOrder() > 0) || (gType==GridType::Asym && GetAsymOrder() > 1)) {
-                convMap[cv::C1Fi] += 0.5*process->H1()*convMap[cv::Fi];
-                convMap[cv::C1Fj] += 0.5*process->H1()*convMap[cv::Fj];
-                convMap[cv::C1P1Fi] += 0.5*process->H1()*convMap[cv::P1Fi];
-                convMap[cv::C1P1Fj] += 0.5*process->H1()*convMap[cv::P1Fj];
+            if(order > 0) {
+                map1[BDF::C1] += 0.5*process->H1()*map1[BDF::PDF];
+                map2[BDF::C1] += 0.5*process->H1()*map2[BDF::PDF];
+                map1[BDF::C1P1] += 0.5*process->H1()*map1[BDF::P1];
+                map2[BDF::C1P1] += 0.5*process->H1()*map2[BDF::P1];
 
                 // Needed at alpha_s^3 for Asymptotic and alpha_s^2 for DeltaSigma
-                if((gType==GridType::DelSig && GetDeltaSigmaOrder() > 1) || (gType==GridType::Asym && GetAsymOrder() > 2)) {
-                    convMap[cv::C1P2Fi] += 0.5*process->H1()*convMap[cv::P2Fi];
-                    convMap[cv::C1P2Fj] += 0.5*process->H1()*convMap[cv::P2Fj];
-                    convMap[cv::C1P1P1Fi] += 0.5*process->H1()*convMap[cv::P1P1Fi];
-                    convMap[cv::C1P1P1Fj] += 0.5*process->H1()*convMap[cv::P1P1Fj];
-                    convMap[cv::C2Fi] += 0.5*process->H1()*convMap[cv::C1Fi]+0.5*(process->H2(nf)-0.5*pow(process->H1(),2))*convMap[cv::Fi];
-                    convMap[cv::C2Fj] += 0.5*process->H1()*convMap[cv::C1Fj]+0.5*(process->H2(nf)-0.5*pow(process->H1(),2))*convMap[cv::Fj];
-                    convMap[cv::C2P1Fi] += 0.5*process->H1()*convMap[cv::C1P1Fi]+0.5*(process->H2(nf)-0.5*pow(process->H1(),2))*convMap[cv::P1Fi];
-                    convMap[cv::C2P1Fj] += 0.5*process->H1()*convMap[cv::C1P1Fj]+0.5*(process->H2(nf)-0.5*pow(process->H1(),2))*convMap[cv::P1Fj];
+                if(order > 1) {
+                    map1[BDF::C1P2] += 0.5*process->H1()*map1[BDF::P2];
+                    map2[BDF::C1P2] += 0.5*process->H1()*map2[BDF::P2];
+                    map1[BDF::C1P1P1] += 0.5*process->H1()*map1[BDF::P1P1];
+                    map2[BDF::C1P1P1] += 0.5*process->H1()*map2[BDF::P1P1];
+                    map1[BDF::C2] += 0.5*process->H1()*map1[BDF::C1]+0.5*(process->H2(nf)-0.5*pow(process->H1(),2))*map1[BDF::PDF];
+                    map2[BDF::C2] += 0.5*process->H1()*map2[BDF::C1]+0.5*(process->H2(nf)-0.5*pow(process->H1(),2))*map2[BDF::PDF];
+                    map1[BDF::C2P1] += 0.5*process->H1()*map1[BDF::C1P1]+0.5*(process->H2(nf)-0.5*pow(process->H1(),2))*map1[BDF::P1];
+                    map2[BDF::C2P1] += 0.5*process->H1()*map2[BDF::C1P1]+0.5*(process->H2(nf)-0.5*pow(process->H1(),2))*map2[BDF::P1];
                 }
             }
         }
 
-        return convMap;
+        return std::make_pair(map1,map2);
     }
 
-    double ResBos::GetConvolution(int hadron, int pid, double x, double Q, Conv c) const {
-        if(hadron == 1) {
-            return convolution -> GetConv(process,pid,x,Q,c);
-        } else {
-            if(process -> GetBeam() == Beam::pp)
-                return convolution -> GetConv(process,pid,x,Q,c);
-            else if(process -> GetBeam() == Beam::ppb)
-                return convolution -> GetConv(process,-pid,x,Q,c);
-            else if(process -> GetBeam() == Beam::pCu) {
-                int pid2;
-                if(abs(pid) == 1) pid2 = 2*std::signbit(pid);
-                else if(abs(pid) == 2) pid2 = 1*std::signbit(pid);
-                else pid2 = pid;
-                return (1-0.6)*convolution -> GetConv(process,pid,x,Q,c)
-                    + 0.6*convolution -> GetConv(process,pid2,x,Q,c);
-            }
-        }
+    double ResBos::GetConvolution(int hadron, int pid, double x, double Q, Conv c) const { 
+        if(hadron == 0) return beams.first.PDF(Conv2BDF.at(c),pid,x,Q);
+        return beams.second.PDF(Conv2BDF.at(c),pid,x,Q);
     }
 
 

@@ -10,6 +10,7 @@
 
 #include "ResBos/Enums.hh"
 #include "ResBos/ThreadPool.hh"
+#include "ResBos/Beam.hh"
 
 namespace IO {
     class Settings;
@@ -35,8 +36,8 @@ namespace ResBos {
             // Initialize the ResBos class for preforming the calculations
             ResBos();
             ResBos(const IO::Settings &s, Process *p);
-            void Setup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs);
-            void GridSetup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs);
+            void Setup(Process *p, const IO::Settings &s);
+            void GridSetup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs,Utility::Hoppet*);
 
             // Getters
             inline int GetAsymOrder() const {return AsymOrder;}
@@ -59,6 +60,8 @@ namespace ResBos {
             inline Scheme GetScheme() const {return scheme;}
             virtual std::vector<Conv> GetNeededConvs() const = 0;
             std::vector<double> GetPoint(double,double,double);
+            std::pair<BDFMap,BDFMap> CalcMap(int pid1, int pid2, double x1, double x2, double Q) const;
+            double GetConvolution(int hadron, int pid, double x, double Q, Conv c) const;
 
             // Setters
             inline void SetAsymOrder(int order) {AsymOrder = order;}
@@ -112,6 +115,7 @@ namespace ResBos {
             std::vector<double> qVals, qTVals, yVals;
             GridType gType; 
             MapGrid3D grid;
+            std::pair<Beam,Beam> beams;
 
         private:
             Scheme scheme;

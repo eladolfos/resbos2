@@ -7,22 +7,10 @@
 
 using namespace ResBos;
 
-void Process::Initialize(IO::Settings &s) {
-    double ecm = s.GetSetting<double>("ECM");
+void Process::Initialize(const IO::Settings &s, const std::pair<Beam,Beam> beams_) {
     SetInitState();
     ew = new Electroweak(s);
-    std::string beamStr = s.GetSetting<std::string>("Beam");
-    if(beamStr.compare("ppb") == 0) {
-        beams.first = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
-        beams.second = Beam(BeamType::pb, FourVector(ecm/2.0,0,0,-ecm/2.0));
-    } else if(beamStr.compare("pp") == 0) {
-        beams.first = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
-        beams.second = Beam(BeamType::p, FourVector(ecm/2.0,0,0,-ecm/2.0));
-    } else if(beamStr.compare("pCu") == 0) {
-        beams.first = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
-        beams.second = Beam(BeamType::Cu, FourVector(ecm/2.0,0,0,-ecm/2.0));
-    } else 
-        throw std::runtime_error("Invalid beam choice. Check manual for valid options.");
+    beams = beams_;
 }
 
 double Process::ECM() const {

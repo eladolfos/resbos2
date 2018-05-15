@@ -84,15 +84,15 @@ namespace ResBos {
             double q_qb=0, qb_q=0;
             for(auto parton : process -> GetPartons()) {
                 // Leading order contribution to DeltaSigma piece
-                q_qb += beams.first.BeamPDF(parton.first,x1,GetMuF()*Q)
-                      * beams.second.BeamPDF(parton.second,x2,GetMuF()*Q);
-                qb_q += beams.first.BeamPDF(parton.first,x2,GetMuF()*Q)
-                      * beams.second.BeamPDF(parton.second,x1,GetMuF()*Q);
+                q_qb += beams.first.PDF(BDF::PDF,parton.first,x1,GetMuF()*Q)
+                      * beams.second.PDF(BDF::PDF,parton.second,x2,GetMuF()*Q);
+                qb_q += beams.first.PDF(BDF::PDF,parton.first,x2,GetMuF()*Q)
+                      * beams.second.PDF(BDF::PDF,parton.second,x1,GetMuF()*Q);
                 if(order > 0) {
-                    ConvMap cMap11 = beams.first.CalcMap(order,parton.first, x1,GetMuF()*Q),
-                            cMap12 = beams.first.CalcMap(order,parton.second,x1,GetMuF()*Q),
-                            cMap21 = beams.second.CalcMap(order,parton.first, x2,GetMuF()*Q),
-                            cMap22 = beams.second.CalcMap(order,parton.second,x2,GetMuF()*Q);
+                    ConvMap cMap11 = beams.first.BeamMap(order,parton.first, x1,GetMuF()*Q),
+                            cMap12 = beams.first.BeamMap(order,parton.second,x1,GetMuF()*Q),
+                            cMap21 = beams.second.BeamMap(order,parton.first, x2,GetMuF()*Q),
+                            cMap22 = beams.second.BeamMap(order,parton.second,x2,GetMuF()*Q);
 
                     // Alpha_s contribution to DeltaSigm piece
                     q_qb += (V12(nf,cMap11,cMap22)*pow(dlnQ,2)
@@ -151,29 +151,28 @@ namespace ResBos {
         return DelSig;
     }
 
-    typedef ConvValues cv;
     // alpha_s Log^2 DeltaSigma function
     double DeltaSigma::V12(int nf, ConvMap cmap1, ConvMap cmap2) const {
-        return -0.5*GetA1()*cmap1[cv::F]*cmap2[cv::F];
+        return -0.5*GetA1()*cmap1[BDF::PDF]*cmap2[BDF::PDF];
     }
 
     // alpha_s Log DeltaSigma function
     double DeltaSigma::V11(int nf, ConvMap cmap1, ConvMap cmap2) const {
-        return -GetB1(nf)*cmap1[cv::F]*cmap2[cv::F]
-            - 0.5*(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F]);
+        return -GetB1(nf)*cmap1[BDF::PDF]*cmap2[BDF::PDF]
+            - 0.5*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF]);
     }
 
     // alpha_s Log^0 DeltaSigma function
     double DeltaSigma::V10(int nf, ConvMap cmap1, ConvMap cmap2) const {
-        return cmap1[cv::C1F]*cmap2[cv::F]
-            +cmap2[cv::C1F]*cmap1[cv::F];
+        return cmap1[BDF::C1]*cmap2[BDF::PDF]
+            +cmap2[BDF::C1]*cmap1[BDF::PDF];
     }
 
     // alpha_s^2 Log^4 DeltaSigma function
     double DeltaSigma::V24(int nf, ConvMap cmap1, ConvMap cmap2) const {
         double A1 = GetA1();
 
-        return 1.0/8.0*pow(A1,2)*cmap1[cv::F]*cmap2[cv::F];
+        return 1.0/8.0*pow(A1,2)*cmap1[BDF::PDF]*cmap2[BDF::PDF];
     }
 
     // alpha_s^2 Log^3 DeltaSigma function
@@ -181,8 +180,8 @@ namespace ResBos {
         double A1 = GetA1();
         double B1 = GetB1(nf);
 
-        return (0.5*A1*B1-1.0/3.0*beta0(nf)*A1)*cmap1[cv::F]*cmap2[cv::F]
-            + 0.25*A1*(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F]);
+        return (0.5*A1*B1-1.0/3.0*beta0(nf)*A1)*cmap1[BDF::PDF]*cmap2[BDF::PDF]
+            + 0.25*A1*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF]);
     }
 
     // alpha_s^2 Log^2 DeltaSigma function
@@ -191,10 +190,10 @@ namespace ResBos {
         double A2 = GetA2(nf);
         double B1 = GetB1(nf);
 
-        return 0.5*(pow(B1,2)-beta0(nf)*B1-A2)*cmap1[cv::F]*cmap2[cv::F]
-            - 0.5*A1*(cmap1[cv::C1F]*cmap2[cv::F]+cmap2[cv::C1F]*cmap1[cv::F])
-            + 0.25*(2*B1-beta0(nf))*(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F])
-            + 0.25*(0.5*cmap1[cv::P1P1F]*cmap2[cv::F]+0.5*cmap2[cv::P1P1F]*cmap1[cv::F]+cmap1[cv::P1F]*cmap2[cv::P1F]);
+        return 0.5*(pow(B1,2)-beta0(nf)*B1-A2)*cmap1[BDF::PDF]*cmap2[BDF::PDF]
+            - 0.5*A1*(cmap1[BDF::C1]*cmap2[BDF::PDF]+cmap2[BDF::C1]*cmap1[BDF::PDF])
+            + 0.25*(2*B1-beta0(nf))*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF])
+            + 0.25*(0.5*cmap1[BDF::P1P1]*cmap2[BDF::PDF]+0.5*cmap2[BDF::P1P1]*cmap1[BDF::PDF]+cmap1[BDF::P1]*cmap2[BDF::P1]);
     }
 
     // alpha_s^2 Log DeltaSigma function
@@ -208,11 +207,11 @@ namespace ResBos {
             B2 = B2+beta0(nf)*process->H1();
         }
 
-        return (-2*ZETA3*pow(A1,2)-B2)*cmap1[cv::F]*cmap2[cv::F]
-            + (beta0(nf)-B1)*(cmap1[cv::C1F]*cmap2[cv::F]+cmap2[cv::C1F]*cmap1[cv::F])
-            - 0.5*(cmap1[cv::C1F]*cmap2[cv::P1F]+cmap2[cv::C1F]*cmap1[cv::P1F]
-                    +cmap1[cv::C1P1F]*cmap2[cv::F]+cmap2[cv::C1P1F]*cmap1[cv::F])
-            - 0.25*(cmap1[cv::P2F]*cmap2[cv::F]+cmap2[cv::P2F]*cmap1[cv::F]);
+        return (-2*ZETA3*pow(A1,2)-B2)*cmap1[BDF::PDF]*cmap2[BDF::PDF]
+            + (beta0(nf)-B1)*(cmap1[BDF::C1]*cmap2[BDF::PDF]+cmap2[BDF::C1]*cmap1[BDF::PDF])
+            - 0.5*(cmap1[BDF::C1]*cmap2[BDF::P1]+cmap2[BDF::C1]*cmap1[BDF::P1]
+                    +cmap1[BDF::C1P1]*cmap2[BDF::PDF]+cmap2[BDF::C1P1]*cmap1[BDF::PDF])
+            - 0.25*(cmap1[BDF::P2]*cmap2[BDF::PDF]+cmap2[BDF::P2]*cmap1[BDF::PDF]);
     }
 
     // alpha_s^2 Log^0 DeltaSigma function
@@ -221,14 +220,14 @@ namespace ResBos {
         double B1 = GetB1(nf);
 
         double result =
-            ZETA3*A1*(-2*B1+4.0/3.0*beta0(nf))*cmap1[cv::F]*cmap2[cv::F]
-            - ZETA3*A1*(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F])
-            + cmap1[cv::C1F]*cmap2[cv::C1F]
-            + cmap1[cv::C2F]*cmap2[cv::F]
-            + cmap2[cv::C2F]*cmap1[cv::F];
+            ZETA3*A1*(-2*B1+4.0/3.0*beta0(nf))*cmap1[BDF::PDF]*cmap2[BDF::PDF]
+            - ZETA3*A1*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF])
+            + cmap1[BDF::C1]*cmap2[BDF::C1]
+            + cmap1[BDF::C2]*cmap2[BDF::PDF]
+            + cmap2[BDF::C2]*cmap1[BDF::PDF];
 
         if(process -> GetInitState() == InitialState::gg)
-            result += cmap1[cv::G1F]*cmap2[cv::G1F];
+            result += cmap1[BDF::G1]*cmap2[BDF::G1];
 
         return result;
     }
@@ -236,15 +235,15 @@ namespace ResBos {
     // Scale Dependent contributions
     // alpha_s^1 Log^0 DeltaSigma function
     double DeltaSigma::V10log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
-        return 0.5*lnMuF*(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F]);
+        return 0.5*lnMuF*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF]);
     }
 
     // alpha_s^2 Log^2 DeltaSigma function
     double DeltaSigma::V22log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
         double A1 = GetA1();
 
-        return lnMuR*0.5*beta0(nf)*A1*cmap1[cv::F]*cmap2[cv::F]
-            - lnMuF*6.0/24.0*A1*(cmap1[cv::P1F]*cmap2[cv::F]+cmap2[cv::P1F]*cmap1[cv::F]);
+        return lnMuR*0.5*beta0(nf)*A1*cmap1[BDF::PDF]*cmap2[BDF::PDF]
+            - lnMuF*6.0/24.0*A1*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF]);
     }
 
     // alpha_s^2 Log^1 DeltaSigma function
@@ -252,21 +251,21 @@ namespace ResBos {
         double B1 = GetB1(nf);
 
         return lnMuR*beta0(nf)/2*(
-                2*B1*cmap1[cv::F]*cmap2[cv::F]
-                +cmap1[cv::P1F]*cmap2[cv::F]+cmap1[cv::F]*cmap2[cv::P1F])
-            - lnMuF/4*(2*B1*(cmap1[cv::P1F]*cmap2[cv::F]+cmap1[cv::F]*cmap2[cv::P1F])
-                    + 2*cmap1[cv::P1F]*cmap2[cv::P1F]+cmap1[cv::P1P1F]*cmap2[cv::F]
-                    +cmap1[cv::F]*cmap2[cv::P1P1F]);
+                2*B1*cmap1[BDF::PDF]*cmap2[BDF::PDF]
+                +cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap1[BDF::PDF]*cmap2[BDF::P1])
+            - lnMuF/4*(2*B1*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap1[BDF::PDF]*cmap2[BDF::P1])
+                    + 2*cmap1[BDF::P1]*cmap2[BDF::P1]+cmap1[BDF::P1P1]*cmap2[BDF::PDF]
+                    +cmap1[BDF::PDF]*cmap2[BDF::P1P1]);
     }
 
     // alpha_s^2 Log^0 DeltaSigma function
     double DeltaSigma::V20log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
-        return -lnMuR*beta0(nf)*(cmap1[cv::C1F]*cmap2[cv::F]+cmap1[cv::F]*cmap2[cv::C1F])
-            + lnMuF/4*(2*cmap1[cv::C1F]*cmap2[cv::P1F]+2*cmap1[cv::P1F]*cmap2[cv::C1F]
-                    + 2*cmap1[cv::C1P1F]*cmap2[cv::F]+2*cmap1[cv::F]*cmap2[cv::C1P1F]
-                    + cmap1[cv::P2F]*cmap2[cv::F]+cmap1[cv::F]*cmap2[cv::P2F])
+        return -lnMuR*beta0(nf)*(cmap1[BDF::C1]*cmap2[BDF::PDF]+cmap1[BDF::PDF]*cmap2[BDF::C1])
+            + lnMuF/4*(2*cmap1[BDF::C1]*cmap2[BDF::P1]+2*cmap1[BDF::P1]*cmap2[BDF::C1]
+                    + 2*cmap1[BDF::C1P1]*cmap2[BDF::PDF]+2*cmap1[BDF::PDF]*cmap2[BDF::C1P1]
+                    + cmap1[BDF::P2]*cmap2[BDF::PDF]+cmap1[BDF::PDF]*cmap2[BDF::P2])
             - lnMuR*lnMuF/2*beta0(nf)*(
-                    cmap1[cv::P1F]*cmap2[cv::F]+cmap1[cv::F]*cmap2[cv::P1F]);
+                    cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap1[BDF::PDF]*cmap2[BDF::P1]);
     }
 }
 

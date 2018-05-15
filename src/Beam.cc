@@ -27,6 +27,25 @@ Beam::~Beam() {
     delete convolution;
 }
 
+std::pair<Beam,Beam> Beam::MakeBeams(const IO::Settings s) {
+    Beam b1, b2;
+    double ecm = s.GetSetting<double>("ECM");
+    std::string beamStr = s.GetSetting<std::string>("Beam");
+    if(beamStr.compare("ppb") == 0) {
+        b1 = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
+        b2 = Beam(BeamType::pb, FourVector(ecm/2.0,0,0,-ecm/2.0));
+    } else if(beamStr.compare("pp") == 0) {
+        b1 = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
+        b2 = Beam(BeamType::p, FourVector(ecm/2.0,0,0,-ecm/2.0));
+    } else if(beamStr.compare("pCu") == 0) {
+        b1 = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
+        b2 = Beam(BeamType::Cu, FourVector(ecm/2.0,0,0,-ecm/2.0));
+    } else 
+        throw std::runtime_error("Invalid beam choice. Check manual for valid options.");
+
+    return std::make_pair(b1,b2);
+}
+
 BDFMap Beam::BeamMap(const int order, const int pid, const double x, const double Q) const {
     BDFMap result;
     // Needed at alpha_s for Asymptotic and leading for DeltaSigma

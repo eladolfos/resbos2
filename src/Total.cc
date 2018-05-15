@@ -13,7 +13,7 @@ namespace ResBos{
     Registrar Total::registrar("tot",Total::Create);
 
     // Initialize the Total class
-    Total::Total(const IO::Settings &s, Process::Process *p) : Resummation(s,p), Asymptotic(s,p) {
+    Total::Total(const IO::Settings &s, Process *p) : Resummation(s,p), Asymptotic(s,p) {
         process = p;
         gType = GridType::Tot;
     }

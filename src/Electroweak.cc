@@ -1,7 +1,7 @@
 #include "ResBos/Electroweak.hh"
 #include "ResBos/Settings.hh"
 
-Electroweak::Electroweak(IO::Settings &s){ 
+Electroweak::Electroweak(const IO::Settings &s){ 
     // Setup how the vector boson masses are to be handled
     std::string schemeStr = s.GetSetting<std::string>("EWMassScheme");
     if(schemeStr.compare("OnShell") == 0) massScheme = EWMassScheme::OnShell;

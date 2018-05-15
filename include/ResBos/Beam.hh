@@ -61,6 +61,28 @@ const std::map<BDF,Conv> BDF2Conv = {
     {BDF::G1P1,   Conv::G1P1},    
 };
 
+const std::map<Splitting,BDF> Splitting2BDF = {
+    {Splitting::P1,     BDF::P1},     
+    {Splitting::P2,     BDF::P2},     
+    {Splitting::P3,     BDF::P3},     
+    {Splitting::P1P1,   BDF::P1P1},   
+    {Splitting::P1P2,   BDF::P1P2},   
+    {Splitting::P2P1,   BDF::P2P1},   
+    {Splitting::P1P1P1, BDF::P1P1P1} 
+};
+
+const std::map<Conv,BDF> Conv2BDF = {
+    {Conv::C,      BDF::C},      
+    {Conv::C1,     BDF::C1},      
+    {Conv::C2,     BDF::C2},      
+    {Conv::C1P1,   BDF::C1P1},      
+    {Conv::C1P1P1, BDF::C1P1P1},    
+    {Conv::C1P2,   BDF::C1P2},      
+    {Conv::C2P1,   BDF::C2P1},      
+    {Conv::G1,     BDF::G1},      
+    {Conv::G1P1,   BDF::G1P1}      
+};
+
 class Beam {
     public:
         // Constructors / Destructor
@@ -68,6 +90,7 @@ class Beam {
         Beam(int, IO::Settings);
         Beam(BeamType, FourVector);
         ~Beam();
+        static std::pair<Beam,Beam> MakeBeams(const IO::Settings);
 
         // Get information about the beam
         BeamType GetBeam() const {return beamType;}

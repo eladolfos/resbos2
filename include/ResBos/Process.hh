@@ -22,7 +22,7 @@ namespace ResBos {
             // General setup for the process class
             Process() {}
 //            virtual Process* Clone() const = 0;
-            void Initialize(IO::Settings&);
+            void Initialize(const IO::Settings&, const std::pair<Beam,Beam>);
 
             // Information about the calculation
             Electroweak* GetEW() const {return ew;}
@@ -33,7 +33,7 @@ namespace ResBos {
             int GetChannels() const {return nChannels;}
             InitialState GetInitState() const {return initState;}
             Beam GetBeam(int) const;
-            std::pair<Beam,Beam> GetBeams() const;
+            std::pair<Beam,Beam> GetBeams() const {return beams;}
             double Alpi(double) const;
             int NF(double) const;
 
@@ -86,8 +86,8 @@ namespace ResBos {
 
     class DrellYan : public Process {
         public:
-            DrellYan(IO::Settings &);
-            static Process* create(IO::Settings &s) {return new DrellYan(s);}
+            DrellYan(const IO::Settings &, const std::pair<Beam,Beam>);
+            static Process* create(const IO::Settings &s, const std::pair<Beam,Beam> b) {return new DrellYan(s,b);}
 //            virtual Process* Clone() const;
             virtual void InitPartons();
             virtual Partons GetPartons(int i = 0) const;
@@ -107,8 +107,8 @@ namespace ResBos {
 
     class A0 : public Process {
         public:
-            A0(IO::Settings &);
-            static Process* create(IO::Settings &s) {return new DrellYan(s);}
+            A0(const IO::Settings &, const std::pair<Beam,Beam>);
+            static Process* create(const IO::Settings &s, const std::pair<Beam,Beam> b) {return new A0(s,b);}
 //            virtual Process* Clone() const;
             virtual void InitPartons();
             virtual Partons GetPartons(int i = 0) const;

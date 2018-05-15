@@ -3,6 +3,7 @@
 
 #include <mutex>
 #include "LHAPDF/LHAPDF.h"
+#include "ResBos/Enums.hh"
 
 // Header file to contain the interface between the C++ portion of the code, and the fortran of HOPPET
 
