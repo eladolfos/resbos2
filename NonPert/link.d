@@ -85,7 +85,31 @@ NonPertFit.o: NonPertFit.cxx /home/isaacson/Programs/include/BAT/BCMath.h \
  /home/isaacson/Programs/include/Math/IFunctionfwd.h \
  /home/isaacson/Programs/include/Math/Types.h \
  /home/isaacson/Programs/include/RConfigure.h \
- /home/isaacson/Programs/include/Rtypes.h \
+ /home/isaacson/Programs/include/VecCore/VecCore \
+ /home/isaacson/Programs/include/VecCore/Config.h \
+ /home/isaacson/Programs/include/VecCore/Assert.h \
+ /home/isaacson/Programs/include/VecCore/Common.h \
+ /home/isaacson/Programs/include/VecCore/CUDA.h \
+ /home/isaacson/Programs/include/VecCore/SIMD.h \
+ /home/isaacson/Programs/include/VecCore/Types.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Interface.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Implementation.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Interface.h \
+ /home/isaacson/Programs/include/VecCore/Backend/../Limits.h \
+ /home/isaacson/Programs/include/VecCore/Backend/../Backend/Interface.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Deprecated.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Scalar.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Implementation.h \
+ /home/isaacson/Programs/include/VecCore/Backend/ScalarWrapper.h \
+ /home/isaacson/Programs/include/VecCore/Backend/SIMDSizes.h \
+ /home/isaacson/Programs/include/VecCore/Backend/VcScalar.h \
+ /home/isaacson/Programs/include/VecCore/Backend/VcVector.h \
+ /home/isaacson/Programs/include/VecCore/Backend/VcSimdArray.h \
+ /home/isaacson/Programs/include/VecCore/Backend/UMESimd.h \
+ /home/isaacson/Programs/include/VecCore/Backend/UMESimdArray.h \
+ /home/isaacson/Programs/include/VecCore/Limits.h \
+ /home/isaacson/Programs/include/VecCore/VecMath.h \
+ /home/isaacson/Programs/include/VecCore/Utilities.h \
  /home/isaacson/Programs/include/Math/MinimizerOptions.h \
  /home/isaacson/Programs/include/Math/Util.h \
  /home/isaacson/Programs/include/Math/Error.h \
@@ -211,7 +235,31 @@ runNonPert.o: runNonPert.cxx /home/isaacson/Programs/include/BAT/BCLog.h \
  /home/isaacson/Programs/include/Math/IFunctionfwd.h \
  /home/isaacson/Programs/include/Math/Types.h \
  /home/isaacson/Programs/include/RConfigure.h \
- /home/isaacson/Programs/include/Rtypes.h \
+ /home/isaacson/Programs/include/VecCore/VecCore \
+ /home/isaacson/Programs/include/VecCore/Config.h \
+ /home/isaacson/Programs/include/VecCore/Assert.h \
+ /home/isaacson/Programs/include/VecCore/Common.h \
+ /home/isaacson/Programs/include/VecCore/CUDA.h \
+ /home/isaacson/Programs/include/VecCore/SIMD.h \
+ /home/isaacson/Programs/include/VecCore/Types.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Interface.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Implementation.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Interface.h \
+ /home/isaacson/Programs/include/VecCore/Backend/../Limits.h \
+ /home/isaacson/Programs/include/VecCore/Backend/../Backend/Interface.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Deprecated.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Scalar.h \
+ /home/isaacson/Programs/include/VecCore/Backend/Implementation.h \
+ /home/isaacson/Programs/include/VecCore/Backend/ScalarWrapper.h \
+ /home/isaacson/Programs/include/VecCore/Backend/SIMDSizes.h \
+ /home/isaacson/Programs/include/VecCore/Backend/VcScalar.h \
+ /home/isaacson/Programs/include/VecCore/Backend/VcVector.h \
+ /home/isaacson/Programs/include/VecCore/Backend/VcSimdArray.h \
+ /home/isaacson/Programs/include/VecCore/Backend/UMESimd.h \
+ /home/isaacson/Programs/include/VecCore/Backend/UMESimdArray.h \
+ /home/isaacson/Programs/include/VecCore/Limits.h \
+ /home/isaacson/Programs/include/VecCore/VecMath.h \
+ /home/isaacson/Programs/include/VecCore/Utilities.h \
  /home/isaacson/Programs/include/Math/MinimizerOptions.h \
  /home/isaacson/Programs/include/Math/Util.h \
  /home/isaacson/Programs/include/Math/Error.h \
