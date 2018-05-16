@@ -252,8 +252,8 @@ namespace ResBos {
 
         auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
         Utility::Integrate SudIntegral(SudFunc);
-        if(uplim > dnlim) return exp(-SudIntegral.Adzint(dnlim,uplim,1E-8,1E-4,2,2));
-        else return exp(SudIntegral.Adzint(uplim,dnlim,1E-16,1E-8,2,2));
+        if(uplim > dnlim) return exp(-SudIntegral.Adzint(dnlim,uplim,1E-16,1E-4,2,2));
+        else return exp(SudIntegral.Adzint(uplim,dnlim,1E-16,1E-4,2,2));
     }
 
 //    // Calculation of the perturbative Sudakov factor
@@ -327,6 +327,7 @@ namespace ResBos {
 
             result1 += convPart1a*convPart1b;
             result2 += convPart2a*convPart2b;
+
             if(process -> GetInitState() == InitialState::gg) {
                 if(GetCOrder() > 1) {
                     result1 += GetConvolution(parton.first,x1,mu,Conv::G1)*GetConvolution(parton.second,x2,mu,Conv::G1);

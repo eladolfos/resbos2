@@ -26,7 +26,7 @@ int main(int argc, char* argv[]) {
     // PDF Initialization
     Utility::PDF* pdf = new Utility::PDF(settings);
     std::map<std::thread::id,Utility::PDF*> pdfs;
-    int nThreads = 4;
+    int nThreads = 1;
     pool = new ThreadPool(nThreads);
     pool -> GetIDs();
     std::vector<std::thread::id> ids(nThreads);

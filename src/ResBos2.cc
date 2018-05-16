@@ -93,6 +93,8 @@ namespace ResBos {
             //PeakFinder p(this);
             //p.FindPeaks(qMin,qMax);
             //exit(-1);
+            
+            std::cout << convolution -> GetConv(process,2,1.13975E-2,2.25776,Conv::C) << std::endl;
 
 
             // Generate the grid 
@@ -133,6 +135,7 @@ namespace ResBos {
                     pool->enqueue([this,q,y] {
                         for(auto qT : qTVals) {
                                 std::vector<double> result = GetCalc(q,qT,y);
+                                std::cout << std::scientific << q << "  " << qT << "  " << y << "  " << result[0] << "  " << result[1] << "  " << result[2] << "  " << result[3] << std::endl;
                                 for(int i = 0; i < result.size(); i++) {
                                     grid[i] -> AddPoint(q,y,qT,result[i]);
                                 }
