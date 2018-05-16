@@ -57,9 +57,9 @@ namespace ResBos {
     }
 
     double Convolution::GetConv(Process::Process* p,int pid, double x, double Q, Conv conv) {
-        double schemeDep;
-        double fpdf = pdfs[mainThread] -> Apdf(pid,x,Q);
-        double c = fpdf;
+        double schemeDep = 0;
+//        double fpdf = pdfs[mainThread] -> Apdf(pid,x,Q);
+//        double c = fpdf;
         switch(conv) {
             case Conv::C:
 //                c += pdfs[mainThread]->Alpi(Q)*C1Conv(pid,x,Q,mainThread,0);
@@ -69,22 +69,28 @@ namespace ResBos {
 //                std::cout << fpdf+GetConv(p,pid,x,Q,Conv::C1) << std::endl;
                 return Cf.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1);
+                if(scheme == Scheme::CSS)
+                    schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1);
                 return C1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C2:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2);
+                if(scheme == Scheme::CSS)
+                    schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2);
                 return C2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P1:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1);
+                if(scheme == Scheme::CSS)
+                    schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1);
                 return C1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P1P1:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1P1);
+                if(scheme == Scheme::CSS)
+                    schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1P1);
                 return C1P1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P2:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P2);
+                if(scheme == Scheme::CSS)
+                    schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P2);
                 return C1P2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C2P1:
-                schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2P1);
+                if(scheme == Scheme::CSS)
+                    schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2P1);
                 return C2P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::G1:
                 return G1Conv(pid,x,Q,0);
@@ -409,7 +415,7 @@ namespace ResBos {
     double Convolution::SchemeDependence(Process::Process *p, int pid, double x, double mu, Conv conv) const {
         double fpdf = 0, result;
         std::map<int, double> hoppetOut;
-        int mode = -1;
+        int mode = -1, nf;
         switch(conv) {
             case Conv::C1: 
                 fpdf = r -> GetPDF() -> Apdf(pid,x,mu);
@@ -428,13 +434,15 @@ namespace ResBos {
                 return 0.5*p -> H1()*fpdf;
             case Conv::C2:
                 fpdf = r -> GetPDF() -> Apdf(pid,x,mu);
-                result = 0.5*(p -> H2(mu) - 0.25*pow(p->H1(),2))*fpdf;
+                nf = r -> GetPDF() -> NF(mu);
+                result = 0.5*(p -> H2(nf,mu) - 0.25*pow(p->H1(),2))*fpdf;
                 mode = 0;
                 break;
             case Conv::C2P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1);
                 fpdf = hoppetOut[pid];
-                result = 0.5*(p -> H2(mu) - 0.25*pow(p->H1(),2))*fpdf;
+                nf = r -> GetPDF() -> NF(mu);
+                result = 0.5*(p -> H2(nf,mu) - 0.25*pow(p->H1(),2))*fpdf;
                 mode = 1;
                 break;
         }
@@ -450,8 +458,8 @@ namespace ResBos {
         // This is done to only have to code up the convolution function once to reduce typos
         if(pid != 0) {
             if(mode == 0) {
-                fpdf = r -> GetPDF() -> Apdf(pid,x,mu);
-                fpdf = r -> GetPDF() -> Apdf(0,x,mu);
+                fpdf = r -> GetPDF() -> Apdf(pid,z,mu);
+                fpdfg = r -> GetPDF() -> Apdf(0,z,mu);
             } else {
                 std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
                 fpdf = hoppetOut[pid];
@@ -566,14 +574,26 @@ namespace ResBos {
             CxFQQ *= fpdf/z;
 
             // Gluon channel
-            CxFQG = CA*(-1.0/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)+(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8+pow(log(1-y),3)/48)
-                    + (2*y*y+2*y+1)*(3*xLi(3,-y)/8+xLi(3,1/(1+y))/4.0-xLi(2,-y)*log(y)/8-pow(log(1+y),3)/24+pow(log(y),2)*log(1+y)/16.0+pi2/48*log(1+y))
-                    +0.25*y*(1+y)*xLi(2,-y)+y*xLi(3,y)-0.5*y*xLi(2,1-y)*log(y)-y*xLi(2,y)*log(y)-3.0/8.0*(2*y*y+1)*ZETA3-149*y*y/216.0-(44*y*y-12*y+3)/96*pow(log(y),2)
-                    +(68*y*y+6*pi2*y-30*y+21)/72.0*log(y)+pi2*y/24.0+43*y/48.0+43/(108*y)+(2*y+1)/48.0*pow(log(y),3)-0.5*y*log(1-y)*pow(log(y),2)-(1-y)/8.0*y*pow(log(1-y),2)
+            CxFQG = CA*(-1.0/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)
+                    +(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8
+                        +pow(log(1-y),3)/48.0)
+                    + (2*y*y+2*y+1)*(3*xLi(3,-y)/8+xLi(3,1/(1+y))/4.0
+                        -xLi(2,-y)*log(y)/8-pow(log(1+y),3)/24+pow(log(y),2)*log(1+y)/16.0
+                        +pi2/48.0*log(1+y))
+                    +0.25*y*(1+y)*xLi(2,-y)+y*xLi(3,y)-0.5*y*xLi(2,1-y)*log(y)
+                    -y*xLi(2,y)*log(y)-3.0/8.0*(2*y*y+1)*ZETA3-149*y*y/216.0
+                    -(44*y*y-12*y+3)/96*pow(log(y),2)
+                    +(68*y*y+6*pi2*y-30*y+21)/72.0*log(y)+pi2*y/24.0+43*y/48.0+43/(108*y)
+                    +(2*y+1)/48.0*pow(log(y),3)-0.5*y*log(1-y)*pow(log(y),2)
+                    -(1-y)/8.0*y*pow(log(1-y),2)
                     +0.25*y*(1+y)*log(1+y)*log(y)+(3-4*y)/16.0*y*log(1-y)-35.0/48.0);
-            CxFQG += CF*((2*y*y-2*y+1)*(ZETA3-xLi(3,1-y)/8.0-xLi(3,y)/8.0+xLi(2,1-y)*log(1-y)/8.0+xLi(2,y)*log(y)/8.0-pow(log(1-y),3)/48.0
-                        +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0-(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
-                    +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0+(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)-(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
+            CxFQG += CF*((2*y*y-2*y+1)*(ZETA3-xLi(3,1-y)/8.0-xLi(3,y)/8.0
+                        +xLi(2,1-y)*log(1-y)/8.0+xLi(2,y)*log(y)/8.0-pow(log(1-y),3)/48.0
+                        +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0
+                    -(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
+                    +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0
+                    +(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)
+                    -(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
             CxFQG -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
             CxFQG *= fpdfg/z;
 

@@ -55,7 +55,7 @@ namespace ResBos {
             // Adjust B2 and B3 based on the scheme choice
             if(scheme==Scheme::CSS) {
                 B2[i] += beta0(nf)*process->H1();
-                B3[i] += beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(process->GetEW()->GetMhReal())-0.5*pow(process->H1(),2));
+                B3[i] += beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(nf)-0.5*pow(process->H1(),2));
             }
         }
 
@@ -80,13 +80,18 @@ namespace ResBos {
                 }
             }
             convolution->GenerateGrid(process,pdfs,hoppet,Conv::C);
+            double x = 1.13975E-2, Q = 37.822480486358124;
+            for(int i = 1; i < 6; i++) {
+                std::cout<< i << " " << convolution->GetConv(process,i,x,Q,Conv::C)<<std::endl;
+                std::cout<< -i << " " << convolution->GetConv(process,-i,x,Q,Conv::C)<<std::endl;
+            }
 //            if(settings.KeyExisits("ScaleVar") || settings.KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
 //            process -> InitHist();
             delete pool;
 
             // Test calculation
-            std::vector<double> result = GetCalc(60.0,1.004,-2.8);
-            std::cout << result[0] << "  " << result[2] << std::endl;
+//            std::vector<double> result = GetCalc(60.0,1.004,-2.8);
+//            std::cout << result[0] << "  " << result[2] << std::endl;
 
             // Generate the grid 
             qMin = s.GetSetting<double>("Qmin");

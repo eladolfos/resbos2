@@ -36,6 +36,7 @@ namespace ResBos {
             void SetGrid(Conv,Grid2D);
             Grid2D GetGrid(Conv);
             void SetC1C2C3(double C1, double C2, double C3) {this -> C1 = C1; this -> C2 = C2; this -> C3 = C3;}
+            double C2Conv(int pid, double x, double muF,std::thread::id, int mode);
         private:
             std::map<int, Utility::Grid2D*> Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f;
             std::vector<double> xVec, qVec;
@@ -68,7 +69,6 @@ namespace ResBos {
             // Actual convolution calculations
             void ConvolveWrapper(int, std::map<int,Utility::Grid2D*>, std::thread::id, std::function<double(int,double,double,std::thread::id)>);
             double C1Conv(int pid, double x, double muF,std::thread::id, int mode);
-            double C2Conv(int pid, double x, double muF,std::thread::id, int mode);
             double G1Conv(int pid, double x, double muF, int mode) const;
             double Convolve(double x, std::function<double(double)>) const;
 
