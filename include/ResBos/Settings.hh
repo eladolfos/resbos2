@@ -15,13 +15,13 @@ namespace IO {
         public:
             Settings(std::vector<std::string> fNames);
             template<typename SettingsType> SettingsType GetSetting(std::string key) const {
-                if(cfgProcess->KeyExisits(key)) return cfgProcess->GetValueOfKey<SettingsType>(key); 
-                else if(cfgCuts->KeyExisits(key)) return cfgCuts->GetValueOfKey<SettingsType>(key);
-                else if(cfgModel->KeyExisits(key)) return cfgModel->GetValueOfKey<SettingsType>(key);
+                if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<SettingsType>(key); 
+                else if(cfgCuts->KeyExists(key)) return cfgCuts->GetValueOfKey<SettingsType>(key);
+                else if(cfgModel->KeyExists(key)) return cfgModel->GetValueOfKey<SettingsType>(key);
                 else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) != mandatorySettings.end()) return defaultSettings.find(key)->second;
                 else throw std::runtime_error("Settings: Mandatory option for " + key + " does not exist. Please check your configuration files!");
             };
-            bool KeyExisits(const std::string &key) const {
+            bool KeyExists(const std::string &key) const {
                 if(cfgProcess->KeyExisits(key)) return true; 
                 else if(cfgCuts->KeyExisits(key)) return true;
                 else if(cfgModel->KeyExisits(key)) return true;
