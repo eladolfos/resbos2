@@ -19,7 +19,8 @@ std::thread::id mainThread;
 
 namespace ResBos {
     // Convolution class constructor
-    Convolution::Convolution(int COrder, Scheme scheme, ResBos *r, const IO::Settings &s) : order(COrder), scheme(scheme), r(r) {
+    Convolution::Convolution(int COrder, Scheme scheme, ResBos *r, const IO::Settings &s) 
+        : order(COrder), scheme(scheme), r(r) {
         // Initialize C values for scale dependence
         C1 = s.GetSetting<double>("C1")*QCD::B0;
         C2 = s.GetSetting<double>("C2");
@@ -60,7 +61,7 @@ namespace ResBos {
 
     // Get the Convolution (conv) for a given pid, x and Q value
     // Process is passed to calculate scheme dependence
-    double Convolution::GetConv(Process::Process* p,int pid, double x, double Q, Conv conv) {
+    double Convolution::GetConv(int pid, double x, double Q, Conv conv) {
         double schemeDep;
         double fpdf = pdfs[mainThread] -> Apdf(pid,x,Q);
         double c = fpdf;
@@ -68,22 +69,22 @@ namespace ResBos {
             case Conv::C:
                 return Cf.at(pid) -> Interpolate(x,Q)/x;
             case Conv::C1:
-                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1);
                 return C1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C2:
-                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C2);
                 return C2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P1:
-                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1P1);
                 return C1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P1P1:
-                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P1P1);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1P1P1);
                 return C1P1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C1P2:
-                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C1P2);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1P2);
                 return C1P2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::C2P1:
-                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(p,pid,x,Q,Conv::C2P1);
+                if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C2P1);
                 return C2P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
             case Conv::G1:
                 return G1Conv(pid,x,Q,0);
@@ -93,19 +94,20 @@ namespace ResBos {
     }
 
     // Helper function to generate Convolution grids
-    void Convolution::GenerateGrid(Process::Process *p, std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv){
+    void Convolution::GenerateGrid(Process *process, std::map<std::thread::id,Utility::PDF*> pdfs_, Utility::Hoppet *hoppet_, Conv conv){
         pdfs = pdfs_;
         hoppet = hoppet_;
+        p = process;
 
-        GenerateGrid(p,conv);
+        GenerateGrid(conv);
     }
 
     // Calculate the requested convolution 
-    void Convolution::GenerateGrid(Process::Process *p, Conv conv) {
+    void Convolution::GenerateGrid(Conv conv) {
         if(hoppet==NULL) throw std::runtime_error("Convolution: Called grid generation without first setting PDF and Hoppet members");
         switch(conv) {
             case Conv::C:
-                CalcCf(p);
+                CalcCf();
                 break;
             case Conv::C1:
                 CalcC1f();
@@ -137,7 +139,7 @@ namespace ResBos {
     using namespace std::placeholders;
 
     // Calculate the CxF that appears inside the b-space integration
-    void Convolution::CalcCf(Process::Process *p) {
+    void Convolution::CalcCf() {
         using namespace QCD;
 
         std::cout << "Initializing CxF..." << std::endl;
@@ -162,11 +164,11 @@ namespace ResBos {
                     double fpdf = pdfs[mainThread] -> Apdf(pid,x,mu);
                     double conv = fpdf*x;
                     if(order>0) {
-                        conv += pdfs[mainThread]->Alpi(mu)*GetConv(p,pid,x,mu,Conv::C1)*x;
-                        conv += ScaleVariation(p,1,pid,x,mu)*x;
+                        conv += pdfs[mainThread]->Alpi(mu)*GetConv(pid,x,mu,Conv::C1)*x;
+                        conv += ScaleVariation(1,pid,x,mu)*x;
                         if(order>1) {
-                            conv += pow(pdfs[mainThread]->Alpi(mu),2)*GetConv(p,pid,x,mu,Conv::C2)*x;
-                            conv += ScaleVariation(p,2,pid,x,mu)*x;
+                            conv += pow(pdfs[mainThread]->Alpi(mu),2)*GetConv(pid,x,mu,Conv::C2)*x;
+                            conv += ScaleVariation(2,pid,x,mu)*x;
                         }
                     }
                     Cf.at(pid) -> AddPoint(x,mu,conv);
@@ -174,11 +176,11 @@ namespace ResBos {
                         double fpdf2 = pdfs[mainThread] -> Apdf(-pid,x,mu);
                         double conv2 = fpdf2*x;
                         if(order>0) {
-                            conv2 += pdfs[mainThread]->Alpi(mu)*GetConv(p,-pid,x,mu,Conv::C1)*x;
-                            conv2 += ScaleVariation(p,1,-pid,x,mu)*x;
+                            conv2 += pdfs[mainThread]->Alpi(mu)*GetConv(-pid,x,mu,Conv::C1)*x;
+                            conv2 += ScaleVariation(1,-pid,x,mu)*x;
                             if(order>1) {
-                                conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*GetConv(p,-pid,x,mu,Conv::C2)*x;
-                                conv2 += ScaleVariation(p,2,-pid,x,mu)*x;
+                                conv2 +=pow(pdfs[mainThread]->Alpi(mu),2)*GetConv(-pid,x,mu,Conv::C2)*x;
+                                conv2 += ScaleVariation(2,-pid,x,mu)*x;
                             }
                         }
                         Cf.at(-pid) -> AddPoint(x,mu,conv2);
@@ -191,7 +193,7 @@ namespace ResBos {
     }
 
     // Calculate Scale Variations for the resummed CxF piece
-    double Convolution::ScaleVariation(Process::Process *p, int scaleOrder, int pid, double x, double mu) {
+    double Convolution::ScaleVariation(int scaleOrder, int pid, double x, double mu) {
         using namespace QCD;
         double conv=0, fpdf = pdfs[mainThread]->Apdf(pid,x,mu);
         if(scaleOrder==1) {
@@ -404,13 +406,13 @@ namespace ResBos {
         return Convolve(x,fp);
     }
 
-    double Convolution::SchemeDependence(Process::Process *p, int pid, double x, double mu, Conv conv) const {
+    double Convolution::SchemeDependence(int pid, double x, double mu, Conv conv) const {
         double fpdf = 0, result;
         std::map<int, double> hoppetOut;
         int mode = -1;
         switch(conv) {
             case Conv::C1: 
-                fpdf = r -> GetPDF() -> Apdf(pid,x,mu);
+                fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
                 return 0.5*p -> H1()*fpdf;
             case Conv::C1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1);
@@ -425,7 +427,7 @@ namespace ResBos {
                 fpdf = hoppetOut[pid];
                 return 0.5*p -> H1()*fpdf;
             case Conv::C2:
-                fpdf = r -> GetPDF() -> Apdf(pid,x,mu);
+                fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
                 result = 0.5*(p -> H2(mu) - 0.25*pow(p->H1(),2))*fpdf;
                 mode = 0;
                 break;
@@ -437,19 +439,19 @@ namespace ResBos {
                 break;
         }
 
-        auto fp = std::bind(&Convolution::HCxF, this, p, pid, x, mu, _1, mode);
+        auto fp = std::bind(&Convolution::HCxF, this, pid, x, mu, _1, mode);
         return result + Convolve(x,fp);
     }
 
-    double Convolution::HCxF(Process::Process *p,int pid, double x, double mu, double z, int mode) const {
+    double Convolution::HCxF(int pid, double x, double mu, double z, int mode) const {
         double y = x/z, fpdf = 0, fpdfg = 0;
 
         // Choose whether to convolute with PDF or with Splitting Function and PDF
         // This is done to only have to code up the convolution function once to reduce typos
         if(pid != 0) {
             if(mode == 0) {
-                fpdf = r -> GetPDF() -> Apdf(pid,x,mu);
-                fpdf = r -> GetPDF() -> Apdf(0,x,mu);
+                fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
+                fpdf = pdfs.at(mainThread) -> Apdf(0,x,mu);
             } else {
                 std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
                 fpdf = hoppetOut[pid];
@@ -458,10 +460,10 @@ namespace ResBos {
             return 0.5*p->H1()*(0.5*QCD::CF*(1-y)*fpdf+0.5*y*(1-y)*fpdfg)/z;
         } else {
             if(mode == 0) {
-                fpdfg = r -> GetPDF() -> Apdf(pid,z,mu);
+                fpdfg = pdfs.at(mainThread) -> Apdf(pid,z,mu);
                 for(int ipid = -5; ipid < 6; ipid++) {
                     if(ipid != 0)
-                        fpdf += r -> GetPDF() -> Apdf(ipid,z,mu);
+                        fpdf += pdfs.at(mainThread) -> Apdf(ipid,z,mu);
                 }
             } else {
                 std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
@@ -665,10 +667,10 @@ namespace ResBos {
         // This is done to only have to code up the convolution function once to reduce typos
         fpdf = 0;
         if(mode == 0) {
-            fpdfg = r -> GetPDF() -> Apdf(0,z,mu);
+            fpdfg = pdfs.at(mainThread) -> Apdf(0,z,mu);
             for(int ipid = -5; ipid < 6; ipid++) {
                 if(ipid == 0) continue;
-                fpdf += r -> GetPDF() -> Apdf(ipid,z,mu);
+                fpdf += pdfs.at(mainThread) -> Apdf(ipid,z,mu);
             }
         } else {
             int j = mode/10;

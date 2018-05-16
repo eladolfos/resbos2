@@ -5,13 +5,10 @@
 enum class GridType {Tot, Resum, Asym, DelSig};
 enum class Scheme {CFG, CSS}; 
 enum class Conv {C, C1, C2, C1P1, C1P1P1, C1P2, C2P1, G1, G1P1}; 
-enum class ConvValues {Fi, Fj, P1Fi, P1Fj, P2Fi, P2Fj, P3Fi, P3Fj, P1P1Fi, P1P1Fj, P1P1P1Fi, P1P1P1Fj, P1P2Fi, P1P2Fj, P2P1Fi, P2P1Fj, 
-                       C1Fi, C1Fj, C1P1Fi, C1P1Fj, C1P2Fi, C1P2Fj, C1P1P1Fi, C1P1P1Fj, C2Fi, C2Fj, C2P1Fi, C2P1Fj, G1Fi, G1Fj, G1P1Fi, G1P1Fj}; 
+enum class Splitting {P1 = 1, P2 = 2, P3 = 3, P1P1 = 11, P1P1P1 = 111, P1P2 = 12, P2P1 = 21}; 
 enum class NonPertEnum {BLNY,SIYY,Gaussian};
 
-// Enumerate the process enums
-enum class Beam {ppb,pp,pCu};
-enum class InitialState {qq,gg};
+enum class InitialState {qq,gg,qg};
 
 // Enumerate the different variations
 enum class VarType {PDF,Scale};

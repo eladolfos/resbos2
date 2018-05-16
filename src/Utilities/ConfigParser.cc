@@ -22,7 +22,7 @@ namespace IO {
         ExtractKeys();
     }
 
-    bool ConfigParser::KeyExisits(const std::string &key) const {
+    bool ConfigParser::KeyExists(const std::string &key) const {
         // Function to test to see if a given setting exists in the parser
         return contents.find(key) != contents.end();
     }
@@ -63,7 +63,7 @@ namespace IO {
         ExtractKey(key, sepPos, temp);
         ExtractValue(value, sepPos, temp);
 
-        if(!KeyExisits(key))
+        if(!KeyExists(key))
             contents.insert(std::pair<std::string, std::string>(key, value));
         else
             throw std::runtime_error("ConfigParser: Repeated options in " + fName + ". Please check!");

@@ -22,9 +22,9 @@ namespace IO {
                 else throw std::runtime_error("Settings: Mandatory option for " + key + " does not exist. Please check your configuration files!");
             };
             bool KeyExists(const std::string &key) const {
-                if(cfgProcess->KeyExisits(key)) return true; 
-                else if(cfgCuts->KeyExisits(key)) return true;
-                else if(cfgModel->KeyExisits(key)) return true;
+                if(cfgProcess->KeyExists(key)) return true; 
+                else if(cfgCuts->KeyExists(key)) return true;
+                else if(cfgModel->KeyExists(key)) return true;
                 else false;
             };
         private:

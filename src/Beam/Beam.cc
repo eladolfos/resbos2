@@ -1,0 +1,168 @@
+#include <cmath>
+#include <exception>
+#include <map>
+#include <stdexcept>
+
+#include "ResBos/Beam.hh"
+#include "ResBos/Convolution.hh"
+#include "ResBos/HoppetInterface.hh"
+#include "ResBos/Pdf.hh"
+#include "ResBos/Settings.hh"
+
+namespace ResBos {
+
+Beam::Beam() : energy{0}, beamType{BeamType::p} {}
+
+Beam::Beam(int beamNum, IO::Settings settings) {
+
+}
+
+Beam::Beam(BeamType type, FourVector mom) : beamType{type}, beamMom{mom} {
+    energy = mom.E();
+}
+
+Beam::~Beam() {
+    delete pdf;
+    delete hoppet;
+    delete convolution;
+}
+
+std::pair<Beam,Beam> Beam::MakeBeams(const IO::Settings s) {
+    Beam b1, b2;
+    double ecm = s.GetSetting<double>("ECM");
+    std::string beamStr = s.GetSetting<std::string>("Beam");
+    if(beamStr.compare("ppb") == 0) {
+        b1 = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
+        b2 = Beam(BeamType::pb, FourVector(ecm/2.0,0,0,-ecm/2.0));
+    } else if(beamStr.compare("pp") == 0) {
+        b1 = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
+        b2 = Beam(BeamType::p, FourVector(ecm/2.0,0,0,-ecm/2.0));
+    } else if(beamStr.compare("pCu") == 0) {
+        b1 = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
+        b2 = Beam(BeamType::Cu, FourVector(ecm/2.0,0,0,-ecm/2.0));
+    } else 
+        throw std::runtime_error("Invalid beam choice. Check manual for valid options.");
+
+    return std::make_pair(b1,b2);
+}
+
+BDFMap Beam::BeamMap(const int order, const int pid, const double x, const double Q) const {
+    BDFMap result;
+    // Needed at alpha_s for Asymptotic and leading for DeltaSigma
+    result[BDF::PDF] = PDF(BDF::PDF,pid,x,Q);
+    result[BDF::P1] = PDF(BDF::P1,pid,x,Q);
+
+    // Needed at alpha_s^2 for Asymptotic and alpha_s for DeltaSigma
+    if(order > 0) {
+        result[BDF::P2] = PDF(BDF::P2,pid,x,Q);
+        result[BDF::P1P1] = PDF(BDF::P1P1,pid,x,Q);
+        result[BDF::C1] = PDF(BDF::C1,pid,x,Q);
+        result[BDF::C1P1] = PDF(BDF::C1P1,pid,x,Q);
+
+        // Gluon Inital states only
+        if(pid == 0) {
+            result[BDF::G1] = PDF(BDF::G1,pid,x,Q);
+        }
+
+        // Needed at alpha_s^3 for Asymptotic and alpha_s^2 for DeltaSigma
+        if(order > 1) {
+            result[BDF::P3] = PDF(BDF::P3,pid,x,Q); 
+            result[BDF::P1P2] = PDF(BDF::P1P2,pid,x,Q);
+            result[BDF::P2P1] = PDF(BDF::P2P1,pid,x,Q);
+            result[BDF::P1P1P1] = PDF(BDF::P1P1P1,pid,x,Q);
+            result[BDF::C1P2] = PDF(BDF::C1P2,pid,x,Q); 
+            result[BDF::C1P1P1] = PDF(BDF::C1P1P1,pid,x,Q);
+            result[BDF::C2] = PDF(BDF::C2,pid,x,Q);
+            result[BDF::C2P1] = PDF(BDF::C2P1,pid,x,Q);
+
+            // Gluon Initial states only
+            if(pid == 0) {
+                result[BDF::G1P1] = PDF(BDF::G1P1,pid,x,Q);
+            }
+        }
+    }
+
+    return result;
+}
+
+double Beam::PDF(const BDF bdf, const int pid, const double x, const double Q) const {
+    switch(bdf) {
+        case BDF::PDF:
+            return BeamPDF(pid,x,Q); 
+        case BDF::C:
+        case BDF::C1:
+        case BDF::C2:
+        case BDF::C1P1:
+        case BDF::C1P1P1:
+        case BDF::C1P2:
+        case BDF::C2P1:
+        case BDF::G1:
+        case BDF::G1P1:
+            return BeamConv(pid,x,Q,BDF2Conv.at(bdf));
+        case BDF::P1:
+        case BDF::P2:
+        case BDF::P3:
+        case BDF::P1P1:
+        case BDF::P1P1P1:
+        case BDF::P1P2:
+        case BDF::P2P1:
+            return BeamHoppet(pid,x,Q,BDF2Splitting.at(bdf));
+        default:
+            throw std::runtime_error("Invalid beam distribution function");
+    }
+}
+
+double Beam::BeamPDF(const int pid, const double x, const double Q) const {
+    if(beamType == BeamType::p) 
+        return pdf -> Apdf(pid,x,Q);
+    else if(beamType == BeamType::pb) 
+        return pdf -> Apdf(-pid,x,Q);
+    else if(beamType == BeamType::n) {
+        return pdf -> Apdf(Neutron(pid),x,Q);
+    } else if(beamType == BeamType::Cu) {
+        int pid2 = Neutron(pid);
+        return 0.4*pdf -> Apdf(pid,x,Q) + 0.6*pdf -> Apdf(pid2,x,Q);
+    } else {
+        throw std::runtime_error("Beam: Invalid beam type");
+    }
+}
+
+double Beam::BeamHoppet(const int pid, const double x, const double Q, const Splitting split) const {
+    if(beamType == BeamType::p) 
+        return hoppet -> GetConvolution(pid,x,Q,split);
+    else if(beamType == BeamType::pb) 
+        return hoppet -> GetConvolution(-pid,x,Q,split);
+    else if(beamType == BeamType::n) {
+        return hoppet -> GetConvolution(Neutron(pid),x,Q,split);
+    } else if(beamType == BeamType::Cu) {
+        int pid2 = Neutron(pid);
+        return 0.4*hoppet -> GetConvolution(pid,x,Q,split) 
+             + 0.6*hoppet -> GetConvolution(pid2,x,Q,split);
+    } else {
+        throw std::runtime_error("Beam: Invalid beam type");
+    }
+}
+
+double Beam::BeamConv(const int pid, const double x, const double Q, const Conv conv) const {
+    if(beamType == BeamType::p) 
+        return convolution -> GetConv(pid,x,Q,conv);
+    else if(beamType == BeamType::pb) 
+        return convolution -> GetConv(-pid,x,Q,conv);
+    else if(beamType == BeamType::n) {
+        return convolution -> GetConv(Neutron(pid),x,Q,conv);
+    } else if(beamType == BeamType::Cu) {
+        int pid2 = Neutron(pid);
+        return 0.4*convolution -> GetConv(pid,x,Q,conv) 
+             + 0.6*convolution -> GetConv(pid2,x,Q,conv);
+    } else {
+        throw std::runtime_error("Beam: Invalid beam type");
+    }
+}
+
+int Beam::Neutron(const int pid) const {
+    if(abs(pid) == 1) return std::signbit(pid)*2;
+    else if(abs(pid) == 2) return std::signbit(pid)*1;
+    return pid;
+}
+
+}

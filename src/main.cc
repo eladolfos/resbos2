@@ -46,19 +46,21 @@ int main(int argc, char* argv[]) {
     mainThread = std::this_thread::get_id();
     Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"), settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"), 36);
 
+    // Setup the beams
+    LOG("Setting up the beams");
+    std::pair<ResBos::Beam,ResBos::Beam> beams = ResBos::Beam::MakeBeams(settings);
+
     // Setup the process class
     LOG("Setting up the Process");
-    Process::Process *process = Process::Process::Instantiate(settings.GetSetting<std::string>("Process"),settings);
+    ResBos::Process *process = ResBos::Process::Instantiate(settings.GetSetting<std::string>("Process"),settings,beams);
     if(process == NULL) throw std::runtime_error("Process: Invalid Process type");
 
     // Setup the calculation class
     LOG("Setting up the calculation"); 
     ResBos::ResBos *resbos = ResBos::ResBos::Instantiate(settings.GetSetting<std::string>("XSec"),settings,process);
     if(resbos == NULL) throw std::runtime_error("ResBos2: Invalid calculation mode");
-    resbos -> SetPDF(pdf);
-    resbos -> SetHoppet(hoppet);
-    resbos -> Setup(process,settings,pdfs);
-    resbos -> GridSetup(process,settings,pdfs); 
+    resbos -> Setup(process,settings);
+    resbos -> GridSetup(process,settings,pdfs,hoppet); 
 
     delete pool;
 

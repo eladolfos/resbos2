@@ -38,9 +38,9 @@ namespace IO {
     }
 
     template<> std::string Settings::GetSetting(std::string key) const {
-        if(cfgProcess->KeyExisits(key)) return cfgProcess->GetValueOfKey<std::string>(key); 
-        else if(cfgCuts->KeyExisits(key)) return cfgCuts->GetValueOfKey<std::string>(key);
-        else if(cfgModel->KeyExisits(key)) return cfgModel->GetValueOfKey<std::string>(key);
+        if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<std::string>(key); 
+        else if(cfgCuts->KeyExists(key)) return cfgCuts->GetValueOfKey<std::string>(key);
+        else if(cfgModel->KeyExists(key)) return cfgModel->GetValueOfKey<std::string>(key);
         else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) != mandatorySettings.end()) 
             return Convert::TtoString(defaultSettings.find(key)->second);
         else throw std::runtime_error("Settings: Option for " + key + " does not exist. Please check your configuration files!");

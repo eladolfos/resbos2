@@ -46,9 +46,9 @@ namespace IO {
         // Configuration file parsing class
         public:
             ConfigParser(const std::string &fName);
-            bool KeyExisits(const std::string &key) const;
+            bool KeyExists(const std::string &key) const;
             template <typename ValueType> ValueType GetValueOfKey(const std::string &key, ValueType const &defaultValue = ValueType()) const {
-                if(!KeyExisits(key)) return defaultValue;
+                if(!KeyExists(key)) return defaultValue;
 
                 return Convert::StringtoT<ValueType>(contents.find(key)->second);
             }

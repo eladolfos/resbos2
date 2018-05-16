@@ -14,12 +14,9 @@ namespace IO {
     class Settings;
 }
 
-namespace Process {
-    class Process;
-}
-
 namespace ResBos {
     typedef std::vector<std::pair<int,int>> Partons;
+    class Process;
     class ResBos;
 
     // Contain the first 59 zeroes of the Bessel funciton, plus a value close to 0 to start the integration at
@@ -37,8 +34,8 @@ namespace ResBos {
     class Resummation : virtual public ResBos {
         public:
             // Initialize Resummation class
-            Resummation(const IO::Settings &s, Process::Process *p);
-            static ResBos* Create(const IO::Settings &s, Process::Process *p) {return new Resummation(s,p);}
+            Resummation(const IO::Settings &s, Process *p);
+            static ResBos* Create(const IO::Settings &s, Process *p) {return new Resummation(s,p);}
             std::vector<Conv> GetNeededConvs() const;
 
             // public function to get the result of the resummation calculation at a fixed

@@ -3,6 +3,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <algorithm>
+#include <iostream>
 
 Histogram::Histogram(const size_t& nbins, const double& lower, const double& upper, const std::string& name_, const std::string& path_) :
                     name{name_}, path{path_} {

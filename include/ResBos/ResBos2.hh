@@ -10,10 +10,7 @@
 
 #include "ResBos/Enums.hh"
 #include "ResBos/ThreadPool.hh"
-
-namespace Process {
-    class Process;
-}
+#include "ResBos/Beam.hh"
 
 namespace IO {
     class Settings;
@@ -29,20 +26,18 @@ namespace Utility {
 class PhaseSpace;
 
 namespace ResBos {
-
-    typedef std::map<int,Utility::Grid2D*> ConvGrid;
-    typedef std::map<ConvValues,double> ConvMap;
     typedef std::map<int,Utility::Grid3D*> MapGrid3D;
 
+    class Process;
     class Convolution;
     
     class ResBos {
         public:
             // Initialize the ResBos class for preforming the calculations
             ResBos();
-            ResBos(const IO::Settings &s, Process::Process *p);
-            void Setup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs);
-            void GridSetup(Process::Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs);
+            ResBos(const IO::Settings &s, Process *p);
+            void Setup(Process *p, const IO::Settings &s);
+            void GridSetup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs,Utility::Hoppet*);
 
             // Getters
             inline int GetAsymOrder() const {return AsymOrder;}
@@ -57,8 +52,6 @@ namespace ResBos {
             inline double GetB1(int nf) const {return B1[nf-3];}
             inline double GetB2(int nf) const {return B2[nf-3];}
             inline double GetB3(int nf) const {return B3[nf-3];}
-            inline Utility::PDF* GetPDF() const {return pdf;}
-            inline Utility::Hoppet* GetHoppet() const {return hoppet;}
             inline double GetC1() const {return C1;}
             inline double GetC2() const {return C2;}
             inline double GetC3() const {return C3;}
@@ -67,6 +60,8 @@ namespace ResBos {
             inline Scheme GetScheme() const {return scheme;}
             virtual std::vector<Conv> GetNeededConvs() const = 0;
             std::vector<double> GetPoint(double,double,double);
+            std::pair<BDFMap,BDFMap> CalcMap(int pid1, int pid2, double x1, double x2, double Q) const;
+            double GetConvolution(int hadron, int pid, double x, double Q, Conv c) const;
 
             // Setters
             inline void SetAsymOrder(int order) {AsymOrder = order;}
@@ -75,8 +70,6 @@ namespace ResBos {
             inline void SetBOrder(int BOrder) {this -> BOrder = BOrder;}
             inline void SetCOrder(int COrder) {this -> COrder = COrder;}
             inline void SetHOrder(int HOrder) {this -> HOrder = HOrder;}
-            inline void SetPDF(Utility::PDF* pdf) {this -> pdf = pdf;}
-            inline void SetHoppet(Utility::Hoppet* hoppet) {this -> hoppet = hoppet;}
             inline void SetC1(double C1) {this -> C1 = C1;}
             inline void SetC2(double C2) {this -> C2 = C2;}
             inline void SetC3(double C3) {this -> C3 = C3;}
@@ -89,8 +82,7 @@ namespace ResBos {
                 SetResumScales(C1,C2,C3); SetMuR(muR); SetMuF(muF);
             }
             inline void SetScheme(Scheme s) {scheme = s;}
-            inline void SetConvolution(Convolution *conv) {this -> convolution = conv;}
-            inline void SetProcess(Process::Process *p) {process = p;}
+            inline void SetProcess(Process *p) {process = p;}
 
             // Other
             double GetYMax(double,double);
@@ -119,14 +111,11 @@ namespace ResBos {
 
         protected:
             double H(const int, const double);
-            Utility::PDF *pdf;
-            Utility::Hoppet *hoppet;
-            Process::Process *process;
-            ConvMap CalcMap(int,int,double,double,double) const;
-            double GetConvolution(int,int,double,double,Conv) const;
+            Process *process;
+            std::vector<double> qVals, qTVals, yVals;
             GridType gType; 
             MapGrid3D grid;
-            std::vector<double> qVals, qTVals, yVals;
+            std::pair<Beam,Beam> beams;
 
         private:
             Scheme scheme;
@@ -136,7 +125,6 @@ namespace ResBos {
             double A1;
             std::vector<double> A2, A3, B1, B2, B3;
             double qMin, qMax, qTMin, qTMax, yMin, yMax;
-            Convolution *convolution;
     };
 
     struct Registrar {

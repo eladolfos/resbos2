@@ -12,7 +12,7 @@ namespace ResBos {
     Registrar Resummation::registrar("resum",Resummation::Create);
 
     // Initialize the Resummation class
-    Resummation::Resummation(const IO::Settings &s, Process::Process *p) : ResBos(s,p) {
+    Resummation::Resummation(const IO::Settings &s, Process *p) : ResBos(s,p) {
         gType = GridType::Resum;
         SetAOrder(s.GetSetting<int>("AOrder"));
         SetBOrder(s.GetSetting<int>("BOrder"));
@@ -276,8 +276,8 @@ namespace ResBos {
     // Calculation of the perturbative Sudakov integrand
     double Resummation::SudInt(double logMu2, double Q) {
         double mu = sqrt(exp(logMu2));
-        double alpi = pdf -> Alpi(mu);
-        int nf = pdf -> NF(mu);
+        double alpi = process -> Alpi(mu);
+        int nf = process -> NF(mu);
 
         double sQ = GetC2()*Q;
         double dlQ = log(sQ*sQ)-logMu2;
@@ -315,7 +315,7 @@ namespace ResBos {
         double bStar = GetBStar(b);
         double mu = GetC3()/bStar;
         double result1 = 0, result2 = 0;
-        int nf = pdf -> NF(mu);
+        int nf = process -> NF(mu);
 
         // Needed for DYTot and other channels with interference
         Partons partons;

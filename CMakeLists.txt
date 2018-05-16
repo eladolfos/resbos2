@@ -1,4 +1,6 @@
 cmake_minimum_required(VERSION 3.1.3)
+set(CMAKE_INSTALL_PREFIX ${CMAKE_CURRENT_BINARY_DIR})
+
 project(RESBOS)
 
 # Policy to address @foo@ variable expansion
