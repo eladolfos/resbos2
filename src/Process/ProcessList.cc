@@ -1,5 +1,5 @@
 #include "ResBos/Process.hh"
 
-using namespace Process;
+using namespace ResBos;
 
-Registrar DrellYan::registrar("DrellYan",DrellYan::create);
+ProcessRegistrar DrellYan::registrar("DrellYan",DrellYan::create);

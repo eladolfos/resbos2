@@ -4,6 +4,7 @@
 #include "ResBos/Electroweak.hh"
 #include "ResBos/QCDConst.hh"
 #include "ResBos/PhaseSpace.hh"
+#include "ResBos/Beam.hh"
 
 using namespace ResBos;
 
@@ -17,7 +18,7 @@ double Process::ECM() const {
     return beams.first.Energy()*beams.second.Energy();
 }
 
-DrellYan::DrellYan(IO::Settings &s) {
+DrellYan::DrellYan(const IO::Settings &s, std::pair<Beam,Beam> beams) {
     // General Initialization for all process
     Initialize(s);
     nChannels = 2;
@@ -198,7 +199,7 @@ double DrellYan::H2(const int nf, const double Q) const {
         + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }
 
-A0::A0(IO::Settings &s) {
+A0::A0(const IO::Settings &s, std::pair<Beam,Beam> beams) {
     // General Initialization for all process
     Initialize(s);
     nChannels = 1;

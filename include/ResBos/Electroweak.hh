@@ -11,7 +11,7 @@ namespace IO {
 
 class Electroweak {
     public:
-        Electroweak(IO::Settings &s);
+        Electroweak(const IO::Settings &s);
         std::complex<double> GetSW2() const {return sw2;}
         std::complex<double> GetZCoupl() const {return zcoupl;}
         std::complex<double> GetACoupl() const {return acoupl;}
