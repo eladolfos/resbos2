@@ -67,7 +67,7 @@ namespace ResBos {
                 auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransformFit,this,_1,Q,qt,x1,x2,resumMode));
                 #endif
                 Utility::Integrate FTransformInt(FTransformFunc);
-                double res = FTransformInt.Adzint(dnlim,uplim,1E-8,1E-4,2,2);
+                double res = FTransformInt.Adzint(dnlim,uplim,1E-16,1E-4,2,2);
 
                 resTot += res;
 
@@ -256,7 +256,7 @@ namespace ResBos {
 
         auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
         Utility::Integrate SudIntegral(SudFunc);
-        if(uplim > dnlim) return exp(-SudIntegral.Adzint(dnlim,uplim,1E-8,1E-4,2,2));
+        if(uplim > dnlim) return exp(-SudIntegral.Adzint(dnlim,uplim,1E-16,1E-8,2,2));
         else return exp(SudIntegral.Adzint(uplim,dnlim,1E-16,1E-8,2,2));
     }
 
