@@ -46,7 +46,8 @@ namespace IO {
         // Configuration file parsing class
         public:
             ConfigParser(const std::string &fName);
-            bool KeyExists(const std::string &key) const;
+//            virtual ~ConfigParser();
+            virtual bool KeyExists(const std::string &key) const;
             template <typename ValueType> ValueType GetValueOfKey(const std::string &key, ValueType const &defaultValue = ValueType()) const {
                 if(!KeyExists(key)) return defaultValue;
 
