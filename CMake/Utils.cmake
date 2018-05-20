@@ -51,7 +51,7 @@ macro(add_package_dependency)
     endif()
 
     set(${MY_PACKAGE}_WITH_${MY_PACKAGE_DEPENDENCY})
-    if(CAS_ENABLE_${MY_PACKAGE_DEPENDENCY})
+    if(RESBOS_ENABLE_${MY_PACKAGE_DEPENDENCY})
         list(APPEND ${MY_PACKAGE}_DEPENDS ${MY_PACKAGE_DEPENDENCY})
         set(${MY_PACKAGE}_WITH_${MY_PACKAGE_DEPENDENCY} ON)
     else()
@@ -80,7 +80,7 @@ macro(add_package_dependency)
             message(FATAL_ERROR
                 " ${dependency_name} is required to build ${MY_PACKAGE}.\n "
                 "Either:\n "
-                "- Turn on CAS_ENABLE_${MY_PACKAGE_DEPENDENCY}.\n "
+                "- Turn on RESBOS_ENABLE_${MY_PACKAGE_DEPENDENCY}.\n "
                 "- Provide the location of an external ${dependency_name}.\n"
                 )
         endif()
@@ -108,7 +108,7 @@ function(remove_file_before)
         )
 endfunction()
 
-function(CAS_external_project_force_install)
+function(RESBOS_external_project_force_install)
     set(options)
     set(oneValueArgs PACKAGE)
     set(multiValueArgs STEP_NAMES)
@@ -121,7 +121,7 @@ function(CAS_external_project_force_install)
     ExternalProject_Add_StepTargets(${MY_PACKAGE} install)
 
     foreach(step_name ${MY_STEP_NAMES})
-        set(stamp_file_root "${CAS_BINARY_DIR}/build/src/${MY_PACKAGE}-stamp")
+        set(stamp_file_root "${RESBOS_BINARY_DIR}/build/src/${MY_PACKAGE}-stamp")
         if(CMAKE_CONFIGURATION_TYPES)
             set(install_stamp_file "${stamp_file_root}/${CMAKE_CFG_INTDIR}/${MY_PACKAGE}-${step_name}")
         else()
@@ -129,6 +129,6 @@ function(CAS_external_project_force_install)
         endif()
 
         remove_file_before(TARGET ${MY_PACKAGE}-install FILE ${install_stamp_file})
-        set_property(GLOBAL APPEND PROPERTY CAS_INSTALL_STAMP_FILES ${install_stamp_file})
+        set_property(GLOBAL APPEND PROPERTY RESBOS_INSTALL_STAMP_FILES ${install_stamp_file})
     endforeach()
 endfunction()

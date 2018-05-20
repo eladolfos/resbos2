@@ -17,16 +17,23 @@ set(RESBOS_VERSION "${RESBOS_VERSION_MAJOR}.${RESBOS_VERSION_MINOR}.${RESBOS_VER
 set(RESBOS_CMAKE_DIR "${RESBOS_SOURCE_DIR}/CMake")
 set(CMAKE_MODULE_PATH ${RESBOS_CMAKE_DIR} ${CMAKE_MODULE_PATH})
 
+set(RESBOS_DOWNLOAD_DIR ${RESBOS_SOURCE_DIR}/Downloads CACHE PATH
+    "Directory to download tarballs into.")
+
 option(USE-ROOT "Enable histogramming with ROOT" OFF)
 option(USE-YODA "Enable histogramming with YODA" OFF)
 
 include(${RESBOS_CMAKE_DIR}/Utils.cmake)
 include(FindPkgConfig)
 
+add_custom_target(Download)
 add_custom_target(Resbos-build-install)
 
 set(CMAKE_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
+if(CMAKE_CXX_COMPILER_ID MATCHES GNU) 
+    set(CMAKE_CXX_FLAGS_DEBUG "-fprofile-arcs -ftest-coverage -g")
+endif()
 
 if(USE_ROOT)
     MESSAGE(STATUS "Building with ROOT histograms")
@@ -131,8 +138,13 @@ set(RESBOS_ENABLE_ALL_PACKAGES FALSE CACHE BOOL "" FORCE)
 
 configure_file(${RESBOS_CONFIG_INPUT} ${RESBOS_CONFIG_OUTPUT} @ONLY)
 
-include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include/RESBOS)
+include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include/Resbos)
+include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include)
 link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
+MESSAGE(${RESBOS_BUILD_INSTALL_PREFIX})
 
 add_subdirectory(src)
-
+if(CMAKE_BUILD_TYPE MATCHES DEBUG)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
