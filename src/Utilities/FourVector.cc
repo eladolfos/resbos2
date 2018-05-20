@@ -27,6 +27,8 @@ FourVector::FourVector(const FourVector& other) {
     p = other.p;
 }
 
+FourVector::~FourVector() {}
+
 double FourVector::M() const {
     return sqrt(M2());
 }
@@ -188,11 +190,26 @@ std::ostream& operator<<(std::ostream& os, const FourVector& vec) {
     return os;
 }
 
-std::istream& operator<<(std::istream& is, FourVector& vec) {
-    char sep1, sep2, sep3, tail, *head;
+std::istream& operator>>(std::istream& is, FourVector& vec) {
+    std::string head(11, ' '), sep1(1, ' '), sep2(1, ' '),
+        sep3(1, ' '), tail(1, ' ');
     double px, py, pz, e;
-    if(is >> head >> px >> sep1 >> py >> sep2 >> pz >> sep3 >> e >> tail
-      && head == "FourVector(" && sep1 == ',' && sep2 == ',' && sep3 == ',' && tail == ')')
-        vec = {px,py,pz,e};
+    is.read(&head[0], 11);
+    is >> px;
+    is.read(&sep1[0], 1);
+    is >> py;
+    is.read(&sep2[0], 1);
+    is >> pz;
+    is.read(&sep3[0], 1);
+    is >> e;
+    is.read(&tail[0], 1);
+    if(head == "FourVector(" &&
+       sep1 == "," && sep2 == "," && 
+       sep3 == "," && tail == ")") 
+        vec = FourVector(px,py,pz,e);
     return is;
+}
+
+FourVector operator*(const double& s, const FourVector& v) {
+    return v*s;
 }
