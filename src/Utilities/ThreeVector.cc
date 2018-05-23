@@ -110,6 +110,10 @@ ThreeVector ThreeVector::operator-(const ThreeVector& other) const {
     return ThreeVector(*this)-=other;
 }
 
+ThreeVector operator*(const double& s, const ThreeVector& vec) {
+    return vec*s;
+}
+
 bool ThreeVector::operator==(const ThreeVector& other) const {
     return p==other.p;
 }
@@ -135,11 +139,17 @@ std::ostream& operator<<(std::ostream& os, const ThreeVector& vec) {
     return os;
 }
 
-std::istream& operator<<(std::istream& is, ThreeVector& vec) {
-    char sep1, sep2, tail, *head;
-    double px, py, pz, e;
-    if(is >> head >> px >> sep1 >> py >> sep2 >> pz >> tail
-      && head == "ThreeVector(" && sep1 == ',' && sep2 == ',' && tail == ')')
-        vec = {px,py,pz};
+std::istream& operator>>(std::istream& is, ThreeVector& vec) {
+    std::string head(12,' '), sep1(1,' '), sep2(1,' '), tail(1,' ');
+    double px, py, pz;
+    is.read(&head[0],12);
+    is >> px;
+    is.read(&sep1[0],1);
+    is >> py;
+    is.read(&sep2[0],1);
+    is >> pz;
+    is.read(&tail[0],1);
+    if(head == "ThreeVector(" && sep1 == "," && sep2 == "," && tail == ")")
+        vec = ThreeVector(px,py,pz);
     return is;
 }

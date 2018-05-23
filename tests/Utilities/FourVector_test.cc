@@ -1,9 +1,6 @@
 #include "FourVector_test.hh"
-//#include "ThreeVector_test.hh"
+#include "gtest/gtest.h"
 #include <sstream>
-
-using ::testing::Return;
-using ::testing::_;
 
 TEST_F(FourVectorTest, Boosts) {
     FourVector pTmp = p1;

@@ -1,6 +1,7 @@
 # Build tests for Utilities
-add_executable(testUtilities test.cc FourVector_test.cc)
+add_executable(testUtilities 
+    test.cc FourVector_test.cc ThreeVector_test.cc Electroweak_test.cc)
 add_dependencies(testUtilities GTest)
-target_link_libraries(testUtilities LINK_PUBLIC gtestd gtest_maind gmockd ResbosUtilities)
+target_link_libraries(testUtilities LINK_PUBLIC gtestd gtest_maind gmockd ResbosUtilities -lpthread)
 add_test(testUtilities testUtilities)
 
