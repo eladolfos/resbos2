@@ -11,6 +11,12 @@ namespace IO {
         SetDefaults();
     }
 
+    Settings::~Settings() {
+        delete cfgProcess;
+        delete cfgCuts;
+        delete cfgModel;
+    }
+
     void Settings::SetMandatory() {
         mandatorySettings.push_back("AOrder");
         mandatorySettings.push_back("BOrder");
@@ -37,7 +43,8 @@ namespace IO {
         defaultSettings.insert(std::make_pair<std::string, double>("mc",1.3));
     }
 
-    template<> std::string Settings::GetSetting(std::string key) const {
+    template<> 
+    std::string Settings::GetSetting(const std::string& key) const {
         if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<std::string>(key); 
         else if(cfgCuts->KeyExists(key)) return cfgCuts->GetValueOfKey<std::string>(key);
         else if(cfgModel->KeyExists(key)) return cfgModel->GetValueOfKey<std::string>(key);
@@ -46,12 +53,22 @@ namespace IO {
         else throw std::runtime_error("Settings: Option for " + key + " does not exist. Please check your configuration files!");
     }
 
-    template<> bool Settings::GetSetting(std::string key) const {
+    template<> 
+    bool Settings::GetSetting(const std::string& key) const {
         std::string tmp = GetSetting<std::string>(key);
         std::transform(tmp.begin(), tmp.end(), tmp.begin(), ::tolower);
         if(tmp == "true") return true;
         else if(tmp == "false") return false;
         else throw std::runtime_error("Settings:: Option " + key + " is supposed to be true or false. Please check your configuration files!");
+    }
+
+
+    std::string Settings::GetSettingString(const std::string& key) const {
+        return GetSetting<std::string>(key);
+    }
+
+    bool Settings::GetSettingBool(const std::string& key) const {
+        return GetSetting<bool>(key);
     }
 
 }

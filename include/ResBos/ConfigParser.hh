@@ -45,6 +45,7 @@ namespace IO {
     class ConfigParser {
         // Configuration file parsing class
         public:
+            ConfigParser() {}
             ConfigParser(const std::string &fName);
 //            virtual ~ConfigParser();
             virtual bool KeyExists(const std::string &key) const;

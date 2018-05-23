@@ -1,9 +1,9 @@
-#include "ResBos/Electroweak.hh"
 #include "ResBos/Settings.hh"
+#include "ResBos/Electroweak.hh"
 
-Electroweak::Electroweak(const IO::Settings &s){ 
+Electroweak::Electroweak(const IO::Settings *s){ 
     // Setup how the vector boson masses are to be handled
-    std::string schemeStr = s.GetSetting<std::string>("EWMassScheme");
+    std::string schemeStr = s->GetSettingString("EWMassScheme");
     if(schemeStr.compare("OnShell") == 0) massScheme = EWMassScheme::OnShell;
     else if(schemeStr.compare("PoleScheme") == 0) massScheme = EWMassScheme::PoleScheme;
     else if(schemeStr.compare("ComplexMass") == 0) massScheme = EWMassScheme::ComplexMass;
@@ -28,42 +28,42 @@ Electroweak::Electroweak(const IO::Settings &s){
     inputs = EWInputs::GFMWMZ;
     switch(inputs) {
         case(EWInputs::GFMWMZ):
-            GF = s.GetSetting<double>("GF");
-            mW = s.GetSetting<double>("Mw");
-            mZ = s.GetSetting<double>("Mz");
-            gamW = s.GetSetting<double>("gamW");
-            gamZ = s.GetSetting<double>("gamZ");
+            GF = s->GetSettingDouble("GF");
+            mW = s->GetSettingDouble("Mw");
+            mZ = s->GetSettingDouble("Mz");
+            gamW = s->GetSettingDouble("gamW");
+            gamZ = s->GetSettingDouble("gamZ");
             break;
         case(EWInputs::AMWMZ):
-            alpha0 = s.GetSetting<double>("alpha0");
-            mW = s.GetSetting<double>("Mw");
-            mZ = s.GetSetting<double>("Mz");
-            gamW = s.GetSetting<double>("gamW");
-            gamZ = s.GetSetting<double>("gamZ");
+            alpha0 = s->GetSettingDouble("alpha0");
+            mW = s->GetSettingDouble("Mw");
+            mZ = s->GetSettingDouble("Mz");
+            gamW = s->GetSettingDouble("gamW");
+            gamZ = s->GetSettingDouble("gamZ");
             break;
         case(EWInputs::ASWMZ):
-            alpha0 = s.GetSetting<double>("alpha0");
-            sw = s.GetSetting<double>("sw");
-            mZ = s.GetSetting<double>("Mz");
-            gamZ = s.GetSetting<double>("gamZ");
+            alpha0 = s->GetSettingDouble("alpha0");
+            sw = s->GetSettingDouble("sw");
+            mZ = s->GetSettingDouble("Mz");
+            gamZ = s->GetSettingDouble("gamZ");
             break;
         case(EWInputs::ASWGF):
-            alpha0 = s.GetSetting<double>("alpha0");
-            sw = s.GetSetting<double>("sw");
-            GF = s.GetSetting<double>("GF");
+            alpha0 = s->GetSettingDouble("alpha0");
+            sw = s->GetSettingDouble("sw");
+            GF = s->GetSettingDouble("GF");
             break;
         case(EWInputs::AGFMZ):
-            alpha0 = s.GetSetting<double>("alpha0");
-            GF = s.GetSetting<double>("GF");
-            mZ = s.GetSetting<double>("Mz");
-            gamZ = s.GetSetting<double>("gamZ");
+            alpha0 = s->GetSettingDouble("alpha0");
+            GF = s->GetSettingDouble("GF");
+            mZ = s->GetSettingDouble("Mz");
+            gamZ = s->GetSettingDouble("gamZ");
             break;
     }
 
-    mT = s.GetSetting<double>("mT");
-    mH = s.GetSetting<double>("mH");
-    gamT = s.GetSetting<double>("gamT");
-    gamH = s.GetSetting<double>("gamH");
+    mT = s->GetSettingDouble("mT");
+    mH = s->GetSettingDouble("mH");
+    gamT = s->GetSettingDouble("gamT");
+    gamH = s->GetSettingDouble("gamH");
 
     if(massScheme==EWMassScheme::ComplexMass) {
         mZ.imag(gamZ);
@@ -78,12 +78,16 @@ Electroweak::Electroweak(const IO::Settings &s){
 void Electroweak::CalculateParams() {
     if(inputs != EWInputs::GFMWMZ) 
         throw std::runtime_error("Electroweak: Currently those inputs are not implemented!");
-    
-    if(massScheme==EWMassScheme::PoleScheme) 
-        throw std::runtime_error("Electroweak: Currently the Pole Mass Scheme is not implemented!");
+
+//    if(massScheme==EWMassScheme::PoleScheme) 
+//        throw std::runtime_error("Electroweak: Currently the Pole Mass Scheme is not implemented!");
 
     std::complex<double> cws = mW*mW/mZ/mZ;
-    std::complex<double> sws = static_cast<std::complex<double>>(1) - cws;
+    sws = static_cast<std::complex<double>>(1) - cws;
+
+    cw = sqrt(cws);
+    sw = sqrt(sws);
+    
     alpha0 = sqrt(2.0)*mW*mW*GF*sws/M_PI;
     acoupl = 2.0*M_PI*alpha0;
     zcoupl = M_PI*alpha0/sws/cws;

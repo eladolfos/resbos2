@@ -10,7 +10,7 @@ using namespace ResBos;
 
 void Process::Initialize(const IO::Settings &s, const std::pair<Beam,Beam> beams_) {
     SetInitState();
-    ew = new Electroweak(s);
+    ew = new Electroweak(&s);
     beams = beams_;
 }
 
