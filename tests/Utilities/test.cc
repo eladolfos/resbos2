@@ -1,5 +1,4 @@
 #include "gtest/gtest.h"
-//#include "Grid2D_test.hh"
 //#include "Grid3D_test.hh"
 //#include "GridIO_test.hh"
 //#include "Histogram_test.hh"
