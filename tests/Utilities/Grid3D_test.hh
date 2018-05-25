@@ -4,6 +4,11 @@
 #include "gmock/gmock.h"
 #include "ResBos/Grid3D.hh"
 
+double TestFunc(const double& x, const double& y, const double& z) {
+    const int n = 10;
+    return pow(x-n/2.0,2)+pow(y-n/2.0,2)+pow(z-n/2.0,2);
+}
+
 namespace Utility {
 class MockGrid3D : public Grid3D {
     public:
@@ -40,8 +45,7 @@ class Grid3DTest : public ::testing::Test {
             for(auto xVal : x) {
                 for(auto yVal : y) {
                     for(auto zVal : z) {
-                        test -> AddPoint(xVal,yVal,zVal,pow(xVal-n/2.0,2)
-                                         +pow(yVal-n/2.0,2)+pow(zVal-n/2.0,2));
+                        test -> AddPoint(xVal,yVal,zVal,TestFunc(xVal,yVal,zVal));
                     }
                 }
             }
@@ -51,7 +55,6 @@ class Grid3DTest : public ::testing::Test {
             delete test;
         }
 
-        const int n = 10;
         const std::vector<double> x{1,2,3,4,5,6,7,8,9,10};
         const std::vector<double> y{1,2,3,4,5,6,7,8,9,10};
         const std::vector<double> z{1,2,3,4,5,6,7,8,9,10};

@@ -18,7 +18,7 @@ TEST_F(Grid2DTest, Interpolate) {
         for(int j = 1; j < 100; j++) {
             double x = i/100.;
             double y = j/100.;
-            EXPECT_LT(fabs(test -> Interpolate(x,y) - test -> Interpolate(y,x)), 1E-13);
+            EXPECT_LT(fabs(test -> Interpolate(x,y) - TestFunc(x,y)),1E-13);
         }
     }
 }

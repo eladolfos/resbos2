@@ -4,6 +4,11 @@
 #include "gmock/gmock.h"
 #include "ResBos/Grid2D.hh"
 
+double TestFunc(const double& x, const double& y) {
+    const int n = 10;
+    return pow(x-n/2.0,2)+pow(y-n/2.0,2);
+}
+
 namespace Utility {
 class MockGrid2D : public Grid2D {
     public:
@@ -36,7 +41,7 @@ class Grid2DTest : public ::testing::Test {
             test = new Utility::Grid2D(x,y); 
             for(auto xVal : x) {
                 for(auto yVal : y) {
-                    test -> AddPoint(xVal,yVal,pow(xVal-n/2.0,2)+pow(yVal-n/2.0,2));
+                    test -> AddPoint(xVal,yVal,TestFunc(xVal,yVal));
                 }
             }
         }
@@ -46,7 +51,6 @@ class Grid2DTest : public ::testing::Test {
             delete test; 
         }
 
-        const int n = 10;
         const std::vector<double> x{1,2,3,4,5,6,7,8,9,10};
         const std::vector<double> y{1,2,3,4,5,6,7,8,9,10};
         Utility::Grid2D *test;

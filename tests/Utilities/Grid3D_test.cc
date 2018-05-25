@@ -18,18 +18,13 @@ TEST_F(Grid3DTest, FindersGetters) {
 }
 
 TEST_F(Grid3DTest, Interpolate) {
-    for(int i = 1; i < 30; i++) {
-        for(int j = 1; j < 30; j++) {
-            for(int k = 1; k < 30; k++) {
-                double x = i/30.;
-                double y = j/30.;
-                double z = k/30.;
-                EXPECT_LT(fabs(test -> Interpolate(x,y,z) - test -> Interpolate(y,x,z)), 1E-12);
-                EXPECT_LT(fabs(test -> Interpolate(x,y,z) - test -> Interpolate(x,z,y)), 1E-12);
-                EXPECT_LT(fabs(test -> Interpolate(x,y,z) - test -> Interpolate(y,x,z)), 1E-12);
-                EXPECT_LT(fabs(test -> Interpolate(x,y,z) - test -> Interpolate(y,z,x)), 1E-12);
-                EXPECT_LT(fabs(test -> Interpolate(x,y,z) - test -> Interpolate(z,y,x)), 1E-12);
-                EXPECT_LT(fabs(test -> Interpolate(x,y,z) - test -> Interpolate(z,x,y)), 1E-12);
+    for(int i = 1; i < 20; i++) {
+        for(int j = 1; j < 20; j++) {
+            for(int k = 1; k < 20; k++) {
+                double x = i/20.;
+                double y = j/20.;
+                double z = k/20.;
+                EXPECT_LT(fabs(test -> Interpolate(x,y,z) - TestFunc(x,y,z)), 1E-12);
             }
         }
     }
