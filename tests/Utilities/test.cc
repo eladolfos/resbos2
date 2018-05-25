@@ -1,6 +1,4 @@
 #include "gtest/gtest.h"
-//#include "Grid3D_test.hh"
-//#include "GridIO_test.hh"
 //#include "Histogram_test.hh"
 //#include "LHEF_test.hh"
 //#include "Particle_test.hh"
