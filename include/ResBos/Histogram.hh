@@ -17,6 +17,8 @@ class Histogram {
         Histogram() = default;
         Histogram(const size_t&, const double& lower, const double& upper, const std::string&, const std::string& path="");
         Histogram(const std::vector<double>&, const std::string&, const std::string& path="");
+        virtual ~Histogram() {}
+
         virtual void Fill(const double& x, const double& wgt=1.0);
         virtual void Scale(const double&);
         virtual void Normalize(const double& norm=1.0);
