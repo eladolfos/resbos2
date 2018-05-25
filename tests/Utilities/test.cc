@@ -1,5 +1,4 @@
 #include "gtest/gtest.h"
-//#include "LHEF_test.hh"
 //#include "Particle_test.hh"
 //#include "PhaseSpace_test.hh"
 //#include "Utility_test.hh"
