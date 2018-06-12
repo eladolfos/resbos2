@@ -21,8 +21,8 @@ namespace Utility {
 
             virtual ~Grid3D() {}
 
-            void AddPoint(unsigned int i, unsigned int j, unsigned int k, double value);
-            void AddPoint(double x, double y, double z, double value);
+            virtual void AddPoint(unsigned int i, unsigned int j, unsigned int k, double value);
+            virtual void AddPoint(double x, double y, double z, double value);
 
             // Find... Finds the nearest point to the value input
             virtual std::vector<double>::const_iterator FindX(double x) const; 
