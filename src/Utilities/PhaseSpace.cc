@@ -8,12 +8,12 @@
 #define pi M_PI
 
 PhaseSpace::PhaseSpace() {
-    rand = Random();
+    rand = new Random();
 }
 
 PhaseSpace::PhaseSpace(const double& S_, const int& iMonte_, const int& iQt_, const int& nPrimaryPart_) :
     S{S_}, iMonte{iMonte_}, iQt{iQt_}, nPrimaryPart{nPrimaryPart_} {
-    rand = Random();
+    rand = new Random();
 }
 
 double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {
@@ -27,6 +27,7 @@ double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {
         for(int i = 1; i < 200; i++) {
             z[i] = z[i-1]+log((double)i);
         }
+        init==1;
     }
 
     // Count Nonzero masses

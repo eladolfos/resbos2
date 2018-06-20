@@ -1,8 +1,10 @@
 #ifndef PHASESPACE_TEST_HH
 #define PHASESPACE_TEST_HH
 
+#include "gtest/gtest.h"
 #include "gmock/gmock.h"
 #include "ResBos/PhaseSpace.hh"
+#include "Random_test.hh"
 
 class MockPhaseSpace : public PhaseSpace {
     public:
@@ -22,13 +24,26 @@ class MockPhaseSpace : public PhaseSpace {
         MOCK_METHOD2(SetQtRange,void(double,double));
 };
 
-class PhaseSpaceTest : public ::testing::Test {
-    protected:
+using ::testing::TestWithParam;
+
+class PhaseSpaceTest : public ::testing::TestWithParam<const int> {
+    public:
+        ~PhaseSpaceTest() {delete rand;}
+
         // Set-up work for each test
-        virtual void SetUp() {}
+        virtual void SetUp() {
+            rand = new MockRandom(); 
+        }
 
         // Clean-up work for each test
-        virtual void TearDown() {}
+        virtual void TearDown() {
+            delete rand;
+            rand = NULL;
+        }
+    
+    protected:
+        std::vector<FourVector> particles; 
+        MockRandom *rand;
 };
 
 #endif
