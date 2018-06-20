@@ -90,6 +90,49 @@ namespace Process {
             double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
     };
 
+    class Wpm : public Process {
+        public:
+            Wpm() {}
+//            static Process* create(IO::Settings &s) {return new Wpm(s);}
+//            virtual Process* Clone() const;
+            virtual Partons GetPartons(int i = 0) = 0;
+            virtual void SetInitState() {initState=InitialState::qq;}
+            virtual double H1() const; 
+            virtual double H2(const int nf = 5, const double Q = 0) const;
+
+        private:
+            // Factory variables
+            static Registrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class Wp : public Wpm {
+        public:
+            Wp(IO::Settings &s);
+            static Process* create(IO::Settings &s) {return new Wp(s);}
+//            virtual Process* Clone() const;
+            virtual Partons GetPartons(int i = 0);
+        private:
+            // Factory variables
+            static Registrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
+    class Wm : public Wpm {
+        public:
+            Wm(IO::Settings &s);
+            static Process* create(IO::Settings &s) {return new Wm(s);}
+//            virtual Process* Clone() const;
+            virtual Partons GetPartons(int i = 0);
+        private:
+            // Factory variables
+            static Registrar registrar;
+
+            double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+    };
+
 }
 
 #endif
