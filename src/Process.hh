@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <unordered_map>
+#include <map>
 
 #include "Enums.hh"
 
@@ -29,12 +30,14 @@ namespace Process {
             virtual Partons GetPartons(int i = 0) = 0;
             int GetChannels() {return nChannels;}
             InitialState GetInitState() {return initState;}
+            virtual std::string Name() = 0;
 
             // Information containing to the hard part and matrix element
             virtual double H1() const {return 0;} 
             virtual double H2(const int nf = 5, const double Q = 0) const {return 0;}
             virtual double ME(std::vector<double>,std::vector<double>) {return 0;}
             virtual double GetCoupling(const double) {return 0.5;}
+            double CKM(int,int);
 
             // Selector for different process types
             typedef std::unordered_map<std::string,void*> registryMap;
@@ -55,6 +58,7 @@ namespace Process {
 
         protected:
             void Initialize(const IO::Settings &s);
+            void SetupCKM();
             virtual void SetInitState() = 0;
             InitialState initState;
             int nChannels;
@@ -63,6 +67,7 @@ namespace Process {
             double ecm;
             Beam beam;
             Electroweak *ew;
+            std::map<int,double> ckm;
 
     };
 
@@ -82,6 +87,7 @@ namespace Process {
             virtual void SetInitState() {initState=InitialState::qq;}
             double H1() const; 
             double H2(const int nf = 5, const double Q = 0) const;
+            std::string Name() {return "DY";}
 
         private:
             // Factory variables
@@ -99,6 +105,8 @@ namespace Process {
             virtual void SetInitState() {initState=InitialState::qq;}
             virtual double H1() const; 
             virtual double H2(const int nf = 5, const double Q = 0) const;
+            virtual std::string Name() {return "Wpm";}
+            double GetCoupling(const double);
 
         private:
             // Factory variables
@@ -113,6 +121,7 @@ namespace Process {
             static Process* create(IO::Settings &s) {return new Wp(s);}
 //            virtual Process* Clone() const;
             virtual Partons GetPartons(int i = 0);
+            std::string Name() {return "Wp";}
         private:
             // Factory variables
             static Registrar registrar;
@@ -126,6 +135,7 @@ namespace Process {
             static Process* create(IO::Settings &s) {return new Wm(s);}
 //            virtual Process* Clone() const;
             virtual Partons GetPartons(int i = 0);
+            std::string Name() {return "Wm";}
         private:
             // Factory variables
             static Registrar registrar;

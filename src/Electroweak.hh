@@ -15,6 +15,7 @@ class Electroweak {
         std::complex<double> GetSW2() const {return sw2;}
         std::complex<double> GetZCoupl() const {return zcoupl;}
         std::complex<double> GetACoupl() const {return acoupl;}
+        std::complex<double> GetWCoupl() const {return wcoupl;}
         std::complex<double> GetMzComplex() const {return mZ;}
         double GetMzReal() const {return real(mZ);}
         double GetGamZ() const {return gamZ;}

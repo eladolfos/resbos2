@@ -225,6 +225,8 @@ namespace ResBos {
         double sud = Sudakov(b,Q);
         double cfcf = CxFCxF(b,x1,x2,mode);
 
+//        std::cout << b << "  " << Q << "  " << sud << "  " << cfcf << std::endl;
+
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
     }
 
@@ -324,8 +326,13 @@ namespace ResBos {
             convPart1b = GetConvolution(parton.second,x2,mu,Conv::C);
             convPart2b = GetConvolution(parton.second,x1,mu,Conv::C);
 
-            result1 += convPart1a*convPart1b;
-            result2 += convPart2a*convPart2b;
+            if(process -> Name() == "Wp" || process -> Name() == "Wm") {
+                result1 += process->CKM(parton.first,parton.second)*convPart1a*convPart1b;    
+                result2 += process->CKM(parton.first,parton.second)*convPart2a*convPart2b;    
+            } else {
+                result1 += convPart1a*convPart1b;
+                result2 += convPart2a*convPart2b;
+            }
             if(process -> GetInitState() == InitialState::gg) {
                 if(GetCOrder() > 1) {
                     result1 += GetConvolution(parton.first,x1,mu,Conv::G1)*GetConvolution(parton.second,x2,mu,Conv::G1);

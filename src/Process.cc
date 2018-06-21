@@ -12,6 +12,34 @@ void Process::Process::Initialize(IO::Settings &s) {
     if(beamStr.compare("ppb") == 0) beam = Beam::ppb;
     else if(beamStr.compare("pp") == 0) beam = Beam::pp;
     else throw std::runtime_error("Process: Invalid beam choice. Check manual for valid options.");
+    SetupCKM(); 
+}
+
+void Process::Process::SetupCKM() {
+    double km_l = 0.224;
+    double km_a = 0.83;
+    double km_eta = 0.35;
+    double VUB = 35.7E-4;
+    double km_rho = sqrt(pow(VUB/km_a/pow(km_l,3),2)-pow(km_eta,2));
+
+    ckm[2] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0,2);                          // V_ud
+    ckm[6] = pow(km_l,2);                                                       // V_us
+    ckm[10] = pow(km_a*pow(km_l,3),2)*(pow(km_rho,2)+pow(km_eta,2));            // V_ub
+    ckm[4] = pow(-km_l+0.5*pow(km_a,2)*pow(km_l,5)
+            *sqrt(pow(1.0-2.0*km_rho,2)+km_eta*km_eta),2);                      // V_cd
+    ckm[12] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0*(1.0+4.0*pow(km_a,2)),2);   // V_cs
+    ckm[20] = pow(km_a*km_l*km_l,2);                                            // V_cb
+
+    std::cout << "CKM = " << std::endl;
+    std::cout << ckm[2] << "  " << ckm[6] << "  " << ckm[10] << "  " << ckm[2]+ckm[6]+ckm[10] << std::endl;
+    std::cout << ckm[4] << "  " << ckm[12] << "  " << ckm[20] << "  " << ckm[4]+ckm[12]+ckm[20]<< std::endl << std::endl;
+}
+
+double Process::Process::CKM(int pid1, int pid2) {
+    pid1 = abs(pid1);
+    pid2 = abs(pid2);
+
+    return ckm[pid1*pid2];
 }
 
 Process::DrellYan::DrellYan(IO::Settings &s) {
@@ -119,6 +147,10 @@ double Process::Wpm::H2(const int nf, const double Q) const {
          + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }
 
+double Process::Wpm::GetCoupling(const double Q) {
+    return M_PI*abs(GetEW()->GetWCoupl())*2.0/3.0;
+}
+
 Process::Wp::Wp(IO::Settings &s) {
     // General Initialization for all process
     Initialize(s);
@@ -193,11 +225,11 @@ Process::Wp::Wp(IO::Settings &s) {
 Partons Process::Wp::GetPartons(int i) {
     Partons partons;
     partons.push_back(std::make_pair(2,-1));
-//    partons.push_back(std::make_pair(2,-3));
-//    partons.push_back(std::make_pair(2,-5));
-//    partons.push_back(std::make_pair(4,-1));
+    partons.push_back(std::make_pair(2,-3));
+    partons.push_back(std::make_pair(2,-5));
+    partons.push_back(std::make_pair(4,-1));
     partons.push_back(std::make_pair(4,-3));
-//    partons.push_back(std::make_pair(4,-5));
+    partons.push_back(std::make_pair(4,-5));
 
     return partons;
 }
@@ -276,11 +308,11 @@ Process::Wm::Wm(IO::Settings &s) {
 Partons Process::Wm::GetPartons(int i) {
     Partons partons;
     partons.push_back(std::make_pair(-2,1));
-//    partons.push_back(std::make_pair(-2,3));
-//    partons.push_back(std::make_pair(-2,5));
-//    partons.push_back(std::make_pair(-4,1));
+    partons.push_back(std::make_pair(-2,3));
+    partons.push_back(std::make_pair(-2,5));
+    partons.push_back(std::make_pair(-4,1));
     partons.push_back(std::make_pair(-4,3));
-//    partons.push_back(std::make_pair(-4,5));
+    partons.push_back(std::make_pair(-4,5));
 
     return partons;
 }
