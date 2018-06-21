@@ -1,8 +1,31 @@
 image:
     name: "registry.gitlab.com/resbos2/resbos2:latest"
 
-build:
+before_script:
+    - apt-get update
+    - apt-get install -y cmake gcovr
+
+stages:
+    - build
+    - test
+
+build:code:
+    stage: build
     script:
-        - ./configure
-        - make -j4
+        - mkdir _build
+        - cd _build
+        - cmake -DCMAKE_BUILD_TYPE=DEBUG .. 
+        - make -j8
         - make install
+    artifacts:
+        paths:
+            - .
+
+test:Utilities:
+    stage: test
+    dependencies:
+        - build:code
+    script:
+        - cd _build/
+        - ./tests/Utilities/testUtilities
+        - gcovr -r .. -e _build -e ^\(\(?\!Utilities\).\)*$
