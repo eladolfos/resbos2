@@ -19,7 +19,9 @@ build:code:
         - make install
     artifacts:
         paths:
-            - .
+            - src/
+            - tests/
+            - _build/
 
 test:Utilities:
     stage: test
@@ -28,4 +30,4 @@ test:Utilities:
     script:
         - cd _build/
         - ./tests/Utilities/testUtilities
-        - gcovr -r .. -e _build -e ^\(\(?\!Utilities\).\)*$
+        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Utilities\).\)*$
