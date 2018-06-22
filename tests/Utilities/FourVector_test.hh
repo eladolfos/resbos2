@@ -41,10 +41,10 @@ class FourVectorTest : public ::testing::Test {
     protected:
         // Set-up work for each test
         virtual void SetUp() {
-            p1.SetPxPyPzE(0,0,3,3);
-            p2.SetPxPyPzE(0,0,-3,3);
-            p3.SetPxPyPzE(1,2,3,4);
-            p4.SetPxPyPzE(-1,-2,-3,2);
+            p1.SetPxPyPzE(0,0,6,6);
+            p2.SetPxPyPzE(0,0,-6,6);
+            p3.SetPxPyPzE(1,2,3,6);
+            p4.SetPxPyPzE(-1,-2,-3,6);
         }
 
         // Clean-up work for each test

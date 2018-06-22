@@ -2,6 +2,38 @@
 #include "gtest/gtest.h"
 #include <sstream>
 
+TEST_F(FourVectorTest, Constructors) {
+    std::vector<double> pVec = {0,0,6,6};
+    FourVector pTest(pVec);
+    EXPECT_EQ(pTest,p1);
+
+    double pArray[] = {0,0,6,6};
+    FourVector pTest2(pArray);
+    EXPECT_EQ(pTest2,p1);
+
+    FourVector pTest3(p1);
+    EXPECT_EQ(pTest3,p1);
+}
+
+TEST_F(FourVectorTest, Rapidity) {
+    EXPECT_EQ(fabs(p3.Rapidity()),fabs(p4.Rapidity()));
+}
+
+TEST_F(FourVectorTest, Setters) {
+    FourVector pTest(0,0,0,0);
+    std::vector<double> p = {p1[0],p1[1],p1[2],p1[3]};
+    pTest.SetPxPyPzE(p);
+    EXPECT_EQ(pTest,p1);
+
+    double pArr[] = {p1[0],p1[1],p1[2],p1[3]};
+    pTest.SetPxPyPzE(pArr);
+    EXPECT_EQ(pTest,p1);
+
+    ThreeVector pVec = p1.GetVect();
+    pTest.SetVectM(pVec,0);
+    EXPECT_EQ(pTest,p1);
+}
+
 TEST_F(FourVectorTest, Boosts) {
     FourVector pTmp = p1;
     pTmp.Boost(p3.BoostVector());
@@ -18,6 +50,7 @@ TEST_F(FourVectorTest, Operators) {
     EXPECT_EQ(p1*p1,0);
     EXPECT_EQ(0.5*p1,p1/2.0);
     EXPECT_EQ(-(-p1),p1);
+    EXPECT_EQ(p1.Dot(p1),p1*p1);
 }
 
 TEST_F(FourVectorTest, Access) {
@@ -34,7 +67,7 @@ TEST_F(FourVectorTest, Access) {
     EXPECT_EQ(p3.Pt2(),p4.Pt2());
     EXPECT_EQ(p3.Pt(),p4.Pt());
 
-    ThreeVector v(0,0,3);
+    ThreeVector v(0,0,6);
     EXPECT_EQ(p1.GetVect(),v);
 }
 
