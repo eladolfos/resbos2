@@ -51,6 +51,7 @@ TEST_F(FourVectorTest, Operators) {
     EXPECT_EQ(0.5*p1,p1/2.0);
     EXPECT_EQ(-(-p1),p1);
     EXPECT_EQ(p1.Dot(p1),p1*p1);
+    EXPECT_EQ(+p1,p1);
 }
 
 TEST_F(FourVectorTest, Access) {
