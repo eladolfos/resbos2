@@ -34,7 +34,7 @@ class PhaseSpace {
         virtual void SetMass(std::vector<double> Mass) {for(size_t i = 0; i < Mass.size(); i++) this -> Mass.push_back(Mass[i]);}
         virtual void SetQRange(double Qmin, double Qmax) { qMin = Qmin; qMax = Qmax;}
         virtual void SetQtRange(double Qtmin, double Qtmax) { qtMin = Qtmin; qtMax = Qtmax;}
-        void SetRandomGenerator(Random* random) {rand = random;}
+        virtual void SetRandomGenerator(Random* random) {rand = random;}
 
     private:
         double YMaximum(double q, double qT);

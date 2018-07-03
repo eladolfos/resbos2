@@ -26,9 +26,9 @@ class MockPhaseSpace : public PhaseSpace {
 
 using ::testing::TestWithParam;
 
-class PhaseSpaceTest : public ::testing::TestWithParam<const int> {
+class PhaseSpaceTest : public ::testing::TestWithParam<int> {
     public:
-        ~PhaseSpaceTest() {delete rand;}
+//        ~PhaseSpaceTest() {delete rand;}
 
         // Set-up work for each test
         virtual void SetUp() {
@@ -37,8 +37,7 @@ class PhaseSpaceTest : public ::testing::TestWithParam<const int> {
 
         // Clean-up work for each test
         virtual void TearDown() {
-            delete rand;
-            rand = NULL;
+//            delete rand;
         }
     
     protected:
