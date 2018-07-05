@@ -14,7 +14,6 @@ class FourVector {
         virtual ~FourVector();
         FourVector(const double&, const double&, const double&, const double&);
         FourVector(const std::vector<double>&);
-        FourVector(const double*);
         FourVector(const std::array<double,4>& p_) : p{p_} {}
         FourVector(const FourVector&);
         constexpr FourVector(FourVector&&) = default;
@@ -34,7 +33,6 @@ class FourVector {
         // Setters
         virtual void SetPxPyPzE(const double&, const double&, const double&, const double&);
         virtual void SetPxPyPzE(const std::vector<double>&);
-        virtual void SetPxPyPzE(const double*);
         virtual void SetPxPyPzE(const std::array<double,4>& p_) {p = p_;}
         virtual void SetPx(const double& px) {p[0] = px;}
         virtual void SetPy(const double& py) {p[1] = py;}

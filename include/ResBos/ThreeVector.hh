@@ -5,13 +5,15 @@
 #include <array>
 #include <iosfwd>
 
+template<class T, size_t N>
+constexpr size_t getsize(T(&)[N]) {return N;}
+
 class ThreeVector {
     public:
         // Constructors
         ThreeVector() = default;
         ThreeVector(const double&, const double&, const double&);
         ThreeVector(const std::vector<double>&);
-        ThreeVector(const double*);
         ThreeVector(const std::array<double,3>& p_) : p{p_} {}
         ThreeVector(const ThreeVector&);
         constexpr ThreeVector(ThreeVector&&) = default;
@@ -25,7 +27,6 @@ class ThreeVector {
         // Setters
         virtual void SetPxPyPz(const double&, const double&, const double&);
         virtual void SetPxPyPz(const std::vector<double>&);
-        virtual void SetPxPyPz(const double*);
         virtual void SetPxPyPz(const std::array<double,3>& p_) {p = p_;}
         virtual void SetPx(const double& px) {p[0] = px;}
         virtual void SetPy(const double& py) {p[1] = py;}

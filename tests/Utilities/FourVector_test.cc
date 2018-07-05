@@ -7,7 +7,7 @@ TEST_F(FourVectorTest, Constructors) {
     FourVector pTest(pVec);
     EXPECT_EQ(pTest,p1);
 
-    double pArray[] = {0,0,6,6};
+    std::array<double,4> pArray = {0,0,6,6};
     FourVector pTest2(pArray);
     EXPECT_EQ(pTest2,p1);
 
@@ -25,8 +25,9 @@ TEST_F(FourVectorTest, Setters) {
     pTest.SetPxPyPzE(p);
     EXPECT_EQ(pTest,p1);
 
-    double pArr[] = {p1[0],p1[1],p1[2],p1[3]};
-    pTest.SetPxPyPzE(pArr);
+    FourVector pTest(0,0,0,0);
+    std::array<double,4> pArray = {p1[0],p1[1],p1[2],p1[3]};
+    pTest.SetPxPyPzE(pArray);
     EXPECT_EQ(pTest,p1);
 
     ThreeVector pVec = p1.GetVect();

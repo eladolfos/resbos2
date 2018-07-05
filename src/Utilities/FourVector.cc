@@ -17,12 +17,6 @@ FourVector::FourVector(const std::vector<double>& p_) {
     p = {p_[0],p_[1],p_[2],p_[3]};
 }
 
-FourVector::FourVector(const double* p_) {
-    int size = p.size();
-    if(size != 4) throw std::runtime_error("Four Vector given " + std::to_string(size) + " parameters, but expects 4 parameters");
-    p = {p_[0],p_[1],p_[2],p_[3]};
-}
-
 FourVector::FourVector(const FourVector& other) {
     p = other.p;
 }
@@ -55,12 +49,6 @@ void FourVector::SetPxPyPzE(const double& px, const double& py, const double& pz
 
 void FourVector::SetPxPyPzE(const std::vector<double>& p_) {
     if(p_.size() != 4) throw std::runtime_error("Four Vector only given " + std::to_string(p_.size()) + " parameters, but expects 4 parameters");
-    p = {p_[0],p_[1],p_[2],p_[3]};
-}
-
-void FourVector::SetPxPyPzE(const double* p_) {
-    int size = p.size();
-    if(size != 4) throw std::runtime_error("Four Vector only given " + std::to_string(size) + " parameters, but expects 4 parameters");
     p = {p_[0],p_[1],p_[2],p_[3]};
 }
 

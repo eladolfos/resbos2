@@ -22,7 +22,6 @@ class MockFourVector : public FourVector {
         // Mock Setter functions
         MOCK_METHOD4(SetPxPyPzE,void(const double&, const double&, const double&, const double&));
         MOCK_METHOD1(SetPxPyPzE,void(const std::vector<double>&));
-        MOCK_METHOD1(SetPxPyPzE,void(const double*));
         MOCK_METHOD1(SetPxPyPzE,void(const std::array<double,4>&));
         MOCK_METHOD1(SetPx,void(const double&));
         MOCK_METHOD1(SetPy,void(const double&));

@@ -14,7 +14,6 @@ class MockThreeVector : public ThreeVector {
         // Mock Setter functions
         MOCK_METHOD3(SetPxPyPz, void(const double&, const double&, const double&));
         MOCK_METHOD1(SetPxPyPz, void(const std::vector<double>&));
-        MOCK_METHOD1(SetPxPyPz, void(const double*));
         MOCK_METHOD1(SetPxPyPz, void(const std::array<double,3>&));
         MOCK_METHOD1(SetPx, void(const double&));
         MOCK_METHOD1(SetPy, void(const double&));

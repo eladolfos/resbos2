@@ -15,12 +15,6 @@ ThreeVector::ThreeVector(const std::vector<double>& p_) {
     p = {p_[0],p_[1],p_[2]};
 }
 
-ThreeVector::ThreeVector(const double* p_) {
-    int size = *(&p_+1)-p_;
-    if(size != 3) throw std::runtime_error("Three Vector only given " + std::to_string(size) + " parameters, but expects 3 parameters");
-    p = {p_[0],p_[1],p_[2]};
-}
-
 ThreeVector::ThreeVector(const ThreeVector& other) {
     p = other.p;
 }
@@ -31,12 +25,6 @@ void ThreeVector::SetPxPyPz(const double& px, const double& py, const double& pz
 
 void ThreeVector::SetPxPyPz(const std::vector<double>& p_) {
     if(p_.size() != 3) throw std::runtime_error("Three Vector only given " + std::to_string(p_.size()) + " parameters, but expects 3 parameters");
-    p = {p_[0],p_[1],p_[2]};
-}
-
-void ThreeVector::SetPxPyPz(const double* p_) {
-    int size = *(&p_+1)-p_;
-    if(size != 3) throw std::runtime_error("Three Vector only given " + std::to_string(size) + " parameters, but expects 3 parameters");
     p = {p_[0],p_[1],p_[2]};
 }
 
