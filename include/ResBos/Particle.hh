@@ -20,7 +20,10 @@ class Particle {
         virtual std::pair<int,int> Cols() const {return cols;}
         virtual int Col() const {return cols.first;}
         virtual int Acol() const {return cols.second;}
-        virtual bool isFinal() const;
+        virtual bool isFinal() const {
+            if(status == 1) return true;
+            return false;
+        }
         virtual double Px() const {return mom.Px();}
         virtual double Py() const {return mom.Py();}
         virtual double Pz() const {return mom.Pz();}
