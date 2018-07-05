@@ -11,4 +11,13 @@ class MockRandom : public Random {
         MOCK_METHOD0(Get,double());
 };
 
+class RandomTest : public ::testing::Test {
+    protected:
+        // Set-up work for each test
+        virtual void SetUp() {}
+
+        // Clean-up work for each test
+        virtual void TearDown() {}
+};
+
 #endif
