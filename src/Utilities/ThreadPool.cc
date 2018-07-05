@@ -58,7 +58,8 @@ void WaitAll(std::vector<std::shared_future<void>> futures) {
     }
 
     futures[0].get(); //must wait for the last one
-    std::cout << "\rFinished" << std::endl;
-    std::cout.fill();
-    std::cout.width(30);
+    std::cout << "\rFinished";
+    std::cout.fill(' ');
+    std::cout.width(100);
+    std::cout << " " << std::endl;
 }
