@@ -31,6 +31,7 @@ class PhaseSpace {
         virtual void SetNPrimaryPart(int nPrimaryPart) {this -> nPrimaryPart = nPrimaryPart;}
         virtual void SetIMonte(int iMonte) {this -> iMonte = iMonte;}
         virtual void SetIQt(int iQt) {this -> iQt = iQt;}
+        virtual void SetPhiDep(bool phiDep_) {phiDep = phiDep_;}
         virtual void SetMass(std::vector<double> Mass) {for(size_t i = 0; i < Mass.size(); i++) this -> Mass.push_back(Mass[i]);}
         virtual void SetQRange(double Qmin, double Qmax) { qMin = Qmin; qMax = Qmax;}
         virtual void SetQtRange(double Qtmin, double Qtmax) { qtMin = Qtmin; qtMax = Qtmax;}
