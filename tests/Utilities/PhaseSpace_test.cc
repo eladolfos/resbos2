@@ -111,7 +111,7 @@ TEST_F(PhaseSpaceTest, PhaseSpace3) {
     ps.SetECM(ECM);
     ps.SetNPrimaryPart(nParticles);
     ps.SetMass(masses);
-    ps.SetQRange(100,200);
+    ps.SetQRange(200,300);
 
     EXPECT_CALL(*rand,Get())
         .WillRepeatedly(Return(0.5));
@@ -146,7 +146,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte0IQt0) {
     const double ECM = 8000;
     particles.resize(nParticles);
     std::vector<double> masses = {91.18,0,0};
-    std::array<double,4> randNum;
+    std::array<double,5> randNum;
 
     // Set parameters in Phase Space Generator
     ps.SetRandomGenerator(rand);
@@ -162,7 +162,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte0IQt0) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 4; i++) {
+    for(int i = 0; i < 5; i++) {
         randNum[i] = rand->Get();
     }
    
@@ -192,7 +192,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte1IQt1) {
     const double ECM = 8000;
     particles.resize(nParticles);
     std::vector<double> masses = {91.18,0,0};
-    std::array<double,4> randNum;
+    std::array<double,5> randNum;
 
     // Set parameters in Phase Space Generator
     ps.SetRandomGenerator(rand);
@@ -208,7 +208,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte1IQt1) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 4; i++) {
+    for(int i = 0; i < 5; i++) {
         randNum[i] = rand->Get();
     }
     
@@ -238,7 +238,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte2IQt2) {
     const double ECM = 8000;
     particles.resize(nParticles);
     std::vector<double> masses = {91.18,0,0};
-    std::array<double,4> randNum;
+    std::array<double,5> randNum;
 
     // Set parameters in Phase Space Generator
     ps.SetRandomGenerator(rand);
@@ -254,7 +254,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte2IQt2) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 4; i++) {
+    for(int i = 0; i < 5; i++) {
         randNum[i] = rand->Get();
     }
     
@@ -284,7 +284,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte3IQt3) {
     const double ECM = 8000;
     particles.resize(nParticles);
     std::vector<double> masses = {91.18,0,0};
-    std::array<double,4> randNum;
+    std::array<double,5> randNum;
 
     // Set parameters in Phase Space Generator
     ps.SetRandomGenerator(rand);
@@ -300,7 +300,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte3IQt3) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 4; i++) {
+    for(int i = 0; i < 5; i++) {
         randNum[i] = rand->Get();
     }
     
@@ -330,7 +330,7 @@ TEST_F(PhaseSpaceTest, WresphPhiDep) {
     const double ECM = 8000;
     particles.resize(nParticles);
     std::vector<double> masses = {91.18,0,0};
-    std::array<double,5> randNum;
+    std::array<double,4> randNum;
 
     // Set parameters in Phase Space Generator
     ps.SetRandomGenerator(rand);
@@ -341,13 +341,13 @@ TEST_F(PhaseSpaceTest, WresphPhiDep) {
     ps.SetQtRange(0,100);
     ps.SetIQt(0);
     ps.SetIMonte(0);
-    ps.SetPhiDep(true);
+    ps.SetPhiDep(false);
 
     EXPECT_CALL(*rand,Get())
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 5; i++) {
+    for(int i = 0; i < 4; i++) {
         randNum[i] = rand->Get();
     }
     

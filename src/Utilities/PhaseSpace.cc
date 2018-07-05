@@ -183,7 +183,7 @@ double PhaseSpace::FillMomenta3(double *r, std::vector<FourVector> &p){
     double yM34 =qMin+(qMax-qMin)*r[0];
     double wtYM34=2.0*yM34*(qMax-qMin);
 
-    if(rsh<yM34 || yM34 < (Mass[1]+Mass[2])){
+    if(rsh < yM34 || yM34 < (Mass[1]+Mass[2])){
         return 0;
     }
 
