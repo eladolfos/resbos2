@@ -32,30 +32,6 @@ namespace Utility {
         return fx*pow(x,scaleFac);
     }
 
-    double Integrate::GetFunctionValue2(double x) {
-        std::map<double,double>::iterator it = functionGrid.find(x);
-        double fx;
-        if(it == functionGrid.end()) {
-            fx = f(x);
-            functionGrid[x] = fx;
-        } else {
-            fx = it->second;
-        }
-        return fx;
-    }
-
-    double Integrate::GetFunctionValue3(double x) {
-        std::map<double,double>::iterator it = functionGrid.find(x);
-        double fx;
-        if(it == functionGrid.end()) {
-            fx = f(x);
-            functionGrid[x] = fx;
-        } else {
-            fx = it->second;
-        }
-        return fx;
-    }
-
     double Integrate::CoarseIntegrate(double a, double b){
         double fa = GetFunctionValue(a), fb = GetFunctionValue(b);
         return 0.5*(b-a)*(fa + fb);
@@ -119,8 +95,8 @@ namespace Utility {
             double area1 = Integrators[mode](lower1, upper1, error1);
             double area2 = Integrators[mode](lower2, upper2, error2);
 
-            double area12 = area1+area2;
-            double error12 = error1 +error2;
+            double area12 = area1 + area2;
+            double error12 = error1 + error2;
             errorSum += error12 - errorMax;
             area += area12 - integralList[maxError];
 
@@ -213,12 +189,13 @@ namespace Utility {
 
     }
 
-
     // Double exponential transform quadurature
     double Integrate::DEQuad(double a, double b, double &err) {
         double h, ss, z, exz, hcos, hsin, s, dxdz, x1, x2, w;
+
         const int n = 1000;
-        h = 1.0/n;
+        h = 5.0/n;
+
         ss = 0.5*GetFunctionValue((a+b)/2.0);
         for(int k = -n; k < 0; ++k) {
             z = h*k;
@@ -230,7 +207,6 @@ namespace Utility {
             dxdz = hcos/(w*w);
             x1 = (b*s+a/s)/w;
             x2 = (a*s+b/s)/w;
-            //        std::cout << std::setprecision(16) << x1 << "\t" << x2 << "\t" << a << "\t" << b << "\t" << z << "\t" << GetFunctionValue(x1) << "\t" << GetFunctionValue(x2) << "\t" << dxdz << std::endl;
             if(x1 != a && x1 != b) ss += GetFunctionValue(x1)*dxdz;
             if(x2 != a && x2 != b) ss += GetFunctionValue(x2)*dxdz;
         }
@@ -239,7 +215,118 @@ namespace Utility {
 
     }
 
+    // Double exponential integration (more efficient and with adaptive built-in)
+    double Integrate::DEIntegrate(const double x1, const double x2, 
+                                  const double ceps1, const double ceps2) {
+        static const int izx = 5;
+        double ax = 0.5*(x2-x1);
+        double bx = 0.5*(x2+x1);
+        double sum = 0.0, s1 = 0.0, s2 = 0.0, s3 = 0.0;
+        double fm1 = 0.0, fm2 = 0.0, err = 0.0, h = 1.0;
+        double xx1, xx2, t1, t2, tw1, tw2;
 
+        int phases = _phases+1, k1, k2, iz1, iz2;
+        int *ip = new int[phases];
+        ip[0] = 1;
+        for(int i = 1; i < phases; ++i) ip[i] = 2*ip[i-1];
+
+        int evals = 0;
+        for(long int k = 1; k <= _phases; ++k) {
+            h *= 0.5;
+            s3 = s2;
+            s2 = s1;
+            fm1 = 0.0;
+            fm2 = 0.0;
+            k1 = ip[_phases-k];
+            k2 = ip[_phases-k+1];
+
+            iz1 = iz2 = 0;
+
+            //Evaluate function at level k in x, avoiding unnecessary computation.
+            for(long int i = 0; i < _size; i += k1) {
+                if(i % k2 != 0 || k == 1) {
+                    double xt1 = 1.0 - table.abscissa[i];
+                    xx1 = bx - ax*xt1;
+                    xx2 = bx + ax*xt1;
+                    bool log1 = xx1 > x1 && iz1 < izx;
+                    bool log2 = xx2 < x2 && iz2 < izx;
+
+                    if(!log1 && !log2) break;
+
+                    if(log1) {
+                        t1 = GetFunctionValue(xx1);
+                        evals++;
+                        tw1 = t1*table.weights[i];
+                        if(std::abs(tw1) < ceps1) iz1++;
+                        else iz1 = 0;
+                    } else {
+                        t1 = 0.0;
+                        tw1 = 0.0;
+                    }
+
+                    if(i > 0 && log2) {
+                        t2 = GetFunctionValue(xx2);
+                        evals++;
+                        tw2 = t2*table.weights[i];
+                        if(std::abs(tw2) < ceps1) iz2++;
+                        else iz2 = 0;
+                    } else {
+                        t2 = 0.0;
+                        tw2 = 0.0;
+                    }
+
+                    sum += tw1 + tw2;
+                    tw1 = std::abs(tw1);
+                    tw2 = std::abs(tw2);
+                    t1 = std::abs(t1);
+                    t2 = std::abs(t2);
+
+                    fm1 = std::max(fm1, tw1);
+                    fm1 = std::max(fm1, tw2);
+                    fm2 = std::max(fm2, t1);
+                    fm2 = std::max(fm2, t2);
+                }
+            }
+
+            s1 = ax*h*sum;
+            double eps1 = fm1*ceps1;
+            double eps2 = fm2*ceps2;
+            double d1 = log10(std::abs(s1 - s2));
+            double d2 = log10(std::abs(s1 - s3));
+            double d3 = log10(eps1) - 1;
+            double d4 = log10(eps2) - 1;
+
+            if(k <= 2)
+                err = 1.0;
+            else if(d1 == -16.0)
+                err = 0.0;
+            else {
+                double val1 = d1*d1/d2;
+                double val2 = 2*d1;
+                double max = std::max(val1, val2);
+                max = std::max(max,d3);
+                max = std::max(max,d4);
+                err = pow(10.0, int(std::min(0.0,max)));
+            }
+
+            if(k > 3 && err < eps1) {
+                delete ip;
+                return s1;
+            }
+
+            if (k >= 3 && err < eps2) {
+                std::cout << "Estimated error = 10^" << int(double(log(std::abs(err)))) << std::endl;
+                delete ip;
+                return s1;
+            }
+        }
+
+        std::cout << "Estimated error = 10^" << int(double(log(std::abs(err)))) << std::endl;
+        std::cout << "Increase _phases for greater accuracy." << std::endl;
+
+        delete ip;
+        return s1;
+    }
 
     double Integrate::GaussKronrodInt(double a, double b, double &err) {
         double halfLength = (b-a)*0.5;
@@ -248,6 +335,8 @@ namespace Utility {
 
         double resultGauss = GaussWgts[GaussWgts.size()-1]*fCenter;
         double resultKronrod = KonrodWgts[KonrodWgts.size()-1]*fCenter;
+
+        double absIntegral = std::abs(resultKronrod);
 
         for(int j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
             int jj = 2*j-1;
@@ -259,6 +348,8 @@ namespace Utility {
 
             resultGauss += GaussWgts[j-1]*fSum;
             resultKronrod += KonrodWgts[jj]*fSum;
+
+            absIntegral += KonrodWgts[jj] * (std::abs(f1) + std::abs(f2));
         }
 
         for(int j = 0; j < GaussWgts.size(); j++) {
@@ -270,25 +361,29 @@ namespace Utility {
             double fSum = f1+f2;
 
             resultKronrod += KonrodWgts[jj]*fSum;
+
+            absIntegral += KonrodWgts[jj] * (std::abs(f1) + std::abs(f2));
         }
 
         double resultMeanKronrod = resultKronrod * 0.5;
         double absDiffIntegral = KonrodWgts[KonrodWgts.size()-1]*(std::abs(fCenter - resultMeanKronrod));
-        for(int j = 0; j < KonrodWgts.size()-2; ++j) {
+        for(int j = 0; j < KonrodWgts.size(); ++j) {
             double abscissa = halfLength * absc[j];
             absDiffIntegral += std::abs(GetFunctionValue(center-abscissa)-resultMeanKronrod)*KonrodWgts[j];
             absDiffIntegral += std::abs(GetFunctionValue(center+abscissa)-resultMeanKronrod)*KonrodWgts[j];
         }
 
-        absDiffIntegral *= halfLength;
+        absIntegral *= std::abs(halfLength);
+        absDiffIntegral *= std::abs(halfLength);
+        err = std::abs((resultKronrod - resultGauss)*halfLength);
 
-        err = absDiffIntegral*
-            std::min(1.0,pow(200*std::abs(resultKronrod-resultGauss)*halfLength/absDiffIntegral,1.5));
-        if(err != err) {
-            return 0;
-        }
-        //    err = pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5);
-        //    std::cout << "Error: " << pow(200*std::abs((resultKronrod-resultGauss)*halfLength/absDiffIntegral),1.5) << std::endl;
+        if(absDiffIntegral != 0 && err != 0) 
+            err = absDiffIntegral*std::min(1.0,
+                    pow(200*err/absDiffIntegral,1.5));
+
+        if(absIntegral > (std::numeric_limits<double>::min)() / (1E-12 * 50.))
+            err = std::max(1E-12*50*absIntegral, err);
+
         return resultKronrod*halfLength;
     }
 
@@ -377,168 +472,6 @@ namespace Utility {
         return res;
     }
 
-    double Integrate::Adzint2(const double a, const double b, const double aerr, const double rerr, const int iactaIn, const int iactbIn){
-        res = 0;
-        ers = 0;
-        iacta = iactaIn;
-        iactb = iactbIn;
-        double smll = 1E-20, sml = 1E-12;
-        double tmp, target;
-        int numold;
-        double  errest;
-        double ddx = b - a;
-
-        fa = 0; fb = 0; ib = 0; ier = 0;
-
-        if(ddx<0) {
-            throw std::runtime_error("Integration method only works for b < a");
-        }
-        if(ddx==0) {
-            return 0;
-        }
-
-        if(ddx <= sml) {
-            return GetFunctionValue2(a+ddx/2.0)*ddx;
-        }
-
-        numint = 3;
-        double dx = ddx / (double)numint;
-
-        for(int i = 0; i < numint; i++) {
-            if(i==0) {
-                u[0] = a;
-                if(iacta == 0) {
-                    fu[0] = GetFunctionValue2(a);
-                } else {
-                    fa = GetFunctionValue2(a+dx/2.0);
-                }
-            } else {
-                u[i] = v[i-1];
-                fu[i] = fv[i-1];
-            }
-            if(i == numint-1) {
-                v[i]=b;
-                if(iactb == 0) {
-                    fv[i]=GetFunctionValue2(b);
-                } else {
-                    ib = i;
-                    fb=GetFunctionValue2(b-dx/2.0);
-                }
-            } else {
-                v[i] = a+dx*(i+1);
-                fv[i] = GetFunctionValue2(v[i]);
-            }
-            Privcal2(i,result[i],err[i]);
-        }
-
-        for(int i = 0; i < numint; i++){
-            res += result[i];
-            ers += err[i];
-        }
-
-
-        double const fac0 = 2.0, facMax=fac0*maxint;
-        bool numltmax = true;
-        while(ier==0 && ers>target && numltmax) {
-            numold = numint;
-            double facnum = sqrt((double)numold*fac0);
-            do {
-                for(int i = 0; i < numold; i++) 
-                    if(err[i]*facnum > target) Privspl2(i);
-                if(facnum > facMax) {numltmax=false;break;}
-            }while(numold==numint && (facnum*=fac0));
-            target = std::abs(aerr) + std::abs(rerr*res);
-        }
-
-        if(ier == 1) {
-            std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
-        }
-
-        errest = ers;
-        return res;
-    }
-
-    double Integrate::Adzint3(const double a, const double b, const double aerr, const double rerr, const int iactaIn, const int iactbIn){
-        res = 0;
-        ers = 0;
-        iacta = iactaIn;
-        iactb = iactbIn;
-        double smll = 1E-20, sml = 1E-12;
-        double tmp, target;
-        int numold;
-        double  errest;
-        double ddx = b - a;
-
-        fa = 0; fb = 0; ib = 0; ier = 0;
-
-        if(ddx==0) {
-            return 0;
-        }
-        if(ddx<0) {
-            throw std::runtime_error("Integration method only works for b < a");
-        }
-
-        if(ddx <= sml) {
-            return GetFunctionValue3(a+ddx/2.0)*ddx;
-        }
-
-        numint = 3;
-        double dx = ddx / (double)numint;
-
-        for(int i = 0; i < numint; i++) {
-            if(i==0) {
-                u[0] = a;
-                if(iacta == 0) {
-                    fu[0] = GetFunctionValue3(a);
-                } else {
-                    fa = GetFunctionValue3(a+dx/2.0);
-                }
-            } else {
-                u[i] = v[i-1];
-                fu[i] = fv[i-1];
-            }
-            if(i == numint-1) {
-                v[i]=b;
-                if(iactb == 0) {
-                    fv[i]=GetFunctionValue3(b);
-                } else {
-                    ib = i;
-                    fb=GetFunctionValue3(b-dx/2.0);
-                }
-            } else {
-                v[i] = a+dx*(i+1);
-                fv[i] = GetFunctionValue3(v[i]);
-            }
-            Privcal3(i,result[i],err[i]);
-        }
-
-        for(int i = 0; i < numint; i++){
-            res += result[i];
-            ers += err[i];
-        }
-
-
-        double const fac0 = 2.0, facMax=fac0*maxint;
-        bool numltmax = true;
-        while(ier==0 && ers>target && numltmax) {
-            numold = numint;
-            double facnum = sqrt((double)numold*fac0);
-            do {
-                for(int i = 0; i < numold; i++) 
-                    if(err[i]*facnum > target) Privspl3(i);
-                if(facnum > facMax) {numltmax=false;break;}
-            }while(numold==numint && (facnum*=fac0));
-            target = std::abs(aerr) + std::abs(rerr*res);
-        }
-
-        if(ier == 1) {
-            std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
-        }
-
-        errest = ers;
-        return res;
-    }
-
     void Integrate::sglint(int iact, double f1, double f2, double f3, double dx, double *fint, double *ester) {
         double tem, tmp, er;
         double huge = 1E20;
@@ -600,54 +533,6 @@ namespace Utility {
         err = std::abs(er);
     }
 
-    void Integrate::Privcal2(int i, double &result, double &err) {
-        double tem, dx, w, er;
-
-        dx = v[i] - u[i];
-        w = (u[i] + v[i]) / 2.0;
-
-        if(i == 0 && iacta > 0) {
-            fw[i] = fa;
-            fa = GetFunctionValue2(u[i] + dx/4.0);
-            sglint(iacta, fa, fw[i], fv[i], dx, &tem, &er);
-        } else if(i == ib && iactb > 0) {
-            fw[i] = fb;
-            fb = GetFunctionValue2(v[i] - dx/4.0);
-            sglint(iactb, fb, fw[i], fu[i], dx, &tem, &er);
-        } else {
-            fw[i] = GetFunctionValue2(w);
-            tem = dx*(fu[i] + 4.0 * fw[i] + fv[i])/6.0;
-            er = dx*(fu[i] - 2.0*fw[i]+fv[i])/12.0;
-        }
-
-        result = tem;
-        err = std::abs(er);
-    }
-
-    void Integrate::Privcal3(int i, double &result, double &err) {
-        double tem, dx, w, er;
-
-        dx = v[i] - u[i];
-        w = (u[i] + v[i]) / 2.0;
-
-        if(i == 0 && iacta > 0) {
-            fw[i] = fa;
-            fa = GetFunctionValue3(u[i] + dx/4.0);
-            sglint(iacta, fa, fw[i], fv[i], dx, &tem, &er);
-        } else if(i == ib && iactb > 0) {
-            fw[i] = fb;
-            fb = GetFunctionValue3(v[i] - dx/4.0);
-            sglint(iactb, fb, fw[i], fu[i], dx, &tem, &er);
-        } else {
-            fw[i] = GetFunctionValue3(w);
-            tem = dx*(fu[i] + 4.0 * fw[i] + fv[i])/6.0;
-            er = dx*(fu[i] - 2.0*fw[i]+fv[i])/12.0;
-        }
-
-        result = tem;
-        err = std::abs(er);
-    }
-
     void Integrate::Privspl(int i) {
         double tiny = 1E-20, oldres, olderr, delres, gooderr, sumerr, fac;
 
@@ -687,87 +572,6 @@ namespace Utility {
 
         numint++;
     }
-
-    void Integrate::Privspl2(int i) {
-        double tiny = 1E-20, oldres, olderr, delres, gooderr, sumerr, fac;
-
-        if(numint >= maxint){
-            ier = 1;
-            return;
-        }
-
-        if(i==ib) ib=numint;
-        u[numint]=(u[i]+v[i])/2.0;
-        v[numint]=v[i];
-
-        fu[numint]=fw[i];
-        fv[numint]=fv[i];
-
-        v[i] = u[numint];
-        fv[i] = fu[numint];
-
-        oldres = result[i];
-        olderr = err[i];
-
-        Privcal2(i,result[i],err[i]);
-        Privcal2(numint,result[numint],err[numint]);
-
-        delres = result[i] + result[numint] - oldres;
-        res += delres;
-
-        gooderr = std::abs(delres);
-
-        ers += gooderr - olderr;
-        sumerr = err[i] + err[numint];
-        if(sumerr > tiny) fac = gooderr / sumerr;
-        else fac = 1.0;
-
-        err[i] *= fac;
-        err[numint] *= fac;
-
-        numint++;
-    }
-
-    void Integrate::Privspl3(int i) {
-        double tiny = 1E-20, oldres, olderr, delres, gooderr, sumerr, fac;
-
-        if(numint >= maxint){
-            ier = 1;
-            return;
-        }
-
-        if(i==ib) ib=numint;
-        u[numint]=(u[i]+v[i])/2.0;
-        v[numint]=v[i];
-
-        fu[numint]=fw[i];
-        fv[numint]=fv[i];
-
-        v[i] = u[numint];
-        fv[i] = fu[numint];
-
-        oldres = result[i];
-        olderr = err[i];
-
-        Privcal3(i,result[i],err[i]);
-        Privcal3(numint,result[numint],err[numint]);
-
-        delres = result[i] + result[numint] - oldres;
-        res += delres;
-
-        gooderr = std::abs(delres);
-
-        ers += gooderr - olderr;
-        sumerr = err[i] + err[numint];
-        if(sumerr > tiny) fac = gooderr / sumerr;
-        else fac = 1.0;
-
-        err[i] *= fac;
-        err[numint] *= fac;
-
-        numint++;
-    }
-
 
     double DivDif(double* f, double* a, int nn, double x, int mm){
         double t[20], d[20];
@@ -855,10 +659,10 @@ namespace Utility {
         int i = 0, NCUT=27;
         double L=0.0, r=1.0, xt, xln1m;
         double c1[7] = {0.75, -0.58333333333333333, 0.45486111111111111111,
-                       -0.3680555555555555555555, 0.3073611111111111111111,
-                       -0.2630555555555555555,0.2294880243764172};
+            -0.3680555555555555555555, 0.3073611111111111111111,
+            -0.2630555555555555555,0.2294880243764172};
         double c2[7] = {-0.5,0.5,-0.458333333333333333,0.4166666666666666666,
-                        -0.3805555555555555555555555,0.35,-0.3241071428571428};
+            -0.3805555555555555555555555,0.35,-0.3241071428571428};
         double zeta3 = 1.2020569031595942854;
         double pi2by6 = M_PI*M_PI/6.0;
 

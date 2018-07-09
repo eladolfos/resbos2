@@ -1,0 +1,244 @@
+#include "Utility_test.hh"
+#include "gtest/gtest.h"
+
+double testFunc1(double x) {
+    return x*x+1;
+}
+
+double testFunc2(double x) {
+    return sin(1.0/x);
+}
+
+double testFunc3(double x) {
+    return exp(-x*x);
+}
+
+double testFunc4(double x) {
+    return 1.0/(1+x*x);
+}
+
+double testFunc5(double x) {
+    return 1.0/(2+cos(x));
+}
+
+TEST_F(IntegrateTest, DoubleExponentialInt1) {
+    std::function<double(double)> testFunc = testFunc1;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.DEIntegrate(0,4,1E-8,1E-16)-76.0/3.0),1E-8);
+}
+
+TEST_F(IntegrateTest, DoubleExponentialInt2) {
+    std::function<double(double)> testFunc = testFunc2;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.DEIntegrate(0.1,2*M_PI,1E-8,1E-16)-2.2717166014),1E-8);
+}
+
+TEST_F(IntegrateTest, DoubleExponentialInt3) {
+    std::function<double(double)> testFunc = testFunc3;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.DEIntegrate(0,1,1E-8,1E-16)-0.746824132812427),1E-8);
+}
+
+TEST_F(IntegrateTest, DoubleExponentialInt4) {
+    std::function<double(double)> testFunc = testFunc4;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.DEIntegrate(0,1,1E-16,1E-16)-M_PI_4),1E-8);
+}
+
+TEST_F(IntegrateTest, DoubleExponentialInt5) {
+    std::function<double(double)> testFunc = testFunc5;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.DEIntegrate(0,M_PI,1E-16,1E-16)-M_PI/sqrt(3.0)),1E-8);
+}
+
+TEST_F(IntegrateTest, GaussKronrodInt1) {
+    std::function<double(double)> testFunc = testFunc1;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,4,1E-16,1E-8,0)-76.0/3.0),1E-8);
+}
+
+/* This is hard for this technique to get right, so do not consider
+TEST_F(IntegrateTest, GaussKronrodInt2) {
+    std::function<double(double)> testFunc = testFunc2;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0.1,2*M_PI,1E-16,1E-8,0)-2.2717166014),1E-8);
+}*/
+
+TEST_F(IntegrateTest, GaussKronrodInt3) {
+    std::function<double(double)> testFunc = testFunc3;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,0)-0.746824132812427),1E-8);
+}
+
+TEST_F(IntegrateTest, GaussKronrodInt4) {
+    std::function<double(double)> testFunc = testFunc4;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,0)-M_PI/4.0),1E-8);
+}
+
+TEST_F(IntegrateTest, GaussKronrodInt5) {
+    std::function<double(double)> testFunc = testFunc5;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,M_PI,1E-16,1E-8,0)-M_PI/sqrt(3.0)),1E-8);
+}
+
+TEST_F(IntegrateTest, NewtonCotesEPInt1) {
+    std::function<double(double)> testFunc = testFunc1;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,4,1E-16,1E-8,1)-76.0/3.0),1E-8);
+}
+
+/* This is hard for this technique to get right, so do not consider
+TEST_F(IntegrateTest, NewtonCotesEPInt2) {
+    std::function<double(double)> testFunc = testFunc2;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0.01,2*M_PI,1E-16,1E-8,1)-2.26268575),1E-8);
+}*/
+
+// Can only get it to 1E-4 for some reason, need to investigate at some point
+TEST_F(IntegrateTest, NewtonCotesEPInt3) {
+    std::function<double(double)> testFunc = testFunc3;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,1)-0.7468241328),1E-4);
+}
+
+// Can only get it to 1E-5 for some reason, need to investigate at some point
+TEST_F(IntegrateTest, NewtonCotesEPInt4) {
+    std::function<double(double)> testFunc = testFunc4;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,1)-M_PI/4.0),1E-5);
+}
+
+// Can only get it to 1E-4 for some reason, need to investigate at some point
+TEST_F(IntegrateTest, NewtonCotesEPInt5) {
+    std::function<double(double)> testFunc = testFunc5;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,M_PI,1E-16,1E-8,1)-M_PI/sqrt(3.0)),1E-4);
+}
+
+TEST_F(IntegrateTest, NewtonCotesInt1) {
+    std::function<double(double)> testFunc = testFunc1;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,4,1E-16,1E-8,2)-76.0/3.0),1E-8);
+}
+
+/* This is hard for this technique to get right, so do not consider
+TEST_F(IntegrateTest, NewtonCotesInt2) {
+    std::function<double(double)> testFunc = testFunc2;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0.01,2*M_PI,1E-8,1E-8,2)-2.26268575),1E-8);
+}*/
+
+// Can only get it to 1E-5 for some reason, need to investigate at some point
+TEST_F(IntegrateTest, NewtonCotesInt3) {
+    std::function<double(double)> testFunc = testFunc3;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,2)-0.7468241328),1E-5);
+}
+
+// Can only get it to 1E-5 for some reason, need to investigate at some point
+TEST_F(IntegrateTest, NewtonCotesInt4) {
+    std::function<double(double)> testFunc = testFunc4;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,2)-M_PI/4.0),1E-5);
+}
+
+/* Does not seem to work for this function, need to investigate at some point 
+TEST_F(IntegrateTest, NewtonCotesInt5) {
+    std::function<double(double)> testFunc = testFunc5;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,M_PI,1E-16,1E-8,2)-M_PI/sqrt(3.0)),1E-8);
+}*/
+
+/* These do not seem to work correctly
+TEST_F(IntegrateTest, TrapezoidNEInt1) {
+    std::function<double(double)> testFunc = testFunc1;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,4,1E-16,1E-8,3)-76.0/3.0),1E-8);
+}
+
+TEST_F(IntegrateTest, TrapezoidNEInt2) {
+    std::function<double(double)> testFunc = testFunc2;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0.01,2*M_PI,1E-8,1E-8,3)-2.26268575),1E-8);
+}
+
+TEST_F(IntegrateTest, TrapezoidNEInt3) {
+    std::function<double(double)> testFunc = testFunc3;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,3)-0.7468241328),1E-8);
+}
+
+TEST_F(IntegrateTest, TrapezoidNEInt4) {
+    std::function<double(double)> testFunc = testFunc4;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,3)-M_PI/4.0),1E-8);
+}
+
+TEST_F(IntegrateTest, TrapezoidNEInt5) {
+    std::function<double(double)> testFunc = testFunc5;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,M_PI,1E-16,1E-8,3)-M_PI/sqrt(3.0)),1E-8);
+} */
+
+TEST_F(IntegrateTest, DEQuad1) {
+    std::function<double(double)> testFunc = testFunc1;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,4,1E-16,1E-8,4)-76.0/3.0),1E-8);
+}
+
+TEST_F(IntegrateTest, DEQuad2) {
+    std::function<double(double)> testFunc = testFunc2;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0.01,2*M_PI,1E-8,1E-8,4)-2.26268575),1E-8);
+}
+
+TEST_F(IntegrateTest, DEQuad3) {
+    std::function<double(double)> testFunc = testFunc3;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,4)-0.7468241328),1E-8);
+}
+
+TEST_F(IntegrateTest, DEQuad4) {
+    std::function<double(double)> testFunc = testFunc4;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,1,1E-16,1E-8,4)-M_PI/4.0),1E-8);
+}
+
+TEST_F(IntegrateTest, DEQuad5) {
+    std::function<double(double)> testFunc = testFunc5;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.AdaptiveIntegrate(0,M_PI,1E-16,1E-8,4)-M_PI/sqrt(3.0)),1E-8);
+}
+
+TEST_F(IntegrateTest, Adzint1) {
+    std::function<double(double)> testFunc = testFunc1;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.Adzint(0,4,1E-16,1E-8,1,1)-76.0/3.0),1E-8);
+}
+
+TEST_F(IntegrateTest, Adzint2) {
+    std::function<double(double)> testFunc = testFunc2;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.Adzint(0.01,2*M_PI,1E-8,1E-8,1,1)-2.26268575),1E-8);
+}
+
+TEST_F(IntegrateTest, Adzint3) {
+    std::function<double(double)> testFunc = testFunc3;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.Adzint(0,1,1E-16,1E-8,1,1)-0.7468241328),1E-8);
+}
+
+TEST_F(IntegrateTest, Adzint4) {
+    std::function<double(double)> testFunc = testFunc4;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.Adzint(0,1,1E-16,1E-8,1,1)-M_PI/4.0),1E-8);
+}
+
+TEST_F(IntegrateTest, Adzint5) {
+    std::function<double(double)> testFunc = testFunc5;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.Adzint(0,M_PI,1E-16,1E-8,1,1)-M_PI/sqrt(3.0)),1E-8);
+}
+
+

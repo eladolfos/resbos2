@@ -25,7 +25,6 @@ TEST_F(FourVectorTest, Setters) {
     pTest.SetPxPyPzE(p);
     EXPECT_EQ(pTest,p1);
 
-    FourVector pTest(0,0,0,0);
     std::array<double,4> pArray = {p1[0],p1[1],p1[2],p1[3]};
     pTest.SetPxPyPzE(pArray);
     EXPECT_EQ(pTest,p1);
