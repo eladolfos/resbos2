@@ -71,12 +71,12 @@ namespace Utility {
         public:
             Integrate();
             Integrate(std::function<double(double)>);
-            virtual double Integral(double a, double b, double t);
+//            virtual double Integral(double a, double b, double t);
             virtual void SetFunction(std::function<double(double)> func) {f = func;}
             virtual double AdaptiveIntegrate(double a, double b, double aerr, double rerr,int mode);
             virtual double GaussKronrodInt(double a, double b, double &err);
             virtual double NewtonCotesEPInt(double a, double b, double &err);
-            virtual double TrapezoidNEInt(double a, double b, double &err);
+//            virtual double TrapezoidNEInt(double a, double b, double &err);
             virtual double NewtonCotesInt(double a, double b, double &err);
             virtual double DEQuad(double a, double b, double &err);
             virtual double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);

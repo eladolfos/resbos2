@@ -12,7 +12,7 @@ namespace Utility {
         Integrators.push_back(Integrator(std::bind(&Integrate::GaussKronrodInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
         Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesEPInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
         Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
-        Integrators.push_back(Integrator(std::bind(&Integrate::TrapezoidNEInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+//        Integrators.push_back(Integrator(std::bind(&Integrate::TrapezoidNEInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
         Integrators.push_back(Integrator(std::bind(&Integrate::DEQuad,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
         count = 0;
         scaleFac = 0;
@@ -32,6 +32,7 @@ namespace Utility {
         return fx*pow(x,scaleFac);
     }
 
+/* This is garbage
     double Integrate::CoarseIntegrate(double a, double b){
         double fa = GetFunctionValue(a), fb = GetFunctionValue(b);
         return 0.5*(b-a)*(fa + fb);
@@ -55,7 +56,7 @@ namespace Utility {
             ++count;
             return Integral(a, (b+a)/2.0,tolerance/2.0) + Integral((b+a)/2.0, b, tolerance/2.0);
         }
-    }
+    }*/
 
     std::mutex integrateMutex;
 
@@ -135,12 +136,7 @@ namespace Utility {
         return integral;
     }
 
-
-
-    /*
-       Newton Cotes integration (3 point rule with end points)
-       */
-
+    // Newton Cotes integration (3 point rule with end points)
     double Integrate::NewtonCotesEPInt(double a, double b, double &err) {
         double halfLength = (b-a)*0.5;
         double center = (a+b)*0.5;
@@ -151,31 +147,26 @@ namespace Utility {
         double resultNC5point = GetFunctionValue(a) + 4*GetFunctionValue(a/2+center/2) + 2*GetFunctionValue(center) + 4*GetFunctionValue(center/2+b/2) + GetFunctionValue(b) ;    
         resultNC5point *= (b-a)/12 ;
 
-        err = (resultNC5point - resultNC3point)/15 ;
+        err = fabs((resultNC5point - resultNC3point)/15) ;
 
         return resultNC5point ;
     }
 
-    /*
-       Newton COtes integration (2 point rule without end points)
-       */
 
+    /* Newton Cotes integration (2 point rule without end points)
+     * Convergence is way to slow to be any use
     double Integrate::TrapezoidNEInt(double a, double b, double &err) {
-        double step = (b-a)/3 ;
+        double step = (b-a)/3.0;
 
-        double resultTrap2point = (b-a)/2 * ( GetFunctionValue(a+step) + GetFunctionValue(a+2*step) ) ; 
-        double resultTrap4point = (b-a)/4 * ( GetFunctionValue(a+step/2) + GetFunctionValue(a+step) + GetFunctionValue(a+2*step) + GetFunctionValue(b-step/2) ) ;
+        double resultTrap2point = (b-a)/2.0 * ( GetFunctionValue(a+step) + GetFunctionValue(a+2*step) ); 
+        double resultTrap4point = (b-a)/4.0 * ( GetFunctionValue(a+step/2.0) + GetFunctionValue(a+step) + GetFunctionValue(a+3*step/2.0) + GetFunctionValue(a+2*step) );
 
-        err = ( resultTrap4point - resultTrap2point )/3 ;
+        err = fabs(( resultTrap4point - resultTrap2point )/3.0);
 
         return resultTrap4point ;
+    }*/
 
-    }
-
-    /*
-       Newton Cotes 4 point rule without end points
-       */
-
+    // Newton Cotes 4 point rule without end points
     double Integrate::NewtonCotesInt(double a, double b, double &err) {
         double step = (b-a)/5 ;
 
@@ -183,7 +174,7 @@ namespace Utility {
         double resultNC8point = (b-a)/48 * ( 11*GetFunctionValue(a+step/2) + GetFunctionValue(a+step) + GetFunctionValue(a+3*step/2) + 11*GetFunctionValue(a+2*step) + 11*GetFunctionValue(a+3*step) + GetFunctionValue(a+7*step/2) + GetFunctionValue(a+4*step) + 11*GetFunctionValue(b-step/2) ) ;
 
 
-        err = ( resultNC8point - resultNC4point )/15 ;
+        err = fabs(( resultNC8point - resultNC4point )/15) ;
 
         return resultNC8point ;
 
