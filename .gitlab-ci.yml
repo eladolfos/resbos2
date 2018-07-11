@@ -31,3 +31,12 @@ test:Utilities:
         - cd _build/
         - ./tests/Utilities/testUtilities
         - gcovr -r .. -e _build -e tests -e ^\(\(?\!Utilities\).\)*$
+
+test:Beam:
+    stage: test
+    dependencies:
+        - build:code
+    script:
+        - cd _build/
+        - ./tests/Beam/testBeam
+        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Beam\).\)*$
