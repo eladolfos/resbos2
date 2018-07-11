@@ -633,96 +633,269 @@ namespace Utility {
         } else return 0;
     }
 
-    double zeta(int n) {
-        const double precision = 1E-16;
-        double output = 0.0;
+    // From this function down to the Polint function were inspired from:
+    // https://github.com/Expander/polylogarithm/blob/master/src/Li.cpp
+    bool is_close(double a, double b, double eps = 1E-10) {
+        return std::abs(a - b) < eps;
+    }
+
+    bool is_even(long n) { return n % 2 == 0;}
+
+    double fac(double n) {
+        double result = 1.0;
+        for(long i = 1; i <=n; ++i) result *= i;
+        return result;
+    }
+
+    double binomial(long n, long k) {
         double result = 1.0;
 
-        for(int denom = 2; std::abs(output-result) > precision; ++denom) {
-            output += result;
-            result = 1.0/pow(denom,n);
+        if( k > n-k) k = n-k;
+
+        for(long i = 0; i < k; ++i) {
+            result *= (n - i);
+            result /= (i + 1);
         }
 
-        return output;
+        return result;
     }
 
-    double xLi(int n, double x){
-        int i = 0, NCUT=27;
-        double L=0.0, r=1.0, xt, xln1m;
-        double c1[7] = {0.75, -0.58333333333333333, 0.45486111111111111111,
-            -0.3680555555555555555555, 0.3073611111111111111111,
-            -0.2630555555555555555,0.2294880243764172};
-        double c2[7] = {-0.5,0.5,-0.458333333333333333,0.4166666666666666666,
-            -0.3805555555555555555555555,0.35,-0.3241071428571428};
-        double zeta3 = 1.2020569031595942854;
-        double pi2by6 = M_PI*M_PI/6.0;
+    double zeta(double s) {
+#if __cpp_lib_math_special_functions >= 201603
+        return std::riemann_zeta(s);
+#else
+        if(s==1) return inf;
 
-        if(x == 1) {
-            if(n==3) return zeta3;
-            return zeta(n);
-        } else if(x==-1) {
-            return -(1-pow(2,1-n))*zeta(n);
+        double sum = 0.0, sum_old = 0.0;
+        long n = 0;
+
+        if(s >= 12) {
+            n = 1;
+            do{
+                sum_old = sum;
+                sum += pow(n,-s);
+                n++;
+            } while(!is_close(sum_old,sum) &&
+                    n < std::numeric_limits<long>::max() - 2);
+            return sum;
         }
 
-        if(std::abs(x) - 1 > 1E-16) {
-            std::cout << "Li: x out of range (-1,1) , x=" << x << std::endl;
-            exit(-1);
-        }
+        do{
+            sum_old = sum;
+            double sub_sum = 0.0;
 
-        if(n < 0) {
-            std::cout << "The polilogartihm Li undefined for n=" << n << std::endl;
-            exit(-1);
-        } else if (n == 0) {
-            return x/(1-x);
-        } else if (n == 1) {
-            return -log(1-x);
-        } else if (n == 2) {
-            if (x == 0) {
-                return 0;
-            } else if (x >= -0.5 && x <= 0.5) {
-                while(i  < NCUT){
-                    i++;
-                    r*=x;
-                    L+=r/i/i;
-                }
-                return L;
-            } else if(x>0.5) {
-                xt = 1.0-x;
-                L = pi2by6 - log(x)*log(xt);
-                while(i < NCUT) {
-                    i++;
-                    r*=xt;
-                    L-=r/i/i;
-                }
-                return L;
-            } else if(x<-0.5) {
-                xt=-x/(1-x);
-                L=-0.5*log(1-x)*log(1-x);
-                while(i < NCUT) {
-                    i++;
-                    r*=xt;
-                    L-=r/i/i;
-                }
-                return L;
+            for(long k = 0; k <= n; ++k) {
+                const long sgn = is_even(k) ? 1 : -1;
+                sub_sum += binomial(n,k)*sgn*std::pow(k+1,-s);
             }
-        } else if(n==3 && x >= 0.9) {
-            L = zeta3+pi2by6*log(x);
-            xt=(1-x);
-            xln1m=log(xt);
 
-            for (i = 2; i < 9; i ++) {
-                L += (c1[i-2]+c2[i-2]*xln1m)*pow(xt,i);
-            }
-            return L;
-        } else {
-            while (i < NCUT) {
-                i++;
-                r*=x;
-                L+=r/pow((double)i,double(n));
-            }
-            return L;
-        }
+            sum += sub_sum*std::pow(2.,-(n+1));
+            n++;
+        } while (!is_close(sum_old, sum) &&
+                 n < std::numeric_limits<long>::max() - 2);
+
+        return sum/(1.0 - std::pow(2.0,1-s));
+#endif
     }
+
+    double eta(long n) {
+        return (1.0 - std::pow(2.,1-n))*zeta(n);
+    }
+
+    std::vector<std::array<double,N>> Xn(long p) {
+        using TArray = std::array<double,N>;
+        std::vector<TArray> xn(p+1);
+
+        {
+            TArray ar;
+            for(long ni = 0; ni < N; ++ni) {
+                ar[ni] = bernoulli[ni];
+            }
+            xn[0] = ar;
+        }
+
+        for(long pi = 1; pi <= p; ++pi) {
+            TArray ar;
+            for(long ni = 0; ni < N; ++ni) {
+                double sum = 0.0;
+                for(long k = 0; k <= ni; ++k) {
+                    sum += binomial(ni,k)*bernoulli[ni-k]/(k+1)*xn[pi-1][k];
+                }
+                ar[ni] = sum;
+            }
+            xn[pi] = ar;
+        }
+
+        return xn;
+    }
+
+    double xLi_negative(long n, const double x) {
+        if(is_close(x,1)) return inf;
+
+        double result;
+        for(long k = 0; k <= -n; ++k) {
+            double sum = 0.0;
+            for(long j = 0; j <= k; ++j) {
+                const long sgn = is_even(j) ? -1 : 1;
+                sum += sgn*binomial(k,j)*std::pow(j+1,-n);
+            }
+
+            result += std::pow(-x/(1.-x),k+1)*sum;
+        }
+
+        return result;
+    }
+
+    double xLi_naive_sum(long n, const double x) {
+        const double eps = std::pow(10.,-std::floor(std::numeric_limits<double>::digits10));
+        double sum, sum_old;
+        long k = 0;
+
+        do{
+            k++;
+            sum_old = sum;
+            sum += std::pow(x,k)/std::pow(k,n);
+        } while(!is_close(sum, sum_old) &&
+                k < std::numeric_limits<long>::max() - 2);
+
+        return sum;
+    }
+
+    double H(long n) {
+        double sum = 0.0;
+
+        for(long h = 1; h <= n; ++h) sum += 1.0/h;
+
+        return sum;
+    }
+
+    double xLi_around_one(long n, const double x) {
+        const double mu = log(x);
+        double sum=0.0, sum_old=0.0;
+        long k = 0;
+
+        do{
+            if(k == n-1) {
+                k++;
+                continue;
+            }
+            sum_old = sum;
+            sum += zeta(n-k)/fac(k)*std::pow(mu,k);
+            k++;
+        } while(!is_close(sum, sum_old) &&
+                k < std::numeric_limits<long>::max() - 2);
+
+        return std::pow(mu,n-1)/fac(n-1)*(H(n-1)-log(-mu))+sum;
+    }
+
+    double xLi(long n, const double x) {
+        if(std::abs(x) - 1 > 1E-16) 
+            throw std::runtime_error("Li: x out of range (-1,1) , x=" + std::to_string(x));
+        if(n < 0) return xLi_negative(n,x);
+        if(n == 0) {
+            if(is_close(x,1)) return inf;
+            return x/(1.0-x);
+        }
+        if(n == 1) return -log(1-x);
+
+        if(is_close(x,0)) return 0;
+        if(is_close(x,1)) return zeta(n);
+        if(is_close(x,-1)) return -eta(n);
+
+        if(n >= 12) return xLi_naive_sum(n,x);
+        if(is_close(x,1,1E-2)) return xLi_around_one(n,x);
+
+        double u = -log(1-x);
+
+        double p = 1., sum;
+
+        const auto xn = Xn(n-2);
+
+        for(long k = 0; k < N; ++k) {
+            p *= u;
+            sum += xn[n-2][k]*p*fac_inv[k];
+        }
+
+        return sum;
+    }
+
+//    double xLi(int n, double x){
+//        int i = 0, NCUT=27;
+//        double L=0.0, r=1.0, xt, xln1m;
+//        const double c1[7] = {0.75, -0.58333333333333333, 0.45486111111111111111,
+//            -0.3680555555555555555555, 0.3073611111111111111111,
+//            -0.2630555555555555555,0.2294880243764172};
+//        const double c2[7] = {-0.5,0.5,-0.458333333333333333,0.4166666666666666666,
+//            -0.3805555555555555555555555,0.35,-0.3241071428571428};
+//        static const double zeta3 = zeta(3);
+//        double pi2by6 = M_PI*M_PI/6.0;
+//
+//        if(x == 1) {
+//            if(n==3) return zeta3;
+//            return zeta(n);
+//        } else if(x==-1) {
+//            return -(1-pow(2,1-n))*zeta(n);
+//        }
+//
+//        if(std::abs(x) - 1 > 1E-16) {
+//            std::cout << "Li: x out of range (-1,1) , x=" << x << std::endl;
+//            exit(-1);
+//        }
+//
+//        if(n < 0) {
+//            std::cout << "The polilogartihm Li undefined for n=" << n << std::endl;
+//            exit(-1);
+//        } else if (n == 0) {
+//            return x/(1-x);
+//        } else if (n == 1) {
+//            return -log(1-x);
+//        } else if (n == 2) {
+//            if (x == 0) {
+//                return 0;
+//            } else if (x >= -0.5 && x <= 0.5) {
+//                while(i  < NCUT){
+//                    i++;
+//                    r*=x;
+//                    L+=r/i/i;
+//                }
+//                return L;
+//            } else if(x>0.5) {
+//                xt = 1.0-x;
+//                L = pi2by6 - log(x)*log(xt);
+//                while(i < NCUT) {
+//                    i++;
+//                    r*=xt;
+//                    L-=r/i/i;
+//                }
+//                return L;
+//            } else if(x<-0.5) {
+//                xt=-x/(1-x);
+//                L=-0.5*log(1-x)*log(1-x);
+//                while(i < NCUT) {
+//                    i++;
+//                    r*=xt;
+//                    L-=r/i/i;
+//                }
+//                return L;
+//            }
+//        } else if(n==3 && x >= 0.9) {
+//            L = zeta3+pi2by6*log(x);
+//            xt=(1-x);
+//            xln1m=log(xt);
+//
+//            for (i = 2; i < 9; i ++) {
+//                L += (c1[i-2]+c2[i-2]*xln1m)*pow(xt,i);
+//            }
+//            return L;
+//        } else {
+//            while (i < NCUT) {
+//                i++;
+//                r*=x;
+//                L+=r/pow((double)i,double(n));
+//            }
+//            return L;
+//        }
+//    }
 
     double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) {
         // Function to preform a polynomial interpolation of order n
@@ -755,12 +928,14 @@ namespace Utility {
         return y;
     }
 
+    /* Not needed anymore for now. Also needs to be rewritten since it doesn't agree
+     * with Mathematica
     double LambertW(const double z) {
         // Function from Keith Briggs (keithbriggs.info/software/LambertW1.c)
 
-        const double eps = 4E-8, em1 = 0.3678794411714423215955237701614608;
+        const double eps = 1E-10, em1 = exp(-1);
         double p=1.0,e,t,w,l1,l2;
-        if(z < -em1 || z >= 0.0) throw std::runtime_error("LambertW: Invalid z argument");
+        if(z < -em1) throw std::runtime_error("LambertW: Invalid z argument");
         // Initial approximation 
         if(z<1E-6) { //Series about -1/e
             p=-sqrt(2.0*(2.7182818284590452353602874713526625*z+1.0));
@@ -783,7 +958,7 @@ namespace Utility {
         std::cout << "LambertW: Warning: Did not reach desired precision: " << z << "  " << w << "  " << std::fabs(t) << "  " << eps*(1.0+std::fabs(w)) << std::endl;
         std::cout << std::fixed;
         return w;
-    }
+    }*/
 
     void PrintProgBar(int percent) {
         static std::string bar;

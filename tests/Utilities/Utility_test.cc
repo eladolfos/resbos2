@@ -218,6 +218,18 @@ TEST_F(IntegrateTest, Adzint1) {
     EXPECT_LT(fabs(integrate.Adzint(0,4,1E-16,1E-8,1,1)-76.0/3.0),1E-8);
 }
 
+TEST_F(IntegrateTest, Adzint1a) {
+    std::function<double(double)> testFunc = testFunc1;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.Adzint(0,4,1E-16,1E-8,0,0)-76.0/3.0),1E-8);
+}
+
+TEST_F(IntegrateTest, Adzint1b) {
+    std::function<double(double)> testFunc = testFunc1;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.Adzint(0,4,1E-16,1E-8,2,2)-76.0/3.0),1E-8);
+}
+
 TEST_F(IntegrateTest, Adzint2) {
     std::function<double(double)> testFunc = testFunc2;
     Utility::Integrate integrate(testFunc);
@@ -242,3 +254,36 @@ TEST_F(IntegrateTest, Adzint5) {
     EXPECT_LT(fabs(integrate.Adzint(0,M_PI,1E-16,1E-8,1,1)-M_PI/sqrt(3.0)),1E-8);
 }
 
+TEST(UtilityTest, DivDif) {
+     
+}
+
+TEST(UtilityTest, Zeta) {   
+    EXPECT_LT(fabs(Utility::zeta(2)-M_PI*M_PI/6.0),1E-8);
+    EXPECT_LT(fabs(Utility::zeta(4)-pow(M_PI,4)/90.0),1E-8);
+    EXPECT_LT(fabs(Utility::zeta(12)-691*pow(M_PI,12)/638512875.0),1E-8);
+    EXPECT_LT(fabs(Utility::zeta(14)-2*pow(M_PI,14)/18243225.0),1E-8);
+}
+
+TEST(UtilityTest, PolyLog) {
+    EXPECT_EQ(Utility::xLi(-1,0.5),2);
+    EXPECT_EQ(Utility::xLi(0,0.5),1);
+    EXPECT_LT(fabs(Utility::xLi(2,0.5)-0.5822405264650127),1E-8);
+    EXPECT_LT(fabs(Utility::xLi(7,0.5)-0.5020145633247085),1E-8);
+    EXPECT_LT(fabs(Utility::xLi(15,0.5)-0.5000076381652628),1E-8);
+    EXPECT_LT(fabs(Utility::xLi(3,0.995)-1.193896987191249),1E-8);
+}
+
+TEST(UtilityTest, Polint) {
+    std::function<double(double)> func = [](double x) {return x*x*x+3.0;};
+    std::vector<double> x_ = {0,1,2,3,4,5,6,7,8,9};
+    std::vector<double> y_;
+    for(auto x : x_) {
+        y_.push_back(func(x));
+    }
+
+    for(int i = 0; i < 100; ++i) {
+        double x = 9.0/100.0*i;
+        EXPECT_LT(fabs(Utility::Polint(x_,y_,4,x)-func(x)),1E-5);
+    }
+}
