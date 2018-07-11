@@ -161,7 +161,22 @@ namespace Utility {
     double xLi(long n, const double x);
     double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x);
 //    double LambertW(double z);
-    void PrintProgBar(int);
+    inline void PrintProgBar(int percent) {
+        static std::string bar;
+        static double percentOld;
+        for(int i = 0; i < 50; i++) {
+            if(i < percentOld/2) continue;
+            else if(i < percent/2) bar.replace(i,1,"=");
+            else if(i == percent/2) bar.replace(i,1,">");
+            else bar.replace(i,1," ");
+        }
+        percentOld = percent;
+
+        std::cout << "\r [" << bar << "] ";
+        std::cout.width(3);
+        std::cout << percent << "%    " << std::flush;
+    }
+
 
 }
 
