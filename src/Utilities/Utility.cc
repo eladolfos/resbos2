@@ -564,6 +564,7 @@ namespace Utility {
         numint++;
     }
 
+    /* No longer needed for now
     double DivDif(double* f, double* a, int nn, double x, int mm){
         double t[20], d[20];
         int n, m, ix, iy, mid, npts, mPlus;
@@ -631,7 +632,7 @@ namespace Utility {
             }
             return tot;
         } else return 0;
-    }
+    }*/
 
     // From this function down to the Polint function were inspired from:
     // https://github.com/Expander/polylogarithm/blob/master/src/Li.cpp
