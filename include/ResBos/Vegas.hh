@@ -9,7 +9,8 @@
 #include <cmath>
 #include <iostream>
 
-class Random;
+//class Random;
+#include "ResBos/Random.hh"
 
 #define ndmx 100
 #define TINY 1.0E-30
@@ -30,6 +31,8 @@ class Vegas{
         void SetRange(std::vector<double>,std::vector<double>);
         inline void SetNCalls(int nCalls) noexcept {ncall = nCalls;};
         double VEGAS(std::function<double(double*,double)> f) noexcept;
+        double GetError() {return sd;}
+
         int init, mds, ncall, nprn, itmx, refine;
         double alph, wgt, chi2a, avgi;
         
