@@ -4,11 +4,11 @@
 namespace Utility {
 
     // Initialize the PDF for the calculation given the input settings
-    PDF::PDF(const IO::Settings &s) {
+    PDF::PDF(const IO::Settings *s) {
         // Get the name of the PDF from the settings
-        std::string pdfName = s.GetSetting<std::string>("PDF");
+        std::string pdfName = s->GetSettingString("PDF");
         // Get the set number from the settings
-        int iSet = s.GetSetting<int>("iSet");
+        int iSet = s->GetSettingInt("iSet");
         // If it is less than 0, run over central PDF and all error sets, else use only given set
         LHAPDF::PDFSet PDF(pdfName);
         set = PDF;
@@ -20,37 +20,36 @@ namespace Utility {
 
         // Set up alphas ode based on PDF to get number of active flavors
         as.setOrderQCD(4);
-        as.setMZ(s.GetSetting<double>("mz"));
-        as.setAlphaSMZ(Alphas(s.GetSetting<double>("mz")));
-//        as.setAlphaSMZ(0.120);
-        as.setQuarkMass(1, s.GetSetting<double>("md"));
-        as.setQuarkMass(2, s.GetSetting<double>("mu"));
-        as.setQuarkMass(3, s.GetSetting<double>("ms"));
-        as.setQuarkMass(4, s.GetSetting<double>("mc"));
-        as.setQuarkMass(5, s.GetSetting<double>("mb"));
-        as.setQuarkMass(6, s.GetSetting<double>("mt"));
+        as.setMZ(s->GetSettingDouble("mz"));
+        as.setAlphaSMZ(Alphas(s->GetSettingDouble("mz")));
+        as.setQuarkMass(1, s->GetSettingDouble("md"));
+        as.setQuarkMass(2, s->GetSettingDouble("mu"));
+        as.setQuarkMass(3, s->GetSettingDouble("ms"));
+        as.setQuarkMass(4, s->GetSettingDouble("mc"));
+        as.setQuarkMass(5, s->GetSettingDouble("mb"));
+        as.setQuarkMass(6, s->GetSettingDouble("mt"));
     }
 
     // Initialize the PDF for the calculation for a given set and set index
-    PDF::PDF(std::string pdfName, int iSet, const IO::Settings &s) {
+    PDF::PDF(std::string pdfName, int iSet, const IO::Settings *s) {
         LHAPDF::PDFSet PDF(pdfName);
         set = PDF;
         pdf = PDF.mkPDF(iSet);
 
         // Set up alphas ode based on PDF to get number of active flavors
         as.setOrderQCD(4);
-        as.setMZ(s.GetSetting<double>("mz"));
-        as.setAlphaSMZ(Alphas(s.GetSetting<double>("mz")));
-        as.setQuarkMass(1, s.GetSetting<double>("md"));
-        as.setQuarkMass(2, s.GetSetting<double>("mu"));
-        as.setQuarkMass(3, s.GetSetting<double>("ms"));
-        as.setQuarkMass(4, s.GetSetting<double>("mc"));
-        as.setQuarkMass(5, s.GetSetting<double>("mb"));
-        as.setQuarkMass(6, s.GetSetting<double>("mt"));
+        as.setMZ(s->GetSettingDouble("mz"));
+        as.setAlphaSMZ(Alphas(s->GetSettingDouble("mz")));
+        as.setQuarkMass(1, s->GetSettingDouble("md"));
+        as.setQuarkMass(2, s->GetSettingDouble("mu"));
+        as.setQuarkMass(3, s->GetSettingDouble("ms"));
+        as.setQuarkMass(4, s->GetSettingDouble("mc"));
+        as.setQuarkMass(5, s->GetSettingDouble("mb"));
+        as.setQuarkMass(6, s->GetSettingDouble("mt"));
     }
 
     // Return the alphas value, ensuring that it is accesssed only on one thread
-    double PDF::Alphas(double Q){
+    double PDF::Alphas(double Q) {
         std::lock_guard<std::mutex> lock(alphasMutex);
 //        return as.alphasQ2(Q*Q);
         return pdf -> alphasQ(Q);
@@ -76,7 +75,7 @@ namespace Utility {
         return nf;
     }
 
-    LHAPDF::PDFUncertainty PDF::Uncertainty(std::vector<double> data, double CL) {
+    LHAPDF::PDFUncertainty PDF::Uncertainty(std::vector<double> data, double CL) const {
         return set.uncertainty(data,CL);
     }
 
