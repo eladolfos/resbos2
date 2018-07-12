@@ -19,8 +19,8 @@ namespace Utility {
     }
 
     // Initialize Hoppet
-    //      Input: PDF, charm mass, bottom mass, top mass, number of steps in dlnlnQ
-    Hoppet::Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt, int nB) {
+    //      Input: PDF, charm mass, bottom mass, top mass
+    Hoppet::Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt) {
         double ymax = log(1E8);
         double dy = 0.1;
         double Qmin = 1.3;
@@ -34,11 +34,11 @@ namespace Utility {
         Instance = p;
         hoppetPreEvolve(Instance -> alphasQ(91.18),91.18,3,1,1.3); 
         hoppetCachedEvolve(LHAsub);
-        double f[13];
-        hoppetEval(0.01,91.18,f);
-        for(int i = 0; i < 13; i++) {
-            std::cout << f[i] << "  " << Instance -> xfxQ(i-6,0.01,91.18) << std::endl;
-        }
+        //double f[13];
+        //hoppetEval(0.01,91.18,f);
+        //for(int i = 0; i < 13; i++) {
+        //    std::cout << f[i] << "  " << Instance -> xfxQ(i-6,0.01,91.18) << std::endl;
+        //}
     }
 
     // Function to switch the PDF set and restart the internal Hoppet grid to allow for PDF error sets
@@ -46,11 +46,11 @@ namespace Utility {
         Instance = p;
         hoppetPreEvolve(Instance -> alphasQ(91.18),91.18,3,1,1.3); 
         hoppetCachedEvolve(LHAsub);
-        double f[13];
-        hoppetEval(0.01,91.18,f);
-        for(int i = 0; i < 13; i++) {
-            std::cout << f[i] << "  " << Instance -> xfxQ(i-6,0.01,91.18) << std::endl;
-        }
+        //double f[13];
+        //hoppetEval(0.01,91.18,f);
+        //for(int i = 0; i < 13; i++) {
+        //    std::cout << f[i] << "  " << Instance -> xfxQ(i-6,0.01,91.18) << std::endl;
+        //}
     }
 
     // Function that interfaces between using 3 one digit numbers to a 3 digit number needed by Hoppet to obtain the different convolutions

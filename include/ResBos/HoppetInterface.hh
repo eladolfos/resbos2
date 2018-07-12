@@ -11,10 +11,12 @@ namespace Utility {
 
     class Hoppet{
         public:
-            Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt, int nB);
-            double GetConvolution(int,double,double,int, int j = 0, int k = 0);
-            double GetConvolution(int,double,double,Splitting);
-            std::map<int,double> GetConvolution(double,double,int,int j=0,int k=0);
+            Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt);
+            virtual ~Hoppet() {};
+
+            virtual double GetConvolution(int,double,double,int, int j = 0, int k = 0);
+            virtual double GetConvolution(int,double,double,Splitting);
+            virtual std::map<int,double> GetConvolution(double,double,int,int j=0,int k=0);
             void SwitchSet(LHAPDF::PDF *p);
         private:
             static std::mutex hoppetMutex;
