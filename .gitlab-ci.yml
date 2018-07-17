@@ -1,10 +1,6 @@
 image:
     name: "registry.gitlab.com/resbos2/resbos2:latest"
 
-before_script:
-    - apt-get update
-    - apt-get install -y cmake gcovr
-
 stages:
     - build
     - test
@@ -38,7 +34,6 @@ test:Beam:
         - build:code
     script:
         - cd _build/
-        - export LD_LIBRARY_PATH=/usr/include/local/lib:/usr/local/lib
         - lhapdf get CT14nnlo
         - ./tests/Beam/testBeam
         - gcovr -r .. -e _build -e tests -e ^\(\(?\!Beam\).\)*$
