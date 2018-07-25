@@ -10,11 +10,16 @@ using ::testing::_;
 
 class MockPDF : public Utility::PDF {
     public:
-        MOCK_CONST_METHOD1(Alphas,double(double));
-        MOCK_CONST_METHOD1(Alpi,double(double));
-        MOCK_CONST_METHOD3(Apdf,double(int,double,double));
-        MOCK_CONST_METHOD1(NF,int(double));
-        MOCK_CONST_METHOD0(nPDFs,int());
+        double Alphas(double q) {return q;}
+        double Alpi(double q) {return q;}
+        double Apdf(int pid, double x, double q) {return x;}
+        int NF(double q) {return 5;}
+
+//        MOCK_CONST_METHOD1(Alphas,double(double));
+//        MOCK_CONST_METHOD1(Alpi,double(double));
+//        MOCK_CONST_METHOD3(Apdf,double(int,double,double));
+//        MOCK_CONST_METHOD1(NF,int(double));
+//        MOCK_CONST_METHOD0(nPDFs,int());
 };
 
 class PdfTest : public ::testing::Test {
