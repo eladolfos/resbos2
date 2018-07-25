@@ -1,5 +1,5 @@
 # Build tests for the Beam functions
-add_executable(testBeam test.cc Pdf_test.cc HoppetInterface_test.cc)
+add_executable(testBeam test.cc Pdf_test.cc HoppetInterface_test.cc Convolution_test.cc)
 add_dependencies(testBeam GTest)
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
