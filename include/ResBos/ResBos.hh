@@ -1,54 +1,72 @@
 #ifndef RESBOS_HH
 #define RESBOS_HH
 
+#include <functional>
+#include <vector>
+
+#include "ResBos/Enums.hh"
+
+namespace Beam {
+    class Beam;
+}
+
+namespace IO {
+    class Settings;
+}
+
 namespace ResBos {
 
-class Beam;
 class Calculation;
 class Process;
-class Settings;
-
-enum class Scheme;
 
 class ResBos {
     public:
         // ResBos constructors and destructors
-        ResBos();
-        ~ResBos();
+        ResBos() {};
+        virtual ~ResBos() {};
 
         // ResBos driver functions
-        std::function<double(double*, double)> GetXSect();
-        double XSect(double*, double);
+        virtual std::function<double(double*, double)> GetXSect() const {
+            std::function<double(double*,double)> x; return x;}
+        virtual double XSect(double*, double) const{return 0;};
 
         // Process interface
-        void SetProcess(Process* p) {process = p;}
-        Process* GetProcess() const {return process;} 
-        double H1() const;
-        double H2(const int nf = 5, const double q = 0) const;
-        double ME(const std::vector<double>, const std::vector<double>) const;
-        double GetCoupling(const double) const;
-        double GetCxFCxF(const double, const double, const double) const;
+        virtual void SetProcess(Process* p) {process = p;}
+        virtual Process* GetProcess() const {return process;} 
+        virtual double GetH1() const{return 0;}; 
+        virtual double GetH2(const int nf = 5, const double q = 0) const {return 0;}
+        virtual double ME(const std::vector<double>, const std::vector<double>) const {return 0;}
+        virtual double GetCoupling(const double q) const {return 0;}
+        virtual double GetCxFCxF(const double q, const double x1, const double x2) const {
+            return 0;}
 
         // Setting interface
-        void SetSettings(Settings* s) {settings = s;}
-        Settings* GetSettings() const {return settings;}
-        template<typename T> T GetSetting(std::string) const;
-        bool KeyExists(const std::string) const;
+        virtual void SetSettings(IO::Settings* s) {settings = s;}
+        virtual IO::Settings* GetSettings() const {return settings;}
+        template<typename T> T GetSetting(std::string key) const {return T();}
+        virtual bool KeyExists(const std::string key) const {return true;}
 
         // Beam interface
-        void SetBeams(std::pair<Beam,Beam> b) {beams = b;}
-        std::pair<Beam, Beam> GetBeams() const {return beams;} 
+        virtual void SetBeams(std::pair<Beam::Beam*,Beam::Beam*> b) {beams = b;}
+        virtual std::pair<Beam::Beam*, Beam::Beam*> GetBeams() const {return beams;} 
 
         // Calculation interface
-        void SetCalculation(Calculation* c) {calc = c;}
-        Calculation* GetCalculation() const {return calc;} 
-        Scheme GetScheme() const;
-        std::vector<double> GetCalc(double,double,double);
+        virtual double GetA1() const {return 0;}
+        virtual double GetA2(int nf) const {return 0;}
+        virtual double GetA3(int nf) const {return 0;} 
+        virtual double GetB1(int nf) const {return 0;} 
+        virtual double GetB2(int nf) const {return 0;} 
+        virtual double GetB3(int nf) const {return 0;} 
+        virtual void SetCalculation(Calculation* c) {calc = c;}
+        virtual Calculation* GetCalculation() const {return calc;} 
+        virtual Scheme GetScheme() const {return Scheme::CFG;}
+        virtual std::vector<double> GetCalc(double q, double qt, double y) const {
+            std::vector<double> x; return x;}
 
     private:
-        Settings* settings; 
+        IO::Settings* settings; 
         Process* process;
-        std::pair<Beam,Beam> beams;
+        std::pair<Beam::Beam*,Beam::Beam*> beams;
         Calculation* calc;
 };
 

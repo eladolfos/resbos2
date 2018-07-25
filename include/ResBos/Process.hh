@@ -21,21 +21,22 @@ namespace ResBos {
         public:
             // General setup for the process class
             Process() {}
+            
 //            virtual Process* Clone() const = 0;
             void Initialize(const IO::Settings&, const std::pair<Beam,Beam>);
 
             // Information about the calculation
-            Electroweak* GetEW() const {return ew;}
-            PhaseSpace* GetPS() const {return ps;}
-            double ECM() const;
+            virtual Electroweak* GetEW() const {return ew;}
+            virtual PhaseSpace* GetPS() const {return ps;}
+            virtual double ECM() const;
             virtual void InitPartons() = 0;
             virtual Partons GetPartons(int i = 0) const = 0;
-            int GetChannels() const {return nChannels;}
-            InitialState GetInitState() const {return initState;}
-            Beam GetBeam(int) const;
-            std::pair<Beam,Beam> GetBeams() const {return beams;}
-            double Alpi(double) const;
-            int NF(double) const;
+            virtual int GetChannels() const {return nChannels;}
+            virtual InitialState GetInitState() const {return initState;}
+            virtual Beam GetBeam(int) const;
+            virtual std::pair<Beam,Beam> GetBeams() const {return beams;}
+            virtual double Alpi(double) const;
+            virtual int NF(double) const;
 
             // Information containing to the hard part and matrix element
             virtual int GetNDim() const {return nDim;}

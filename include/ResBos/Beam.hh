@@ -18,10 +18,9 @@ namespace Utility {
     class Hoppet;
 }
 
-namespace ResBos {
+namespace Beam {
 
 class Convolution;
-class Process;
 
 // Beam related Enums
 enum class BeamType {p,pb,n,Cu};

@@ -48,6 +48,13 @@ namespace Utility {
         as.setQuarkMass(6, s->GetSettingDouble("mt"));
     }
 
+    PDF::PDF(const PDF& other) {
+        std::cout << "PDF Copy" << std::endl;
+        set = other.set;
+        pdf = other.pdf;
+        as = other.as;
+    }
+
     // Return the alphas value, ensuring that it is accesssed only on one thread
     double PDF::Alphas(double Q) {
         std::lock_guard<std::mutex> lock(alphasMutex);
@@ -63,7 +70,7 @@ namespace Utility {
         return pdf->xfxQ2(pid,x,Q*Q)/x;
     }
 
-    // TO DO:
+    // TODO:
     //      - Implement the return of the alphas and pdf value for multiple sets if running in that mode
     //      - Implement the return of a map to all of the parton flavors
 

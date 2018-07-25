@@ -16,6 +16,8 @@ namespace Utility {
     // Class for interfacing to LHAPDF, and ensuring thread safety
     class PDF{
         public:
+            PDF() {pdf = NULL;}
+            PDF(const PDF&);
             PDF(const IO::Settings *s);
             PDF(std::string pdfName, int iSet, const IO::Settings *s);
             virtual ~PDF() {delete pdf;}

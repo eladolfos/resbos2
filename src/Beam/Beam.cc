@@ -9,7 +9,7 @@
 #include "ResBos/Pdf.hh"
 #include "ResBos/Settings.hh"
 
-namespace ResBos {
+namespace Beam {
 
 Beam::Beam() : energy{0}, beamType{BeamType::p} {}
 

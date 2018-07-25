@@ -11,6 +11,7 @@ namespace Utility {
 
     class Hoppet{
         public:
+            Hoppet() {};
             Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt);
             virtual ~Hoppet() {};
 
