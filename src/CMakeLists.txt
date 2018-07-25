@@ -2,8 +2,8 @@ add_subdirectory(Utilities)
 set(RESBOS_BEAM_LIBRARIES ResbosUtilities)
 
 add_subdirectory(Beam)
-add_subdirectory(Calculation)
-add_subdirectory(Process)
+#add_subdirectory(Calculation)
+#add_subdirectory(Process)
 
 #include_directories(${Resbos_SOURCE_DIR}/include)
 #add_library(resboslib "")
