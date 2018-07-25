@@ -306,14 +306,10 @@ namespace Utility {
             }
 
             if (k >= 3 && err < eps2) {
-                std::cout << "Estimated error = 10^" << int(double(log(std::abs(err)))) << std::endl;
                 delete ip;
                 return s1;
             }
         }
-
-        std::cout << "Estimated error = 10^" << int(double(log(std::abs(err)))) << std::endl;
-        std::cout << "Increase _phases for greater accuracy." << std::endl;
 
         delete ip;
         return s1;
@@ -808,7 +804,7 @@ namespace Utility {
 
         double u = -log(1-x);
 
-        double p = 1., sum;
+        double p = 1., sum = 0;
 
         const auto xn = Xn(n-2);
 

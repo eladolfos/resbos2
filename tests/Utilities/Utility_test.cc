@@ -272,6 +272,11 @@ TEST(UtilityTest, PolyLog) {
     EXPECT_LT(fabs(Utility::xLi(7,0.5)-0.5020145633247085),1E-8);
     EXPECT_LT(fabs(Utility::xLi(15,0.5)-0.5000076381652628),1E-8);
     EXPECT_LT(fabs(Utility::xLi(3,0.995)-1.193896987191249),1E-8);
+    EXPECT_LT(fabs(Utility::xLi(3,0.5)-0.5372131936080403),1E-8);
+
+    double y = 0.5;
+    EXPECT_EQ(Utility::xLi(3,1.0-y),Utility::xLi(3,y));
+    EXPECT_EQ(1-y,y);
 }
 
 TEST(UtilityTest, Polint) {
