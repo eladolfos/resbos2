@@ -71,7 +71,7 @@ auto ThreadPool::enqueue(T&& t, Args&&... args) -> std::future<typename std::res
 }
 
 extern ThreadPool *pool;
-extern std::thread::id mainThread;
+const extern std::thread::id mainThread = std::this_thread::get_id();
 
 void WaitAll(std::vector<std::shared_future<void>> futures);
 
