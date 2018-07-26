@@ -1,14 +1,15 @@
-#ifndef ELECTROWEAK_TEST_HH
-#define ELECTROWEAK_TEST_HH
+#ifndef PROCESS_TEST_HH
+#define PROCESS_TEST_HH
 
 #include "gmock/gmock.h"
-#include "Settings_test.hh"
 #include "ResBos/Process.hh"
 
 using ::testing::Return;
 using ::testing::_;
 
-class MockProcess : public ResBos::Process {
+typedef std::vector<std::pair<int,int>> Partons;
+
+class MockProcess : public Process::Process {
     public:
         // Mock Information about the calculation
         MOCK_CONST_METHOD0(GetEW, Electroweak*());
