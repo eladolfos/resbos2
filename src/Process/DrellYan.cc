@@ -10,11 +10,20 @@
 namespace Process {
 
 REGISTER(DrellYan);
+REGISTER(ZU);
+REGISTER(ZD);
 
-DrellYan::DrellYan() {
+DrellYan::DrellYan() {};
+
 // Process specific initialization
-//    mz = s.GetSetting<double>("MZ");
-//    mw = s.GetSetting<double>("MW");
+void DrellYan::Initialize(ResBos::ResBos *resbos_, const IO::Settings &settings) {
+    // Assign resbos to access other parts of the code
+    resbos = resbos_; 
+
+    // Get M_Z and M_W, calculate needed couplings
+    // TODO: Move this into the EW class to be consistent across processes
+//    mz = settings.GetSetting<double>("MZ");
+//    mw = settings.GetSetting<double>("MW");
 //    double cws = mw*mw/mz/mz;
 //    double sws = 1 - cws;
 //    double aem = sqrt(2.0)*mw*mw*GMU*sws/M_PI;
@@ -22,57 +31,59 @@ DrellYan::DrellYan() {
 //    double zcoupl=M_PI*aem/sws/cws;
 //    double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
 //    double sw2_eff=1-mw*mw/(mz*mz);
-//
-//    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
-//    std::vector<double> Mass = {GetEW()->GetMzReal(),0,0};
-//    ps->SetMass(Mass);
-//    ps->SetQRange(s.GetSetting<double>("Qmin"), s.GetSetting<double>("Qmax"));
-//    ps->SetQtRange(s.GetSetting<double>("Qtmin"), s.GetSetting<double>("Qtmax"));
-//
-//    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
-//    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
-//    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
-//    double gau=-1;
-//    double gad=1.0;
-//    double gal=1.0;
-//    gvu=gvu/2.0; 
-//    gvd=gvd/2.0;
-//    gvl=gvl/2.0;
-//    gau=gau/2.0;
-//    gad=gad/2.0;
-//    gal=gal/2.0;
-//
-//    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
-//    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
-//
-//    double EL_Z = (gvl-gal)*FAC/2.0;
-//    double ER_Z = (gvl+gal)*FAC/2.0;
-//
-//    double QL_Z1 = (gvu-gau)*FAC/2.0; 
-//    double QR_Z1 = (gvu+gau)*FAC/2.0;
-//    double QL_Z2 = (gvd-gad)*FAC/2.0;
-//    double QR_Z2 = (gvd+gad)*FAC/2.0;
-//
-//    double QL_A1 = (2.0/3.0)*FAC_A;
-//    double QR_A1 = (2.0/3.0)*FAC_A;
-//    double QL_A2 = (-1.0/3.0)*FAC_A;
-//    double QR_A2 = (-1.0/3.0)*FAC_A;
-//    double EL_A = -1.0*FAC_A;
-//    double ER_A = -1.0*FAC_A;
-//
-//    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
-//    CAA_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
-//    CAA_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
-//    CZZ_E[0] = ( QL_Z1*QL_Z1 + QR_Z1*QR_Z1 )*( EL_Z*EL_Z + ER_Z*ER_Z );
-//    CZZ_O[0] = ( QL_Z1*QL_Z1 - QR_Z1*QR_Z1 )*( EL_Z*EL_Z - ER_Z*ER_Z );
-//    CZA_E[0] = ( QL_Z1*QL_A1 + QR_Z1*QR_A1 )*( EL_Z*EL_A + ER_Z*ER_A );
-//    CZA_O[0] = ( QL_Z1*QL_A1 - QR_Z1*QR_A1 )*( EL_Z*EL_A - ER_Z*ER_A );
-//    CAA_E[1] = ( QL_A2*QL_A2 + QR_A2*QR_A2 )*( EL_A*EL_A + ER_A*ER_A );
-//    CAA_O[1] = ( QL_A2*QL_A2 - QR_A2*QR_A2 )*( EL_A*EL_A - ER_A*ER_A );
-//    CZZ_E[1] = ( QL_Z2*QL_Z2 + QR_Z2*QR_Z2 )*( EL_Z*EL_Z + ER_Z*ER_Z );
-//    CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
-//    CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
-//    CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
+
+    // Construct phase space object for the given process
+    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
+    std::vector<double> Mass = {GetEW()->GetMzReal(),0,0};
+    ps->SetMass(Mass);
+    ps->SetQRange(settings.GetSetting<double>("Qmin"), settings.GetSetting<double>("Qmax"));
+    ps->SetQtRange(settings.GetSetting<double>("Qtmin"), settings.GetSetting<double>("Qtmax"));
+
+    // Define couplings using EW class
+    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
+    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
+    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
+    double gau=-1;
+    double gad=1.0;
+    double gal=1.0;
+    gvu=gvu/2.0; 
+    gvd=gvd/2.0;
+    gvl=gvl/2.0;
+    gau=gau/2.0;
+    gad=gad/2.0;
+    gal=gal/2.0;
+
+    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
+    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+
+    double EL_Z = (gvl-gal)*FAC/2.0;
+    double ER_Z = (gvl+gal)*FAC/2.0;
+
+    double QL_Z1 = (gvu-gau)*FAC/2.0; 
+    double QR_Z1 = (gvu+gau)*FAC/2.0;
+    double QL_Z2 = (gvd-gad)*FAC/2.0;
+    double QR_Z2 = (gvd+gad)*FAC/2.0;
+
+    double QL_A1 = (2.0/3.0)*FAC_A;
+    double QR_A1 = (2.0/3.0)*FAC_A;
+    double QL_A2 = (-1.0/3.0)*FAC_A;
+    double QR_A2 = (-1.0/3.0)*FAC_A;
+    double EL_A = -1.0*FAC_A;
+    double ER_A = -1.0*FAC_A;
+
+    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
+    CAA_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
+    CAA_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
+    CZZ_E[0] = ( QL_Z1*QL_Z1 + QR_Z1*QR_Z1 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+    CZZ_O[0] = ( QL_Z1*QL_Z1 - QR_Z1*QR_Z1 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+    CZA_E[0] = ( QL_Z1*QL_A1 + QR_Z1*QR_A1 )*( EL_Z*EL_A + ER_Z*ER_A );
+    CZA_O[0] = ( QL_Z1*QL_A1 - QR_Z1*QR_A1 )*( EL_Z*EL_A - ER_Z*ER_A );
+    CAA_E[1] = ( QL_A2*QL_A2 + QR_A2*QR_A2 )*( EL_A*EL_A + ER_A*ER_A );
+    CAA_O[1] = ( QL_A2*QL_A2 - QR_A2*QR_A2 )*( EL_A*EL_A - ER_A*ER_A );
+    CZZ_E[1] = ( QL_Z2*QL_Z2 + QR_Z2*QR_Z2 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+    CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+    CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
+    CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 }
 
 double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
@@ -151,6 +162,43 @@ double DrellYan::H2(const int nf, const double Q) const {
     return QCD::CF*QCD::CA*(59*QCD::ZETA3/18.0-1535/192.0+215*QCD::pi2/216.0-pow(QCD::pi2,2)/240.0)
         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0+17*pow(QCD::pi2,2)/45.0)
         + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
+}
+
+Partons ZU::GetPartons(int i) const {
+    Partons partons;
+    partons.push_back(std::make_pair(2,-2));
+    partons.push_back(std::make_pair(4,-4));
+    return partons;
+}
+
+double ZU::CxFCxF(double mu, double x1, double x2, int mode) const {
+    double total;
+    for(auto parton : partons) {
+        if(parton.first % 2 == 0) {
+
+        } else {
+
+        }
+    }
+}
+
+Partons ZD::GetPartons(int i) const {
+    Partons partons;
+    partons.push_back(std::make_pair(1,-1));
+    partons.push_back(std::make_pair(3,-3));
+    partons.push_back(std::make_pair(5,-5));
+    return partons;
+}
+
+double ZD::CxFCxF(double mu, double x1, double x2, int mode) const {
+    double total;
+    for(auto parton : partons) {
+        if(parton.first % 2 == 0) {
+
+        } else {
+
+        }
+    }
 }
 
 }

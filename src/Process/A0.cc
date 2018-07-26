@@ -11,10 +11,15 @@ namespace Process {
 
 REGISTER(A0);
 
-A0::A0() {
+A0::A0() {}
+
 // Process specific initialization
-//    mz = s.GetSetting<double>("MZ");
-//    mw = s.GetSetting<double>("MW");
+void A0::Initialize(ResBos::ResBos *resbos_, const IO::Settings &settings) {
+    // Assign resbos to access other parts of the code
+    resbos = resbos_; 
+
+//    mz = settings.GetSetting<double>("MZ");
+//    mw = settings.GetSetting<double>("MW");
 //    double cws = mw*mw/mz/mz;
 //    double sws = 1 - cws;
 //    double aem = sqrt(2.0)*mw*mw*GMU*sws/M_PI;
@@ -22,25 +27,25 @@ A0::A0() {
 //    double zcoupl=M_PI*aem/sws/cws;
 //    double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
 //    double sw2_eff=1-mw*mw/(mz*mz);
-//
-//    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
-//    std::vector<double> Mass = {0,0,0};
-//    ps->SetMass(Mass);
-//    ps->SetQRange(s.GetSetting<double>("Qmin"), s.GetSetting<double>("Qmax"));
-//    ps->SetQtRange(s.GetSetting<double>("Qtmin"), s.GetSetting<double>("Qtmax"));
-//
-//    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
-//
-//    double QL_A1 = (2.0/3.0)*FAC_A;
-//    double QR_A1 = (2.0/3.0)*FAC_A;
-//    double QL_A2 = (-1.0/3.0)*FAC_A;
-//    double QR_A2 = (-1.0/3.0)*FAC_A;
-//    double EL_A = -1.0*FAC_A;
-//    double ER_A = -1.0*FAC_A;
-//
-//    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
-//    C_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
-//    C_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
+
+    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
+    std::vector<double> Mass = {0,0,0};
+    ps->SetMass(Mass);
+    ps->SetQRange(settings.GetSetting<double>("Qmin"), settings.GetSetting<double>("Qmax"));
+    ps->SetQtRange(settings.GetSetting<double>("Qtmin"), settings.GetSetting<double>("Qtmax"));
+
+    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+
+    double QL_A1 = (2.0/3.0)*FAC_A;
+    double QR_A1 = (2.0/3.0)*FAC_A;
+    double QL_A2 = (-1.0/3.0)*FAC_A;
+    double QR_A2 = (-1.0/3.0)*FAC_A;
+    double EL_A = -1.0*FAC_A;
+    double ER_A = -1.0*FAC_A;
+
+    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
+    C_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
+    C_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
 }
 
 double A0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {

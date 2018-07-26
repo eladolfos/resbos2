@@ -38,6 +38,36 @@ class ProcessTest : public ::testing::Test {
         // Clean-up work for each test
         virtual void TearDown() {}
 
+        const std::vector<std::string> processes = {"DrellYan", "A0", "ZU", "ZD"};
+
+};
+
+class DrellYanTest : public ::testing::Test {
+    protected:
+        // Set-up work for each test
+        virtual void SetUp() {
+            processDY = Process::ProcessFactory::Create("DrellYan"); 
+            processZU = Process::ProcessFactory::Create("ZU"); 
+            processZD = Process::ProcessFactory::Create("ZD"); 
+        }
+
+        // Clean-up work for each test
+        virtual void TearDown() {}
+
+        std::unique_ptr<Process::Process> processDY, processZU, processZD;
+};
+
+class A0Test : public ::testing::Test {
+    protected:
+        // Set-up work for each test
+        virtual void SetUp() {
+            process = Process::ProcessFactory::Create("A0"); 
+        }
+
+        // Clean-up work for each test
+        virtual void TearDown() {}
+
+        std::unique_ptr<Process::Process> process;
 };
 
 

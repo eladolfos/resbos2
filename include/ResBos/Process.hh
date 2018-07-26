@@ -32,8 +32,7 @@ namespace Process {
             }
             virtual ~Process();
             
-//            virtual Process* Clone() const = 0;
-            void Initialize(ResBos::ResBos*, const IO::Settings&);
+            virtual void Initialize(ResBos::ResBos*, const IO::Settings&) = 0;
             virtual bool IsRegistered() = 0;
 
             // Information about the calculation
