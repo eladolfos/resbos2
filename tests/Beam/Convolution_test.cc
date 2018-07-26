@@ -109,7 +109,7 @@ TEST_F(ConvolutionTest, GridGenerationC1) {
     Beam::Convolution conv(&resbos,pdf2,&hoppet);
 
     std::map<std::thread::id,Utility::PDF*> pdfs;
-    int nThreads = std::thread::hardware_concurrency;
+    unsigned int nThreads = std::thread::hardware_concurrency();
     pool = new ThreadPool(nThreads);
     pool -> GetIDs();
     for(int i = 0; i < nThreads; ++i) {
