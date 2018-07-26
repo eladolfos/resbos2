@@ -38,3 +38,12 @@ UnitTest:Beam:
         - lhapdf get CT14nnlo
         - ./tests/Beam/testBeam
         - gcovr -r .. -e _build -e tests -e ^\(\(?\!Beam\).\)*$
+
+UnitTest:Process:
+    stage: UnitTest
+    dependencies:
+        - Build:code
+    script:
+        - cd _build/
+        - ./tests/Process/testProcess
+        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Process\).\)*$
