@@ -2,6 +2,37 @@
 #include "Pdf_test.hh"
 #include "ResBos/Utility.hh"
 
+TEST_F(PdfTest, Constructors) {
+    IO::MockSettings settings;
+
+    EXPECT_CALL(settings,GetSettingDouble("mz"))
+        .Times(2)
+        .WillRepeatedly(Return(91.18));
+
+    EXPECT_CALL(settings,GetSettingDouble("md"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mu"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("ms"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mc"))
+        .WillOnce(Return(1.3));
+
+    EXPECT_CALL(settings,GetSettingDouble("mb"))
+        .WillOnce(Return(4.75));
+
+    EXPECT_CALL(settings,GetSettingDouble("mt"))
+        .WillOnce(Return(172));
+
+    Utility::PDF pdf2("CT14nnlo",0,&settings);
+
+    EXPECT_EQ(pdf -> Apdf(1,0.1,91.18), pdf2.Apdf(1,0.1,91.18));
+    EXPECT_EQ(pdf -> Alphas(200), pdf2.Alphas(200));
+}
+
 TEST_F(PdfTest, Alphas) {
     EXPECT_LT(fabs(pdf -> Alphas(91.18) - 0.118), 1E-3);
 }
