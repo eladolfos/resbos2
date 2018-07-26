@@ -2,11 +2,12 @@ image:
     name: "registry.gitlab.com/resbos2/resbos2:latest"
 
 stages:
-    - build
-    - test
+    - Build
+    - UnitTest
+    - IntegrationTest
 
-build:code:
-    stage: build
+Build:code:
+    stage: Build
     script:
         - mkdir _build
         - cd _build
@@ -19,19 +20,19 @@ build:code:
             - tests/
             - _build/
 
-test:Utilities:
-    stage: test
+UnitTest:Utilities:
+    stage: UnitTest
     dependencies:
-        - build:code
+        - Build:code
     script:
         - cd _build/
         - ./tests/Utilities/testUtilities
         - gcovr -r .. -e _build -e tests -e ^\(\(?\!Utilities\).\)*$
 
-test:Beam:
-    stage: test
+UnitTest:Beam:
+    stage: UnitTest
     dependencies:
-        - build:code
+        - Build:code
     script:
         - cd _build/
         - lhapdf get CT14nnlo
