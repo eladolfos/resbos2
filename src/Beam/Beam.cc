@@ -27,10 +27,8 @@ Beam::~Beam() {
     delete convolution;
 }
 
-std::pair<Beam,Beam> Beam::MakeBeams(const IO::Settings s) {
+std::pair<Beam,Beam> Beam::MakeBeams(const std::string beamStr, const double ecm) {
     Beam b1, b2;
-    double ecm = s.GetSetting<double>("ECM");
-    std::string beamStr = s.GetSetting<std::string>("Beam");
     if(beamStr.compare("ppb") == 0) {
         b1 = Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
         b2 = Beam(BeamType::pb, FourVector(ecm/2.0,0,0,-ecm/2.0));

@@ -88,27 +88,27 @@ class Beam {
         Beam();
         Beam(int, IO::Settings);
         Beam(BeamType, FourVector);
-        ~Beam();
-        static std::pair<Beam,Beam> MakeBeams(const IO::Settings);
+        virtual ~Beam();
+        static std::pair<Beam,Beam> MakeBeams(const std::string, const double);
 
         // Get information about the beam
-        BeamType GetBeam() const {return beamType;}
-        double Energy() const {return energy;}
+        virtual BeamType GetBeamType() const {return beamType;}
+        virtual double Energy() const {return energy;}
         inline Utility::PDF* GetPDF() const {return pdf;}
         inline Utility::Hoppet* GetHoppet() const {return hoppet;}
         inline Convolution* GetConvolution() {return convolution;}
         BDFMap BeamMap(const int, const int, const double, const double) const;
 
         // Set information about the beam
-        void SetBeamEnergy(const double& energy_) {energy = energy_;}
-        void SetBeamType(const BeamType& beam_) {beamType = beam_;}
-        void SetBeamMomentum(const FourVector& mom) {beamMom = mom;}
-        inline void SetPDF(Utility::PDF* pdf_) {pdf = pdf_;}
-        inline void SetHoppet(Utility::Hoppet* hoppet_) {hoppet = hoppet_;}
-        inline void SetConvolution(Convolution *conv) {convolution = conv;}
+        virtual void SetBeamEnergy(const double& energy_) {energy = energy_;}
+        virtual void SetBeamType(const BeamType& beam_) {beamType = beam_;}
+        virtual void SetBeamMomentum(const FourVector& mom) {beamMom = mom;}
+        virtual inline void SetPDF(Utility::PDF* pdf_) {pdf = pdf_;}
+        virtual inline void SetHoppet(Utility::Hoppet* hoppet_) {hoppet = hoppet_;}
+        virtual inline void SetConvolution(Convolution *conv) {convolution = conv;}
 
         // Functions
-        double PDF(const BDF, const int, const double, const double) const;
+        virtual double PDF(const BDF, const int, const double, const double) const;
         
         // Stream Operators
         friend std::ostream& operator<<(std::ostream&, const Beam&);
