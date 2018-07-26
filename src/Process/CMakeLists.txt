@@ -4,7 +4,9 @@ target_link_libraries(ResbosProcess ${RESBOS_PROCESS_LIBRARIES})
 target_sources(ResbosProcess
     PRIVATE
     Process.cc
-    ProcessList.cc
+    ProcessFactory.cc
+    DrellYan.cc
+    A0.cc
     )
 
 target_include_directories(ResbosProcess PUBLIC ${RESBOS_SOURCE_DIR}/include)
