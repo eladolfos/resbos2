@@ -47,7 +47,7 @@ class ResBos {
         virtual bool KeyExists(const std::string key) const {return true;}
 
         // Beam interface
-        virtual double GetECM();
+        virtual double GetECM() {return 0;}
         virtual void SetBeams(std::pair<Beam::Beam*,Beam::Beam*> b) {beams = b;}
         virtual std::pair<Beam::Beam*, Beam::Beam*> GetBeams() const {return beams;} 
 
