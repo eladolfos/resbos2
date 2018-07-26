@@ -26,11 +26,15 @@ namespace Process {
     class Process {
         public:
             // General setup for the process class
-            Process() = default;
+            Process() {
+                ps = NULL;
+                ew = NULL;
+            }
             virtual ~Process();
             
 //            virtual Process* Clone() const = 0;
-            void Initialize(const IO::Settings&);
+            void Initialize(ResBos::ResBos*, const IO::Settings&);
+            virtual bool IsRegistered() = 0;
 
             // Information about the calculation
             virtual Electroweak* GetEW() const {return ew;}
@@ -82,6 +86,10 @@ namespace Process {
         private:
             static std::map<std::string, TCreateMethod> methods;
     };
+
+#define REGISTER(process) \
+    bool process::registered = ProcessFactory::Register(process::GetName(), \
+            process::Create);
 
 }
 

@@ -9,10 +9,9 @@
 
 namespace Process {
 
-A0::A0(ResBos::ResBos *resbos_, const IO::Settings &s) {
-    // General Initialization for all process
-    Initialize(s);
+REGISTER(A0);
 
+A0::A0() {
 // Process specific initialization
 //    mz = s.GetSetting<double>("MZ");
 //    mw = s.GetSetting<double>("MW");
@@ -23,25 +22,25 @@ A0::A0(ResBos::ResBos *resbos_, const IO::Settings &s) {
 //    double zcoupl=M_PI*aem/sws/cws;
 //    double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
 //    double sw2_eff=1-mw*mw/(mz*mz);
-
-    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
-    std::vector<double> Mass = {0,0,0};
-    ps->SetMass(Mass);
-    ps->SetQRange(s.GetSetting<double>("Qmin"), s.GetSetting<double>("Qmax"));
-    ps->SetQtRange(s.GetSetting<double>("Qtmin"), s.GetSetting<double>("Qtmax"));
-
-    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
-
-    double QL_A1 = (2.0/3.0)*FAC_A;
-    double QR_A1 = (2.0/3.0)*FAC_A;
-    double QL_A2 = (-1.0/3.0)*FAC_A;
-    double QR_A2 = (-1.0/3.0)*FAC_A;
-    double EL_A = -1.0*FAC_A;
-    double ER_A = -1.0*FAC_A;
-
-    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
-    C_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
-    C_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
+//
+//    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
+//    std::vector<double> Mass = {0,0,0};
+//    ps->SetMass(Mass);
+//    ps->SetQRange(s.GetSetting<double>("Qmin"), s.GetSetting<double>("Qmax"));
+//    ps->SetQtRange(s.GetSetting<double>("Qtmin"), s.GetSetting<double>("Qtmax"));
+//
+//    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+//
+//    double QL_A1 = (2.0/3.0)*FAC_A;
+//    double QR_A1 = (2.0/3.0)*FAC_A;
+//    double QL_A2 = (-1.0/3.0)*FAC_A;
+//    double QR_A2 = (-1.0/3.0)*FAC_A;
+//    double EL_A = -1.0*FAC_A;
+//    double ER_A = -1.0*FAC_A;
+//
+//    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
+//    C_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
+//    C_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
 }
 
 double A0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {

@@ -9,10 +9,9 @@
 
 namespace Process {
 
-DrellYan::DrellYan(ResBos::ResBos* resbos_, const IO::Settings &s) {
-    // General Initialization for all process
-    Initialize(s);
+REGISTER(DrellYan);
 
+DrellYan::DrellYan() {
 // Process specific initialization
 //    mz = s.GetSetting<double>("MZ");
 //    mw = s.GetSetting<double>("MW");
@@ -23,57 +22,57 @@ DrellYan::DrellYan(ResBos::ResBos* resbos_, const IO::Settings &s) {
 //    double zcoupl=M_PI*aem/sws/cws;
 //    double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
 //    double sw2_eff=1-mw*mw/(mz*mz);
-
-    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
-    std::vector<double> Mass = {GetEW()->GetMzReal(),0,0};
-    ps->SetMass(Mass);
-    ps->SetQRange(s.GetSetting<double>("Qmin"), s.GetSetting<double>("Qmax"));
-    ps->SetQtRange(s.GetSetting<double>("Qtmin"), s.GetSetting<double>("Qtmax"));
-
-    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
-    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
-    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
-    double gau=-1;
-    double gad=1.0;
-    double gal=1.0;
-    gvu=gvu/2.0; 
-    gvd=gvd/2.0;
-    gvl=gvl/2.0;
-    gau=gau/2.0;
-    gad=gad/2.0;
-    gal=gal/2.0;
-
-    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
-    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
-
-    double EL_Z = (gvl-gal)*FAC/2.0;
-    double ER_Z = (gvl+gal)*FAC/2.0;
-
-    double QL_Z1 = (gvu-gau)*FAC/2.0; 
-    double QR_Z1 = (gvu+gau)*FAC/2.0;
-    double QL_Z2 = (gvd-gad)*FAC/2.0;
-    double QR_Z2 = (gvd+gad)*FAC/2.0;
-
-    double QL_A1 = (2.0/3.0)*FAC_A;
-    double QR_A1 = (2.0/3.0)*FAC_A;
-    double QL_A2 = (-1.0/3.0)*FAC_A;
-    double QR_A2 = (-1.0/3.0)*FAC_A;
-    double EL_A = -1.0*FAC_A;
-    double ER_A = -1.0*FAC_A;
-
-    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
-    CAA_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
-    CAA_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
-    CZZ_E[0] = ( QL_Z1*QL_Z1 + QR_Z1*QR_Z1 )*( EL_Z*EL_Z + ER_Z*ER_Z );
-    CZZ_O[0] = ( QL_Z1*QL_Z1 - QR_Z1*QR_Z1 )*( EL_Z*EL_Z - ER_Z*ER_Z );
-    CZA_E[0] = ( QL_Z1*QL_A1 + QR_Z1*QR_A1 )*( EL_Z*EL_A + ER_Z*ER_A );
-    CZA_O[0] = ( QL_Z1*QL_A1 - QR_Z1*QR_A1 )*( EL_Z*EL_A - ER_Z*ER_A );
-    CAA_E[1] = ( QL_A2*QL_A2 + QR_A2*QR_A2 )*( EL_A*EL_A + ER_A*ER_A );
-    CAA_O[1] = ( QL_A2*QL_A2 - QR_A2*QR_A2 )*( EL_A*EL_A - ER_A*ER_A );
-    CZZ_E[1] = ( QL_Z2*QL_Z2 + QR_Z2*QR_Z2 )*( EL_Z*EL_Z + ER_Z*ER_Z );
-    CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
-    CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
-    CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
+//
+//    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
+//    std::vector<double> Mass = {GetEW()->GetMzReal(),0,0};
+//    ps->SetMass(Mass);
+//    ps->SetQRange(s.GetSetting<double>("Qmin"), s.GetSetting<double>("Qmax"));
+//    ps->SetQtRange(s.GetSetting<double>("Qtmin"), s.GetSetting<double>("Qtmax"));
+//
+//    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
+//    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
+//    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
+//    double gau=-1;
+//    double gad=1.0;
+//    double gal=1.0;
+//    gvu=gvu/2.0; 
+//    gvd=gvd/2.0;
+//    gvl=gvl/2.0;
+//    gau=gau/2.0;
+//    gad=gad/2.0;
+//    gal=gal/2.0;
+//
+//    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
+//    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+//
+//    double EL_Z = (gvl-gal)*FAC/2.0;
+//    double ER_Z = (gvl+gal)*FAC/2.0;
+//
+//    double QL_Z1 = (gvu-gau)*FAC/2.0; 
+//    double QR_Z1 = (gvu+gau)*FAC/2.0;
+//    double QL_Z2 = (gvd-gad)*FAC/2.0;
+//    double QR_Z2 = (gvd+gad)*FAC/2.0;
+//
+//    double QL_A1 = (2.0/3.0)*FAC_A;
+//    double QR_A1 = (2.0/3.0)*FAC_A;
+//    double QL_A2 = (-1.0/3.0)*FAC_A;
+//    double QR_A2 = (-1.0/3.0)*FAC_A;
+//    double EL_A = -1.0*FAC_A;
+//    double ER_A = -1.0*FAC_A;
+//
+//    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
+//    CAA_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
+//    CAA_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
+//    CZZ_E[0] = ( QL_Z1*QL_Z1 + QR_Z1*QR_Z1 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+//    CZZ_O[0] = ( QL_Z1*QL_Z1 - QR_Z1*QR_Z1 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+//    CZA_E[0] = ( QL_Z1*QL_A1 + QR_Z1*QR_A1 )*( EL_Z*EL_A + ER_Z*ER_A );
+//    CZA_O[0] = ( QL_Z1*QL_A1 - QR_Z1*QR_A1 )*( EL_Z*EL_A - ER_Z*ER_A );
+//    CAA_E[1] = ( QL_A2*QL_A2 + QR_A2*QR_A2 )*( EL_A*EL_A + ER_A*ER_A );
+//    CAA_O[1] = ( QL_A2*QL_A2 - QR_A2*QR_A2 )*( EL_A*EL_A - ER_A*ER_A );
+//    CZZ_E[1] = ( QL_Z2*QL_Z2 + QR_Z2*QR_Z2 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+//    CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+//    CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
+//    CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 }
 
 double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
@@ -131,6 +130,18 @@ Partons DrellYan::GetPartons(int i) const {
     }
     return partons;
 }
+
+double DrellYan::CxFCxF(double mu, double x1, double x2, int mode) const {
+    double total;
+    for(auto parton : partons) {
+        if(parton.first % 2 == 0) {
+
+        } else {
+
+        }
+    }
+}
+
 
 double DrellYan::H1() const { 
     return QCD::CF*(QCD::pi2/2.0-4); 

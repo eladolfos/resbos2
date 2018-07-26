@@ -14,7 +14,8 @@ Process::~Process() {
     delete ew;
 }
 
-void Process::Initialize(const IO::Settings &s) {
+void Process::Initialize(ResBos::ResBos* resbos_, const IO::Settings &s) {
+    resbos = resbos_;
     ew = new Electroweak(&s);
 }
 
