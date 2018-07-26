@@ -145,7 +145,7 @@ namespace Beam {
             throw std::runtime_error("Convolution: Called grid generation without first setting PDF");
         for(auto pdfi : pdfs)
             if(pdfi.second==NULL) 
-                throw std::runtime_error("Convolution: Called grid generation without first setting PDF");
+                throw std::runtime_error("Convolution: Called grid generation without first setting threaded PDFs");
 
         switch(conv) {
             case Conv::C:
