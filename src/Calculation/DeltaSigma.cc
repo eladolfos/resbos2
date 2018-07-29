@@ -1,14 +1,13 @@
-#include "ResBos/ResBos2.hh"
 #include "ResBos/DeltaSigma.hh"
 #include "ResBos/Process.hh"
-#include "ResBos/Convolution.hh"
-#include "ResBos/Pdf.hh"
-#include "ResBos/HoppetInterface.hh"
 #include "ResBos/QCDConst.hh"
+#include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
+#include "ResBos/ThreadPool.hh"
 
 namespace ResBos {
     using namespace QCD;
+    using namespace Beam;
     Registrar DeltaSigma::registrar("delsig",DeltaSigma::Create);
 
 //    // For testing purposes
@@ -29,8 +28,7 @@ namespace ResBos {
 //    }
 
     // Initialize the DeltaSigma class;
-    DeltaSigma::DeltaSigma(const IO::Settings &s, Process *p) {
-        process = p;
+    DeltaSigma::DeltaSigma(const IO::Settings &s, ResBos *resbos) : Calculation(s,resbos) {
         gType = GridType::DelSig;
         SetDeltaSigmaOrder(s.GetSetting<int>("DeltaSigmaOrder"));
         SetMuF(s.GetSetting<double>("muF"));
@@ -53,21 +51,22 @@ namespace ResBos {
 
     // Driver function to get DeltaSigma piece
     std::vector<double> DeltaSigma::GetCalc(double Q, double qt, double y) {
-        std::vector<double> delSig(process->GetChannels()*2,0);
+        std::vector<double> delSig(resbos -> GetProcess() ->GetChannels()*2,0);
+        double ecm = resbos -> GetECM();
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>GetYMax(Q,qt)) return delSig;
 
-        double x1 = Q/process->ECM()*exp(y); 
-        double x2 = Q/process->ECM()*exp(-y); 
+        double x1 = Q/ecm*exp(y); 
+        double x2 = Q/ecm*exp(-y); 
 
         if(x1 > 1 || x2 > 1) {
             return delSig;
         }
 
         delSig = CalcTerms(x1,x2,Q,qt);
-        double coupl = process -> GetCoupling(Q);
-        for(int i = 0; i < delSig.size(); i++) delSig[i] *= hbarc2/pow(process->ECM(),2)*coupl;
+        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+        for(int i = 0; i < delSig.size(); i++) delSig[i] *= hbarc2/pow(ecm,2)*coupl;
         return delSig;
     }
 
@@ -75,24 +74,24 @@ namespace ResBos {
     std::vector<double> DeltaSigma::CalcTerms(double x1, double x2, double Q, double qt) const {
         std::vector<double> DelSig;
         double dlnQ = 2*log(Q/qt);
-        int nf = process -> NF(GetMuR()*Q); 
+        int nf = resbos -> GetNF(GetMuR()*Q); 
         double lnMuR, lnMuF;
-        double alpi = process->Alpi(GetMuR()*Q);
+        double alpi = resbos->GetAlpi(GetMuR()*Q);
         int order = GetDeltaSigmaOrder();
-        std::pair<Beam,Beam> beams = process -> GetBeams();
-        for(int i  = 0; i < process -> GetChannels(); i++) {
+        std::pair<Beam::Beam*,Beam::Beam*> beams = resbos -> GetBeams();
+        for(int i  = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
             double q_qb=0, qb_q=0;
-            for(auto parton : process -> GetPartons()) {
+            for(auto parton : resbos -> GetProcess() -> GetPartons()) {
                 // Leading order contribution to DeltaSigma piece
-                q_qb += beams.first.PDF(BDF::PDF,parton.first,x1,GetMuF()*Q)
-                      * beams.second.PDF(BDF::PDF,parton.second,x2,GetMuF()*Q);
-                qb_q += beams.first.PDF(BDF::PDF,parton.first,x2,GetMuF()*Q)
-                      * beams.second.PDF(BDF::PDF,parton.second,x1,GetMuF()*Q);
+                q_qb += beams.first -> PDF(BDF::PDF,parton.first,x1,GetMuF()*Q)
+                      * beams.second -> PDF(BDF::PDF,parton.second,x2,GetMuF()*Q);
+                qb_q += beams.first -> PDF(BDF::PDF,parton.first,x2,GetMuF()*Q)
+                      * beams.second -> PDF(BDF::PDF,parton.second,x1,GetMuF()*Q);
                 if(order > 0) {
-                    ConvMap cMap11 = beams.first.BeamMap(order,parton.first, x1,GetMuF()*Q),
-                            cMap12 = beams.first.BeamMap(order,parton.second,x1,GetMuF()*Q),
-                            cMap21 = beams.second.BeamMap(order,parton.first, x2,GetMuF()*Q),
-                            cMap22 = beams.second.BeamMap(order,parton.second,x2,GetMuF()*Q);
+                    ConvMap cMap11 = beams.first -> BeamMap(order,parton.first, x1,GetMuF()*Q),
+                            cMap12 = beams.first -> BeamMap(order,parton.second,x1,GetMuF()*Q),
+                            cMap21 = beams.second -> BeamMap(order,parton.first, x2,GetMuF()*Q),
+                            cMap22 = beams.second -> BeamMap(order,parton.second,x2,GetMuF()*Q);
 
                     // Alpha_s contribution to DeltaSigm piece
                     q_qb += (V12(nf,cMap11,cMap22)*pow(dlnQ,2)
@@ -204,7 +203,7 @@ namespace ResBos {
         double B2 = GetB2(nf);
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*process->H1();
+            B2 = B2+beta0(nf)*resbos->GetH1();
         }
 
         return (-2*ZETA3*pow(A1,2)-B2)*cmap1[BDF::PDF]*cmap2[BDF::PDF]
@@ -226,7 +225,7 @@ namespace ResBos {
             + cmap1[BDF::C2]*cmap2[BDF::PDF]
             + cmap2[BDF::C2]*cmap1[BDF::PDF];
 
-        if(process -> GetInitState() == InitialState::gg)
+        if(resbos -> GetProcess() -> GetInitState() == InitialState::gg)
             result += cmap1[BDF::G1]*cmap2[BDF::G1];
 
         return result;

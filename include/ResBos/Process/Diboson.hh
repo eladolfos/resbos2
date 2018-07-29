@@ -3,7 +3,7 @@
 
 #include "ResBos/Process.hh"
 
-namespace Process {
+namespace ResBos {
 
 class Diboson : public Process {
     public:

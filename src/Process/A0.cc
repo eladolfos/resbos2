@@ -7,14 +7,14 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-namespace Process {
+namespace ResBos {
 
 REGISTER(A0);
 
 A0::A0() {}
 
 // Process specific initialization
-void A0::Initialize(ResBos::ResBos *resbos_, const IO::Settings &settings) {
+void A0::Initialize(ResBos *resbos_, const IO::Settings &settings) {
     // Assign resbos to access other parts of the code
     resbos = resbos_; 
 

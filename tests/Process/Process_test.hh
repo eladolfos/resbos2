@@ -9,7 +9,7 @@ using ::testing::_;
 
 typedef std::vector<std::pair<int,int>> Partons;
 
-class MockProcess : public Process::Process {
+class MockProcess : public ResBos::Process {
     public:
         // Mock Information about the calculation
         MOCK_CONST_METHOD0(GetEW, Electroweak*());
@@ -46,28 +46,28 @@ class DrellYanTest : public ::testing::Test {
     protected:
         // Set-up work for each test
         virtual void SetUp() {
-            processDY = Process::ProcessFactory::Create("DrellYan"); 
-            processZU = Process::ProcessFactory::Create("ZU"); 
-            processZD = Process::ProcessFactory::Create("ZD"); 
+            processDY = ResBos::ProcessFactory::Create("DrellYan"); 
+            processZU = ResBos::ProcessFactory::Create("ZU"); 
+            processZD = ResBos::ProcessFactory::Create("ZD"); 
         }
 
         // Clean-up work for each test
         virtual void TearDown() {}
 
-        std::unique_ptr<Process::Process> processDY, processZU, processZD;
+        std::unique_ptr<ResBos::Process> processDY, processZU, processZD;
 };
 
 class A0Test : public ::testing::Test {
     protected:
         // Set-up work for each test
         virtual void SetUp() {
-            process = Process::ProcessFactory::Create("A0"); 
+            process = ResBos::ProcessFactory::Create("A0"); 
         }
 
         // Clean-up work for each test
         virtual void TearDown() {}
 
-        std::unique_ptr<Process::Process> process;
+        std::unique_ptr<ResBos::Process> process;
 };
 
 

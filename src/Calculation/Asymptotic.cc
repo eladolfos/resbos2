@@ -1,11 +1,9 @@
-#include "ResBos/ResBos2.hh"
 #include "ResBos/Asymptotic.hh"
 #include "ResBos/Process.hh"
-#include "ResBos/Settings.hh"
-#include "ResBos/Convolution.hh"
-#include "ResBos/Pdf.hh"
-#include "ResBos/HoppetInterface.hh"
 #include "ResBos/QCDConst.hh"
+#include "ResBos/ResBos.hh"
+#include "ResBos/Settings.hh"
+#include "ResBos/ThreadPool.hh"
 
 namespace ResBos {
     using namespace QCD;
@@ -18,8 +16,8 @@ namespace ResBos {
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>GetYMax(Q,qt)) return asym;
 
-        double x1 = Q/process->ECM()*exp(y); 
-        double x2 = Q/process->ECM()*exp(-y); 
+        double x1 = Q/resbos->GetECM()*exp(y); 
+        double x2 = Q/resbos->GetECM()*exp(-y); 
 
         if(x1 > 1 || x2 > 1) {
             return asym;
@@ -27,7 +25,7 @@ namespace ResBos {
 
         asym = CalcTermsAlphas3(x1,x2,Q,qt);
         for(int i = 0; i < asym.size(); i++) 
-            asym[i] *= process->Alpi(GetMuR()*Q);
+            asym[i] *= resbos->GetAlpi(GetMuR()*Q);
         return asym;
     }
 
@@ -46,41 +44,8 @@ namespace ResBos {
         return neededGrids;
     }
 
-    // Code to obtain alpha_s^3 (A Log + B) piece needed for testing
-    std::vector<double> Asymptotic::CalcTermsAlphas3(double x1, double x2, double Q, double qt) const {
-        double q_qb=0, qb_q=0;
-        double dlnQ = 2*log(Q/qt);
-        int nf = process -> NF(GetMuR()*Q); 
-        double lnMuR, lnMuF;
-        double alpi = process -> Alpi(GetMuR()*Q);
-        std::pair<Beam,Beam> beams = process -> GetBeams();
-        for(auto parton : process->GetPartons()) {
-            ConvMap cMap11 = beams.first.BeamMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
-                    cMap12 = beams.first.BeamMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
-                    cMap21 = beams.second.BeamMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
-                    cMap22 = beams.second.BeamMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
-
-            q_qb += (C31(nf,cMap11,cMap22)*dlnQ
-                    +C30(nf,Q,cMap11,cMap22))*pow(alpi,2);
-            qb_q += (C31(nf,cMap21,cMap12)*dlnQ
-                    +C30(nf,Q,cMap21,cMap12))*pow(alpi,2);
-            if(parton.first == parton.second) {
-                q_qb /= 2.0;
-                qb_q /= 2.0;
-            }
-
-        }
-
-        // Calculate the symmetric and antisymmetric pieces of the asymptotic piece
-        double Asym_1 = q_qb+qb_q;
-        double Asym_2 = q_qb-qb_q;
-
-        std::vector<double> Asym = {Asym_1,Asym_2};
-        return Asym;
-    }
-
     // Initialize the asymptotic class;
-    Asymptotic::Asymptotic(const IO::Settings &s, Process *p) : ResBos(s,p) {
+    Asymptotic::Asymptotic(const IO::Settings &s, ResBos *r) : Calculation(s,r) {
         gType = GridType::Asym;
         SetAsymOrder(s.GetSetting<int>("AsymOrder"));
         SetMuF(s.GetSetting<double>("muF"));
@@ -89,41 +54,42 @@ namespace ResBos {
 
     // Driver function to get Asymptotic piece
     std::vector<double> Asymptotic::GetCalc(double Q, double qt, double y) {
-        std::vector<double> asym(process->GetChannels()*2,0);
+        std::vector<double> asym(resbos -> GetProcess() -> GetChannels()*2,0);
+        double ecm = resbos -> GetECM();
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>GetYMax(Q,qt)) return asym;
 
-        double x1 = Q/process->ECM()*exp(y); 
-        double x2 = Q/process->ECM()*exp(-y); 
+        double x1 = Q/ecm*exp(y); 
+        double x2 = Q/ecm*exp(-y); 
 
         if(x1 > 1 || x2 > 1) {
             return asym;
         }
 
-        double coupl = process -> GetCoupling(Q);
-        double alpi = process -> Alpi(GetMuR()*Q);
+        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+        double alpi = resbos -> GetAlpi(GetMuR()*Q);
 
         asym = CalcTerms(x1,x2,Q,qt);
         for(int i = 0; i < asym.size(); i++) 
-            asym[i] *= hbarc2*alpi/qt/pow(process->ECM(),2)*coupl;
+            asym[i] *= hbarc2*alpi/qt/pow(ecm,2)*coupl;
         return asym;
     }
 
     std::vector<double> Asymptotic::CalcTerms(double x1, double x2, double Q, double qt) const {
         double dlnQ = 2*log(Q/qt);
-        int nf = process -> NF(GetMuR()*Q); 
+        int nf = resbos -> GetNF(GetMuR()*Q); 
         double lnMuR, lnMuF;
         std::vector<double> Asym;
-        double alpi = process -> Alpi(GetMuR()*Q);
-        std::pair<Beam,Beam> beams = process -> GetBeams();
-        for(int i = 0; i < process -> GetChannels(); i++) {
+        double alpi = resbos -> GetAlpi(GetMuR()*Q);
+        std::pair<Beam::Beam*,Beam::Beam*> beams = resbos -> GetBeams();
+        for(int i = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
             double q_qb=0, qb_q=0;
-            for(auto parton : process -> GetPartons(i)) {
-                ConvMap cMap11=beams.first.BeamMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
-                        cMap12=beams.first.BeamMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
-                        cMap21=beams.second.BeamMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
-                        cMap22=beams.second.BeamMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
+            for(auto parton : resbos -> GetProcess() -> GetPartons(i)) {
+                ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
+                        cMap12=beams.first -> BeamMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
+                        cMap21=beams.second -> BeamMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
+                        cMap22=beams.second -> BeamMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
 
                 // Alpha_s contribution to asymptotic piece
                 q_qb += (C11(nf,cMap11,cMap22)*dlnQ+C10(nf,cMap11,cMap22));
@@ -190,7 +156,7 @@ namespace ResBos {
         return Asym;
     }
             
-    typedef BDF cv;
+    typedef Beam::BDF cv;
     // alpha_s Log Asymptotic function
     double Asymptotic::C11(int nf, ConvMap cmap1, ConvMap cmap2) const {
         return 2*GetA1()*cmap1[cv::PDF]*cmap2[cv::PDF];
@@ -236,7 +202,7 @@ namespace ResBos {
         double B2 = GetB2(nf);
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*process->H1();
+            B2 = B2+beta0(nf)*resbos->GetH1();
         }
 
         return (4*ZETA3*pow(A1,2)+2*B2)*cmap1[cv::PDF]*cmap2[cv::PDF]
@@ -284,7 +250,7 @@ namespace ResBos {
         double B2 = GetB2(nf); 
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*process->H1();
+            B2 = B2+beta0(nf)*resbos->GetH1();
         }
 
         return (-3*B1*A2-3*A1*B2-10*ZETA3*pow(A1,3)+2*beta1(nf)*A1-3*beta0(nf)*pow(B1,2)
@@ -311,7 +277,7 @@ namespace ResBos {
         double B2 = GetB2(nf); 
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*process->H1();
+            B2 = B2+beta0(nf)*resbos->GetH1();
         }
        
         double C31Result = (-4*B1*B2-20*ZETA3*pow(A1,2)*B1+80*beta0(nf)/3.0*ZETA3*pow(A1,2)
@@ -331,7 +297,7 @@ namespace ResBos {
              - (cmap1[cv::C1P1]*cmap2[cv::P1]+cmap2[cv::C1P1]*cmap1[cv::P1])
              - 0.5*(cmap1[cv::C1]*cmap2[cv::P1P1]+cmap2[cv::C1]*cmap1[cv::P1P1]
                      +cmap1[cv::C1P1P1]*cmap2[cv::PDF]+cmap2[cv::C1P1P1]*cmap1[cv::PDF]);
-        if(process -> GetInitState() == InitialState::gg) 
+        if(resbos -> GetProcess() -> GetInitState() == InitialState::gg) 
             C31Result += 2*A1*cmap1[cv::G1]*cmap2[cv::G1];
 
         return C31Result;
@@ -347,8 +313,8 @@ namespace ResBos {
         double B3 = GetB3(nf); 
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*process->H1();
-            B3 = B3+beta1(nf)*process->H1()+2*beta0(nf)*(process->H2(Q)-0.5*pow(process->H1(),2));
+            B2 = B2+beta0(nf)*resbos->GetH1();
+            B3 = B3+beta1(nf)*resbos->GetH1()+2*beta0(nf)*(resbos->GetH2(Q)-0.5*pow(resbos->GetH1(),2));
         }
 
         double C30Result =
@@ -370,7 +336,7 @@ namespace ResBos {
              + (cmap1[cv::C1P1]*cmap2[cv::C1]+cmap2[cv::C1P1]*cmap1[cv::C1])
              + 0.25*(cmap1[cv::P3]*cmap2[cv::PDF]+cmap2[cv::P3]*cmap1[cv::PDF]);
     
-        if(process -> GetInitState() == InitialState::gg) 
+        if(resbos -> GetProcess() -> GetInitState() == InitialState::gg) 
             C30Result += (2*B1-4*beta0(nf))*cmap1[cv::G1]*cmap2[cv::G1]
                       + (cmap1[cv::G1P1]*cmap2[cv::G1]+cmap2[cv::G1P1]*cmap1[cv::G1]);
 

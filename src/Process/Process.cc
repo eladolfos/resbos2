@@ -7,14 +7,14 @@
 #include "ResBos/PhaseSpace.hh"
 #include "ResBos/Beam.hh"
 
-namespace Process {
+namespace ResBos {
 
 Process::~Process() {
     delete ps;
     delete ew;
 }
 
-void Process::Initialize(ResBos::ResBos* resbos_, const IO::Settings &s) {
+void Process::Initialize(ResBos* resbos_, const IO::Settings &s) {
     resbos = resbos_;
     ew = new Electroweak(&s);
 }

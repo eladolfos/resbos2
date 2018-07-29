@@ -14,14 +14,12 @@ namespace IO {
 
 namespace ResBos {
     typedef std::vector<std::pair<int,int>> Partons;
-    class Process;
-    class Resummation;
-    class Asymptotic;
+    class ResBos;
 
     class Total : public Resummation, public Asymptotic {
         public:
-            Total(const IO::Settings &s, Process *p);
-            static ResBos* Create(const IO::Settings &s, Process *p) {return new Total(s,p);}
+            Total(const IO::Settings&, ResBos*);
+            static Calculation* Create(const IO::Settings &s, ResBos *r) {return new Total(s,r);}
             void CalcCrossing();
             virtual std::vector<double> GetCalcCrossing(double,double,double);
             virtual std::vector<double> GetCalc(double,double,double);

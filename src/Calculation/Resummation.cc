@@ -1,18 +1,17 @@
-#include "ResBos/ResBos2.hh"
-#include "ResBos/Resummation.hh"
 #include "ResBos/Process.hh"
+#include "ResBos/QCDConst.hh"
+#include "ResBos/ResBos.hh"
+#include "ResBos/Resummation.hh"
 #include "ResBos/Settings.hh"
-#include "ResBos/Pdf.hh"
+#include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
-#include "ResBos/Variations.hh"
-#include "ResBos/Convolution.hh"
 
 namespace ResBos {
     using namespace std::placeholders;
     Registrar Resummation::registrar("resum",Resummation::Create);
 
     // Initialize the Resummation class
-    Resummation::Resummation(const IO::Settings &s, Process *p) : ResBos(s,p) {
+    Resummation::Resummation(const IO::Settings &s, ResBos *r) : Calculation(s,r) {
         gType = GridType::Resum;
         SetAOrder(s.GetSetting<int>("AOrder"));
         SetBOrder(s.GetSetting<int>("BOrder"));
@@ -41,14 +40,15 @@ namespace ResBos {
 
     // Driver function to get Resummation piece
     std::vector<double> Resummation::GetCalc(double Q, double qt, double y) {
-        std::vector<double> resum(process->GetChannels()*2);
+        std::vector<double> resum(resbos -> GetProcess() -> GetChannels()*2);
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>GetYMax(Q,qt)) return resum;
 
         // Calculate the partonic fractions
-        double x1 = Q/process->ECM()*exp(y);
-        double x2 = Q/process->ECM()*exp(-y);
+        double ecm = resbos -> GetECM();
+        double x1 = Q/ecm*exp(y);
+        double x2 = Q/ecm*exp(-y);
 
         // Ensure that the partonic fractions are in a physically allowed region
         if(x1 > 1 || x2 > 1) return resum;
@@ -85,10 +85,10 @@ namespace ResBos {
             double muR = GetC2()*Q;
             double HardPart = 1.0;
             if(GetScheme() == Scheme::CFG) HardPart = H(GetHOrder(),GetMuR());
-            double coupl = process -> GetCoupling(Q);
+            double coupl = resbos -> GetProcess() -> GetCoupling(Q);
 
             // Obtain the result in terms of pb instead of 1/GeV^2
-            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*2*qt*HardPart;
+            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
         }
 
         return resum;
@@ -228,7 +228,7 @@ namespace ResBos {
         if(nonPert < 1E-16) return 0;
 
         double sud = Sudakov(b,Q);
-        double cfcf = CxFCxF(b,x1,x2,mode);
+        double cfcf = resbos -> GetProcess() -> CxFCxF(b,x1,x2,mode);
 
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
     }
@@ -256,8 +256,8 @@ namespace ResBos {
 
         auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
         Utility::Integrate SudIntegral(SudFunc);
-        if(uplim > dnlim) return exp(-SudIntegral.Adzint(dnlim,uplim,1E-16,1E-8,2,2));
-        else return exp(SudIntegral.Adzint(uplim,dnlim,1E-16,1E-8,2,2));
+        if(uplim > dnlim) return exp(-SudIntegral.DEIntegrate(dnlim,uplim,1E-16,1E-8));
+        else return exp(SudIntegral.DEIntegrate(uplim,dnlim,1E-16,1E-8));
     }
 
 //    // Calculation of the perturbative Sudakov factor
@@ -276,8 +276,8 @@ namespace ResBos {
     // Calculation of the perturbative Sudakov integrand
     double Resummation::SudInt(double logMu2, double Q) {
         double mu = sqrt(exp(logMu2));
-        double alpi = process -> Alpi(mu);
-        int nf = process -> NF(mu);
+        double alpi = resbos -> GetAlpi(mu);
+        int nf = resbos -> GetNF(mu);
 
         double sQ = GetC2()*Q;
         double dlQ = log(sQ*sQ)-logMu2;
@@ -309,43 +309,43 @@ namespace ResBos {
         if(GetBOrder()==3) return alpi*(GetB1(nf)+alpi*(GetB2(nf)+alpi*GetB3(nf)));
     }
 
-    // Calculation of the convolution with the pdfs
-    double Resummation::CxFCxF(double b, double x1, double x2, int mode) {
-        double convPart1a, convPart2a, convPart1b, convPart2b;
-        double bStar = GetBStar(b);
-        double mu = GetC3()/bStar;
-        double result1 = 0, result2 = 0;
-        int nf = process -> NF(mu);
-
-        // Needed for DYTot and other channels with interference
-        Partons partons;
-        if(mode < 2) partons = process -> GetPartons(0);
-        else partons = process -> GetPartons(1);
-
-        // Loop over the partons interacting
-        for(auto parton : partons) {
-            convPart1a = GetConvolution(1,parton.first,x1,mu,Conv::C);
-            convPart2a = GetConvolution(2,parton.first,x2,mu,Conv::C);
-            convPart1b = GetConvolution(1,parton.second,x2,mu,Conv::C);
-            convPart2b = GetConvolution(2,parton.second,x1,mu,Conv::C);
-
-            result1 += convPart1a*convPart1b;
-            result2 += convPart2a*convPart2b;
-            if(process -> GetInitState() == InitialState::gg) {
-                if(GetCOrder() > 1) {
-                    result1 += GetConvolution(1,parton.first,x1,mu,Conv::G1)*GetConvolution(2,parton.second,x2,mu,Conv::G1);
-                    result2 += GetConvolution(1,parton.first,x2,mu,Conv::G1)* GetConvolution(2,parton.second,x1,mu,Conv::G1);
-                }
-            }
-            if(parton.first==parton.second) {
-                result1 /= 2.0;
-                result2 /= 2.0;
-            }
-        }
-
-        if(mode%2 == 0) return result1+result2;
-        else return result1-result2;
-    }
+//    // Calculation of the convolution with the pdfs
+//    double Resummation::CxFCxF(double b, double x1, double x2, int mode) {
+//        double convPart1a, convPart2a, convPart1b, convPart2b;
+//        double bStar = GetBStar(b);
+//        double mu = GetC3()/bStar;
+//        double result1 = 0, result2 = 0;
+//        int nf = process -> NF(mu);
+//
+//        // Needed for DYTot and other channels with interference
+//        Partons partons;
+//        if(mode < 2) partons = process -> GetPartons(0);
+//        else partons = process -> GetPartons(1);
+//
+//        // Loop over the partons interacting
+//        for(auto parton : partons) {
+//            convPart1a = GetConvolution(1,parton.first,x1,mu,Conv::C);
+//            convPart2a = GetConvolution(2,parton.first,x2,mu,Conv::C);
+//            convPart1b = GetConvolution(1,parton.second,x2,mu,Conv::C);
+//            convPart2b = GetConvolution(2,parton.second,x1,mu,Conv::C);
+//
+//            result1 += convPart1a*convPart1b;
+//            result2 += convPart2a*convPart2b;
+//            if(process -> GetInitState() == InitialState::gg) {
+//                if(GetCOrder() > 1) {
+//                    result1 += GetConvolution(1,parton.first,x1,mu,Conv::G1)*GetConvolution(2,parton.second,x2,mu,Conv::G1);
+//                    result2 += GetConvolution(1,parton.first,x2,mu,Conv::G1)* GetConvolution(2,parton.second,x1,mu,Conv::G1);
+//                }
+//            }
+//            if(parton.first==parton.second) {
+//                result1 /= 2.0;
+//                result2 /= 2.0;
+//            }
+//        }
+//
+//        if(mode%2 == 0) return result1+result2;
+//        else return result1-result2;
+//    }
 
 //    // Calculation of the convolution with the pdfs returning a vector
 //    std::vector<double> Resummation::CxFCxFVec(double b, double x1, double x2) {
@@ -458,7 +458,7 @@ namespace ResBos {
         results[0] = 1.0/(b*qt);
         results[1] = sqrt(2*b/M_PI/qt);
         #ifndef FITTING
-        results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*CxFCxF(b,x1,x2,mode);
+        results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*resbos -> GetProcess() -> CxFCxF(b,x1,x2,mode);
         #else
         double y = 0.5*log(x1/x2);
         results[2] = NonPert(b,sqrt(s),x1,x2)*SudCxFCxFInterp(b,sqrt(s),y,mode);

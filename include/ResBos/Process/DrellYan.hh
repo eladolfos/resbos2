@@ -3,7 +3,7 @@
 
 #include "ResBos/Process.hh"
 
-namespace Process {
+namespace ResBos {
 
 class DrellYan : public Process {
     public:
@@ -13,7 +13,7 @@ class DrellYan : public Process {
 
         static std::string GetName() {return "DrellYan";}
         bool IsRegistered() {return registered;}
-        void Initialize(ResBos::ResBos*, const IO::Settings&);
+        void Initialize(ResBos*, const IO::Settings&);
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
@@ -96,7 +96,7 @@ class A0 : public Process {
 
         static std::string GetName() {return "A0";}
         bool IsRegistered() {return registered;}
-        void Initialize(ResBos::ResBos*, const IO::Settings&);
+        void Initialize(ResBos*, const IO::Settings&);
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
@@ -131,7 +131,7 @@ class Z0 : public Process {
 
         static std::string GetName() {return "Z0";}
         bool IsRegistered() {return registered;}
-        void Initialize(ResBos::ResBos*, const IO::Settings&);
+        void Initialize(ResBos*, const IO::Settings&);
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;

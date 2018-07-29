@@ -1,11 +1,10 @@
-#include "ResBos/ResBos2.hh"
-#include "ResBos/Total.hh"
 #include "ResBos/Crossing.hh"
 #include "ResBos/Process.hh"
-#include "ResBos/Settings.hh"
 #include "ResBos/QCDConst.hh"
+#include "ResBos/ResBos.hh"
+#include "ResBos/Settings.hh"
+#include "ResBos/Total.hh"
 #include "ResBos/Utility.hh"
-#include "ResBos/Pdf.hh"
 
 #include <chrono>
 
@@ -13,8 +12,7 @@ namespace ResBos{
     Registrar Total::registrar("tot",Total::Create);
 
     // Initialize the Total class
-    Total::Total(const IO::Settings &s, Process *p) : Resummation(s,p), Asymptotic(s,p) {
-        process = p;
+    Total::Total(const IO::Settings &s, ResBos *r) : Resummation(s,r), Asymptotic(s,r) {
         gType = GridType::Tot;
     }
 

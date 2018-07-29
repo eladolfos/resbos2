@@ -4,24 +4,26 @@
 #include <vector>
 #include <map>
 
+#include "ResBos/Calculation.hh"
 #include "ResBos/Enums.hh"
 
 namespace IO {
     class Settings;
 }
 
-namespace ResBos {
+namespace Beam {
     enum class BDF;
-    typedef std::map<BDF,double> ConvMap;
+}
 
-    class Process;
+typedef std::map<Beam::BDF,double> ConvMap;
+namespace ResBos {
     class ResBos;
 
-    class DeltaSigma : public ResBos {
+    class DeltaSigma : public Calculation {
         public:
             // Initialize Asymptotic class
-            DeltaSigma(const IO::Settings &s, Process *p);
-            static ResBos* Create(const IO::Settings &s, Process *p) {return new DeltaSigma(s,p);}
+            DeltaSigma(const IO::Settings&, ResBos*);
+            static Calculation* Create(const IO::Settings &s, ResBos* r) {return new DeltaSigma(s,r);}
             std::vector<Conv> GetNeededConvs() const;
 
             // Calculate Asymptotic piece

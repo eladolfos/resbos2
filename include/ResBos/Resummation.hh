@@ -4,6 +4,7 @@
 #include <vector>
 #include <cmath>
 
+#include "ResBos/Calculation.hh"
 #include "ResBos/Enums.hh"
 
 #ifdef FITTING
@@ -16,7 +17,6 @@ namespace IO {
 
 namespace ResBos {
     typedef std::vector<std::pair<int,int>> Partons;
-    class Process;
     class ResBos;
 
     // Contain the first 59 zeroes of the Bessel funciton, plus a value close to 0 to start the integration at
@@ -31,11 +31,11 @@ namespace ResBos {
         153.153458,156.295034,159.436611,162.578189,165.719767,168.861345,172.002924,
         175.144504,178.286084,181.427665,184.569246,187.710827};
 
-    class Resummation : virtual public ResBos {
+    class Resummation : virtual public Calculation {
         public:
             // Initialize Resummation class
-            Resummation(const IO::Settings &s, Process *p);
-            static ResBos* Create(const IO::Settings &s, Process *p) {return new Resummation(s,p);}
+            Resummation(const IO::Settings&, ResBos*);
+            static Calculation* Create(const IO::Settings &s, ResBos *r) {return new Resummation(s,r);}
             std::vector<Conv> GetNeededConvs() const;
 
             // public function to get the result of the resummation calculation at a fixed

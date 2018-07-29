@@ -5,7 +5,6 @@
 #include <map>
 #include <cmath>
 
-#include "ResBos/ResBos2.hh"
 #include "ResBos/Total.hh"
 
 class Brent {

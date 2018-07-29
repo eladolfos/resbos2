@@ -48,6 +48,8 @@ class ResBos {
 
         // Beam interface
         virtual double GetECM() {return 0;}
+        virtual double GetAlpi(const double Q) {return 0;}
+        virtual double GetNF(const double Q) {return 0;}
         virtual void SetBeams(std::pair<Beam::Beam*,Beam::Beam*> b) {beams = b;}
         virtual std::pair<Beam::Beam*, Beam::Beam*> GetBeams() const {return beams;} 
 

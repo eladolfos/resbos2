@@ -7,7 +7,7 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-namespace Process {
+namespace ResBos {
 
 REGISTER(DrellYan);
 REGISTER(ZU);
@@ -16,7 +16,7 @@ REGISTER(ZD);
 DrellYan::DrellYan() {};
 
 // Process specific initialization
-void DrellYan::Initialize(ResBos::ResBos *resbos_, const IO::Settings &settings) {
+void DrellYan::Initialize(ResBos *resbos_, const IO::Settings &settings) {
     // Assign resbos to access other parts of the code
     resbos = resbos_; 
 

@@ -7,7 +7,7 @@ target_sources(ResbosCalculation
     PRIVATE
     Asymptotic.cc
     DeltaSigma.cc
-    ResBos2.cc
+    Calculation.cc
     Resummation.cc
     Total.cc
     )

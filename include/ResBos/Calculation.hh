@@ -8,9 +8,8 @@
 #include <cmath>
 #include <unordered_map>
 
-#include "ResBos/Enums.hh"
-#include "ResBos/ThreadPool.hh"
 #include "ResBos/Beam.hh"
+#include "ResBos/Enums.hh"
 
 namespace IO {
     class Settings;
@@ -27,17 +26,15 @@ class PhaseSpace;
 
 namespace ResBos {
     typedef std::map<int,Utility::Grid3D*> MapGrid3D;
-
-    class Process;
-    class Convolution;
+    class ResBos;
     
     class Calculation {
         public:
             // Initialize the ResBos class for preforming the calculations
             Calculation();
-            Calculation(const IO::Settings &s, Process *p);
-            void Setup(Process *p, const IO::Settings &s);
-            void GridSetup(Process *p, const IO::Settings &s, std::map<std::thread::id,Utility::PDF*> pdfs,Utility::Hoppet*);
+            Calculation(const IO::Settings&, ResBos*);
+            void Setup(const IO::Settings&);
+            void GridSetup(const IO::Settings&);
 
             // Getters
             inline int GetAsymOrder() const {return AsymOrder;}
@@ -113,6 +110,7 @@ namespace ResBos {
             std::vector<double> qVals, qTVals, yVals;
             GridType gType; 
             MapGrid3D grid;
+            ResBos *resbos;
 
         private:
             Scheme scheme;

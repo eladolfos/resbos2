@@ -18,9 +18,6 @@ namespace IO {
 namespace ResBos {
     class ResBos;
 
-}
-
-namespace Process {
     typedef std::vector<std::pair<int,int>> Partons;
 
     class Process {
@@ -32,7 +29,7 @@ namespace Process {
             }
             virtual ~Process();
             
-            virtual void Initialize(ResBos::ResBos*, const IO::Settings&) = 0;
+            virtual void Initialize(ResBos*, const IO::Settings&) = 0;
             virtual bool IsRegistered() = 0;
 
             // Information about the calculation
@@ -67,7 +64,7 @@ namespace Process {
             }
 
         protected:
-            ResBos::ResBos *resbos;
+            ResBos *resbos;
             PhaseSpace* ps;
             Partons partons;
             Electroweak *ew;
