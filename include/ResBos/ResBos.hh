@@ -33,6 +33,7 @@ class ResBos {
         // Process interface
         virtual void SetProcess(Process* p) {process = p;}
         virtual Process* GetProcess() const {return process;} 
+        virtual double GetH(int,double) const{return 0;}; 
         virtual double GetH1() const{return 0;}; 
         virtual double GetH2(const int nf = 5, const double q = 0) const {return 0;}
         virtual double ME(const std::vector<double>, const std::vector<double>) const {return 0;}

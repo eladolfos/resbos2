@@ -35,62 +35,62 @@ namespace ResBos {
             Calculation(const IO::Settings&, ResBos*);
             void Setup(const IO::Settings&);
             void GridSetup(const IO::Settings&);
+            virtual ~Calculation() = default;
 
             // Getters
-            inline int GetAsymOrder() const {return AsymOrder;}
-            inline int GetDeltaSigmaOrder() const {return DeltaSigmaOrder;}
-            inline int GetAOrder() const {return AOrder;}
-            inline int GetBOrder() const {return BOrder;}
-            inline int GetCOrder() const {return COrder;}
-            inline int GetHOrder() const {return HOrder;}
-            inline double GetA1() const {return A1;}
-            inline double GetA2(int nf) const {return A2[nf-3];}
-            inline double GetA3(int nf) const {return A3[nf-3];}
-            inline double GetB1(int nf) const {return B1[nf-3];}
-            inline double GetB2(int nf) const {return B2[nf-3];}
-            inline double GetB3(int nf) const {return B3[nf-3];}
-            inline double GetC1() const {return C1;}
-            inline double GetC2() const {return C2;}
-            inline double GetC3() const {return C3;}
-            inline double GetMuR() const {return muR;}
-            inline double GetMuF() const {return muR;}
-            inline Scheme GetScheme() const {return scheme;}
+            virtual inline int GetAsymOrder() const {return AsymOrder;}
+            virtual inline int GetDeltaSigmaOrder() const {return DeltaSigmaOrder;}
+            virtual inline int GetAOrder() const {return AOrder;}
+            virtual inline int GetBOrder() const {return BOrder;}
+            virtual inline int GetCOrder() const {return COrder;}
+            virtual inline int GetHOrder() const {return HOrder;}
+            virtual inline double GetA1() const {return A1;}
+            virtual inline double GetA2(int nf) const {return A2[nf-3];}
+            virtual inline double GetA3(int nf) const {return A3[nf-3];}
+            virtual inline double GetB1(int nf) const {return B1[nf-3];}
+            virtual inline double GetB2(int nf) const {return B2[nf-3];}
+            virtual inline double GetB3(int nf) const {return B3[nf-3];}
+            virtual inline double GetC1() const {return C1;}
+            virtual inline double GetC2() const {return C2;}
+            virtual inline double GetC3() const {return C3;}
+            virtual inline double GetMuR() const {return muR;}
+            virtual inline double GetMuF() const {return muR;}
+            virtual inline Scheme GetScheme() const {return scheme;}
             virtual std::vector<Conv> GetNeededConvs() const = 0;
-            std::vector<double> GetPoint(double,double,double);
-            std::pair<Beam::BDFMap,Beam::BDFMap> CalcMap(int pid1, int pid2, double x1, double x2, double Q) const;
-            double GetConvolution(int hadron, int pid, double x, double Q, Conv c) const;
+            virtual std::vector<double> GetPoint(double,double,double);
+//            virtual std::pair<Beam::BDFMap,Beam::BDFMap> CalcMap(int, int, double, double, double) const;
+//            virtual double GetConvolution(int hadron, int pid, double x, double Q, Conv c) const;
 
             // Setters
-            inline void SetAsymOrder(int order) {AsymOrder = order;}
-            inline void SetDeltaSigmaOrder(int order) {DeltaSigmaOrder = order;}
-            inline void SetAOrder(int AOrder) {this -> AOrder = AOrder;}
-            inline void SetBOrder(int BOrder) {this -> BOrder = BOrder;}
-            inline void SetCOrder(int COrder) {this -> COrder = COrder;}
-            inline void SetHOrder(int HOrder) {this -> HOrder = HOrder;}
-            inline void SetC1(double C1) {this -> C1 = C1;}
-            inline void SetC2(double C2) {this -> C2 = C2;}
-            inline void SetC3(double C3) {this -> C3 = C3;}
-            inline void SetMuR(double muR) {this -> muR = muR;}
-            inline void SetMuF(double muF) {this -> muF = muF;}
-            inline void SetResumScales(double C1, double C2, double C3) {
+            virtual inline void SetAsymOrder(int order) {AsymOrder = order;}
+            virtual inline void SetDeltaSigmaOrder(int order) {DeltaSigmaOrder = order;}
+            virtual inline void SetAOrder(int AOrder) {this -> AOrder = AOrder;}
+            virtual inline void SetBOrder(int BOrder) {this -> BOrder = BOrder;}
+            virtual inline void SetCOrder(int COrder) {this -> COrder = COrder;}
+            virtual inline void SetHOrder(int HOrder) {this -> HOrder = HOrder;}
+            virtual inline void SetC1(double C1) {this -> C1 = C1;}
+            virtual inline void SetC2(double C2) {this -> C2 = C2;}
+            virtual inline void SetC3(double C3) {this -> C3 = C3;}
+            virtual inline void SetMuR(double muR) {this -> muR = muR;}
+            virtual inline void SetMuF(double muF) {this -> muF = muF;}
+            virtual inline void SetResumScales(double C1, double C2, double C3) {
                 SetC1(C1); SetC2(C2); SetC3(C3);
             }
-            inline void SetScales(double C1, double C2, double C3, double muR, double muF) {
+            virtual inline void SetScales(double C1, double C2, double C3, double muR, double muF) {
                 SetResumScales(C1,C2,C3); SetMuR(muR); SetMuF(muF);
             }
-            inline void SetScheme(Scheme s) {scheme = s;}
+            virtual inline void SetScheme(Scheme s) {scheme = s;}
 
             // Other
-            double GetYMax(double,double);
-            double GetYMax(double);
-            std::function<double(double*,double)> GetXSect();
-            virtual double XSect(double*,double);
+            virtual double GetYMax(double,double);
+            virtual double GetYMax(double);
+            //virtual std::function<double(double*,double)> GetXSect();
+            //virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
             virtual void GridGen();
 
             // Selector for different calculation types
             typedef std::unordered_map<std::string,void*> registryMap;
-            virtual ~Calculation() = default;
 
             static registryMap & registry(){
                 static registryMap impl;
@@ -106,7 +106,7 @@ namespace ResBos {
             }
 
         protected:
-            double H(const int, const double);
+            //double H(const int, const double);
             std::vector<double> qVals, qTVals, yVals;
             GridType gType; 
             MapGrid3D grid;
