@@ -55,36 +55,42 @@ namespace ResBos {
 
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
         for(int resumMode = 0; resumMode < resum.size(); resumMode++) {
-            double resTot = 0;
-            // Preform integral over the zeros of the bessel function to improve numerical integration of an oscillating function
-            int i;
-            for(i = 0; i < nBesselJ; i++) {
-                double dnlim = besselZero[i];
-                double uplim = besselZero[i+1];
-                #ifndef FITTING
-                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
-                #else
-                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransformFit,this,_1,Q,qt,x1,x2,resumMode));
-                #endif
-                Utility::Integrate FTransformInt(FTransformFunc);
-                double res = FTransformInt.Adzint(dnlim,uplim,1E-16,1E-4,2,2);
+//            double resTot = 0;
+//            // Preform integral over the zeros of the bessel function to improve numerical integration of an oscillating function
+//            int i;
+//            for(i = 0; i < nBesselJ; i++) {
+//                double dnlim = besselZero[i];
+//                double uplim = besselZero[i+1];
+//                #ifndef FITTING
+//                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
+//                #else
+//                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransformFit,this,_1,Q,qt,x1,x2,resumMode));
+//                #endif
+//                Utility::Integrate FTransformInt(FTransformFunc);
+//                double res = FTransformInt.Adzint(dnlim,uplim,1E-16,1E-4,2,2);
+//
+//                resTot += res;
+//
+//                // Once the contribution is small compared to the total break out of loop and approximate the rest with an asymptotic form
+//                if(std::abs(res/resTot) < sudErr && i > 0) break;
+//            }
+//
+//            // Calculate the remaining contribution for b->Infinity with an asymptotic form
+//            double bE = besselZero[i]/qt;
+//            double res = FTAsym(bE,x1,x2,Q*Q,qt,resumMode);
+//            resTot /= (2*qt*qt);
+//            resTot += res;
 
-                resTot += res;
-
-                // Once the contribution is small compared to the total break out of loop and approximate the rest with an asymptotic form
-                if(std::abs(res/resTot) < sudErr && i > 0) break;
-            }
-
-            // Calculate the remaining contribution for b->Infinity with an asymptotic form
-            double bE = besselZero[i]/qt;
-            double res = FTAsym(bE,x1,x2,Q*Q,qt,resumMode);
-            resTot /= (2*qt*qt);
-            resTot += res;
+            // Preform integral over the zeros of the bessel function using an accelerated series approach
+            // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-8 precision
+            auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
+            Utility::Integrate FTransformInt(FTransformFunc);
+            double resTot = FTransformInt.OscIntegrate(besselZero,1E-8)/(2*qt*qt);
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
             double HardPart = 1.0;
-            if(GetScheme() == Scheme::CFG) HardPart = H(GetHOrder(),GetMuR());
+            if(GetScheme() == Scheme::CFG) HardPart = resbos -> GetH(GetHOrder(),GetMuR());
             double coupl = resbos -> GetProcess() -> GetCoupling(Q);
 
             // Obtain the result in terms of pb instead of 1/GeV^2

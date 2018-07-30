@@ -117,8 +117,9 @@ namespace Utility {
             //            virtual double TrapezoidNEInt(double a, double b, double &err);
             virtual double NewtonCotesInt(double a, double b, double &err);
             virtual double DEQuad(double a, double b, double &err);
-            virtual double Adzint(const double a, const double b, const double aerr, const double rerr, int iacta, int iactb);
+            virtual double Adzint(const double, const double, const double, const double, int, int);
             virtual double DEIntegrate(const double, const double, const double, const double);
+            virtual double OscIntegrate(std::vector<double>, const double);
             void ScaleFunc(int n);
 
         private:

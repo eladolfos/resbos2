@@ -315,6 +315,19 @@ namespace Utility {
         return s1;
     }
 
+    double Integrate::OscIntegrate(std::vector<double> zeros, const double eps) {
+        int n = std::ceil(-1.31*log10(eps));
+        double d = pow(3.0+sqrt(8),n);
+        d = (d+1/d)/2;
+        double b = -1, c = -d, s = 0;
+        for(int i = 0; i < n; ++i) {
+            c = b - c;
+            s += c*std::abs(DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8));
+            b = (i+n)*(i-n)*b/((i+0.5)*(i+1));
+        }
+        return s/d;
+    }
+
     double Integrate::GaussKronrodInt(double a, double b, double &err) {
         double halfLength = (b-a)*0.5;
         double center = (a+b)*0.5;

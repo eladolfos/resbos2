@@ -21,6 +21,20 @@ double testFunc5(double x) {
     return 1.0/(2+cos(x));
 }
 
+double testOscFunc(double x) {
+    return Utility::BesJ0(x);
+}
+    
+const std::vector<double> besselZero = {0,2.4048256,5.5200781,8.6537279,11.7915344,
+    14.9309177,18.0710640,21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,
+    36.9170984,40.0584258,43.1997917,46.3411884,49.4826099,52.6240518,55.7655108,
+    58.9069839,62.0484692,65.1899648,68.3314693,69.9022245,73.6145006,77.7560256,
+    80.8975559,84.0390908,87.1806298,90.3221726,93.4637188,96.6052680,99.7468199,
+    102.888374,106.029931,109.171490,112.313050,115.454613,118.596177,121.737742,
+    124.879309,128.020877,131.162446,134.304017,137.445588,140.587160,143.728734,
+    146.870308,150.011883,153.153458,156.295034,159.436611,162.578189,165.719767,
+    168.861345,172.002924,175.144504,178.286084,181.427665,184.569246,187.710827};
+
 TEST_F(IntegrateTest, DoubleExponentialInt1) {
     std::function<double(double)> testFunc = testFunc1;
     Utility::Integrate integrate(testFunc);
@@ -252,6 +266,12 @@ TEST_F(IntegrateTest, Adzint5) {
     std::function<double(double)> testFunc = testFunc5;
     Utility::Integrate integrate(testFunc);
     EXPECT_LT(fabs(integrate.Adzint(0,M_PI,1E-16,1E-8,1,1)-M_PI/sqrt(3.0)),1E-8);
+}
+
+TEST_F(IntegrateTest, OscIntegrate) {
+    std::function<double(double)> testFunc = testOscFunc;
+    Utility::Integrate integrate(testFunc);
+    EXPECT_LT(fabs(integrate.OscIntegrate(besselZero,1E-8)-1.0),1E-8);
 }
 
 TEST(UtilityTest, DivDif) {
