@@ -17,15 +17,10 @@
 
 namespace ResBos {
     using namespace QCD;
-    
-    Calculation::Calculation() {}
 
-    Calculation::Calculation(const IO::Settings &s, ResBos *resbos_) : resbos(resbos_) {
-
-    }
-
-    void Calculation::Setup(const IO::Settings &s) {
-        std::string schemeStr = s.GetSetting<std::string>("Scheme");
+    void Calculation::Initialize(IO::Settings *s, ResBos *resbos_) {
+        resbos = std::move(resbos_);
+        std::string schemeStr = s->GetSettingString("Scheme");
         if(schemeStr.compare("CSS") == 0) scheme = Scheme::CSS;
         else if(schemeStr.compare("CFG") == 0) scheme = Scheme::CFG;
         else throw std::runtime_error("Process: Invalid scheme choice. Valid options are CSS or CFG");

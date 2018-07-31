@@ -8,22 +8,22 @@
 
 namespace ResBos {
     using namespace std::placeholders;
-    Registrar Resummation::registrar("resum",Resummation::Create);
+    REGISTER_CALC(Resummation);
 
     // Initialize the Resummation class
-    Resummation::Resummation(const IO::Settings &s, ResBos *r) : Calculation(s,r) {
+    void Resummation::Initialize(IO::Settings *s, ResBos *r) {
         gType = GridType::Resum;
-        SetAOrder(s.GetSetting<int>("AOrder"));
-        SetBOrder(s.GetSetting<int>("BOrder"));
-        SetCOrder(s.GetSetting<int>("COrder"));
-        SetHOrder(s.GetSetting<int>("HOrder"));
-        Q0 = s.GetSetting<double>("Q0");
-        bMax = s.GetSetting<double>("bMax");
-        SetC1(s.GetSetting<double>("C1")*QCD::B0);
-        SetC2(s.GetSetting<double>("C2"));
-        SetC3(s.GetSetting<double>("C3")*QCD::B0);
+        SetAOrder(s->GetSettingInt("AOrder"));
+        SetBOrder(s->GetSettingInt("BOrder"));
+        SetCOrder(s->GetSettingInt("COrder"));
+        SetHOrder(s->GetSettingInt("HOrder"));
+        Q0 = s->GetSettingDouble("Q0");
+        bMax = s->GetSettingDouble("bMax");
+        SetC1(s->GetSettingDouble("C1")*QCD::B0);
+        SetC2(s->GetSettingDouble("C2"));
+        SetC3(s->GetSettingDouble("C3")*QCD::B0);
         
-        std::string gees = s.GetSetting<std::string>("g");
+        std::string gees = s -> GetSettingString("g");
         std::stringstream ss(gees);
         double i;
         while(ss>>i) {
@@ -31,11 +31,12 @@ namespace ResBos {
             if(ss.peek() == ',' || ss.peek() == ' ') ss.ignore();
         }
 
-        std::string nonPertStr = s.GetSetting<std::string>("NonPert");
+        std::string nonPertStr = s->GetSettingString("NonPert");
         if(nonPertStr.compare("Gaussian") == 0) iNonPert = NonPertEnum::Gaussian;
         else if(nonPertStr.compare("BLNY") == 0) iNonPert = NonPertEnum::BLNY;
         else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
+        Calculation::Initialize(s,r);
     }
 
     // Driver function to get Resummation piece

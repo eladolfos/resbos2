@@ -8,7 +8,7 @@
 namespace ResBos {
     using namespace QCD;
     using namespace Beam;
-    Registrar DeltaSigma::registrar("delsig",DeltaSigma::Create);
+    REGISTER_CALC(DeltaSigma);
 
 //    // For testing purposes
 //    void DeltaSigma::Test() {
@@ -28,11 +28,12 @@ namespace ResBos {
 //    }
 
     // Initialize the DeltaSigma class;
-    DeltaSigma::DeltaSigma(const IO::Settings &s, ResBos *resbos) : Calculation(s,resbos) {
+    void DeltaSigma::Initialize(IO::Settings *s, ResBos *resbos) {
         gType = GridType::DelSig;
-        SetDeltaSigmaOrder(s.GetSetting<int>("DeltaSigmaOrder"));
-        SetMuF(s.GetSetting<double>("muF"));
-        SetMuR(s.GetSetting<double>("muR"));
+        SetDeltaSigmaOrder(s->GetSettingInt("DeltaSigmaOrder"));
+        SetMuF(s->GetSettingDouble("muF"));
+        SetMuR(s->GetSettingDouble("muR"));
+        Calculation::Initialize(s,resbos);
     }
 
     std::vector<Conv> DeltaSigma::GetNeededConvs() const{

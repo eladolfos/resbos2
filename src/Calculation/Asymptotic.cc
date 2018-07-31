@@ -7,26 +7,15 @@
 
 namespace ResBos {
     using namespace QCD;
-    Registrar Asymptotic::registrar("asym",Asymptotic::Create);
+    REGISTER_CALC(Asymptotic);
 
-    // Driver function to get Asymptotic piece only at alpha_s^3(A Log + B)
-    std::vector<double> Asymptotic::GetAsymptoticAlphas3(double Q, double qt, double y) {
-        std::vector<double> asym = {0.0, 0.0};
-
-        // Ensure that the rapidity is in a physically allowed region
-        if(fabs(y)>GetYMax(Q,qt)) return asym;
-
-        double x1 = Q/resbos->GetECM()*exp(y); 
-        double x2 = Q/resbos->GetECM()*exp(-y); 
-
-        if(x1 > 1 || x2 > 1) {
-            return asym;
-        }
-
-        asym = CalcTermsAlphas3(x1,x2,Q,qt);
-        for(int i = 0; i < asym.size(); i++) 
-            asym[i] *= resbos->GetAlpi(GetMuR()*Q);
-        return asym;
+    // Initialize the asymptotic class;
+    void Asymptotic::Initialize(IO::Settings *s, ResBos *r) {
+        gType = GridType::Asym;
+        SetAsymOrder(s -> GetSettingInt("AsymOrder"));
+        SetMuF(s -> GetSettingDouble("muF"));
+        SetMuR(s -> GetSettingDouble("muR"));
+        Calculation::Initialize(s,r);
     }
 
     std::vector<Conv> Asymptotic::GetNeededConvs() const{
@@ -44,14 +33,6 @@ namespace ResBos {
         return neededGrids;
     }
 
-    // Initialize the asymptotic class;
-    Asymptotic::Asymptotic(const IO::Settings &s, ResBos *r) : Calculation(s,r) {
-        gType = GridType::Asym;
-        SetAsymOrder(s.GetSetting<int>("AsymOrder"));
-        SetMuF(s.GetSetting<double>("muF"));
-        SetMuR(s.GetSetting<double>("muR"));
-    }
-
     // Driver function to get Asymptotic piece
     std::vector<double> Asymptotic::GetCalc(double Q, double qt, double y) {
         std::vector<double> asym(resbos -> GetProcess() -> GetChannels()*2,0);
@@ -63,11 +44,12 @@ namespace ResBos {
         double x1 = Q/ecm*exp(y); 
         double x2 = Q/ecm*exp(-y); 
 
+        // Ensure that the x values are valid
         if(x1 > 1 || x2 > 1) {
             return asym;
         }
 
-        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+        double coupl = resbos -> GetProcess() -> GetCoupling(GetMuR()*Q);
         double alpi = resbos -> GetAlpi(GetMuR()*Q);
 
         asym = CalcTerms(x1,x2,Q,qt);

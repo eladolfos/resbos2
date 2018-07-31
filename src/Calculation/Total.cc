@@ -9,11 +9,43 @@
 #include <chrono>
 
 namespace ResBos{
-    Registrar Total::registrar("tot",Total::Create);
+    REGISTER_CALC(Total);
 
     // Initialize the Total class
-    Total::Total(const IO::Settings &s, ResBos *r) : Resummation(s,r), Asymptotic(s,r) {
+    void Total::Initialize(IO::Settings *s, ResBos *r) {
         gType = GridType::Tot;
+
+        // Initialize needed params for Resummation
+        SetAOrder(s->GetSettingInt("AOrder"));
+        SetBOrder(s->GetSettingInt("BOrder"));
+        SetCOrder(s->GetSettingInt("COrder"));
+        SetHOrder(s->GetSettingInt("HOrder"));
+        Q0 = s->GetSettingDouble("Q0");
+        bMax = s->GetSettingDouble("bMax");
+        SetC1(s->GetSettingDouble("C1")*QCD::B0);
+        SetC2(s->GetSettingDouble("C2"));
+        SetC3(s->GetSettingDouble("C3")*QCD::B0);
+        
+        std::string gees = s -> GetSettingString("g");
+        std::stringstream ss(gees);
+        double i;
+        while(ss>>i) {
+            g.push_back(i);
+            if(ss.peek() == ',' || ss.peek() == ' ') ss.ignore();
+        }
+
+        std::string nonPertStr = s->GetSettingString("NonPert");
+        if(nonPertStr.compare("Gaussian") == 0) iNonPert = NonPertEnum::Gaussian;
+        else if(nonPertStr.compare("BLNY") == 0) iNonPert = NonPertEnum::BLNY;
+        else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
+        else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
+
+        // Initialize needed params for Asymptotic
+        SetAsymOrder(s -> GetSettingInt("AsymOrder"));
+        SetMuF(s -> GetSettingDouble("muF"));
+        SetMuR(s -> GetSettingDouble("muR"));
+
+        Calculation::Initialize(s,r);
     }
 
     void Total::CalcCrossing() {
