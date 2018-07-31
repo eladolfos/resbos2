@@ -47,3 +47,12 @@ UnitTest:Process:
         - cd _build/
         - ./tests/Process/testProcess
         - gcovr -r .. -e _build -e tests -e ^\(\(?\!Process\).\)*$
+
+UnitTest:Calculation:
+    stage: UnitTest
+    dependencies:
+        - Build:code
+    script:
+        - cd _build/
+        - ./tests/Calculation/testCalculation
+        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Calculation\).\)*$
