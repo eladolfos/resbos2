@@ -11,14 +11,23 @@
 
 namespace Beam {
 
-Beam::Beam() : energy{0}, beamType{BeamType::p} {}
+Beam::Beam() : energy{0}, beamType{BeamType::p} {
+    pdf = nullptr;
+    hoppet = nullptr;
+    convolution = nullptr;
+}
 
 Beam::Beam(int beamNum, IO::Settings settings) {
-
+    pdf = nullptr;
+    hoppet = nullptr;
+    convolution = nullptr;
 }
 
 Beam::Beam(BeamType type, FourVector mom) : beamType{type}, beamMom{mom} {
     energy = mom.E();
+    pdf = nullptr;
+    hoppet = nullptr;
+    convolution = nullptr;
 }
 
 Beam::~Beam() {

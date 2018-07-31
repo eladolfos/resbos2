@@ -1,6 +1,6 @@
 # Build tests for calculations
-add_executable(testCalculation test.cc testCalculation.cc)
+add_executable(testCalculation test.cc Asymptotic_test.cc)
 add_dependencies(testCalculation GTest)
-target_link_libraries(testCalculation LINK_PUBLIC gtest gtest_main ResbosUtilities ResbosBeam ResbosProcess ResbosCalculation)
+target_link_libraries(testCalculation LINK_PUBLIC gtestd gtest_maind gmockd ResbosUtilities ResbosBeam ResbosProcess ResbosCalculation -lpthread)
 add_test(testCalculation testCalculation)
 

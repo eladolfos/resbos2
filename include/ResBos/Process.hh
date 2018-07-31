@@ -47,22 +47,6 @@ namespace ResBos {
             virtual double GetCoupling(const double) const = 0;
             virtual double CxFCxF(double,double,double,int) const = 0;
 
-            // Selector for different process types
-            typedef std::unordered_map<std::string,void*> registryMap;
-
-            static registryMap & registry(){
-                static registryMap impl;
-                return impl;
-            }
-            template<typename ...T>
-            static Process *Instantiate(std::string const &name, T&&...args) {
-                auto it = registry().find(name);
-                if(it == registry().end()) return 0;
-                typedef Process* (*createType)(T...);
-                auto createFun = reinterpret_cast<createType>(it->second);
-                return createFun(args...);
-            }
-
         protected:
             ResBos *resbos;
             PhaseSpace* ps;

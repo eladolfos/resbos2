@@ -97,7 +97,7 @@ class Beam {
         inline Utility::PDF* GetPDF() const {return pdf;}
         inline Utility::Hoppet* GetHoppet() const {return hoppet;}
         inline Convolution* GetConvolution() {return convolution;}
-        BDFMap BeamMap(const int, const int, const double, const double) const;
+        virtual BDFMap BeamMap(const int, const int, const double, const double) const;
 
         // Set information about the beam
         virtual void SetBeamEnergy(const double& energy_) {energy = energy_;}

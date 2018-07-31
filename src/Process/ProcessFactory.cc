@@ -1,5 +1,7 @@
 #include "ResBos/Process.hh"
 
+#include <iostream>
+
 namespace ResBos {
 
 std::map<std::string, ProcessFactory::TCreateMethod> ProcessFactory::methods;

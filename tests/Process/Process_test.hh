@@ -3,6 +3,7 @@
 
 #include "gmock/gmock.h"
 #include "ResBos/Process.hh"
+#include "ResBos/Settings.hh"
 
 using ::testing::Return;
 using ::testing::_;
@@ -11,6 +12,9 @@ typedef std::vector<std::pair<int,int>> Partons;
 
 class MockProcess : public ResBos::Process {
     public:
+        MOCK_METHOD2(Initialize,void(ResBos::ResBos*,const IO::Settings&));
+        MOCK_METHOD0(IsRegistered,bool());
+
         // Mock Information about the calculation
         MOCK_CONST_METHOD0(GetEW, Electroweak*());
         MOCK_CONST_METHOD0(GetPS, PhaseSpace*());

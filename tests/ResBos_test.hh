@@ -3,7 +3,7 @@
 
 #include "gmock/gmock.h"
 #include "ResBos/ResBos.hh"
-//#include "ResBos/Process.hh"
+#include "ResBos/Process.hh"
 #include "ResBos/Settings.hh"
 #include "ResBos/Calculation.hh"
 #include "ResBos/Beam.hh"
@@ -15,8 +15,9 @@ class MockResBos : public ResBos::ResBos {
         MOCK_CONST_METHOD2(XSect,double(double*,double));
 
         // Mock Process interface
-//        MOCK_METHOD1(SetProcess,void(Process*));
-//        MOCK_CONST_METHOD0(GetProcess,(Process*)());
+        MOCK_METHOD1(SetProcess,void(::ResBos::Process*));
+        MOCK_CONST_METHOD0(GetProcess,::ResBos::Process*());
+        MOCK_CONST_METHOD2(GetH,double(int,double));
         MOCK_CONST_METHOD0(GetH1,double());
         MOCK_CONST_METHOD2(GetH2,double(const int, const double));
         MOCK_CONST_METHOD2(ME,double(const std::vector<double>, const std::vector<double>));
@@ -31,6 +32,9 @@ class MockResBos : public ResBos::ResBos {
         // Mock Beam interface
         MOCK_METHOD1(SetBeams,void(std::pair<Beam::Beam*,Beam::Beam*>));
         MOCK_CONST_METHOD0(GetBeams,std::pair<Beam::Beam*,Beam::Beam*>());
+        MOCK_CONST_METHOD0(GetECM,double());
+        MOCK_CONST_METHOD1(GetAlpi,double(const double));
+        MOCK_CONST_METHOD1(GetNF,double(const double));
 
         // Mock Calculation interface
         MOCK_CONST_METHOD0(GetA1,double());
