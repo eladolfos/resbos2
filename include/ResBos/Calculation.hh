@@ -7,6 +7,7 @@
 #include <mutex>
 #include <cmath>
 #include <unordered_map>
+#include <memory>
 
 #include "ResBos/Beam.hh"
 #include "ResBos/Enums.hh"
@@ -31,11 +32,14 @@ namespace ResBos {
     class Calculation {
         public:
             // Initialize the ResBos class for preforming the calculations
-            Calculation();
-            Calculation(const IO::Settings&, ResBos*);
-            void Setup(const IO::Settings&);
-            void GridSetup(const IO::Settings&);
-            virtual ~Calculation() = default;
+            Calculation() {
+                resbos = NULL;
+            }
+            void GridSetup(IO::Settings*);
+            virtual ~Calculation() {};
+
+            virtual void Initialize(IO::Settings*, ResBos*);
+            virtual bool IsRegistered() = 0;
 
             // Getters
             virtual inline int GetAsymOrder() const {return AsymOrder;}
@@ -89,22 +93,6 @@ namespace ResBos {
             virtual std::vector<double> GetCalc(double,double,double) = 0;
             virtual void GridGen();
 
-            // Selector for different calculation types
-            typedef std::unordered_map<std::string,void*> registryMap;
-
-            static registryMap & registry(){
-                static registryMap impl;
-                return impl;
-            }
-            template<typename ...T>
-            static Calculation *Instantiate(std::string const &name, T&&...args) {
-                auto it = registry().find(name);
-                if(it == registry().end()) return 0;
-                typedef Calculation* (*createType)(T...);
-                auto createFun = reinterpret_cast<createType>(it->second);
-                return createFun(args...);
-            }
-
         protected:
             //double H(const int, const double);
             std::vector<double> qVals, qTVals, yVals;
@@ -122,12 +110,23 @@ namespace ResBos {
             double qMin, qMax, qTMin, qTMax, yMin, yMax;
     };
 
-    struct Registrar {
-        template<typename F>
-        Registrar(std::string name, F func) {
-            Calculation::registry()[name] = reinterpret_cast<void*>(func);
-        }
+    class CalculationFactory {
+        public:
+            using TCreateMethod = std::unique_ptr<Calculation>(*)();
+            TCreateMethod CreateFunc;
+
+            CalculationFactory() = delete;
+            static bool Register(const std::string, TCreateMethod);
+            static std::unique_ptr<Calculation> Create(const std::string&);
+
+        private:
+            static std::map<std::string, TCreateMethod> methods;
     };
+
+#define REGISTER_CALC(calculation) \
+    bool calculation::registered = CalculationFactory::Register(calculation::GetName(), \
+            calculation::Create);
+
 }
 
 #endif

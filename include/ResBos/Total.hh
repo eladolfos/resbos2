@@ -18,18 +18,26 @@ namespace ResBos {
 
     class Total : public Resummation, public Asymptotic {
         public:
-            Total(const IO::Settings&, ResBos*);
-            static Calculation* Create(const IO::Settings &s, ResBos *r) {return new Total(s,r);}
+            static std::unique_ptr<Calculation> Create() {
+                return std::unique_ptr<Total>(new Total());
+            }
+            void Initialize(IO::Settings*,ResBos*);
+
+            static std::string GetName() {return "Total";}
+            bool IsRegistered() {return registered;}
+
             void CalcCrossing();
             virtual std::vector<double> GetCalcCrossing(double,double,double);
             virtual std::vector<double> GetCalc(double,double,double);
             std::vector<Conv> GetNeededConvs() const;
+
+        protected:
+            Total() {};
+            static bool registered;
+
         private:
             virtual std::vector<double> GetResummation(double,double,double);
             virtual std::vector<double> GetAsymptotic(double,double,double);
-
-            // Factory variables
-            static Registrar registrar;
     };
 }
 
