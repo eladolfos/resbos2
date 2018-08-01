@@ -83,17 +83,15 @@ namespace ResBos {
         for(int i  = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
             double q_qb=0, qb_q=0;
             for(auto parton : resbos -> GetProcess() -> GetPartons()) {
-                // Leading order contribution to DeltaSigma piece
-                q_qb += beams.first -> PDF(BDF::PDF,parton.first,x1,GetMuF()*Q)
-                      * beams.second -> PDF(BDF::PDF,parton.second,x2,GetMuF()*Q);
-                qb_q += beams.first -> PDF(BDF::PDF,parton.first,x2,GetMuF()*Q)
-                      * beams.second -> PDF(BDF::PDF,parton.second,x1,GetMuF()*Q);
-                if(order > 0) {
-                    ConvMap cMap11 = beams.first -> BeamMap(order,parton.first, x1,GetMuF()*Q),
-                            cMap12 = beams.first -> BeamMap(order,parton.second,x1,GetMuF()*Q),
-                            cMap21 = beams.second -> BeamMap(order,parton.first, x2,GetMuF()*Q),
-                            cMap22 = beams.second -> BeamMap(order,parton.second,x2,GetMuF()*Q);
+                ConvMap cMap11 = beams.first -> BeamMap(order,parton.first, x1,GetMuF()*Q),
+                        cMap12 = beams.first -> BeamMap(order,parton.second,x1,GetMuF()*Q),
+                        cMap21 = beams.second -> BeamMap(order,parton.first, x2,GetMuF()*Q),
+                        cMap22 = beams.second -> BeamMap(order,parton.second,x2,GetMuF()*Q);
 
+                // Leading order contribution to DeltaSigma piece
+                q_qb += cMap11[BDF::PDF]*cMap22[BDF::PDF];
+                qb_q += cMap12[BDF::PDF]*cMap21[BDF::PDF];
+                if(order > 0) {
                     // Alpha_s contribution to DeltaSigm piece
                     q_qb += (V12(nf,cMap11,cMap22)*pow(dlnQ,2)
                            + V11(nf,cMap11,cMap22)*dlnQ

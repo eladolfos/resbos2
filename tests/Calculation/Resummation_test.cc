@@ -1,0 +1,35 @@
+#include "gtest/gtest.h"
+#include "Resummation_test.hh"
+
+TEST_F(ResummationTest, W111) {
+    EXPECT_CALL(*settingsCSS,GetSettingInt("AOrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCSS,GetSettingInt("BOrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCSS,GetSettingInt("COrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCSS,GetSettingInt("HOrder"))
+        .WillOnce(Return(1));
+
+    EXPECT_CALL(*settingsCFG,GetSettingInt("AOrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCFG,GetSettingInt("BOrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCFG,GetSettingInt("COrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCFG,GetSettingInt("HOrder"))
+        .WillOnce(Return(1));
+
+    ResumCSS = ResBos::CalculationFactory::Create("Resummation");
+    ResumCFG = ResBos::CalculationFactory::Create("Resummation");
+    ResumCSS -> Initialize(settingsCSS,resbos);
+    ResumCFG -> Initialize(settingsCFG,resbos);
+
+    std::vector<double> resultsCSS = ResumCSS -> GetCalc(Q,qt,y);
+    std::vector<double> resultsCFG = ResumCFG -> GetCalc(Q,qt,y);
+
+    for(unsigned int i = 0; i < resultsCSS.size(); ++i) {
+        EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-8);
+    }
+}
+

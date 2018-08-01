@@ -1,0 +1,108 @@
+#ifndef DELTASIGMA_TEST_HH
+#define DELTASIGMA_TEST_HH
+
+#include "gmock/gmock.h"
+#include "ResBos/DeltaSigma.hh"
+#include "../ResBos_test.hh"
+#include "../Utilities/Settings_test.hh"
+#include "../Beam/Beam_test.hh"
+#include "../Process/Process_test.hh"
+
+using ::testing::Return;
+using ::testing::ReturnPointee;
+using ::testing::_;
+using ::testing::AtLeast;
+
+class DeltaSigmaTest : public ::testing::Test {
+    protected:
+        // Set-up work for each test
+        virtual void SetUp() {
+            settingsCSS = new IO::MockSettings;
+            EXPECT_CALL(*settingsCSS,GetSettingDouble("muF"))
+                .WillOnce(Return(muF));
+            EXPECT_CALL(*settingsCSS,GetSettingDouble("muR"))
+                .WillOnce(Return(muF));
+            EXPECT_CALL(*settingsCSS,GetSettingString("Scheme"))
+                .WillOnce(Return("CSS"));
+
+            settingsCFG = new IO::MockSettings;
+            EXPECT_CALL(*settingsCFG,GetSettingDouble("muF"))
+                .WillOnce(Return(muF));
+            EXPECT_CALL(*settingsCFG,GetSettingDouble("muR"))
+                .WillOnce(Return(muF));
+            EXPECT_CALL(*settingsCFG,GetSettingString("Scheme"))
+                .WillOnce(Return("CFG"));
+
+            process = new MockProcess;
+            EXPECT_CALL(*process,GetChannels())
+                .Times(AtLeast(2))
+                .WillRepeatedly(Return(1));
+            EXPECT_CALL(*process,GetCoupling(_))
+                .WillRepeatedly(Return(0.5));
+            EXPECT_CALL(*process,GetPartons(0))
+                .WillRepeatedly(Return(::ResBos::Partons({{1,-1},{3,-3},{5,-5}})));
+            EXPECT_CALL(*process,GetInitState())
+                .WillRepeatedly(Return(InitialState::qq));
+
+            double x = Q/8000.0;
+            beam = new MockBeam;
+            EXPECT_CALL(*beam,BeamMap(_,_,_,_))
+                .Times(AtLeast(2))
+                .WillRepeatedly(Return(std::map<::Beam::BDF,double>({
+                            {::Beam::BDF::PDF,x},
+                            {::Beam::BDF::P1,x},
+                            {::Beam::BDF::P2,x},
+                            {::Beam::BDF::P1P1,x},
+                            {::Beam::BDF::C1,x},
+                            {::Beam::BDF::C1P1,x},
+                            {::Beam::BDF::P3,x},
+                            {::Beam::BDF::P1P2,x},
+                            {::Beam::BDF::P2P1,x},
+                            {::Beam::BDF::P1P1P1,x},
+                            {::Beam::BDF::C1P2,x},
+                            {::Beam::BDF::C1P1P1,x},
+                            {::Beam::BDF::C2,x},
+                            {::Beam::BDF::C2P1,x}
+                            })));
+
+            resbos = new MockResBos;
+            EXPECT_CALL(*resbos,GetProcess())
+                .Times(AtLeast(4))
+                .WillRepeatedly(Return(process));
+            EXPECT_CALL(*resbos,GetECM())
+                .Times(AtLeast(2))
+                .WillRepeatedly(Return(8000));
+            EXPECT_CALL(*resbos,GetAlpi(_))
+                .Times(AtLeast(2))
+                .WillRepeatedly(Return(0.118/M_PI));
+            EXPECT_CALL(*resbos,GetNF(_))
+                .WillRepeatedly(Return(5));
+            EXPECT_CALL(*resbos,GetBeams())
+                .WillRepeatedly(Return(std::make_pair(beam,beam)));
+            EXPECT_CALL(*resbos,GetH1())
+                .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
+            EXPECT_CALL(*resbos,GetH2(_,_))
+                .WillRepeatedly(Return(19.98827381748085));
+        }
+
+        // Clean-up work for each test
+        virtual void TearDown() {
+            delete settingsCSS;
+            delete settingsCFG;
+            delete resbos;
+            delete process;
+            delete beam;
+        }
+
+        const double muF = 1.0, muR = 1.0;
+        const double Q = 91.18, qt = 55.3035, y = 0; 
+        std::unique_ptr<ResBos::Calculation> DeltaSigmaCSS, DeltaSigmaCFG;
+        IO::MockSettings *settingsCSS;
+        IO::MockSettings *settingsCFG;
+        MockResBos *resbos;
+        MockProcess *process;
+        MockBeam *beam;
+};
+
+#endif
+
