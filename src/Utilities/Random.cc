@@ -1,11 +1,25 @@
 #include <cmath>
 #include <cfloat>
+#include <vector>
+#include <limits>
+#include <algorithm>
+#include <functional>
 
 #include "ResBos/Random.hh"
 
+template<class T = std::mt19937, std::size_t N = T::state_size>
+T RandomlySeededMersenneTwister() {
+    typename T::result_type random_data[N];
+    std::random_device source;
+    std::generate(std::begin(random_data), std::end(random_data), std::ref(source));
+    std::seed_seq seeds(std::begin(random_data), std::end(random_data));
+    T seededEngine(seeds);
+    return seededEngine;
+}
+
 Random::Random() {
     std::random_device rd;
-    mt.seed(rd());
+    mt = RandomlySeededMersenneTwister();
     dist = std::uniform_real_distribution<>(0.0,std::nextafter(1.0,std::numeric_limits<double>::max()));
 }
 
