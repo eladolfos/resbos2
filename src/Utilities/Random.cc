@@ -7,6 +7,7 @@
 
 #include "ResBos/Random.hh"
 
+// Seed mt based on discussion at: https://codereview.stackexchange.com/questions/109260/seed-stdmt19937-from-stdrandom-device 
 template<class T = std::mt19937, std::size_t N = T::state_size>
 T RandomlySeededMersenneTwister() {
     typename T::result_type random_data[N];
