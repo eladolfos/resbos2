@@ -78,6 +78,8 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(0.118/M_PI));
             EXPECT_CALL(*resbos,GetNF(_))
                 .WillRepeatedly(Return(5));
+            EXPECT_CALL(*resbos,GetH(_,_))
+                .WillRepeatedly(Return(1+0.118*4.0/3.0*(M_PI*M_PI-4)));
             EXPECT_CALL(*resbos,GetH1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
             EXPECT_CALL(*resbos,GetH2(_,_))

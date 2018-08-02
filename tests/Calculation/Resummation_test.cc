@@ -29,7 +29,70 @@ TEST_F(ResummationTest, W111) {
     std::vector<double> resultsCFG = ResumCFG -> GetCalc(Q,qt,y);
 
     for(unsigned int i = 0; i < resultsCSS.size(); ++i) {
-        EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-8);
+        EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-2);
     }
 }
 
+TEST_F(ResummationTest, W221) {
+    EXPECT_CALL(*settingsCSS,GetSettingInt("AOrder"))
+        .WillOnce(Return(2));
+    EXPECT_CALL(*settingsCSS,GetSettingInt("BOrder"))
+        .WillOnce(Return(2));
+    EXPECT_CALL(*settingsCSS,GetSettingInt("COrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCSS,GetSettingInt("HOrder"))
+        .WillOnce(Return(1));
+
+    EXPECT_CALL(*settingsCFG,GetSettingInt("AOrder"))
+        .WillOnce(Return(2));
+    EXPECT_CALL(*settingsCFG,GetSettingInt("BOrder"))
+        .WillOnce(Return(2));
+    EXPECT_CALL(*settingsCFG,GetSettingInt("COrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCFG,GetSettingInt("HOrder"))
+        .WillOnce(Return(1));
+
+    ResumCSS = ResBos::CalculationFactory::Create("Resummation");
+    ResumCFG = ResBos::CalculationFactory::Create("Resummation");
+    ResumCSS -> Initialize(settingsCSS,resbos);
+    ResumCFG -> Initialize(settingsCFG,resbos);
+
+    std::vector<double> resultsCSS = ResumCSS -> GetCalc(Q,qt,y);
+    std::vector<double> resultsCFG = ResumCFG -> GetCalc(Q,qt,y);
+
+    for(unsigned int i = 0; i < resultsCSS.size(); ++i) {
+        EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-2);
+    }
+}
+
+TEST_F(ResummationTest, W331) {
+    EXPECT_CALL(*settingsCSS,GetSettingInt("AOrder"))
+        .WillOnce(Return(3));
+    EXPECT_CALL(*settingsCSS,GetSettingInt("BOrder"))
+        .WillOnce(Return(3));
+    EXPECT_CALL(*settingsCSS,GetSettingInt("COrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCSS,GetSettingInt("HOrder"))
+        .WillOnce(Return(1));
+
+    EXPECT_CALL(*settingsCFG,GetSettingInt("AOrder"))
+        .WillOnce(Return(3));
+    EXPECT_CALL(*settingsCFG,GetSettingInt("BOrder"))
+        .WillOnce(Return(3));
+    EXPECT_CALL(*settingsCFG,GetSettingInt("COrder"))
+        .WillOnce(Return(1));
+    EXPECT_CALL(*settingsCFG,GetSettingInt("HOrder"))
+        .WillOnce(Return(1));
+
+    ResumCSS = ResBos::CalculationFactory::Create("Resummation");
+    ResumCFG = ResBos::CalculationFactory::Create("Resummation");
+    ResumCSS -> Initialize(settingsCSS,resbos);
+    ResumCFG -> Initialize(settingsCFG,resbos);
+
+    std::vector<double> resultsCSS = ResumCSS -> GetCalc(Q,qt,y);
+    std::vector<double> resultsCFG = ResumCFG -> GetCalc(Q,qt,y);
+
+    for(unsigned int i = 0; i < resultsCSS.size(); ++i) {
+        EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-2);
+    }
+}
