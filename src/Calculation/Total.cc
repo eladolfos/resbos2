@@ -109,7 +109,6 @@ namespace ResBos{
         std::vector<double> asym = GetAsymptotic(Q,qT,y);
         for(int i = 0; i < res.size(); i++) {
             res[i] -= asym[i];
-            std::cout << Q << "  " << qT << "  " << y << "  " << res[i] << std::endl;
         }
         return res;
     }
