@@ -20,10 +20,12 @@ class Wpm : public Process {
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const;
         virtual double H1() const;
-        virtual double H2(const int nf = 5, const double Q = 0) const;
+        virtual double H2(const double Q = 0) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const;
         virtual double CxFCxF(double,double,double,int) const;
+        virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+                                          std::vector<FourVector>&) const;
 
     private:
         // Factory variables
@@ -46,10 +48,12 @@ class WPlus : public Wpm {
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const;
         virtual double H1() const;
-        virtual double H2(const int nf = 5, const double Q = 0) const;
+        virtual double H2(const double Q = 0) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const;
         virtual double CxFCxF(double,double,double,int) const;
+        virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+                                          std::vector<FourVector>&) const;
 
     private:
         // Factory variables
@@ -72,10 +76,12 @@ class WMinus : public Wpm {
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const;
         virtual double H1() const;
-        virtual double H2(const int nf = 5, const double Q = 0) const;
+        virtual double H2(const double Q = 0) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const;
         virtual double CxFCxF(double,double,double,int) const;
+        virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+                                          std::vector<FourVector>&) const;
 
     private:
         // Factory variables

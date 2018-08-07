@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "ResBos/Enums.hh"
+#include "ResBos/FourVector.hh"
 
 class Electroweak;
 class PhaseSpace;
@@ -27,9 +28,10 @@ namespace ResBos {
                 ps = NULL;
                 ew = NULL;
             }
+            Process(ResBos*, const IO::Settings&);
             virtual ~Process();
             
-            virtual void Initialize(ResBos*, const IO::Settings&) = 0;
+            virtual void Initialize(const IO::Settings&) = 0;
             virtual bool IsRegistered() = 0;
 
             // Information about the calculation
@@ -42,10 +44,12 @@ namespace ResBos {
             // Information pertaining to the hard part and matrix element
             virtual int GetNDim() const = 0;
             virtual double H1() const = 0;
-            virtual double H2(const int nf = 5, const double Q = 0) const = 0;
+            virtual double H2(const double Q = 0) const = 0;
             virtual double ME(std::vector<double>,std::vector<double>) const = 0;
             virtual double GetCoupling(const double) const = 0;
             virtual double CxFCxF(double,double,double,int) const = 0;
+            virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+                                              std::vector<FourVector>&) const = 0;
 
         protected:
             ResBos *resbos;
@@ -56,12 +60,12 @@ namespace ResBos {
 
     class ProcessFactory {
         public: 
-            using TCreateMethod = std::unique_ptr<Process>(*)();
+            using TCreateMethod = std::unique_ptr<Process>(*)(ResBos*, const IO::Settings&);
             TCreateMethod CreateFunc;
 
             ProcessFactory() = delete;
             static bool Register(const std::string, TCreateMethod);
-            static std::unique_ptr<Process> Create(const std::string&);
+            static std::unique_ptr<Process> Create(const std::string&,ResBos*,const IO::Settings&);
 
         private:
             static std::map<std::string, TCreateMethod> methods;

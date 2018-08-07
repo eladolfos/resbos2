@@ -11,13 +11,12 @@ namespace ResBos {
 
 REGISTER(A0);
 
-A0::A0() {}
+A0::A0(ResBos* resbos_, const IO::Settings &settings) : Process(resbos_,settings) {
+
+}
 
 // Process specific initialization
-void A0::Initialize(ResBos *resbos_, const IO::Settings &settings) {
-    // Assign resbos to access other parts of the code
-    resbos = resbos_; 
-
+void A0::Initialize(const IO::Settings &settings) {
 //    mz = settings.GetSetting<double>("MZ");
 //    mw = settings.GetSetting<double>("MW");
 //    double cws = mw*mw/mz/mz;
@@ -31,8 +30,8 @@ void A0::Initialize(ResBos *resbos_, const IO::Settings &settings) {
     ps = new PhaseSpace(pow(resbos -> GetECM(),2));
     std::vector<double> Mass = {0,0,0};
     ps->SetMass(Mass);
-    ps->SetQRange(settings.GetSetting<double>("Qmin"), settings.GetSetting<double>("Qmax"));
-    ps->SetQtRange(settings.GetSetting<double>("Qtmin"), settings.GetSetting<double>("Qtmax"));
+    ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
+    ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
 
     double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
 
@@ -109,11 +108,16 @@ double A0::CxFCxF(double mu, double x1, double x2, int mode) const {
     }
 }
 
+double A0::GetPhaseSpacePoint(double *x, const std::vector<double>& Masses, std::vector<FourVector>& momenta) const {
+
+}
+
 double A0::H1() const { 
     return QCD::CF*(QCD::pi2/2.0-4); 
 }
 
-double A0::H2(const int nf, const double Q) const {
+double A0::H2(const double Q) const {
+    const int nf = resbos -> GetNF(Q);
     return QCD::CF*QCD::CA*(59.0*QCD::ZETA3/18.0-1535.0/192.0+215.0*QCD::pi2/216.0
             -pow(QCD::pi2,2)/240.0)
         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0

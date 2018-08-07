@@ -13,31 +13,16 @@ REGISTER(DrellYan);
 REGISTER(ZU);
 REGISTER(ZD);
 
-DrellYan::DrellYan() {};
+DrellYan::DrellYan(ResBos *resbos_, const IO::Settings &settings) : Process(resbos_, settings) {};
 
 // Process specific initialization
-void DrellYan::Initialize(ResBos *resbos_, const IO::Settings &settings) {
-    // Assign resbos to access other parts of the code
-    resbos = resbos_; 
-
-    // Get M_Z and M_W, calculate needed couplings
-    // TODO: Move this into the EW class to be consistent across processes
-//    mz = settings.GetSetting<double>("MZ");
-//    mw = settings.GetSetting<double>("MW");
-//    double cws = mw*mw/mz/mz;
-//    double sws = 1 - cws;
-//    double aem = sqrt(2.0)*mw*mw*GMU*sws/M_PI;
-//    double acoupl=2.0*M_PI*aem;
-//    double zcoupl=M_PI*aem/sws/cws;
-//    double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
-//    double sw2_eff=1-mw*mw/(mz*mz);
-
+void DrellYan::Initialize(const IO::Settings &settings) {
     // Construct phase space object for the given process
     ps = new PhaseSpace(pow(resbos -> GetECM(),2));
     std::vector<double> Mass = {GetEW()->GetMzReal(),0,0};
     ps->SetMass(Mass);
-    ps->SetQRange(settings.GetSetting<double>("Qmin"), settings.GetSetting<double>("Qmax"));
-    ps->SetQtRange(settings.GetSetting<double>("Qtmin"), settings.GetSetting<double>("Qtmax"));
+    ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
+    ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
 
     // Define couplings using EW class
     double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
@@ -153,12 +138,16 @@ double DrellYan::CxFCxF(double mu, double x1, double x2, int mode) const {
     }
 }
 
+double DrellYan::GetPhaseSpacePoint(double *x, const std::vector<double>& Masses, std::vector<FourVector>& momenta) const {
+
+}
 
 double DrellYan::H1() const { 
     return QCD::CF*(QCD::pi2/2.0-4); 
 }
 
-double DrellYan::H2(const int nf, const double Q) const {
+double DrellYan::H2(const double Q) const {
+    const int nf = resbos -> GetNF(Q);
     return QCD::CF*QCD::CA*(59*QCD::ZETA3/18.0-1535/192.0+215*QCD::pi2/216.0-pow(QCD::pi2,2)/240.0)
         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0+17*pow(QCD::pi2,2)/45.0)
         + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);

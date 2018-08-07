@@ -104,11 +104,16 @@ double Z0::CxFCxF(double mu, double x1, double x2, int mode) const {
     }
 }
 
+double Z0::GetPhaseSpacePoint(double *x, const std::vector<double>& Masses, std::vector<FourVector>& momenta) const {
+
+}
+
 double Z0::H1() const { 
     return QCD::CF*(QCD::pi2/2.0-4); 
 }
 
-double Z0::H2(const int nf, const double Q) const {
+double Z0::H2(const double Q) const {
+    const int nf = resbos -> GetNF(Q);
     return QCD::CF*QCD::CA*(59.0*QCD::ZETA3/18.0-1535.0/192.0+215.0*QCD::pi2/216.0
             -pow(QCD::pi2,2)/240.0)
         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0

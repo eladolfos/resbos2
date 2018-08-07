@@ -7,13 +7,13 @@ namespace ResBos {
 
 class DrellYan : public Process {
     public:
-        static std::unique_ptr<Process> Create() {
-            return std::unique_ptr<DrellYan>(new DrellYan());
+        static std::unique_ptr<Process> Create(ResBos* resbos_, const IO::Settings &settings) {
+            return std::unique_ptr<DrellYan>(new DrellYan(resbos_,settings));
         }
 
         static std::string GetName() {return "DrellYan";}
         bool IsRegistered() {return registered;}
-        void Initialize(ResBos*, const IO::Settings&);
+        void Initialize(const IO::Settings&);
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
@@ -23,14 +23,16 @@ class DrellYan : public Process {
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
         virtual double H1() const;
-        virtual double H2(const int nf = 5, const double Q = 0) const;
+        virtual double H2(const double Q = 0) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const {return coupling;}
         virtual double CxFCxF(double,double,double,int) const;
+        virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+                                          std::vector<FourVector>&) const;
 
     protected:
         // Factory variables
-        DrellYan();
+        DrellYan(ResBos*,const IO::Settings&);
         static bool registered;
 
         const int nChannels = 2, nDim = 5;
@@ -42,8 +44,8 @@ class DrellYan : public Process {
 
 class ZU : public DrellYan {
     public:
-        static std::unique_ptr<Process> Create() {
-            return std::unique_ptr<ZU>(new ZU());
+        static std::unique_ptr<Process> Create(ResBos* resbos_, const IO::Settings &settings) {
+            return std::unique_ptr<ZU>(new ZU(resbos_,settings));
         }
 
         static std::string GetName() {return "ZU";}
@@ -58,7 +60,7 @@ class ZU : public DrellYan {
 
     private:
         // Factory variables
-        ZU() {};
+        ZU(ResBos* resbos_, const IO::Settings& settings) : DrellYan(resbos_, settings) {};
         static bool registered;
 
         const int nChannels = 1;
@@ -66,8 +68,8 @@ class ZU : public DrellYan {
 
 class ZD : public DrellYan {
     public:
-        static std::unique_ptr<Process> Create() {
-            return std::unique_ptr<ZD>(new ZD());
+        static std::unique_ptr<Process> Create(ResBos* resbos_, const IO::Settings &settings) {
+            return std::unique_ptr<ZD>(new ZD(resbos_,settings));
         }
 
         static std::string GetName() {return "ZD";}
@@ -82,7 +84,7 @@ class ZD : public DrellYan {
 
     private:
         // Factory variables
-        ZD() {};
+        ZD(ResBos* resbos_, const IO::Settings& settings) : DrellYan(resbos_, settings) {};
         static bool registered;
 
         const int nChannels = 1;
@@ -90,13 +92,13 @@ class ZD : public DrellYan {
 
 class A0 : public Process {
     public:
-        static std::unique_ptr<Process> Create() {
-            return std::unique_ptr<A0>(new A0());
+        static std::unique_ptr<Process> Create(ResBos* resbos_, const IO::Settings &settings) {
+            return std::unique_ptr<A0>(new A0(resbos_,settings));
         }
 
         static std::string GetName() {return "A0";}
         bool IsRegistered() {return registered;}
-        void Initialize(ResBos*, const IO::Settings&);
+        void Initialize(const IO::Settings&);
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
@@ -106,14 +108,16 @@ class A0 : public Process {
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
         virtual double H1() const;
-        virtual double H2(const int nf = 5, const double Q = 0) const;
+        virtual double H2(const double Q = 0) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const {return coupling;}
         virtual double CxFCxF(double,double,double,int) const;
+        virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+                                          std::vector<FourVector>&) const;
 
     private:
         // Factory variables
-        A0();
+        A0(ResBos* resbos_, const IO::Settings& settings);
         static bool registered;
 
         const int nChannels = 2, nDim = 5;
@@ -125,13 +129,13 @@ class A0 : public Process {
 
 class Z0 : public Process {
     public:
-        static std::unique_ptr<Process> Create() {
-            return std::unique_ptr<Z0>(new Z0());
+        static std::unique_ptr<Process> Create(ResBos* resbos_, const IO::Settings &settings) {
+            return std::unique_ptr<Z0>(new Z0(resbos_,settings));
         }
 
         static std::string GetName() {return "Z0";}
         bool IsRegistered() {return registered;}
-        void Initialize(ResBos*, const IO::Settings&);
+        void Initialize(const IO::Settings&);
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
@@ -141,14 +145,16 @@ class Z0 : public Process {
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const;
         virtual double H1() const;
-        virtual double H2(const int nf = 5, const double Q = 0) const;
+        virtual double H2(const double Q = 0) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const;
         virtual double CxFCxF(double,double,double,int) const;
+        virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+                                          std::vector<FourVector>&) const;
 
     private:
         // Factory variables
-        Z0();
+        Z0(ResBos* resbos_, const IO::Settings& settings);
         static bool registered;
 
         const int nChannels = 2, nDim = 5;

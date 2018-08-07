@@ -16,10 +16,10 @@ bool ProcessFactory::Register(const std::string name,
     return false;
 }
 
-std::unique_ptr<Process> ProcessFactory::Create(const std::string& name) {
+std::unique_ptr<Process> ProcessFactory::Create(const std::string& name, ResBos* r, const IO::Settings &s) {
     auto it = methods.find(name);
     if(it != methods.end())
-        return it->second();
+        return it->second(r,s);
 
     return nullptr;
 }

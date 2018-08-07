@@ -9,16 +9,14 @@
 
 namespace ResBos {
 
+Process::Process(ResBos* resbos_, const IO::Settings &settings) : resbos(resbos_) {
+    ew = new Electroweak(&settings);
+    ps = nullptr;
+}
+
 Process::~Process() {
     delete ps;
     delete ew;
 }
-
-void Process::Initialize(ResBos* resbos_, const IO::Settings &s) {
-    resbos = resbos_;
-    ew = new Electroweak(&s);
-}
-
-
 
 }
