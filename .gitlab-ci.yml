@@ -5,6 +5,7 @@ stages:
     - Build
     - UnitTest
     - IntegrationTest
+    - End2EndTest
 
 Build:code:
     stage: Build
@@ -56,3 +57,12 @@ UnitTest:Calculation:
         - cd _build/
         - ./tests/Calculation/testCalculation
         - gcovr -r .. -e _build -e tests -e ^\(\(?\!Calculation\).\)*$
+
+IntegrationTest:BeamCalculation:
+    stage: IntegrationTest
+    dependencies:
+        - UnitTest:Beam
+        - UnitTest:Calculation
+    script:
+        - cd _build/
+        - ./tests/IntegrationTests/IntegrationTest
