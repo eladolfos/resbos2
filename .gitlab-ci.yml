@@ -70,4 +70,5 @@ IntegrationTest:BeamCalculation:
         - UnitTest:Calculation
     script:
         - cd _build/
+        - lhapdf get CT14nnlo
         - ./tests/IntegrationTests/IntegrationTest
