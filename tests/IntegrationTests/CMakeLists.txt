@@ -2,7 +2,7 @@
 add_executable(IntegrationTest test.cc 
     BeamCalculation.cc
     #BeamProcess.cc
-    #ProcessCalculation.cc
+    ProcessCalculation.cc
     #ResBosIntegration.cc
     )
 add_dependencies(IntegrationTest GTest)

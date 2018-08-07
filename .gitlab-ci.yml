@@ -71,4 +71,14 @@ IntegrationTest:BeamCalculation:
     script:
         - cd _build/
         - lhapdf get CT14nnlo
-        - ./tests/IntegrationTests/IntegrationTest
+        - ./tests/IntegrationTests/IntegrationTest --gtest_filter=BeamCalculation.*
+
+IntegrationTest:ProcessCalculation:
+    stage: IntegrationTest
+    dependencies:
+        - Build:code
+        - UnitTest:Process
+        - UnitTest:Calculation
+    script:
+        - cd _build/
+        - ./tests/IntegrationTests/IntegrationTest --gtest_filter=ProcessCalculation.*
