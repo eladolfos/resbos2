@@ -20,15 +20,15 @@ namespace Utility {
 
     // Initialize Hoppet
     //      Input: PDF, charm mass, bottom mass, top mass
-    Hoppet::Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt) {
-        double ymax = log(1E8);
-        double dy = 0.1;
-        double Qmin = 1.3;
-        double Qmax = 40000;
-        double dlnlnQ = dy/4;
-        int nloop = 3;
-        int order = -6;
-        int factscheme = 1;
+    Hoppet::Hoppet(LHAPDF::PDF *p, const double& mc, const double& mb, const double& mt) {
+        const double ymax = log(1E8);
+        const double dy = 0.1;
+        const double Qmin = 1.3;
+        const double Qmax = 40000;
+        const double dlnlnQ = dy/4;
+        const int nloop = 3;
+        const int order = -6;
+        const int factscheme = 1;
         hoppetStartExtended(ymax,dy,Qmin,Qmax,dlnlnQ,nloop,order,factscheme);
         hoppetSetPoleMassVFN(mc,mb,mt);
         Instance = p;

@@ -28,7 +28,6 @@ namespace Beam {
     // Class to preform the convolutions and store grids
     class Convolution {
         public:
-            Utility::PDF *pdf;
             // Constructors and Destructors
             Convolution(ResBos::ResBos*, Utility::PDF*, Utility::Hoppet*, 
                     const bool gridGen=true, const int COrder=2, const Scheme=Scheme::CFG, 
@@ -95,6 +94,7 @@ namespace Beam {
 
             // Variables
             ResBos::ResBos *resbos;
+            Utility::PDF *pdf;
             ConvGrid Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f, G1f, G1P1f;
             std::vector<double> xVec, qVec;
             Utility::Hoppet *hoppet;

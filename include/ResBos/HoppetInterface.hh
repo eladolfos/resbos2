@@ -12,7 +12,7 @@ namespace Utility {
     class Hoppet{
         public:
             Hoppet() {};
-            Hoppet(LHAPDF::PDF *p, double mc, double mb, double mt);
+            Hoppet(LHAPDF::PDF *p, const double& mc, const double& mb, const double& mt);
             virtual ~Hoppet() {};
 
             virtual double GetConvolution(int,double,double,int, int j = 0, int k = 0);

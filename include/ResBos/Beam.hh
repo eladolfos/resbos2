@@ -89,7 +89,7 @@ class Beam {
         Beam(int, IO::Settings);
         Beam(BeamType, FourVector);
         virtual ~Beam();
-        static std::pair<Beam,Beam> MakeBeams(const std::string, const double);
+        static std::pair<Beam*,Beam*> MakeBeams(const std::string, const double);
 
         // Get information about the beam
         virtual BeamType GetBeamType() const {return beamType;}

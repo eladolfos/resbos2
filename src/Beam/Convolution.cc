@@ -1,15 +1,17 @@
-#include "ResBos/ResBos.hh"
-#include "ResBos/Convolution.hh"
-#include "ResBos/Pdf.hh"
-#include "ResBos/Grid2D.hh"
-#include "ResBos/HoppetInterface.hh"
-#include "ResBos/ThreadPool.hh"
-#include "ResBos/Utility.hh"
-#include "ResBos/ThreadPool.hh"
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <fstream>
+
+#include "ResBos/Calculation.hh"
+#include "ResBos/Convolution.hh"
+#include "ResBos/Grid2D.hh"
+#include "ResBos/HoppetInterface.hh"
+#include "ResBos/Pdf.hh"
+#include "ResBos/Process.hh"
+#include "ResBos/ResBos.hh"
+#include "ResBos/ThreadPool.hh"
+#include "ResBos/Utility.hh"
 
 // Store information about the ThreadPool
 ThreadPool *pool;
@@ -239,13 +241,13 @@ namespace Beam {
             fpdf = pdf->Apdf(pid,x,mu);
             logB0C2C1 = 2*log(B0*C2/C1);
             nf = pdf -> NF(mu);
-            A1c = resbos->GetA1();
-            B1c = resbos->GetB1(nf);
+            A1c = resbos -> GetCalculation() -> GetA1();
+            B1c = resbos -> GetCalculation() -> GetB1(nf);
             alpi = pdf->Alpi(mu);
             if(C2*B0 != C1) {
                 int nf = pdf -> NF(mu);
-                conv += (-1.0/4.0*resbos->GetA1()*pow(logB0C2C1,2)
-                        +0.5*resbos->GetB1(nf)*logB0C2C1)*fpdf;
+                conv += (-1.0/4.0*A1c*pow(logB0C2C1,2)
+                        +0.5*B1c*logB0C2C1)*fpdf;
             }
             if(C3 != B0) {
                 std::map<int,double> hoppetOut = hoppet->GetConvolution(x,mu,1);
@@ -255,10 +257,10 @@ namespace Beam {
         } else if(scaleOrder==2) {
             static double A2c, B2c, logC3B0, C1Val, H1;
             if(C2*B0 != C1) {
-                A2c = resbos->GetA2(nf);
-                B2c = resbos->GetB2(nf);
+                A2c = resbos -> GetCalculation() -> GetA2(nf);
+                B2c = resbos -> GetCalculation() -> GetB2(nf);
                 logC3B0 = 2*log(C3/B0);
-                H1 = resbos->GetH1();
+                H1 = resbos -> GetProcess() -> H1();
                 C1Val = C1Conv(pid,x,mu)+0.5*H1*fpdf;
                 conv += (-1.0/4.0*beta0(nf)*A1c*pow(logB0C2C1,2)*logC3B0
                         + 0.5*beta0(nf)*B1c*logB0C2C1*logC3B0+1.0/32.0*pow(A1c,2)*pow(logB0C2C1,4)
@@ -443,33 +445,32 @@ namespace Beam {
         double fpdf = 0, result;
         std::map<int, double> hoppetOut;
         int mode = -1, nf;
+        double H1 = resbos -> GetProcess() -> H1();
         switch(conv) {
             case Conv::C1: 
                 fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
-                return 0.5*resbos -> GetH1()*fpdf;
+                return 0.5*H1*fpdf;
             case Conv::C1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1);
                 fpdf = hoppetOut[pid];
-                return 0.5*resbos -> GetH1()*fpdf;
+                return 0.5*H1*fpdf;
             case Conv::C1P1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1,1);
                 fpdf = hoppetOut[pid];
-                return 0.5*resbos -> GetH1()*fpdf;
+                return 0.5*H1*fpdf;
             case Conv::C1P2:
                 hoppetOut = hoppet -> GetConvolution(x,mu,2);
                 fpdf = hoppetOut[pid];
-                return 0.5*resbos -> GetH1()*fpdf;
+                return 0.5*H1*fpdf;
             case Conv::C2:
                 fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
-                nf = pdfs.at(mainThread) -> NF(mu);
-                result = 0.5*(resbos -> GetH2(nf,mu) - 0.25*pow(resbos->GetH1(),2))*fpdf;
+                result = 0.5*(resbos -> GetProcess() -> H2(mu) - 0.25*pow(H1,2))*fpdf;
                 mode = 0;
                 break;
             case Conv::C2P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1);
                 fpdf = hoppetOut[pid];
-                nf = pdfs.at(mainThread) -> NF(mu);
-                result = 0.5*(resbos -> GetH2(nf,mu) - 0.25*pow(resbos->GetH1(),2))*fpdf;
+                result = 0.5*(resbos -> GetProcess() -> H2(mu) - 0.25*pow(H1,2))*fpdf;
                 mode = 1;
                 break;
         }
@@ -484,6 +485,7 @@ namespace Beam {
 
         // Choose whether to convolute with PDF or with Splitting Function and PDF
         // This is done to only have to code up the convolution function once to reduce typos
+        double H1 = resbos -> GetProcess() -> H1();
         if(pid != 0) {
             if(mode == 0) {
                 fpdf = pdfs.at(mainThread) -> Apdf(pid,z,mu);
@@ -493,7 +495,7 @@ namespace Beam {
                 fpdf = hoppetOut[pid];
                 fpdfg = hoppetOut[0];
             }
-            return 0.5*resbos->GetH1()*(0.5*QCD::CF*(1-y)*fpdf+0.5*y*(1-y)*fpdfg)/z;
+            return 0.5*H1*(0.5*QCD::CF*(1-y)*fpdf+0.5*y*(1-y)*fpdfg)/z;
         } else {
             if(mode == 0) {
                 fpdfg = pdfs.at(mainThread) -> Apdf(pid,z,mu);
@@ -509,7 +511,7 @@ namespace Beam {
                         fpdf += hoppetOut[ipid];
                 }
             }
-            return 0.5*resbos->GetH1()*0.5*QCD::CF*y*fpdf/z;
+            return 0.5*H1*0.5*QCD::CF*y*fpdf/z;
         }
     }
 
