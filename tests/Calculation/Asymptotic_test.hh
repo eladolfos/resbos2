@@ -43,6 +43,10 @@ class AsymptoticTest : public ::testing::Test {
                 .WillRepeatedly(Return(::ResBos::Partons({{1,-1},{3,-3},{5,-5}})));
             EXPECT_CALL(*process,GetInitState())
                 .WillRepeatedly(Return(InitialState::qq));
+            EXPECT_CALL(*process,H1())
+                .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
+            EXPECT_CALL(*process,H2(_))
+                .WillRepeatedly(Return(19.98827381748085));
 
             double x = Q/8000.0;
             beam = new MockBeam;
@@ -79,10 +83,6 @@ class AsymptoticTest : public ::testing::Test {
                 .WillRepeatedly(Return(5));
             EXPECT_CALL(*resbos,GetBeams())
                 .WillRepeatedly(Return(std::make_pair(beam,beam)));
-            EXPECT_CALL(*resbos,GetH1())
-                .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*resbos,GetH2(_,_))
-                .WillRepeatedly(Return(19.98827381748085));
         }
 
         // Clean-up work for each test

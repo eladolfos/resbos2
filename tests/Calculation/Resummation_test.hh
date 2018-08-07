@@ -65,6 +65,10 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(InitialState::qq));
             EXPECT_CALL(*process,CxFCxF(_,_,_,_))
                 .WillRepeatedly(ReturnArg<0>());
+            EXPECT_CALL(*process,H1())
+                .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
+            EXPECT_CALL(*process,H2(_))
+                .WillRepeatedly(Return(19.98827381748085));
 
             resbos = new MockResBos;
             EXPECT_CALL(*resbos,GetProcess())
@@ -78,12 +82,8 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(0.118/M_PI));
             EXPECT_CALL(*resbos,GetNF(_))
                 .WillRepeatedly(Return(5));
-            EXPECT_CALL(*resbos,GetH(_,_))
+            EXPECT_CALL(*resbos,H(_,_))
                 .WillRepeatedly(Return(1+0.118*4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*resbos,GetH1())
-                .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*resbos,GetH2(_,_))
-                .WillRepeatedly(Return(19.98827381748085));
         }
 
         // Clean-up work for each test
