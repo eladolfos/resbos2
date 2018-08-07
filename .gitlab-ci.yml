@@ -22,8 +22,7 @@ Build:code:
             - _build/
     cache:
         paths:
-            - "*.o"
-            - "*.so"
+            - _build/
 
 UnitTest:Utilities:
     stage: UnitTest
