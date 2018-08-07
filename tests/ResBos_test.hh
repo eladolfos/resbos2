@@ -15,8 +15,8 @@ class MockResBos : public ResBos::ResBos {
         MOCK_CONST_METHOD2(XSect,double(double*,double));
 
         // Mock Process interface
-        MOCK_METHOD1(SetProcess,void(::ResBos::Process*));
-        MOCK_CONST_METHOD0(GetProcess,::ResBos::Process*());
+        MOCK_METHOD1(SetProcess,void(std::shared_ptr<::ResBos::Process>));
+        MOCK_CONST_METHOD0(GetProcess,std::shared_ptr<::ResBos::Process>());
         MOCK_CONST_METHOD2(H,double(const int&,const double&));
         
         // Mock Setting interface

@@ -20,8 +20,6 @@ ResBos::ResBos(IO::Settings* _settings, Process* _process, Calculation* _calc,
 
 ResBos::~ResBos(){
     delete settings;
-    delete process;
-    delete calc;
 }
 
 std::function<double(double*, double)> ResBos::GetXSect() const {

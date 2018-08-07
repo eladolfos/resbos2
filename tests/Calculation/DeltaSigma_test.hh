@@ -33,7 +33,7 @@ class DeltaSigmaTest : public ::testing::Test {
             EXPECT_CALL(*settingsCFG,GetSettingString("Scheme"))
                 .WillOnce(Return("CFG"));
 
-            process = new MockProcess;
+            process = std::shared_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*process,GetChannels())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(1));
@@ -90,7 +90,6 @@ class DeltaSigmaTest : public ::testing::Test {
             delete settingsCSS;
             delete settingsCFG;
             delete resbos;
-            delete process;
             delete beam;
         }
 
@@ -100,7 +99,7 @@ class DeltaSigmaTest : public ::testing::Test {
         IO::MockSettings *settingsCSS;
         IO::MockSettings *settingsCFG;
         MockResBos *resbos;
-        MockProcess *process;
+        std::shared_ptr<MockProcess> process;
         MockBeam *beam;
 };
 

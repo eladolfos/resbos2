@@ -3,6 +3,7 @@
 
 #include <functional>
 #include <vector>
+#include <memory>
 
 #include "ResBos/Enums.hh"
 #include "ResBos/FourVector.hh"
@@ -33,8 +34,8 @@ class ResBos {
         virtual void ToggleWrite() {writeHists_ = !writeHists_;}
 
         // Process interface
-        virtual void SetProcess(Process* p) {process = p;}
-        virtual Process* GetProcess() const {return process;} 
+        virtual void SetProcess(std::shared_ptr<Process> p) {process = p;}
+        virtual std::shared_ptr<Process> GetProcess() const {return process;} 
         virtual double H(const int&, const double&) const;
 
         // Setting interface
@@ -61,7 +62,7 @@ class ResBos {
         // Variables
         bool writeHists_;
         IO::Settings* settings; 
-        Process* process;
+        std::shared_ptr<Process> process;
         std::pair<Beam::Beam*,Beam::Beam*> beams;
         Calculation* calc;
 };

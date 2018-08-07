@@ -53,7 +53,7 @@ class ResummationTest : public ::testing::Test {
             EXPECT_CALL(*settingsCFG,GetSettingString("Scheme"))
                 .WillOnce(Return("CFG"));
 
-            process = new MockProcess;
+            process = std::shared_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*process,GetChannels())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(1));
@@ -91,7 +91,6 @@ class ResummationTest : public ::testing::Test {
             delete settingsCSS;
             delete settingsCFG;
             delete resbos;
-            delete process;
         }
 
         const double Q = 91.18, qt = 55.3035, y = 0; 
@@ -99,7 +98,7 @@ class ResummationTest : public ::testing::Test {
         IO::MockSettings *settingsCSS;
         IO::MockSettings *settingsCFG;
         MockResBos *resbos;
-        MockProcess *process;
+        std::shared_ptr<MockProcess> process;
 };
 
 #endif
