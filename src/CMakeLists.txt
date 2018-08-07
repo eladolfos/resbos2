@@ -5,20 +5,22 @@ add_subdirectory(Beam)
 add_subdirectory(Calculation)
 add_subdirectory(Process)
 
-#include_directories(${Resbos_SOURCE_DIR}/include)
-#add_library(resboslib "")
-#include_directories(${LHAPDF_INCLUDE_DIR})
-#include_directories(${Hoppet_INCLUDE_DIR})
-#include_directories(${ROOT_INCLUDE_DIR})
-#include_directories(${YODA_INCLUDE_DIR})
-#target_link_libraries(resboslib ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
-#target_sources(resboslib
-#    PRIVATE
-#    main.cc
-#    )
-#
-#
-#target_include_directories(resboslib PUBLIC ${Resbos_SOURCE_DIR}/include)
+include_directories(${RESBOS_SOURCE_DIR}/include)
+include_directories(${LHAPDF_INCLUDE_DIR})
+add_library(Resbos "")
+target_link_libraries(Resbos ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY})
+target_sources(Resbos
+    PRIVATE
+    ResBos.cc
+    )
+
+target_include_directories(Resbos PUBLIC ${Resbos_SOURCE_DIR}/include)
+
+install(TARGETS Resbos
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+        RUNTIME DESTINATION bin)
+
 #add_executable(resbos main.cc)
 #include_directories(${LHAPDF_INCLUDE_DIR})
 #include_directories(${Hoppet_INCLUDE_DIR})
