@@ -1,9 +1,8 @@
 # Build tests for calculations
 add_executable(IntegrationTest test.cc 
     BeamCalculation.cc
-    #BeamProcess.cc
     ProcessCalculation.cc
-    #ResBosIntegration.cc
+    ResBosIntegration.cc
     )
 add_dependencies(IntegrationTest GTest)
 include_directories(${LHAPDF_INCLUDE_DIR})

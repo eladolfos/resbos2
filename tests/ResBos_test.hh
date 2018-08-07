@@ -31,8 +31,8 @@ class MockResBos : public ResBos::ResBos {
         MOCK_CONST_METHOD1(GetNF,int(const double&));
 
         // Mock Calculation interface
-        MOCK_METHOD1(SetCalculation,void(::ResBos::Calculation*));
-        MOCK_CONST_METHOD0(GetCalculation,::ResBos::Calculation*());
+        MOCK_METHOD1(SetCalculation,void(std::shared_ptr<::ResBos::Calculation>));
+        MOCK_CONST_METHOD0(GetCalculation,std::shared_ptr<::ResBos::Calculation>());
 };
 
 #endif

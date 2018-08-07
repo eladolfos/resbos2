@@ -72,7 +72,7 @@ double ResBos::GetECM() const {
     if(beams.first -> Energy() != beams.second -> Energy()) 
         throw std::runtime_error("Beam: Beams have different center of mass energies. Check input file.");
 
-    return beams.first -> Energy();
+    return 2*beams.first -> Energy();
 }
 
 double ResBos::GetAlpi(double Q) const {

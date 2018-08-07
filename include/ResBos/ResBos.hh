@@ -50,8 +50,8 @@ class ResBos {
         virtual int GetNF(const double& Q) const;
 
         // Calculation interface
-        virtual void SetCalculation(Calculation* c) {calc = c;}
-        virtual Calculation* GetCalculation() const {return calc;} 
+        virtual void SetCalculation(std::shared_ptr<Calculation> c) {calc = c;}
+        virtual std::shared_ptr<Calculation> GetCalculation() const {return calc;} 
 
     private:
         // Helper functions for event generation
@@ -64,7 +64,7 @@ class ResBos {
         IO::Settings* settings; 
         std::shared_ptr<Process> process;
         std::pair<Beam::Beam*,Beam::Beam*> beams;
-        Calculation* calc;
+        std::shared_ptr<Calculation> calc;
 };
 
 }

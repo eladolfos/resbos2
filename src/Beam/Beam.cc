@@ -39,14 +39,14 @@ Beam::~Beam() {
 std::pair<Beam*,Beam*> Beam::MakeBeams(const std::string beamStr, const double ecm) {
     Beam *b1, *b2;
     if(beamStr.compare("ppb") == 0) {
-        b1 = new Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
-        b2 = new Beam(BeamType::pb, FourVector(ecm/2.0,0,0,-ecm/2.0));
+        b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
+        b2 = new Beam(BeamType::pb, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else if(beamStr.compare("pp") == 0) {
-        b1 = new Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
-        b2 = new Beam(BeamType::p, FourVector(ecm/2.0,0,0,-ecm/2.0));
+        b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
+        b2 = new Beam(BeamType::p, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else if(beamStr.compare("pCu") == 0) {
-        b1 = new Beam(BeamType::p,FourVector(ecm/2.0,0,0,ecm/2.0)); 
-        b2 = new Beam(BeamType::Cu, FourVector(ecm/2.0,0,0,-ecm/2.0));
+        b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
+        b2 = new Beam(BeamType::Cu, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else 
         throw std::runtime_error("Invalid beam choice. Check manual for valid options.");
 
