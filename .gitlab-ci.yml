@@ -20,6 +20,10 @@ Build:code:
             - src/
             - tests/
             - _build/
+    cache:
+        paths:
+            - "*.o"
+            - "*.so"
 
 UnitTest:Utilities:
     stage: UnitTest
@@ -61,6 +65,7 @@ UnitTest:Calculation:
 IntegrationTest:BeamCalculation:
     stage: IntegrationTest
     dependencies:
+        - Build:code
         - UnitTest:Beam
         - UnitTest:Calculation
     script:
