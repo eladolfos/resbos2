@@ -184,7 +184,7 @@ namespace ResBos {
         double B2 = GetB2(nf);
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*resbos->GetH1();
+            B2 = B2+beta0(nf)*resbos -> GetProcess() -> H1();
         }
 
         return (4*ZETA3*pow(A1,2)+2*B2)*cmap1[cv::PDF]*cmap2[cv::PDF]
@@ -232,7 +232,7 @@ namespace ResBos {
         double B2 = GetB2(nf); 
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*resbos->GetH1();
+            B2 = B2+beta0(nf)*resbos -> GetProcess() -> H1();
         }
 
         return (-3*B1*A2-3*A1*B2-10*ZETA3*pow(A1,3)+2*beta1(nf)*A1-3*beta0(nf)*pow(B1,2)
@@ -259,7 +259,7 @@ namespace ResBos {
         double B2 = GetB2(nf); 
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*resbos->GetH1();
+            B2 = B2+beta0(nf)*resbos -> GetProcess() -> H1();
         }
        
         double C31Result = (-4*B1*B2-20*ZETA3*pow(A1,2)*B1+80*beta0(nf)/3.0*ZETA3*pow(A1,2)
@@ -295,8 +295,8 @@ namespace ResBos {
         double B3 = GetB3(nf); 
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*resbos->GetH1();
-            B3 = B3+beta1(nf)*resbos->GetH1()+2*beta0(nf)*(resbos->GetH2(Q)-0.5*pow(resbos->GetH1(),2));
+            B2 = B2+beta0(nf)*resbos -> GetProcess() -> H1();
+            B3 = B3+beta1(nf)*resbos -> GetProcess() -> H1()+2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(resbos -> GetProcess() -> H1(),2));
         }
 
         double C30Result =

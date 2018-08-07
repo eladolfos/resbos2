@@ -91,7 +91,7 @@ namespace ResBos {
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
             double HardPart = 1.0;
-            if(GetScheme() == Scheme::CFG) HardPart = resbos -> GetH(GetHOrder(),GetMuR());
+            if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),muR);
             double coupl = resbos -> GetProcess() -> GetCoupling(Q);
 
             // Obtain the result in terms of pb instead of 1/GeV^2

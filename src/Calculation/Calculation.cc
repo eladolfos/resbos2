@@ -32,6 +32,7 @@ namespace ResBos {
         else if(initState == InitialState::gg) A1 = CA;
         else throw std::runtime_error("Process: Currently only qq and gg initial states are supported");
         // Canonical Values
+        double H1 = resbos -> GetProcess() -> H1();
         for(int i = 0; i < 3; i++) {
             int nf = i+3;
             double K = (67.0/18.0 - M_PI*M_PI/6.0)*CA-5.0/9.0*nf;
@@ -42,16 +43,16 @@ namespace ResBos {
                     +(2.0/3.0+16.0/3.0*M_PI*M_PI/6.0)*CF*nf;
                 B1[i] = CF*(-3.0/2.0);
                 B3[i] = (7358.86-721.516*nf+20.5951*nf*nf)/pow(4.0,3)
-                    -(beta1(nf)*resbos->GetH1()
-                            +2*beta0(nf)*(resbos->GetH2(nf)-0.5*pow(resbos->GetH1(),2)));
+                    -(beta1(nf)*H1
+                            +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2)));
             } else if(initState == InitialState::gg) {
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
                 B1[i] = -2*beta0(nf);
                 B3[i] = (35134.6-7311.10*nf+293.017*nf*nf-(836+184*nf-14.2222*nf*nf)
                         *log(pow(resbos->GetProcess()->GetEW()->GetMtReal()
                                 /resbos->GetProcess()->GetEW()->GetMhReal(),2)))/pow(4.0,3)
-                        -(beta1(nf)*resbos->GetH1()
-                                +2*beta0(nf)*(resbos->GetH2(nf)-0.5*pow(resbos->GetH1(),2)));
+                        -(beta1(nf)*H1
+                                +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2)));
             } else {
                 throw std::runtime_error("Process: Currently only qq and gg initial states are supported");
             }
@@ -63,9 +64,9 @@ namespace ResBos {
 
             // Adjust B2 and B3 based on the scheme choice
             if(scheme==Scheme::CSS) {
-                B2[i] += beta0(nf)*resbos->GetH1();
-                B3[i] += beta1(nf)*resbos->GetH1()
-                        +2*beta0(nf)*(resbos->GetH2(nf)-0.5*pow(resbos->GetH1(),2));
+                B2[i] += beta0(nf)*H1;
+                B3[i] += beta1(nf)*H1
+                        +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
             }
         }
     }

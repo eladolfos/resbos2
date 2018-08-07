@@ -202,7 +202,7 @@ namespace ResBos {
         double B2 = GetB2(nf);
 
         if(GetScheme() == Scheme::CFG) {
-            B2 = B2+beta0(nf)*resbos->GetH1();
+            B2 = B2+beta0(nf)*resbos -> GetProcess() -> H1();
         }
 
         return (-2*ZETA3*pow(A1,2)-B2)*cmap1[BDF::PDF]*cmap2[BDF::PDF]
