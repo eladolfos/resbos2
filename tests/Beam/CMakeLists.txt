@@ -3,5 +3,5 @@ add_executable(testBeam test.cc Pdf_test.cc HoppetInterface_test.cc Convolution_
 add_dependencies(testBeam GTest)
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
-target_link_libraries(testBeam LINK_PUBLIC gtestd gtest_maind gmockd ResbosUtilities ResbosBeam ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran -lpthread)
+target_link_libraries(testBeam LINK_PUBLIC gtestd gtest_maind gmockd ResbosUtilities ResbosBeam Resbos ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran -lpthread)
 add_test(testBeam testBeam)
