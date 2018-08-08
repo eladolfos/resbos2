@@ -10,7 +10,7 @@ stages:
 Build:code:
     stage: Build
     script:
-        - mkdir _build
+        - mkdir -p _build
         - cd _build
         - cmake -DCMAKE_BUILD_TYPE=DEBUG .. 
         - make -j8
