@@ -81,3 +81,14 @@ IntegrationTest:ProcessCalculation:
     script:
         - cd _build/
         - ./tests/IntegrationTests/IntegrationTest --gtest_filter=ProcessCalculation.*
+
+IntegrationTest:ResBos:
+    stage: IntegrationTest
+    dependencies:
+        - Build:code
+        - UnitTest:Process
+        - UnitTest:Calculation
+        - UnitTest:Beam
+    script:
+        - cd _build/
+        - ./tests/IntegrationTests/IntegrationTest --gtest_filter=ResBosIntegration.*
