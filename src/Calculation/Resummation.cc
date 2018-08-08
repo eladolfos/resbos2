@@ -263,8 +263,8 @@ namespace ResBos {
 
         auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
         Utility::Integrate SudIntegral(SudFunc);
-        if(uplim > dnlim) return exp(-SudIntegral.DEIntegrate(dnlim,uplim,1E-16,1E-8));
-        else return exp(SudIntegral.DEIntegrate(uplim,dnlim,1E-16,1E-8));
+        if(uplim > dnlim) return exp(-SudIntegral.DEIntegrate(dnlim,uplim,1E-8,1E-6));
+        else return exp(SudIntegral.DEIntegrate(uplim,dnlim,1E-8,1E-6));
     }
 
 //    // Calculation of the perturbative Sudakov factor

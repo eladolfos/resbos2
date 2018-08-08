@@ -385,7 +385,7 @@ namespace Beam {
     // Function to preform the convolution integral
     double Convolution::Convolve(double x, std::function<double(double)> func) const {
         Utility::Integrate IntFp(func);
-        return IntFp.DEIntegrate(x, 1.0, 1E-16, 1E-8);
+        return IntFp.DEIntegrate(x, 1.0, 1E-8, 1E-6);
     }
 
     // Function to calculate CxF at a given x and mu

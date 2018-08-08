@@ -1,5 +1,6 @@
 #include <cmath>
 
+#include "ResBos/Beam.hh"
 #include "ResBos/Electroweak.hh"
 #include "ResBos/PhaseSpace.hh"
 #include "ResBos/Process/DrellYan.hh"
@@ -128,14 +129,17 @@ Partons DrellYan::GetPartons(int i) const {
 }
 
 double DrellYan::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total;
+    double total1, total2;
+    Partons partons = GetPartons(mode/2);
     for(auto parton : partons) {
-        if(parton.first % 2 == 0) {
-
-        } else {
-
-        }
+        total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
+               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
+        total2 += resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
+               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
     }
+
+    if(mode % 2 == 0) return total1+total2;
+    return total1 - total2;
 }
 
 double DrellYan::GetPhaseSpacePoint(double *x, const std::vector<double>& Masses, std::vector<FourVector>& momenta) const {

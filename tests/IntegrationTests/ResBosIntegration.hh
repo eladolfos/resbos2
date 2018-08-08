@@ -22,10 +22,6 @@ class ResBosIntegration : public ::testing::Test {
             resbos = new ResBos::ResBos();
 
             // Settings to setup Calculation class
-            EXPECT_CALL(*settings,GetSettingDouble("muF"))
-                .WillOnce(Return(muF));
-            EXPECT_CALL(*settings,GetSettingDouble("muR"))
-                .WillOnce(Return(muF));
             EXPECT_CALL(*settings,GetSettingString("Scheme"))
                 .WillOnce(Return("CFG"));
 

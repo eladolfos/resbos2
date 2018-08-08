@@ -322,7 +322,7 @@ namespace Utility {
         double b = -1, c = -d, s = 0;
         for(int i = 0; i < n; ++i) {
             c = b - c;
-            s += c*std::abs(DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8));
+            s += c*std::abs(DEIntegrate(zeros[i],zeros[i+1],1E-8,1E-6));
             b = (i+n)*(i-n)*b/((i+0.5)*(i+1));
         }
         return s/d;
