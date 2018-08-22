@@ -1,6 +1,6 @@
 #include "ResBos/FFTW.hh"
 
-FFTW::FFTW(const int& size) : _size(size) {
+FFTW::FFTW(const int& size) : _size(size), FFT(size) {
     pBackward1 = fftw_plan_dft_1d(_size, reinterpret_cast<fftw_complex*>(f),
             reinterpret_cast<fftw_complex*>(u), FFTW_BACKWARD, FFTW_MEASURE);
     pBackward2 = fftw_plan_dft_1d(_size, reinterpret_cast<fftw_complex*>(g),
@@ -29,7 +29,7 @@ FFTW::~FFTW() {
     fftw_free(v);
 }
 
-constexpr std::complex<double> FFTW::zeta(const double& k, const double& N) {
+std::complex<double> FFTW::zeta(const double& k, const double& N) {
     return exp(2.0*std::complex<double>(0,1)*M_PI*k/N);
 }
 
@@ -71,7 +71,7 @@ std::vector<double> FFTW::Convolve(const std::vector<double>& func1,
     std::vector<double> result;
     for(int i = 0; i < _size; ++i) {
         f[i] += zeta(-i,2*_size)*u[i];
-        result.push_back(f[i].real()/(2*_size)*_stepSize)
+        result.push_back(f[i].real()/(2*_size)*_stepSize);
     }
 
     return result;

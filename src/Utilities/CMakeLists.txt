@@ -1,11 +1,16 @@
 include_directories(${RESBOS_SOURCE_DIR}/include)
+include_directories(${FFTW_INCLUDE_DIR})
 add_library(ResbosUtilities "")
-target_link_libraries(ResbosUtilities ${RESBOS_UTILITIES_LIBRARIES})
+target_link_libraries(ResbosUtilities LINK_PUBLIC 
+    ${RESBOS_UTILITIES_LIBRARIES}
+    ${FFTW_LIBRARY}
+    )
 target_sources(ResbosUtilities
     PRIVATE
     ConfigParser.cc
     Electroweak.cc
     Event.cc
+    FFTW.cc
     FourVector.cc
     Grid2D.cc
     Grid3D.cc

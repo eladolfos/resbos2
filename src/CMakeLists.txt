@@ -1,6 +1,4 @@
 add_subdirectory(Utilities)
-set(RESBOS_BEAM_LIBRARIES ResbosUtilities)
-
 add_subdirectory(Beam)
 add_subdirectory(Calculation)
 add_subdirectory(Process)

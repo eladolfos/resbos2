@@ -2,6 +2,7 @@
 #define FFTW_HH
 
 #include <complex>
+#include <vector>
 
 #include "fftw3.h"
 
@@ -21,7 +22,7 @@ class FFTW : public FFT {
         std::vector<double> Convolve(const std::vector<double>&,const std::vector<double>&);
 
     private:
-        constexpr std::complex<double> zeta(const double&, const double&);
+        std::complex<double> zeta(const double&, const double&);
 
         int _size;
         double _stepSize;
