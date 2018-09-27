@@ -10,7 +10,6 @@ target_sources(ResbosUtilities
     ConfigParser.cc
     Electroweak.cc
     Event.cc
-    FFTW.cc
     FourVector.cc
     Grid2D.cc
     Grid3D.cc
