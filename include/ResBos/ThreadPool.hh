@@ -9,6 +9,7 @@
 #include <condition_variable>
 #include <vector>
 #include <queue>
+#include <functional>
 
 class ThreadPool {
     public:
