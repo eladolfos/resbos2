@@ -10,8 +10,19 @@
 find_library(Hoppet_LIBRARY NAMES hoppet_v1
     HINTS $ENV{Hoppet_ROOT_DIR}/lib ${Hoppet_ROOT_DIR}/lib)
 
+IF(${Hoppet_LIBRARY} MATCHES "Hoppet_LIBRARY-NOTFOUND")
+    FIND_PROGRAM(Hoppet_CONFIG_EXECUTABLE NAMES hoppet-config)
+    IF(${Hoppet_CONFIG_EXECUTABLE} MATCHES "Hoppet_CONFIG_EXECUTABLE-NOTFOUND")
+        MESSAGE(STATUS "Looking for Hoppet... hoppet-config executable not found")
+    ELSE(${Hoppet_CONFIG_EXECUTABLE} MATCHES "Hoppet_CONFIG_EXECUTABLE-NOTFOUND")
+        MESSAGE(STATUS "Looking for Hoppet... using hoppet-config executable")
+        EXEC_PROGRAM(${Hoppet_CONFIG_EXECUTABLE} ARGS "--prefix" OUTPUT_VARIABLE Hoppet_PREFIX)
+        find_library(Hoppet_LIBRARY NAMES hoppet_v1 PATHS ${Hoppet_PREFIX}/lib)
+    ENDIF(${Hoppet_CONFIG_EXECUTABLE} MATCHES "Hoppet_CONFIG_EXECUTABLE-NOTFOUND")
+ENDIF(${Hoppet_LIBRARY} MATCHES "Hoppet_LIBRARY-NOTFOUND")
+
 find_path(Hoppet_INCLUDE_DIR hoppet_v1.h
-    HINTS $ENV{Hoppet_ROOT_DIR}/include ${Hoppet_ROOT_DIR}/include)
+    HINTS $ENV{Hoppet_ROOT_DIR}/include ${Hoppet_ROOT_DIR}/include ${Hoppet_PREFIX}/include)
 
 mark_as_advanced(Hoppet_LIBRARY Hoppet_INCLUDE_DIR)
 
