@@ -9,6 +9,10 @@
 #include "ResBos/Enums.hh"
 #include "ResBos/QCDConst.hh"
 
+#include "fftwpp/Array.h"
+#include "fftwpp/Complex.h"
+#include "fftwpp/convolution.h"
+
 const extern std::thread::id mainThread;
 
 namespace Utility {
@@ -29,7 +33,8 @@ namespace Beam {
     class Convolution {
         public:
             // Constructors and Destructors
-            Convolution(ResBos::ResBos*, Utility::PDF*, Utility::Hoppet*, 
+            Convolution(ResBos::ResBos*, Utility::PDF*, 
+                    Utility::Hoppet*,
                     const bool gridGen=true, const int COrder=2, const Scheme=Scheme::CFG, 
                     const double C1=1, const double C2=1, const double C3=1);
             Convolution(const Convolution&);
@@ -54,6 +59,8 @@ namespace Beam {
             void GenerateGrid(PDFThreads,Utility::Hoppet*,Conv);
             void GenerateGrid(Conv conv);
 
+            void CalcC1fFFT();
+
         private:
             // Driver functions to calculate convolutions
             void CalcCf(); 
@@ -63,6 +70,10 @@ namespace Beam {
             void CalcC1P2f(); 
             void CalcC1P1P1f(); 
             void CalcC2P1f(); 
+
+            double C1qq(const double&);
+            double C1qg(const double&);
+            double C1gq(const double&);
 
             // Allow convolutions to be preformed in parallel
             ConvGrid Parallel(std::function<void(int,ConvGrid,std::thread::id)>) const;

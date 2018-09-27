@@ -49,6 +49,15 @@ double C2CFGInt_g(double x) {
         + ((-101.0/27.0+7.0/2.0*ZETA3)*CA*CA+14.0/27.0*CA*5)*PlusFunc(x);
 }
 
+TEST_F(ConvolutionTest, FFTSpeed) {
+    MockResBos resbos;
+    MockPDF pdf;
+    MockHoppet hoppet;
+
+    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    conv.CalcC1fFFT();
+}
+
 TEST_P(ConvolutionTest, GetConvC1) {
     double x = pow(10,GetParam());
 

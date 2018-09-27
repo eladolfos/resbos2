@@ -18,7 +18,8 @@ ThreadPool *pool;
 
 namespace Beam {
     // Convolution class constructor
-    Convolution::Convolution(ResBos::ResBos *resbos_, Utility::PDF* pdf_, Utility::Hoppet* hoppet_,
+    Convolution::Convolution(ResBos::ResBos *resbos_, Utility::PDF* pdf_, 
+            Utility::Hoppet* hoppet_,
             const bool gridGen_, const int COrder_, const Scheme scheme_,
             const double C1_, const double C2_, const double C3_) :
         gridGen(gridGen_), COrder(COrder_),
@@ -281,6 +282,84 @@ namespace Beam {
             }
             return conv*pow(alpi,2);
         }
+    }
+
+    // Convolution calculation for C1xF using FFTs
+    void Convolution::CalcC1fFFT() {
+        std::cout << "Initializing C1xF..." << std::endl;
+
+        constexpr double xMin = 1E-8;
+        constexpr double uMax = -log(xMin);
+        constexpr double uMin = 1E-8;
+        constexpr int N = 262144*2;
+        constexpr double uStep = (uMax-uMin)/N;
+
+        std::map<int,std::vector<double>> PDFMap;
+//        std::vector<double> PDFqSum(N);
+//        std::vector<double> C1qqVec(N), C1qgVec(N), C1gqVec(N);
+        Complex* PDFComplex = utils::ComplexAlign(N);
+        Complex* C1qqVec = utils::ComplexAlign(N);
+        Complex* C1qgVec = utils::ComplexAlign(N);
+        Complex* C1gqVec = utils::ComplexAlign(N);
+        fftwpp::ImplicitConvolution C(N);
+
+        constexpr double Q0 = 1.3;
+        constexpr double QStep = 100;
+        for(int iQ = 0; iQ < 1; ++iQ) {
+            double Q = Q0 + iQ*QStep;
+            for(int pid = -5; pid < 5; ++pid) {
+                if(Q == Q0) {
+                    PDFMap[pid].resize(N);
+                }
+//                std::fill(PDFqSum.begin(),PDFqSum.end(),0);
+                for(int i = 0; i < N; ++i) {
+                    double u = uMin + i*uStep;
+                    C1qqVec[i] = C1qq(exp(-u));
+                    C1gqVec[i] = C1qg(exp(-u));
+                    C1qgVec[i] = C1gq(exp(-u));
+                    PDFComplex[i] = pdf -> Apdf(pid,exp(-u),Q);
+//                    if(pid != 0) PDFqSum[i] += PDFMap[pid][i];
+                }
+
+                C.convolve(C1qqVec,PDFComplex);
+
+                for(int i = 0; i < N; ++i) {
+                    double u = uMin + i*uStep;
+                    PDFMap[pid][i] = PDFComplex->real()*uStep;
+                }
+            }
+
+//            for(int pid = -5; pid < 5; ++pid) {
+//                std::vector<double> result;
+//                if(pid == 0)  result = fft -> Convolve(C1qgVec,PDFqSum);
+//                else {
+//                    std::vector<double> tmp = fft -> Convolve(C1gqVec,PDFMap[0]);
+//                    std::vector<double> result = fft -> Convolve(C1qqVec,PDFMap[pid]);
+//                    for(int i = 0; i < N; ++i) {
+//                            std::cout << exp(-(uMin+i*uStep)) << ", " << result[i] << std::endl;
+//                        result[i] += tmp[i];
+//                    }
+//                    throw std::runtime_error("test");
+//                }
+//            }
+        }
+//        u = uMin;
+//        for(int i = 0; i < N; ++i) {
+//            std::cout << u << "\t" << vecC1xF[i] << std::endl;
+//            u += uMin;
+//        }
+    }
+
+    double Convolution::C1qq(const double& x) {
+        return 0.5*QCD::CF*(1-x);
+    }
+
+    double Convolution::C1qg(const double& x) {
+        return 0.5*QCD::CF*x;
+    }
+
+    double Convolution::C1gq(const double& x) {
+        return 0.5*x*(1-x);
     }
 
     // Convolution calculation for C1xF
