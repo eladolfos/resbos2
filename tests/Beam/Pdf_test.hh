@@ -14,8 +14,8 @@ class MockPDF : public Utility::PDF {
         double Alpi(double q) {return q;}
         double Apdf(int pid, double x, double q) {
             if(pid != 0) 
-                return pow(1-x,3)/x;
-            return 1.0/4.0*pow(x,-2)*pow(1-x,6);
+                return x;
+            return x;
         }
         int NF(double q) {return 5;}
 

@@ -31,9 +31,9 @@ namespace Beam {
         hoppet = hoppet_;
 
         // Initialize C values for scale dependence
-            C1 = C1_*QCD::B0;
-            C2 = C2_;
-            C3 = C3_*QCD::B0;
+        C1 = C1_*QCD::B0;
+        C2 = C2_;
+        C3 = C3_*QCD::B0;
 
         // Initialize the vectors for the grids in x and Q space
         const double A = 3.0;
@@ -190,19 +190,19 @@ namespace Beam {
 
         //Calculate the convolutions
         for(unsigned int iX = 0; iX < nX; iX++) {
-            double x = Cf.at(1) -> GetX(iX);
+            const double x = Cf.at(1) -> GetX(iX);
             for(unsigned int iQ = 0; iQ < nQ; iQ++) {
-                double mu = Cf.at(1) -> GetY(iQ);
-                int nf = pdf -> NF(mu);
+                const double mu = Cf.at(1) -> GetY(iQ);
+                const int nf = pdf -> NF(mu);
                 for(int pid = 0; pid < 6; pid++) {
                     if(pid > nf) {
                         Cf.at(pid) -> AddPoint(x,mu,0);
                         Cf.at(-pid) -> AddPoint(x,mu,0);
                         continue;
                     }
-                    double fpdf = pdf -> Apdf(pid,x,mu);
+                    const double fpdf = pdf -> Apdf(pid,x,mu);
                     double conv = fpdf*x;
-                    double alpi = pdf->Alpi(mu);
+                    const double alpi = pdf->Alpi(mu);
                     if(COrder>0) {
                         conv += alpi*GetConv(pid,x,mu,Conv::C1)*x;
                         conv += ScaleVariation(1,pid,x,mu)*x;
