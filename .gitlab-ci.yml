@@ -39,7 +39,6 @@ UnitTest:Beam:
         - Build:code
     script:
         - cd _build/
-        - lhapdf get CT14nnlo
         - ./tests/Beam/testBeam
         - gcovr -r .. -e _build -e tests -e ^\(\(?\!Beam\).\)*$
 
@@ -69,7 +68,6 @@ IntegrationTest:BeamCalculation:
         - UnitTest:Calculation
     script:
         - cd _build/
-        - lhapdf get CT14nnlo
         - ./tests/IntegrationTests/IntegrationTest --gtest_filter=BeamCalculation.*
 
 IntegrationTest:ProcessCalculation:
