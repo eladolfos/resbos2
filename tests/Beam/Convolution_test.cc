@@ -110,25 +110,25 @@ TEST_P(ConvolutionTest, GetConvG1) {
     EXPECT_LT(fabs(conv.GetConv(0,x,91.18,Conv::G1)-G1Int(x)),1E-6);
 }
 
-TEST_F(ConvolutionTest, GridGenerationC1) {
-    MockResBos resbos;
-    MockPDF pdf, *pdf2 = new MockPDF;
-    MockHoppet hoppet;
-
-    Beam::Convolution conv(&resbos,pdf2,&hoppet);
-
-    std::map<std::thread::id,Utility::PDF*> pdfs;
-    unsigned int nThreads = std::thread::hardware_concurrency();
-    pool = new ThreadPool(nThreads);
-    pool -> GetIDs();
-    for(int i = 0; i < nThreads; ++i) {
-        pdfs[pool->GetID(i)] = new MockPDF();
-    }
-    pdfs[std::this_thread::get_id()] = &pdf;
-    conv.SetPDFs(pdfs);
-    
-    conv.GenerateGrid(pdfs,&hoppet,Conv::C1);
-    EXPECT_LT(fabs(conv.GetConv(1,1E-5,91.18,Conv::C1)-C1CFGInt_q(1E-5)),1E-8);
-}
+//TEST_F(ConvolutionTest, GridGenerationC1) {
+//    MockResBos resbos;
+//    MockPDF pdf, *pdf2 = new MockPDF;
+//    MockHoppet hoppet;
+//
+//    Beam::Convolution conv(&resbos,pdf2,&hoppet);
+//
+//    std::map<std::thread::id,Utility::PDF*> pdfs;
+//    unsigned int nThreads = std::thread::hardware_concurrency();
+//    pool = new ThreadPool(nThreads);
+//    pool -> GetIDs();
+//    for(int i = 0; i < nThreads; ++i) {
+//        pdfs[pool->GetID(i)] = new MockPDF();
+//    }
+//    pdfs[std::this_thread::get_id()] = &pdf;
+//    conv.SetPDFs(pdfs);
+//    
+//    conv.GenerateGrid(pdfs,&hoppet,Conv::C1);
+//    EXPECT_LT(fabs(conv.GetConv(1,1E-5,91.18,Conv::C1)-C1CFGInt_q(1E-5)),1E-8);
+//}
 
 INSTANTIATE_TEST_CASE_P(ConvolutionTestXCheck,ConvolutionTest,::testing::Range(-8.0,0.0));
