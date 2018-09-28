@@ -14,6 +14,7 @@ add_executable(testUtilities
     Vegas_test.cc 
     LHEF_test.cc)
 add_dependencies(testUtilities GTest)
+add_library(testUtilities GTest)
 include_directories(${FFTW_INCLUDE_DIR})
 target_link_libraries(testUtilities LINK_PUBLIC 
     gtestd 
