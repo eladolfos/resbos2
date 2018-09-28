@@ -1,5 +1,5 @@
 image:
-    name: "registry.gitlab.com/resbos2/resbos2:latest"
+    name: "registry.gitlab.com/resbos2/resbos2/build_test:latest"
 
 stages:
     - Build
