@@ -16,7 +16,7 @@ TEST_F(FourVectorTest, Constructors) {
 }
 
 TEST_F(FourVectorTest, Rapidity) {
-    EXPECT_EQ(fabs(p3.Rapidity()),fabs(p4.Rapidity()));
+    EXPECT_NEAR(fabs(p3.Rapidity()),fabs(p4.Rapidity()),1E-8);
 }
 
 TEST_F(FourVectorTest, Setters) {
