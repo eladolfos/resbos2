@@ -6,7 +6,7 @@ TEST_F(VegasTest, TestAll) {
         return x[0]*x[1]*x[2]*x[3];
     };
 
-    Vegas v(4,0,4,100000,4);
+    Vegas v(4,0,4,400000,4);
     std::vector<double> low = {0,0,0,0}, high = {1,1,1,1};
     v.SetRange(low,high);
 
