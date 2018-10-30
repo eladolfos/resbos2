@@ -14,7 +14,7 @@ target_link_libraries(testCalculation LINK_PUBLIC
     ResbosBeam 
     ResbosProcess 
     ResbosCalculation 
-    fftw3_omp
+    #    fftw3_omp
     -lpthread)
 add_test(testCalculation testCalculation)
 

@@ -19,7 +19,7 @@ target_link_libraries(IntegrationTest LINK_PUBLIC
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
     gfortran 
-    fftw3_omp
+    #    fftw3_omp
     -lpthread)
 add_test(IntegrationTest IntegrationTest)
 
