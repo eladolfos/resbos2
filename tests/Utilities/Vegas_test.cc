@@ -10,8 +10,8 @@ TEST_F(VegasTest, TestAll) {
     std::vector<double> low = {0,0,0,0}, high = {1,1,1,1};
     v.SetRange(low,high);
 
-    double result = v.VEGAS(func)
-    result = v.VEGAS(func)
+    double result = v.VEGAS(func);
+    result = v.VEGAS(func);
     double error = v.GetError();
     if(error < 1E-5) error = 1E-5;
     EXPECT_LT(fabs(result-pow(0.5,4)),fabs(error));
