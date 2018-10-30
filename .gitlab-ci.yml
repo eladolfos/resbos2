@@ -60,6 +60,16 @@ UnitTest:Calculation:
         - ./tests/Calculation/testCalculation
         - gcovr -r .. -e _build -e tests -e ^\(\(?\!Calculation\).\)*$
 
+IntegrationTest:BeamUtility:
+    stage: IntegrationTest
+    dependencies:
+        - Build:code
+        - UnitTest:Beam
+        - UnitTest:Utilities
+    script:
+        - cd _build/
+        - ./tests/IntegrationTests/IntegrationTest --gtest_filter=BeamUtility.*
+
 IntegrationTest:BeamCalculation:
     stage: IntegrationTest
     dependencies:

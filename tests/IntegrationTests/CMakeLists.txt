@@ -1,6 +1,7 @@
 # Build tests for calculations
 add_executable(IntegrationTest test.cc 
     BeamCalculation.cc
+    BeamUtility.cc
     ProcessCalculation.cc
     ResBosIntegration.cc
     )
