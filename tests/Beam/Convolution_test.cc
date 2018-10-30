@@ -324,23 +324,23 @@ TEST_P(ConvolutionTest, GetConvC1) {
     EXPECT_LT(fabs(conv.GetConv(0,x,91.18,Conv::C1)-C1CFGInt_g(x)),1E-8);
 }
 
-TEST_P(ConvolutionTest, GetConvC2CFG) {
-    double x = pow(10,GetParam());
-
-    MockResBos resbos;
-    MockPDF pdf;
-    MockHoppet hoppet;
-
-    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
-
-    std::map<std::thread::id,Utility::PDF*> pdfs;
-    pdfs[std::this_thread::get_id()] = &pdf;
-    conv.SetPDFs(pdfs);
-
-    EXPECT_LT(fabs((conv.GetConv(1,x,91.18,Conv::C2)-C2CFGInt_q(x))/C2CFGInt_q(x)),1E-8);
-
-    EXPECT_LT(fabs((conv.GetConv(0,x,91.18,Conv::C2)-C2CFGInt_g(x))/C2CFGInt_g(x)),1E-7);
-}
+//TEST_P(ConvolutionTest, GetConvC2CFG) {
+//    double x = pow(10,GetParam());
+//
+//    MockResBos resbos;
+//    MockPDF pdf;
+//    MockHoppet hoppet;
+//
+//    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+//
+//    std::map<std::thread::id,Utility::PDF*> pdfs;
+//    pdfs[std::this_thread::get_id()] = &pdf;
+//    conv.SetPDFs(pdfs);
+//
+//    EXPECT_LT(fabs((conv.GetConv(1,x,91.18,Conv::C2)-C2CFGInt_q(x))/C2CFGInt_q(x)),1E-8);
+//
+//    EXPECT_LT(fabs((conv.GetConv(0,x,91.18,Conv::C2)-C2CFGInt_g(x))/C2CFGInt_g(x)),1E-7);
+//}
 
 TEST_P(ConvolutionTest, GetConvG1) {
     double x = pow(10,GetParam());
