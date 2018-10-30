@@ -3,10 +3,13 @@
 #include <unistd.h>
 #include <fstream>
 
+#define LOGGING_LEVEL_1
+
 #include "ResBos/Calculation.hh"
 #include "ResBos/Convolution.hh"
 #include "ResBos/Grid2D.hh"
 #include "ResBos/HoppetInterface.hh"
+#include "ResBos/Logger.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/ResBos.hh"
@@ -25,35 +28,31 @@ namespace Beam {
         gridGen(gridGen_), COrder(COrder_),
         scheme(scheme_) {
 
-        // Initialize class objects
-        resbos = resbos_; 
-        pdf = pdf_;
-        hoppet = hoppet_;
+            // Initialize class objects
+            resbos = resbos_; 
+            pdf = pdf_;
+            hoppet = hoppet_;
 
-        // Initialize C values for scale dependence
-        C1 = C1_*QCD::B0;
-        C2 = C2_;
-        C3 = C3_*QCD::B0;
+            // Initialize C values for scale dependence
+            C1 = C1_*QCD::B0;
+            C2 = C2_;
+            C3 = C3_*QCD::B0;
 
-        // Initialize the vectors for the grids in x and Q space
-        const double A = 3.0;
-        const double xMin = 1E-8;
-        const double zMin = pow(xMin,1/A);
-        const double dz = (1-zMin)/nX;
-        double z = zMin;
-        for(int i = 0; i < nX; ++i) {
-            xVec.push_back(pow(z,A));
-            z += dz;
+            // Initialize the vectors for the grids in x and Q space
+            for(int i = 0; i < N; ++i) {
+                xVec.push_back(exp(-uMin-i*uStep));
+                //                C2qqVals[3].push_back(C2qq(xVec.back(),3));
+                //                C2qqVals[4].push_back(C2qq(xVec.back(),4));
+                //                C2qqVals[5].push_back(C2qq(xVec.back(),5));
+                //                C2qgVals.push_back(C2qg(xVec.back()));
+                //                C2qqbVals.push_back(C2qqb(xVec.back()));
+                //                C2qqpVals.push_back(C2qqp(xVec.back()));
+            }
+
+            for(int j = 0; j < nQ; ++j) {
+                qVec.push_back(qBase*exp(exp(t0+j*dtt)));
+            }
         }
-
-        const double dtt = 1.5/(double)nQ;
-        const double qBase = 0.1;
-        double tt = 1.0;
-        for(int j = 0; j < nQ; ++j) {
-            qVec.push_back(qBase*exp(exp(tt)));
-            tt += dtt;
-        }
-    }
 
     // Copy constructor
     Convolution::Convolution(const Convolution& other) {
@@ -75,12 +74,12 @@ namespace Beam {
 
     // Destructor
     Convolution::~Convolution() {}
-    
+
 
     // Get the Convolution (conv) for a given pid, x and Q value
     // Process is passed to calculate scheme dependence
     double Convolution::GetConv(const int pid, const double x, 
-                                const double Q, const Conv conv) const {
+            const double Q, const Conv conv) {
         double schemeDep = 0;
         switch(conv) {
             case Conv::C:
@@ -122,7 +121,7 @@ namespace Beam {
     // Get the Convolution (conv) for a given pid, x and Q value
     // Process is passed to calculate scheme dependence
     std::map<int,double> Convolution::GetConv(const double x, 
-                                              const double Q, const Conv conv) const {
+            const double Q, const Conv conv) {
         std::map<int,double> result;
         for(int i = -5; i < 6; ++i) {
             result[i] = GetConv(i,x,Q,conv);
@@ -233,7 +232,7 @@ namespace Beam {
     }
 
     // Calculate Scale Variations for the resummed CxF piece
-    double Convolution::ScaleVariation(int scaleOrder, int pid, double x, double mu) const {
+    double Convolution::ScaleVariation(int scaleOrder, int pid, double x, double mu) {
         using namespace QCD;
         double conv=0;
         static double fpdf, logB0C2C1, A1c, B1c, alpi; 
@@ -285,81 +284,231 @@ namespace Beam {
     }
 
     // Convolution calculation for C1xF using FFTs
-    void Convolution::CalcC1fFFT() {
-        std::cout << "Initializing C1xF..." << std::endl;
+    void Convolution::CalcC1fFFT(int mode) {
+        switch(mode) {
+            case 0:
+                std::cout << "Initializing C1xF... ";
+                LOG("Begin initializing C1xF");
+                break;
+            case 1:
+                std::cout << "Initializing C1xP1xF... ";
+                LOG("Begin initializing C1xP1xF");
+                break;
+            case 2:
+                std::cout << "Initializing C1xP2xF... ";
+                LOG("Begin initializing C1xP2xF");
+                break;
+            case 11:
+                std::cout << "Initializing C1xP1xP1xF... ";
+                LOG("Begin initializing C1xP1xP1xF");
+                break;
+        }
 
-        constexpr double xMin = 1E-8;
-        constexpr double uMax = -log(xMin);
-        constexpr double uMin = 1E-8;
-        constexpr int N = 262144*2;
-        constexpr double uStep = (uMax-uMin)/N;
+        std::map<int,Utility::Grid2D*> PDFMap;
+        for(int pid=-5; pid<=5; ++pid) {
+            PDFMap[pid] = new Utility::Grid2D(qVec,xVec);
+        }
 
-        std::map<int,std::vector<double>> PDFMap;
-//        std::vector<double> PDFqSum(N);
-//        std::vector<double> C1qqVec(N), C1qgVec(N), C1gqVec(N);
-        Complex* PDFComplex = utils::ComplexAlign(N);
-        Complex* C1qqVec = utils::ComplexAlign(N);
-        Complex* C1qgVec = utils::ComplexAlign(N);
-        Complex* C1gqVec = utils::ComplexAlign(N);
         fftwpp::ImplicitConvolution C(N);
 
-        constexpr double Q0 = 1.3;
-        constexpr double QStep = 100;
-        for(int iQ = 0; iQ < 1; ++iQ) {
-            double Q = Q0 + iQ*QStep;
-            for(int pid = -5; pid < 5; ++pid) {
-                if(Q == Q0) {
-                    PDFMap[pid].resize(N);
-                }
-//                std::fill(PDFqSum.begin(),PDFqSum.end(),0);
-                for(int i = 0; i < N; ++i) {
-                    double u = uMin + i*uStep;
-                    C1qqVec[i] = C1qq(exp(-u));
-                    C1gqVec[i] = C1qg(exp(-u));
-                    C1qgVec[i] = C1gq(exp(-u));
-                    PDFComplex[i] = pdf -> Apdf(pid,exp(-u),Q);
-//                    if(pid != 0) PDFqSum[i] += PDFMap[pid][i];
-                }
+        std::map<int,Complex*> PDFComplex1;
+        std::map<int,Complex*> PDFComplex2;
+        for(int pid = 0; pid <= 5; ++pid) {
+            PDFComplex1[pid] = utils::ComplexAlign(N);
+            PDFComplex2[pid] = utils::ComplexAlign(N);
+            if(pid != 0) {
+                PDFComplex1[-pid] = utils::ComplexAlign(N);
+                PDFComplex2[-pid] = utils::ComplexAlign(N);
+            }
+        }
 
-                C.convolve(C1qqVec,PDFComplex);
+        for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
+            Complex* C1qqVecPos = utils::ComplexAlign(N);
+            Complex* C1qqVecNeg = utils::ComplexAlign(N);
+            Complex* C1gqVecPos = utils::ComplexAlign(N);
+            Complex* C1gqVecNeg = utils::ComplexAlign(N);
+            Complex* C1qgVec = utils::ComplexAlign(N);
 
-                for(int i = 0; i < N; ++i) {
-                    double u = uMin + i*uStep;
-                    PDFMap[pid][i] = PDFComplex->real()*uStep;
+            auto t1 = std::chrono::high_resolution_clock::now();
+            double Q = qVec[iQ];
+            int nf = pdf -> NF(Q);
+            for(int pid = 0; pid <= 5; ++pid) {
+                if(pid <= nf){
+                    for(int i = 0; i < N; ++i) {
+                        double x = xVec[i];
+                        C1qqVecPos[i] = C1qq(x);
+                        C1qqVecNeg[i] = C1qq(x);
+                        C1gqVecPos[i] = C1gq(x);
+                        C1gqVecNeg[i] = C1gq(x);
+                        if(mode == 0) {
+                            PDFComplex1[pid][i] = pdf -> Apdf(pid,x,Q);
+                            if(pid != 0) {
+                                PDFComplex2[pid][i] = pdf -> Apdf(pid,x,Q);
+                                PDFComplex1[-pid][i] = pdf -> Apdf(-pid,x,Q);
+                                PDFComplex2[-pid][i] = pdf -> Apdf(-pid,x,Q);
+                            } else {
+                                C1qgVec[i] = C1qg(x);
+                            }
+                        } else if(mode == 1 || mode == 2 || mode == 11) {
+                            if(pid == 0) {
+                                std::map<int, double> hoppetPDF = hoppet -> GetConvolution(x,Q,mode%10,mode/10);
+                                for(int pid2 = -5; pid2 <= 5; ++pid2) {
+                                    PDFComplex1[pid2][i] = hoppetPDF[pid2];
+                                    if(pid2 != 0) {
+                                        PDFComplex2[pid2][i] = hoppetPDF[pid2];
+                                    } else {
+                                        C1qgVec[i] = C1qg(x);
+                                    }
+                                }
+                            }
+                        } else {
+                            throw std::runtime_error("Invalid C1 convolution mode");
+                        }
+                    }
+                    auto t2 = std::chrono::high_resolution_clock::now();
+
+                    if(pid != 0) {
+                        C.convolve(PDFComplex1[pid],C1qqVecPos);
+                        C.convolve(PDFComplex1[-pid],C1qqVecNeg);
+                        C.convolve(PDFComplex2[pid],C1gqVecPos);
+                        C.convolve(PDFComplex2[-pid],C1gqVecNeg);
+                    } else {
+                        C.convolve(C1qgVec,PDFComplex1[0]);
+                    }
+
+                    auto t3 = std::chrono::high_resolution_clock::now();
+                    double xCheck = 1E-3;
+                    bool FFT = true;
+                    for(int i = N-1; i >= 0; --i) {
+                        if(pid != 0) {
+                            double x = exp(-(uMin+i*uStep));
+                            double gluon = C1qgVec[i].real()*uStep;
+                            double quark = PDFComplex1[pid][i].real()*uStep;
+                            double aquark = PDFComplex1[-pid][i].real()*uStep;
+                            double quark2 = PDFComplex2[pid][i].real()*uStep;
+                            double aquark2 = PDFComplex2[-pid][i].real()*uStep;
+
+                            if(FFT) {
+                                PDFMap[pid] -> AddPoint(iQ,i,quark+gluon);
+                                PDFMap[-pid] -> AddPoint(iQ,i,aquark+gluon);
+                                PDFMap[0] -> AddPoint(iQ,i,PDFMap[0]->FindPoint(iQ,i)+quark2+aquark2);
+                            }
+
+                            if(x > xCheck) {
+                                double test_quark = C1Conv(pid, x, Q, 0, mainThread);
+                                double test_aquark = C1Conv(-pid, x, Q, 0, mainThread);
+
+                                if(FFT) {
+                                    if(fabs(test_quark/(quark+gluon)-1)>0.005) {
+                                        LOG("Accuracy not met for x = " + std::to_string(x) + " for pid = " + std::to_string(pid));
+                                        FFT = false;
+                                    } else {
+                                        xCheck += 1E-3;
+                                    }
+                                } else {
+                                    PDFMap[pid] -> AddPoint(iQ,i,test_quark);
+                                    PDFMap[-pid] -> AddPoint(iQ,i,test_aquark);
+                                }
+                            }
+                        } 
+                    }
+                } else {
+                    for(int i = N-1; i >= 0; --i) {
+                        PDFMap[pid] -> AddPoint(iQ,i,0);
+                        PDFMap[-pid] -> AddPoint(iQ,i,0);
+                    }
                 }
             }
-
-//            for(int pid = -5; pid < 5; ++pid) {
-//                std::vector<double> result;
-//                if(pid == 0)  result = fft -> Convolve(C1qgVec,PDFqSum);
-//                else {
-//                    std::vector<double> tmp = fft -> Convolve(C1gqVec,PDFMap[0]);
-//                    std::vector<double> result = fft -> Convolve(C1qqVec,PDFMap[pid]);
-//                    for(int i = 0; i < N; ++i) {
-//                            std::cout << exp(-(uMin+i*uStep)) << ", " << result[i] << std::endl;
-//                        result[i] += tmp[i];
-//                    }
-//                    throw std::runtime_error("test");
-//                }
-//            }
+            auto t4 = std::chrono::high_resolution_clock::now();
+            auto pidTime = t4-t1;
+            auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
+            LOG("Total time for Q="+std::to_string(Q)+": "+std::to_string(duration)+ " ms");
         }
-//        u = uMin;
-//        for(int i = 0; i < N; ++i) {
-//            std::cout << u << "\t" << vecC1xF[i] << std::endl;
-//            u += uMin;
-//        }
+        switch(mode) {
+            case 0:
+                LOG("Finished initializing C1xF");
+                break;
+            case 1:
+                LOG("Finished initializing C1xP1xF");
+                break;
+            case 2:
+                LOG("Finished initializing C1xP2xF");
+                break;
+            case 11:
+                LOG("Finished initializing C1xP1xP1xF");
+                break;
+        }
+
+        std::cout << "done" << std::endl;
     }
 
-    double Convolution::C1qq(const double& x) {
+    double Convolution::C1qq(const double& x) const {
         return 0.5*QCD::CF*(1-x);
     }
 
-    double Convolution::C1qg(const double& x) {
+    double Convolution::C1gq(const double& x) const {
         return 0.5*QCD::CF*x;
     }
 
-    double Convolution::C1gq(const double& x) {
+    double Convolution::C1qg(const double& x) const {
         return 0.5*x*(1-x);
+    }
+
+    // Convolution calculation for C2xF using FFTs
+    void Convolution::CalcC2Grid(int mode) {
+        if(mode == 0) {
+            std::cout << "Initializing C2xF...";
+            LOG("Begin initializing C2xF");
+        } else if(mode == 1) {
+            std::cout << "Initializing C2xP1xF...";
+            LOG("Begin initializing C2xP1xF");
+        } else {
+            throw std::runtime_error("Invalid convolution for C2.");
+        }
+
+        std::map<int,Utility::Grid2D*> PDFMap;
+        for(int pid=-5; pid<=5; ++pid) {
+            PDFMap[pid] = new Utility::Grid2D(qVec,xVec);
+        }
+
+        for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
+            auto t1 = std::chrono::high_resolution_clock::now();
+            const double Q = qVec[iQ];
+            const int nf = pdf -> NF(Q);
+            for(int pid = 0; pid <= 5; ++pid) {
+                auto t4 = std::chrono::high_resolution_clock::now();
+                double xCheck = 3E-1;
+                bool FFT = true;
+                for(int i = N-1; i >= 0; --i) {
+                    if(pid != 0) {
+                        double x = exp(-(uMin+i*uStep));
+                        if(pid <= nf) {
+                            double test_quark = C2Conv(pid, x, Q, mode, mainThread);
+                            PDFMap[pid] -> AddPoint(iQ,i,test_quark);
+                            if(pid < 2) {
+                                test_quark = C2Conv(-pid, x, Q, mode, mainThread);
+                            }
+
+                            PDFMap[-pid] -> AddPoint(iQ,i,test_quark);
+                        } else {
+                            PDFMap[pid] -> AddPoint(iQ,i,0);
+                            PDFMap[-pid] -> AddPoint(iQ,i,0);
+                        }
+                    } 
+                }
+            }
+            auto t5 = std::chrono::high_resolution_clock::now();
+            auto pidTime = t5-t1;
+            auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
+            LOG("Total time for Q="+std::to_string(Q)+": "+std::to_string(duration)+ " ms");
+        }
+        if(mode == 0) {
+            LOG("Finished initializing C2xF");
+        } else if(mode == 1) {
+            LOG("Finished initializing C2xP1xF");
+        }
+
+        std::cout << "done" << std::endl;
     }
 
     // Convolution calculation for C1xF
@@ -468,7 +617,7 @@ namespace Beam {
     }
 
     // Function to calculate CxF at a given x and mu
-    double Convolution::CConv(int pid, double x, double mu, std::thread::id id) const {
+    double Convolution::CConv(int pid, double x, double mu, std::thread::id id) {
         using namespace QCD;
 
         double conv = pdfs.at(id) -> Apdf(pid,x,mu);
@@ -486,13 +635,13 @@ namespace Beam {
     }
 
     // Function to calculate C1xF in CFG 
-    double Convolution::C1Conv(int pid, double x, double mu, int mode, std::thread::id id) const {
+    double Convolution::C1Conv(int pid, double x, double mu, int mode, std::thread::id id) {
         auto fp = std::bind(&Convolution::C1xF, this, pid, x, mu, _1, mode, id);
         return Convolve(x,fp);
     }
 
     // Function to calculate C2xF in CFG
-    double Convolution::C2Conv(int pid, double x, double mu, int mode, std::thread::id id) const {
+    double Convolution::C2Conv(int pid, double x, double mu, int mode, std::thread::id id) {
         using namespace QCD;
 
         auto fp = std::bind(&Convolution::C2xF, this, pid, x, mu, _1, mode, id);
@@ -514,7 +663,7 @@ namespace Beam {
     }
 
     // Function to calculate G1xF in CFG
-    double Convolution::G1Conv(int pid, double x, double mu, int mode, std::thread::id id) const {
+    double Convolution::G1Conv(int pid, double x, double mu, int mode, std::thread::id id) {
         auto fp = std::bind(&Convolution::G1xF, this, pid, x, mu, _1, mode, id);
         return Convolve(x,fp);
     }
@@ -637,7 +786,7 @@ namespace Beam {
     }
 
     // Convolution of the pdf with C2
-    double Convolution::C2xF(int pid, double x, double mu, double z, int mode, std::thread::id id) const {
+    double Convolution::C2xF(int pid, double x, double mu, double z, int mode, std::thread::id id) {
         using namespace QCD;
         using namespace Utility;
         double fpdf=0, fpdfg=0, fpdfqb=0, fpdfqp=0;
@@ -651,15 +800,15 @@ namespace Beam {
         // This is done to only have to code up the convolution function once to reduce typos
         if(pid != 0) {
             if(mode == 0) {
-                fpdf = pdfs.at(id) -> Apdf(pid, z, mu);
-                fpdfg = pdfs.at(id) -> Apdf(0,z,mu);
-                fpdfqb = pdfs.at(id) -> Apdf(-pid, z, mu);
+                fpdf = pdfs.at(id) -> Apdf(pid, y, mu);
+                fpdfg = pdfs.at(id) -> Apdf(0,y,mu);
+                fpdfqb = pdfs.at(id) -> Apdf(-pid, y, mu);
                 for(int i = -5; i < 6; i++) {
                     if(abs(i) != abs(pid) && i != 0)
-                        fpdfqp += pdfs.at(id) -> Apdf(i, z, mu);
+                        fpdfqp += pdfs.at(id) -> Apdf(i, y, mu);
                 }
             } else {
-                std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
+                std::map<int, double> hoppetOut = hoppet -> GetConvolution(y, mu, 1);
                 fpdf = hoppetOut[pid];
                 fpdfg = hoppetOut[0];
                 fpdfqb = hoppetOut[-pid];
@@ -669,70 +818,89 @@ namespace Beam {
                 }
             }
             // Quark channel
-            CxFQQ = CA*CF*((1.0+y*y)/(1-y)*(-xLi(3,1-y)/2.0+xLi(3,y)-xLi(2,y)*log(y)/2.0
-                        -0.5*xLi(2,y)*log(1-y)-1.0/24.0*pow(log(y),3)-0.5*pow(log(1-y),2)*log(y)
-                        +1.0/12.0*pi2*log(1-y)-pi2/8)+1.0/(1.0-y)*(-0.25*(11-3*y*y)*ZETA3
-                        -1.0/48.0*(-y*y+12*y+11)*pow(log(y),2)-1.0/36.0*(83.0*y*y-36.0*y+29.0)
-                            *log(y)+pi2*y/4.0)
-                    +(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y))+(y+100)/27.0+0.25*y*log(1-y));
-            CxFQQ += CF*nfEff*((1.0+y*y)/(72.0*(1.0-y))*log(y)*(3.0*log(y)+10.0)
-                    +(-19.0*y-37.0)/108.0);
-            CxFQQ += CF*CF*((1.0+y*y)/(1.0-y)*(xLi(3,1-y)/2.0+xLi(2,y)*log(1.0-y)/2.0
-                        +3.0*xLi(2,y)*log(y)/2.0+3.0/4.0*log(y)*pow(log(1.0-y),2)
-                        +pow(log(y),2)*log(1-y)/4.0
-                        -1.0/12.0*pi2*log(1-y))
-                    +(1-y)*(-xLi(2,y)-1.5*log(1-y)*log(y)+2.0*pi2/3.0-29.0/4.0)
-                    +1.0/24.0*(1+y)*pow(log(y),3)
-                    +1.0/(1.0-y)*(1.0/8.0*(-2*y*y+2*y+3)*pow(log(y),2)
-                        +0.25*(17*y*y-13*y+4)*log(y))-y/4.0*log(1-y));
-            CxFQQ += CF*CF*((1.0+y*y)/(1.0-y)*(5*(ZETA3-xLi(3,y))/2.0));
-            CxFQQ -= CF*CF/4.0*((2*pi2-18)*(1-y)-(1+y)*log(y));
-            CxFQQ += CF*(1/y*(1-y)*(2*y*y-y+2)*(xLi(2,y)/6.0+1.0/6.0*log(1-y)*log(y)-pi2/36)
-                    +1.0/(216*y)*(1-y)*(136*y*y-143*y+172)-1.0/48.0*(8*y*y+3*y+3)*pow(log(y),2)
-                    +1.0/36.0*(32*y*y-30*y+21)*log(y)+1.0/24.0*(1+y)*pow(log(y),3));
+            if(CQQMap.find(z) == CQQMap.end() ) { 
+                CxFQQ = CA*CF*((1.0+z*z)/(1-z)*(-xLi(3,1-z)/2.0+xLi(3,z)-xLi(2,z)*log(z)/2.0
+                            -0.5*xLi(2,z)*log(1-z)-1.0/24.0*pow(log(z),3)-0.5*pow(log(1-z),2)*log(z)
+                            +1.0/12.0*pi2*log(1-z)-pi2/8)+1.0/(1.0-z)*(-0.25*(11-3*z*z)*ZETA3
+                            -1.0/48.0*(-z*z+12*z+11)*pow(log(z),2)-1.0/36.0*(83.0*z*z-36.0*z+29.0)
+                            *log(z)+pi2*z/4.0)
+                        +(1-z)*(xLi(2,z)/2.0+0.5*log(1-z)*log(z))+(z+100)/27.0+0.25*z*log(1-z));
+                CxFQQ += CF*CF*((1.0+z*z)/(1.0-z)*(xLi(3,1-z)/2.0+xLi(2,z)*log(1.0-z)/2.0
+                            +3.0*xLi(2,z)*log(z)/2.0+3.0/4.0*log(z)*pow(log(1.0-z),2)
+                            +pow(log(z),2)*log(1-z)/4.0
+                            -1.0/12.0*pi2*log(1-z))
+                        +(1-z)*(-xLi(2,z)-1.5*log(1-z)*log(z)+2.0*pi2/3.0-29.0/4.0)
+                        +1.0/24.0*(1+z)*pow(log(z),3)
+                        +1.0/(1.0-z)*(1.0/8.0*(-2*z*z+2*z+3)*pow(log(z),2)
+                            +0.25*(17*z*z-13*z+4)*log(z))-z/4.0*log(1-z));
+                CxFQQ += CF*CF*((1.0+z*z)/(1.0-z)*(5*(ZETA3-xLi(3,z))/2.0));
+                CxFQQ -= CF*CF/4.0*((2*pi2-18)*(1-z)-(1+z)*log(z));
+                CxFQQ += CF*(1/z*(1-z)*(2*z*z-z+2)*(xLi(2,z)/6.0+1.0/6.0*log(1-z)*log(z)-pi2/36)
+                        +1.0/(216*z)*(1-z)*(136*z*z-143*z+172)-1.0/48.0*(8*z*z+3*z+3)*pow(log(z),2)
+                        +1.0/36.0*(32*z*z-30*z+21)*log(z)+1.0/24.0*(1+z)*pow(log(z),3));
+                CQQMap[z] = CxFQQ;
+            } else {
+                CxFQQ = CQQMap[z];
+            }
+            CxFQQ += CF*nfEff*((1.0+z*z)/(72.0*(1.0-z))*log(z)*(3.0*log(z)+10.0)
+                    + (-19.0*z-37.0)/108.0);
             CxFQQ /= 2.0;
             CxFQQ *= fpdf/z;
 
             // Gluon channel
-            CxFQG = CA*(-1.0/(12*y)*(1-y)*(11*y*y-y+2)*xLi(2,1-y)
-                    +(2*y*y-2*y+1)*(xLi(3,1-y)/8-xLi(2,1-y)*log(1-y)/8
-                        +pow(log(1-y),3)/48)
-                    + (2*y*y+2*y+1)*(3*xLi(3,-y)/8+xLi(3,1/(1+y))/4.0
-                        -xLi(2,-y)*log(y)/8-pow(log(1+y),3)/24+pow(log(y),2)*log(1+y)/16.0
-                        +pi2/48*log(1+y))
-                    +0.25*y*(1+y)*xLi(2,-y)+y*xLi(3,y)-0.5*y*xLi(2,1-y)*log(y)
-                    -y*xLi(2,y)*log(y)-3.0/8.0*(2*y*y+1)*ZETA3-149*y*y/216.0
-                    -(44*y*y-12*y+3)/96*pow(log(y),2)
-                    +(68*y*y+6*pi2*y-30*y+21)/72.0*log(y)+pi2*y/24.0+43*y/48.0+43/(108*y)
-                    +(2*y+1)/48.0*pow(log(y),3)-0.5*y*log(1-y)*pow(log(y),2)
-                    -(1-y)/8.0*y*pow(log(1-y),2)
-                    +0.25*y*(1+y)*log(1+y)*log(y)+(3-4*y)/16.0*y*log(1-y)-35.0/48.0);
-            CxFQG += CF*((2*y*y-2*y+1)*(ZETA3-xLi(3,1-y)/8.0-xLi(3,y)/8.0
-                        +xLi(2,1-y)*log(1-y)/8.0+xLi(2,y)*log(y)/8.0-pow(log(1-y),3)/48.0
-                        +log(y)*pow(log(1-y),2)/16.0+pow(log(y),2)*log(1-y)/16.0)-3*y*y/8.0
-                    -(4*y*y-2*y+1)/96.0*pow(log(y),3)+(-8*y*y+12*y+1)/64.0*pow(log(y),2)
-                    +(-8*y*y+23*y+8)/32.0*log(y)+5*pi2/24.0*(1-y)*y+11*y/32.0
-                    +(1-y)*y/8.0*pow(log(1-y),2)-0.25*(1-y)*y*log(1-y)*log(y)
-                    -(3-4*y)*y/16.0*log(1-y)-9.0/32.0);
-            CxFQG -= CF/4.0*(y*log(y)+0.5*(1-y*y)+(pi2-8)*y*(1-y));
+            if(CQGMap.find(z) == CQGMap.end() ) { 
+                CxFQG = CA*(-1.0/(12*z)*(1-z)*(11*z*z-z+2)*xLi(2,1-z)
+                        +(2*z*z-2*z+1)*(xLi(3,1-z)/8-xLi(2,1-z)*log(1-z)/8
+                            +pow(log(1-z),3)/48)
+                        + (2*z*z+2*z+1)*(3*xLi(3,-z)/8+xLi(3,1/(1+z))/4.0
+                            -xLi(2,-z)*log(z)/8-pow(log(1+z),3)/24+pow(log(z),2)*log(1+z)/16.0
+                            +pi2/48*log(1+z))
+                        +0.25*z*(1+z)*xLi(2,-z)+z*xLi(3,z)-0.5*z*xLi(2,1-z)*log(z)
+                        -z*xLi(2,z)*log(z)-3.0/8.0*(2*z*z+1)*ZETA3-149*z*z/216.0
+                        -(44*z*z-12*z+3)/96*pow(log(z),2)
+                        +(68*z*z+6*pi2*z-30*z+21)/72.0*log(z)+pi2*z/24.0+43*z/48.0+43/(108*z)
+                        +(2*z+1)/48.0*pow(log(z),3)-0.5*z*log(1-z)*pow(log(z),2)
+                        -(1-z)/8.0*z*pow(log(1-z),2)
+                        +0.25*z*(1+z)*log(1+z)*log(z)+(3-4*z)/16.0*z*log(1-z)-35.0/48.0);
+                CxFQG += CF*((2*z*z-2*z+1)*(ZETA3-xLi(3,1-z)/8.0-xLi(3,z)/8.0
+                            +xLi(2,1-z)*log(1-z)/8.0+xLi(2,z)*log(z)/8.0-pow(log(1-z),3)/48.0
+                            +log(z)*pow(log(1-z),2)/16.0+pow(log(z),2)*log(1-z)/16.0)-3*z*z/8.0
+                        -(4*z*z-2*z+1)/96.0*pow(log(z),3)+(-8*z*z+12*z+1)/64.0*pow(log(z),2)
+                        +(-8*z*z+23*z+8)/32.0*log(z)+5*pi2/24.0*(1-z)*z+11*z/32.0
+                        +(1-z)*z/8.0*pow(log(1-z),2)-0.25*(1-z)*z*log(1-z)*log(z)
+                        -(3-4*z)*z/16.0*log(1-z)-9.0/32.0);
+                CxFQG -= CF/4.0*(z*log(z)+0.5*(1-z*z)+(pi2-8)*z*(1-z));
+                CQGMap[z] = CxFQG;
+            } else {
+                CxFQG = CQGMap[z];
+            }
             CxFQG *= fpdfg/z;
 
-
             // QBar channel
-            CxFQQB = CF*(CF-0.5*CA)*((1+y*y)/(1+y)*(3*xLi(3,-y)/2.0+xLi(3,y)+xLi(3,1.0/(1+y))
-                        -xLi(2,-y)*log(y)/2.0-xLi(2,y)*log(y)/2.0-pow(log(y),3)/24.0
-                        -pow(log(1+y),3)/6.0+0.25*log(1+y)*pow(log(y),2)+pi2/12.0*log(1+y)
-                        -3*ZETA3/4.0)+(1-y)*(xLi(2,y)/2.0+0.5*log(1-y)*log(y)+15.0/8.0)
-                    -0.5*(1+y)*(xLi(2,-y)+log(y)*log(1+y))+pi2/24.0*(y-3)+(11*y+3)/8.0*log(y));
-            CxFQQB += CF*(1.0/(12*y)*(1-y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6.0)
-                    +1.0/(432*y)*(1-y)*(136*y*y-143*y+172)-(8*y*y+3*y+3)/96.0*pow(log(y),2)
-                    +(32*y*y-30*y+21)/72.0*log(y)+(1+y)/48.0*pow(log(y),3));
+            if(CQQBMap.find(z) == CQQBMap.end() ) { 
+                CxFQQB = CF*(CF-0.5*CA)*((1+z*z)/(1+z)*(3*xLi(3,-z)/2.0+xLi(3,z)+xLi(3,1.0/(1+z))
+                            -xLi(2,-z)*log(z)/2.0-xLi(2,z)*log(z)/2.0-pow(log(z),3)/24.0
+                            -pow(log(1+z),3)/6.0+0.25*log(1+z)*pow(log(z),2)+pi2/12.0*log(1+z)
+                            -3*ZETA3/4.0)+(1-z)*(xLi(2,z)/2.0+0.5*log(1-z)*log(z)+15.0/8.0)
+                        -0.5*(1+z)*(xLi(2,-z)+log(z)*log(1+z))+pi2/24.0*(z-3)+(11*z+3)/8.0*log(z));
+                CxFQQB += CF*(1.0/(12*z)*(1-z)*(2*z*z-z+2)*(xLi(2,z)+log(1-z)*log(z)-pi2/6.0)
+                        +1.0/(432*z)*(1-z)*(136*z*z-143*z+172)-(8*z*z+3*z+3)/96.0*pow(log(z),2)
+                        +(32*z*z-30*z+21)/72.0*log(z)+(1+z)/48.0*pow(log(z),3));
+                CQQBMap[z] = CxFQQB;
+            } else {
+                CxFQQB = CQQBMap[z];
+            }
             CxFQQB *= fpdfqb/z;
 
             // QPrime channel
-            CxFQQP = CF*((1-y)/(12*y)*(2*y*y-y+2)*(xLi(2,y)+log(1-y)*log(y)-pi2/6)
-                    +(1-y)/(432*y)*(136*y*y-143*y+172)+(1+y)/48.0*pow(log(y),3)
-                    -(8*y*y+3*y+3)/96.0*pow(log(y),2)+(32*y*y-30*y+21)/72.0*log(y));
+            if(CQQPMap.find(z) == CQQPMap.end() ) { 
+                CxFQQP = CF*((1-z)/(12*z)*(2*z*z-z+2)*(xLi(2,z)+log(1-z)*log(z)-pi2/6)
+                        +(1-z)/(432*z)*(136*z*z-143*z+172)+(1+z)/48.0*pow(log(z),3)
+                        -(8*z*z+3*z+3)/96.0*pow(log(z),2)+(32*z*z-30*z+21)/72.0*log(z));
+                CQQPMap[z] = CxFQQP;
+            } else {
+                CxFQQP = CQQPMap[z];
+            }
             CxFQQP *= fpdfqp/z;
 
             return CxFQQ + CxFQG + CxFQQB + CxFQQP;
@@ -753,52 +921,52 @@ namespace Beam {
             }
 
             // Gluon Channel
-            double yPlus = 1+y+y*y;
-            double yMinus = 1-y+y*y;
-            CxFGG = CA*CA*(pow(yPlus,2)/(y*(1+y))*(2*xLi(3,y/(1+y))-xLi(3,-y))
-                    +(2-17*y-22*y*y-10*pow(y,3)-12*pow(y,4))/(2*y*(1+y))*ZETA3
-                    -(5-y+5*y*y+pow(y,3)-5*pow(y,4)+pow(y,5))/(y*(1-y)*(1+y))*(xLi(3,y)-ZETA3)
-                    +xLi(2,y)*log(y)/(1-y)*(3-y+3*y*y+pow(y,3)-3*pow(y,4)+pow(y,5))/(y*(1+y))
-                    +pow(yPlus,2)/(y*(1+y))*(log(y)*xLi(2,-y)-1.0/3.0*pow(log(1+y),3)
-                        +pi2/6*log(1+y))
-                    +(1-y)/(3*y)*(11-y+11*y*y)*xLi(2,1-y)+1.0/12.0*y*log(1-y)
-                    -1.0/6.0*pow(log(y),3)/(1-y)*pow(1+y-y*y,2)/(1+y)
-                    +pow(log(y),2)*(pow(yMinus,2)/(2*y*(1-y))*log(1-y)
-                        -pow(yPlus,2)/(2*y*(1+y))*log(1+y)+(25-11*y+44*y*y)/24.0)
-                    +log(y)*(pow(yPlus,2)/(y*(1+y))*pow(log(1+y),2)
-                        +pow(yMinus,2)/(2*y*(1-y))*pow(log(1-y),2)
-                        -(72+773*y+149*y*y+536*y*y*y)/(72*y))
-                    +517.0/27.0-449.0/(27.0*y)-380*y/27.0+835*y*y/54.0)
-                +CA*nfEff*((1+y)/12*pow(log(y),2)+1.0/36.0*(13+10*y)*log(y)-y/12.0*log(1-y)
-                        -83.0/54.0+121/(108*y)+55.0/54.0*y-139/108.0*y*y)
-                +CF*nfEff*((1+y)/12*pow(log(y),3)+1.0/8.0*(3+y)*pow(log(y),2)
-                        +3.0/2.0*(1+y)*log(y)-(1-y)/(6*y)*(1-23*y+y*y));
-            CxFGG += CA*CA*((1+y)/y*log(y)+2*(1-y)/y);
+            double zPlus = 1+z+z*z;
+            double zMinus = 1-z+z*z;
+            CxFGG = CA*CA*(pow(zPlus,2)/(z*(1+z))*(2*xLi(3,z/(1+z))-xLi(3,-z))
+                    +(2-17*z-22*z*z-10*pow(z,3)-12*pow(z,4))/(2*z*(1+z))*ZETA3
+                    -(5-z+5*z*z+pow(z,3)-5*pow(z,4)+pow(z,5))/(z*(1-z)*(1+z))*(xLi(3,z)-ZETA3)
+                    +xLi(2,z)*log(z)/(1-z)*(3-z+3*z*z+pow(z,3)-3*pow(z,4)+pow(z,5))/(z*(1+z))
+                    +pow(zPlus,2)/(z*(1+z))*(log(z)*xLi(2,-z)-1.0/3.0*pow(log(1+z),3)
+                        +pi2/6*log(1+z))
+                    +(1-z)/(3*z)*(11-z+11*z*z)*xLi(2,1-z)+1.0/12.0*z*log(1-z)
+                    -1.0/6.0*pow(log(z),3)/(1-z)*pow(1+z-z*z,2)/(1+z)
+                    +pow(log(z),2)*(pow(zMinus,2)/(2*z*(1-z))*log(1-z)
+                        -pow(zPlus,2)/(2*z*(1+z))*log(1+z)+(25-11*z+44*z*z)/24.0)
+                    +log(z)*(pow(zPlus,2)/(z*(1+z))*pow(log(1+z),2)
+                        +pow(zMinus,2)/(2*z*(1-z))*pow(log(1-z),2)
+                        -(72+773*z+149*z*z+536*z*z*z)/(72*z))
+                    +517.0/27.0-449.0/(27.0*z)-380*z/27.0+835*z*z/54.0)
+                +CA*nfEff*((1+z)/12*pow(log(z),2)+1.0/36.0*(13+10*z)*log(z)-z/12.0*log(1-z)
+                        -83.0/54.0+121/(108*z)+55.0/54.0*z-139/108.0*z*z)
+                +CF*nfEff*((1+z)/12*pow(log(z),3)+1.0/8.0*(3+z)*pow(log(z),2)
+                        +3.0/2.0*(1+z)*log(z)-(1-z)/(6*z)*(1-23*z+z*z));
+            CxFGG += CA*CA*((1+z)/z*log(z)+2*(1-z)/z);
             CxFGG /= 2.0;
             CxFGG *= fpdfg/z;
 
             // Quark Channel
-            CxFGQ = CF*CF*(1.0/48.0*(2-y)*pow(log(y),3)-1.0/32.0*(3*y+4)*pow(log(y),2)
-                    +5.0/16.0*(y-3)*log(y)+1.0/12.0*(1/y+y/2-1)*pow(log(1-y),3)
-                    +1.0/16.0*(y+6.0/y-6)*pow(log(1-y),2)
-                    +(5.0*y/8.0+2.0/y-2)*log(1-y)+5.0/8.0-13.0/16.0*y)
-                +CF*nfEff*(1.0/(24*y)*(1+pow(1-y,2))*pow(log(1-y),2)+1.0/18.0*(y+5/y-5)*log(1-y)
-                        -14.0/27.0+14.0/(27*y)+13.0/108.0*y)
-                +CF*CA*(-(1+pow(1+y,2))/(2*y)*xLi(3,1/(1+y))+(0.5-5/(2*y)-5.0/4.0*y)*xLi(3,y)
-                        -3.0/(4*y)*(1+pow(1+y,2))*xLi(3,-y)+(2-11/(6*y)-y/2+y*y/3
-                            +(-0.5+3/(2*y)+3*y/4)*log(y))*xLi(2,y)
-                        +(y/4.0+(1+pow(1+y,2))/(4*y)*log(y))*xLi(2,-y)
-                        +(1+pow(1+y,2))/(12*y)*pow(log(1+y),3)-1.0/(24*y)*((1+pow(1+y,2))
-                            *(3*pow(log(y),2)+pi2)-6*y*y*log(y))*log(1+y)
-                        -(1+pow(1-y,2))/(24*y)*pow(log(1-y),3)+1/(48*y)*(6*(1+pow(1-y,2))*log(y)
-                            -5*y*y-22*(1-y))*pow(log(1-y),2)
-                        +1.0/(72*y)*(-152+152*y-43*y*y+6*(-22+24*y-9*y*y+4*y*y*y)*log(y)
-                            +9*(1+pow(1-y,2))*pow(log(y),2))*log(1-y)
-                        -1.0/12.0*(1+y/2)*pow(log(y),3)+1.0/48.0*(36+9*y+8*y*y)*pow(log(y),2)
-                        +(-107/24.0-1/y+y/12-11.0/9.0*y*y)*log(y)
-                        +1.0/y*(4*ZETA3-503.0/54.0+11.0/36.0*pi2)+1007.0/108.0-pi2/3.0-5.0/2.0*ZETA3
-                        +y*(pi2/3.0+2*ZETA3-133.0/108.0)+y*y*(38.0/27.0-pi2/18.0)); 
-            CxFGQ += CF*CF*3.0/4.0*y+CF*CA/y*((1+y)*log(y)+2*(1-y)-(5+pi2)/4.0*y*y); 
+            CxFGQ = CF*CF*(1.0/48.0*(2-z)*pow(log(z),3)-1.0/32.0*(3*z+4)*pow(log(z),2)
+                    +5.0/16.0*(z-3)*log(z)+1.0/12.0*(1/z+z/2-1)*pow(log(1-z),3)
+                    +1.0/16.0*(z+6.0/z-6)*pow(log(1-z),2)
+                    +(5.0*z/8.0+2.0/z-2)*log(1-z)+5.0/8.0-13.0/16.0*z)
+                +CF*nfEff*(1.0/(24*z)*(1+pow(1-z,2))*pow(log(1-z),2)+1.0/18.0*(z+5/z-5)*log(1-z)
+                        -14.0/27.0+14.0/(27*z)+13.0/108.0*z)
+                +CF*CA*(-(1+pow(1+z,2))/(2*z)*xLi(3,1/(1+z))+(0.5-5/(2*z)-5.0/4.0*z)*xLi(3,z)
+                        -3.0/(4*z)*(1+pow(1+z,2))*xLi(3,-z)+(2-11/(6*z)-z/2+z*z/3
+                            +(-0.5+3/(2*z)+3*z/4)*log(z))*xLi(2,z)
+                        +(z/4.0+(1+pow(1+z,2))/(4*z)*log(z))*xLi(2,-z)
+                        +(1+pow(1+z,2))/(12*z)*pow(log(1+z),3)-1.0/(24*z)*((1+pow(1+z,2))
+                            *(3*pow(log(z),2)+pi2)-6*z*z*log(z))*log(1+z)
+                        -(1+pow(1-z,2))/(24*z)*pow(log(1-z),3)+1/(48*z)*(6*(1+pow(1-z,2))*log(z)
+                            -5*z*z-22*(1-z))*pow(log(1-z),2)
+                        +1.0/(72*z)*(-152+152*z-43*z*z+6*(-22+24*z-9*z*z+4*z*z*z)*log(z)
+                            +9*(1+pow(1-z,2))*pow(log(z),2))*log(1-z)
+                        -1.0/12.0*(1+z/2)*pow(log(z),3)+1.0/48.0*(36+9*z+8*z*z)*pow(log(z),2)
+                        +(-107/24.0-1/z+z/12-11.0/9.0*z*z)*log(z)
+                        +1.0/z*(4*ZETA3-503.0/54.0+11.0/36.0*pi2)+1007.0/108.0-pi2/3.0-5.0/2.0*ZETA3
+                        +z*(pi2/3.0+2*ZETA3-133.0/108.0)+z*z*(38.0/27.0-pi2/18.0)); 
+            CxFGQ += CF*CF*3.0/4.0*z+CF*CA/z*((1+z)*log(z)+2*(1-z)-(5+pi2)/4.0*z*z); 
             CxFGQ *= fpdf/z;
 
             return CxFGG+CxFGQ;

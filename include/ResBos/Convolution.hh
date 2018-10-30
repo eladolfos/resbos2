@@ -51,15 +51,16 @@ namespace Beam {
             }
 
             // Getters
-            virtual double GetConv(const int, const double, const double, const Conv) const;
-            virtual std::map<int,double> GetConv(const double, const double, const Conv) const;
+            virtual double GetConv(const int, const double, const double, const Conv);
+            virtual std::map<int,double> GetConv(const double, const double, const Conv);
             virtual ConvGrid GetGrid(const Conv) const;
 
             // Generate Grid
             void GenerateGrid(PDFThreads,Utility::Hoppet*,Conv);
             void GenerateGrid(Conv conv);
 
-            void CalcC1fFFT();
+            void CalcC1fFFT(const int mode = 0);
+            void CalcC2Grid(const int mode = 0);
 
         private:
             // Driver functions to calculate convolutions
@@ -71,9 +72,14 @@ namespace Beam {
             void CalcC1P1P1f(); 
             void CalcC2P1f(); 
 
-            double C1qq(const double&);
-            double C1qg(const double&);
-            double C1gq(const double&);
+            double C1qq(const double&) const;
+            double C1qg(const double&) const;
+            double C1gq(const double&) const;
+    
+            double C2qq(double, const int&) const;
+            double C2qg(double) const;
+            double C2qqb(double) const;
+            double C2qqp(double) const;
 
             // Allow convolutions to be preformed in parallel
             ConvGrid Parallel(std::function<void(int,ConvGrid,std::thread::id)>) const;
@@ -83,10 +89,10 @@ namespace Beam {
                                  std::function<double(int,double,double,std::thread::id)>);
 
             // Actual convolution calculations
-            double CConv(int, double, double, std::thread::id id=mainThread) const;
-            double C1Conv(int, double, double, int mode=0, std::thread::id id=mainThread) const;
-            double C2Conv(int, double, double, int mode=0, std::thread::id id=mainThread) const;
-            double G1Conv(int, double, double, int mode=0, std::thread::id id=mainThread) const;
+            double CConv(int, double, double, std::thread::id id=mainThread);
+            double C1Conv(int, double, double, int mode=0, std::thread::id id=mainThread);
+            double C2Conv(int, double, double, int mode=0, std::thread::id id=mainThread);
+            double G1Conv(int, double, double, int mode=0, std::thread::id id=mainThread);
             double Convolve(double, std::function<double(double)>) const;
 
             // Functions for CSS scheme dependence, must be run each time since grids will
@@ -96,12 +102,12 @@ namespace Beam {
 
             // Integrands and plus functions for convolution calculations
             double C1xF(int,double,double,double,int,std::thread::id id=mainThread) const;
-            double C2xF(int,double,double,double,int,std::thread::id id=mainThread) const;
+            double C2xF(int,double,double,double,int,std::thread::id id=mainThread);
             double SxF(int,double,double,double,int,std::thread::id id=mainThread) const;
             double G1xF(int,double,double,double,int,std::thread::id id=mainThread) const;
 
             // Scale variation of the C functions
-            double ScaleVariation(int,int,double,double) const;
+            double ScaleVariation(int,int,double,double);
 
             // Variables
             ResBos::ResBos *resbos;
@@ -112,10 +118,26 @@ namespace Beam {
             std::map<std::thread::id, Utility::PDF*> pdfs;
             double muF, muR;
             int COrder;
-            const int nX = 161, nQ = 36;
             Scheme scheme;
             double C1, C2, C3;
             bool gridGen;
+            const int nX = 161;
+
+            // FFT Convolution variables
+            static constexpr unsigned int nQ = 36;
+            static constexpr double xMin = 1E-8;
+            static constexpr double xMax = 1.0;
+            static constexpr double uMax = -log(xMin);
+            static constexpr double uMin = -log(xMax);
+            static constexpr unsigned int N = pow(2,8);
+            static constexpr double uStep = (uMax-uMin)/N;
+            static constexpr double dtt = 1.5/(double)nQ;
+            static constexpr double qBase = 0.1;
+            static constexpr double t0 = 1.0;
+            std::map<int,std::vector<double>> C2qqVals;
+            std::map<double,double> CQQMap, CQGMap, CQQBMap, CQQPMap;
+            std::vector<double> C2qgVals, C2qqbVals, C2qqpVals;
+
     };
 }
 

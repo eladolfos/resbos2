@@ -8,6 +8,7 @@
 using ::testing::Return;
 using ::testing::_;
 using ::testing::ReturnArg;
+using ::testing::Invoke;
 
 double C1CFGInt_q(double x) {
     return 1.0/6.0*(4-7*x+3*x*x+x*log(x));
@@ -49,13 +50,260 @@ double C2CFGInt_g(double x) {
         + ((-101.0/27.0+7.0/2.0*ZETA3)*CA*CA+14.0/27.0*CA*5)*PlusFunc(x);
 }
 
-TEST_F(ConvolutionTest, FFTSpeed) {
+std::map<int,double> MakeMap(double x, double y, int i, int j, int k) {
+    std::map<int,double> map({
+                {-5,x},
+                {-4,x},
+                {-3,x},
+                {-2,x},
+                {-1,x},
+                {0,x},
+                {1,x},
+                {2,x},
+                {3,x},
+                {4,x},
+                {5,x}
+        });
+
+    return map;
+}
+
+TEST_F(ConvolutionTest, FFTSpeedC1) {
     MockResBos resbos;
-    MockPDF pdf;
+    IO::MockSettings settings;
+
+    EXPECT_CALL(settings,GetSettingDouble("mz"))
+        .Times(2)
+        .WillRepeatedly(Return(91.18));
+
+    EXPECT_CALL(settings,GetSettingDouble("md"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mu"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("ms"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mc"))
+        .WillOnce(Return(1.3));
+
+    EXPECT_CALL(settings,GetSettingDouble("mb"))
+        .WillOnce(Return(4.75));
+
+    EXPECT_CALL(settings,GetSettingDouble("mt"))
+        .WillOnce(Return(172));
+
+    Utility::PDF pdf("CT14nnlo",0,&settings);
+    MockPDF pdf2;
     MockHoppet hoppet;
 
     Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    std::map<std::thread::id,Utility::PDF*> pdfs;
+    pdfs[std::this_thread::get_id()] = &pdf;
+    conv.SetPDFs(pdfs);
     conv.CalcC1fFFT();
+}
+
+TEST_F(ConvolutionTest, FFTSpeedC1P1) {
+    MockResBos resbos;
+    IO::MockSettings settings;
+
+    EXPECT_CALL(settings,GetSettingDouble("mz"))
+        .Times(2)
+        .WillRepeatedly(Return(91.18));
+
+    EXPECT_CALL(settings,GetSettingDouble("md"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mu"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("ms"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mc"))
+        .WillOnce(Return(1.3));
+
+    EXPECT_CALL(settings,GetSettingDouble("mb"))
+        .WillOnce(Return(4.75));
+
+    EXPECT_CALL(settings,GetSettingDouble("mt"))
+        .WillOnce(Return(172));
+
+    Utility::PDF pdf("CT14nnlo",0,&settings);
+    MockPDF pdf2;
+    MockHoppet hoppet;
+
+    std::map<int,double> map;
+    EXPECT_CALL(hoppet,GetConvolution(_,_,_,_,_))
+        .WillRepeatedly(Invoke(MakeMap));
+
+    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    std::map<std::thread::id,Utility::PDF*> pdfs;
+    pdfs[std::this_thread::get_id()] = &pdf;
+    conv.SetPDFs(pdfs);
+    conv.CalcC1fFFT(1);
+}
+
+TEST_F(ConvolutionTest, FFTSpeedC1P1P1) {
+    MockResBos resbos;
+    IO::MockSettings settings;
+
+    EXPECT_CALL(settings,GetSettingDouble("mz"))
+        .Times(2)
+        .WillRepeatedly(Return(91.18));
+
+    EXPECT_CALL(settings,GetSettingDouble("md"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mu"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("ms"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mc"))
+        .WillOnce(Return(1.3));
+
+    EXPECT_CALL(settings,GetSettingDouble("mb"))
+        .WillOnce(Return(4.75));
+
+    EXPECT_CALL(settings,GetSettingDouble("mt"))
+        .WillOnce(Return(172));
+
+    Utility::PDF pdf("CT14nnlo",0,&settings);
+    MockPDF pdf2;
+    MockHoppet hoppet;
+
+    std::map<int,double> map;
+    EXPECT_CALL(hoppet,GetConvolution(_,_,_,_,_))
+        .WillRepeatedly(Invoke(MakeMap));
+
+    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    std::map<std::thread::id,Utility::PDF*> pdfs;
+    pdfs[std::this_thread::get_id()] = &pdf;
+    conv.SetPDFs(pdfs);
+    conv.CalcC1fFFT(11);
+}
+
+TEST_F(ConvolutionTest, FFTSpeedC1P2) {
+    MockResBos resbos;
+    IO::MockSettings settings;
+
+    EXPECT_CALL(settings,GetSettingDouble("mz"))
+        .Times(2)
+        .WillRepeatedly(Return(91.18));
+
+    EXPECT_CALL(settings,GetSettingDouble("md"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mu"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("ms"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mc"))
+        .WillOnce(Return(1.3));
+
+    EXPECT_CALL(settings,GetSettingDouble("mb"))
+        .WillOnce(Return(4.75));
+
+    EXPECT_CALL(settings,GetSettingDouble("mt"))
+        .WillOnce(Return(172));
+
+    Utility::PDF pdf("CT14nnlo",0,&settings);
+    MockPDF pdf2;
+    MockHoppet hoppet;
+
+    std::map<int,double> map;
+    EXPECT_CALL(hoppet,GetConvolution(_,_,_,_,_))
+        .WillRepeatedly(Invoke(MakeMap));
+
+    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    std::map<std::thread::id,Utility::PDF*> pdfs;
+    pdfs[std::this_thread::get_id()] = &pdf;
+    conv.SetPDFs(pdfs);
+    conv.CalcC1fFFT(2);
+}
+
+TEST_F(ConvolutionTest, SpeedC2) {
+    MockResBos resbos;
+    IO::MockSettings settings;
+
+    EXPECT_CALL(settings,GetSettingDouble("mz"))
+        .Times(2)
+        .WillRepeatedly(Return(91.18));
+
+    EXPECT_CALL(settings,GetSettingDouble("md"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mu"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("ms"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mc"))
+        .WillOnce(Return(1.3));
+
+    EXPECT_CALL(settings,GetSettingDouble("mb"))
+        .WillOnce(Return(4.75));
+
+    EXPECT_CALL(settings,GetSettingDouble("mt"))
+        .WillOnce(Return(172));
+
+    Utility::PDF pdf("CT14nnlo",0,&settings);
+    MockPDF pdf2;
+    MockHoppet hoppet;
+
+    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    std::map<std::thread::id,Utility::PDF*> pdfs;
+    pdfs[std::this_thread::get_id()] = &pdf;
+    conv.SetPDFs(pdfs);
+    conv.CalcC2Grid(0);
+}
+
+TEST_F(ConvolutionTest, SpeedC2P1) {
+    MockResBos resbos;
+    IO::MockSettings settings;
+
+    EXPECT_CALL(settings,GetSettingDouble("mz"))
+        .Times(2)
+        .WillRepeatedly(Return(91.18));
+
+    EXPECT_CALL(settings,GetSettingDouble("md"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mu"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("ms"))
+        .WillOnce(Return(0.0));
+
+    EXPECT_CALL(settings,GetSettingDouble("mc"))
+        .WillOnce(Return(1.3));
+
+    EXPECT_CALL(settings,GetSettingDouble("mb"))
+        .WillOnce(Return(4.75));
+
+    EXPECT_CALL(settings,GetSettingDouble("mt"))
+        .WillOnce(Return(172));
+
+    Utility::PDF pdf("CT14nnlo",0,&settings);
+    MockPDF pdf2;
+    MockHoppet hoppet;
+
+    std::map<int,double> map;
+    EXPECT_CALL(hoppet,GetConvolution(_,_,_,_,_))
+        .WillRepeatedly(Invoke(MakeMap));
+
+    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    std::map<std::thread::id,Utility::PDF*> pdfs;
+    pdfs[std::this_thread::get_id()] = &pdf;
+    conv.SetPDFs(pdfs);
+    conv.CalcC2Grid(1);
 }
 
 TEST_P(ConvolutionTest, GetConvC1) {

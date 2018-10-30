@@ -16,5 +16,6 @@ target_link_libraries(testBeam LINK_PUBLIC
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
     gfortran 
+    -lfftw3_omp
     -lpthread)
 add_test(testBeam testBeam)
