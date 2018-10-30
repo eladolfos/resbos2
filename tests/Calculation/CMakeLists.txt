@@ -5,6 +5,16 @@ add_executable(testCalculation test.cc
     Resummation_test.cc
     )
 add_dependencies(testCalculation GTest)
-target_link_libraries(testCalculation LINK_PUBLIC gtestd gtest_maind gmockd Resbos ResbosUtilities ResbosBeam ResbosProcess ResbosCalculation -lpthread)
+target_link_libraries(testCalculation LINK_PUBLIC 
+    gtestd 
+    gtest_maind 
+    gmockd 
+    Resbos 
+    ResbosUtilities 
+    ResbosBeam 
+    ResbosProcess 
+    ResbosCalculation 
+    fftw3_omp
+    -lpthread)
 add_test(testCalculation testCalculation)
 
