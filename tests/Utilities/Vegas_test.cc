@@ -14,5 +14,5 @@ TEST_F(VegasTest, TestAll) {
     result = v.VEGAS(func);
     double error = v.GetError();
     if(error < 1E-5) error = 1E-5;
-    EXPECT_LT(fabs(result-pow(0.5,4)),fabs(error));
+    EXPECT_LT(fabs(result-pow(0.5,4)),2*fabs(error));
 }
