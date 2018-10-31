@@ -52,35 +52,20 @@ double C2CFGInt_g(double x) {
 
 std::map<int,double> MakeMap(double x, double y, int i, int j, int k) {
     std::map<int,double> map({
-                {-5,x},
-                {-4,x},
-                {-3,x},
-                {-2,x},
-                {-1,x},
-                {0,x},
-                {1,x},
-                {2,x},
-                {3,x},
-                {4,x},
-                {5,x}
-        });
+            {-5,x},
+            {-4,x},
+            {-3,x},
+            {-2,x},
+            {-1,x},
+            {0,x},
+            {1,x},
+            {2,x},
+            {3,x},
+            {4,x},
+            {5,x}
+            });
 
     return map;
-}
-
-TEST_F(ConvolutionTest, CopyCtor) {
-    double x = pow(10,-3);
-    MockResBos resbos;
-    IO::MockSettings settings;
-    MockPDF pdf2;
-    MockHoppet hoppet;
-
-    Beam::Convolution conv(&resbos,&pdf2,&hoppet,false);
-    Beam::Convolution conv2(conv);
-
-    EXPECT_LT(fabs(conv.GetConv(1,x,91.18,Conv::C1)-conv2.GetConv(1,x,91.18,Conv::C1)),1E-8);
-
-    EXPECT_LT(fabs(conv.GetConv(0,x,91.18,Conv::C1)-conv2.GetConv(0,x,91.18,Conv::C1)),1E-8);
 }
 
 TEST_P(ConvolutionTest, GetConvC1) {

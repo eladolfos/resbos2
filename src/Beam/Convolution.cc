@@ -54,24 +54,6 @@ namespace Beam {
             }
         }
 
-    // Copy constructor
-    Convolution::Convolution(const Convolution& other) {
-        C1f = other.C1f;
-        C2f = other.C2f;
-        C1P1f = other.C1P1f;
-        C1P2f = other.C1P2f;
-        C1P1P1f = other.C1P1P1f;
-        C2P1f = other.C2P1f;
-        xVec = other.xVec;
-        qVec = other.qVec;
-        resbos = new ResBos::ResBos(*other.resbos);
-        hoppet = new Utility::Hoppet(*other.hoppet);
-        pdf = new Utility::PDF(*other.pdf);
-        pdfs = other.pdfs;
-        COrder = other.COrder;
-        scheme = other.scheme;
-    }
-
     // Destructor
     Convolution::~Convolution() {}
 

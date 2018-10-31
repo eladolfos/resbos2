@@ -49,9 +49,8 @@ namespace Utility {
     }
 
     PDF::PDF(const PDF& other) {
-        std::cout << "PDF Copy" << std::endl;
         set = other.set;
-        pdf = other.pdf;
+        pdf = LHAPDF::mkPDF(other.pdf -> lhapdfID());
         as = other.as;
     }
 
