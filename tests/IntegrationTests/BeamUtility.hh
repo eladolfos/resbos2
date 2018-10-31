@@ -19,8 +19,6 @@ class BeamUtility : public ::testing::Test {
         // Set-up work for each test
         virtual void SetUp() {
             IO::MockSettings *settings = new IO::MockSettings;
-            EXPECT_CALL(*settings,GetSettingString("Scheme"))
-                .WillOnce(Return("CFG"));
             EXPECT_CALL(*settings,GetSettingString("PDF"))
                 .WillOnce(Return("CT14nnlo"));
             EXPECT_CALL(*settings,GetSettingInt("iSet"))
@@ -43,6 +41,8 @@ class BeamUtility : public ::testing::Test {
 
             pdf = new Utility::PDF(settings);
             hoppet = new Utility::Hoppet(pdf->GetPDF(),mc,mb,mt);
+
+            delete settings;
         }
 
         // Clean-up work for each test

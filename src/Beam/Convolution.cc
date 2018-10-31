@@ -285,6 +285,7 @@ namespace Beam {
                 LOG("Begin initializing C1xP1xP1xF");
                 break;
         }
+        std::cout << std::flush;
 
         std::map<int,Utility::Grid2D*> PDFMap;
         for(int pid=-5; pid<=5; ++pid) {
@@ -447,6 +448,7 @@ namespace Beam {
         } else {
             throw std::runtime_error("Invalid convolution for C2.");
         }
+        std::cout << std::flush;
 
         std::map<int,Utility::Grid2D*> PDFMap;
         for(int pid=-5; pid<=5; ++pid) {
