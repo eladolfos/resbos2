@@ -3,6 +3,12 @@
 #include <iomanip>
 #include <mutex>
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 typedef std::function<double(double,double,double&)> Integrator;
 
 namespace Utility {
@@ -75,6 +81,9 @@ namespace Utility {
 
         double errorBound = std::max(aerr, rerr*std::abs(integral)); 
 
+        LOG_DEBUG("Iteration 1 (lower, upper, value, error): " + std::to_string(lowerList[0]) + ", " + std::to_string(upperList[0]) + ", " 
+                + std::to_string(integral) + ", " std::to_string(error[0]));
+
         if(err < errorBound) return integral;
 
         double area = integral;
@@ -95,6 +104,11 @@ namespace Utility {
 
             double area1 = Integrators[mode](lower1, upper1, error1);
             double area2 = Integrators[mode](lower2, upper2, error2);
+
+            LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower1, upper1, value1, error1): " + std::to_string(lower1) 
+                    + ", " + std::to_string(upper1) + ", " + std::to_string(area1) + ", " std::to_string(error1));
+            LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower2, upper2, value2, error2): " + std::to_string(lower2) 
+                    + ", " + std::to_string(upper2) + ", " + std::to_string(area2) + ", " std::to_string(error2));
 
             double area12 = area1 + area2;
             double error12 = error1 + error2;
@@ -132,7 +146,7 @@ namespace Utility {
         for(int k = 0; k < nSubintervals; ++k) {
             integral += integralList[k];
         }
-
+        
         return integral;
     }
 
@@ -299,6 +313,8 @@ namespace Utility {
                 max = std::max(max,d4);
                 err = pow(10.0, int(std::min(0.0,max)));
             }
+
+            LOG_DEBUG("Iteration " + std::to_string(k) + "(value, error): " + std::to_string(s1) + ", " + std::to_string(err));
 
             if(k > 3 && err < eps1) {
                 delete ip;

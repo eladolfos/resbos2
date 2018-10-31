@@ -1,9 +1,16 @@
 #include "ResBos/Settings.hh"
 #include "ResBos/Electroweak.hh"
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 Electroweak::Electroweak(const IO::Settings *s){ 
     // Setup how the vector boson masses are to be handled
     std::string schemeStr = s->GetSettingString("EWMassScheme");
+    LOG_DEBUG("Electroweak Scheme: " + schemeStr);
     if(schemeStr.compare("OnShell") == 0) massScheme = EWMassScheme::OnShell;
     else if(schemeStr.compare("PoleScheme") == 0) massScheme = EWMassScheme::PoleScheme;
     else if(schemeStr.compare("ComplexMass") == 0) massScheme = EWMassScheme::ComplexMass;
@@ -72,7 +79,22 @@ Electroweak::Electroweak(const IO::Settings *s){
         mT.imag(gamT);
     }
 
+    LOG_DEBUG("Calculating Electroweak parameters");
     CalculateParams();
+    LOG_DEBUG("W Mass = " + std::to_string(mW));
+    LOG_DEBUG("W Width = " + std::to_string(gamW));
+    LOG_DEBUG("Z Mass = " + std::to_string(mZ));
+    LOG_DEBUG("Z Width = " + std::to_string(gamZ));
+    LOG_DEBUG("H Mass = " + std::to_string(mH));
+    LOG_DEBUG("H Width = " + std::to_string(gamH));
+    LOG_DEBUG("top Mass = " + std::to_string(mT));
+    LOG_DEBUG("top Width = " + std::to_string(gamT));
+    LOG_DEBUG("alpha0 = " + std::to_string(alpha0));
+    LOG_DEBUG("GF = " + std::to_string(GF));
+    LOG_DEBUG("sin^2 \\theta_w = " + std::to_string(sw*sw));
+    LOG_DEBUG("Photon Coupling = " + std::to_string(acoupl));
+    LOG_DEBUG("Z Coupling = " + std::to_string(zcoupl));
+    LOG_DEBUG("W Coupling = " + std::to_string(wcoupl));
 }
 
 void Electroweak::CalculateParams() {

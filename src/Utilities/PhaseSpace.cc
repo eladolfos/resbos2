@@ -5,6 +5,12 @@
 #include "ResBos/ThreeVector.hh"
 #include "ResBos/Random.hh"
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 #define pi M_PI
 
 PhaseSpace::PhaseSpace() {
@@ -92,7 +98,7 @@ double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {
     double wt=log(2*pi)*(nPrimaryPart-1)-log(sqrt(S)-p[nPrimaryPart-1][3])*2*(1-nPrimaryPart)-log(sqrt(S))-log(2)-log(p[nPrimaryPart-1][3])-z[2*nPrimaryPart-3];
     if(nm==0) return extraWeight*exp(wt);
 
-    //Massive Particles: Rescale the moemnta by a factor
+    //Massive Particles: Rescale the momenta by a factor
     double xmax=sqrt(1-pow(xmt/sqrt(S),2));
     double xm2[nPrimaryPart], p2[nPrimaryPart];
     for(int i = 0; i < nPrimaryPart; i++) {

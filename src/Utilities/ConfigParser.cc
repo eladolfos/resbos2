@@ -1,4 +1,9 @@
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
 #include "ResBos/ConfigParser.hh"
+#include "ResBos/Logger.hh"
 
 namespace IO {
 
@@ -64,6 +69,7 @@ namespace IO {
         ExtractValue(value, sepPos, temp);
 
         if(!KeyExists(key))
+            LOG_DEBUG("Found option (" + key + ": " + value + ")");
             contents.insert(std::pair<std::string, std::string>(key, value));
         else
             throw std::runtime_error("ConfigParser: Repeated options in " + fName + ". Please check!");

@@ -1,6 +1,12 @@
 #include "ResBos/Grid2D.hh"
 #include "ResBos/Utility.hh"
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 template class std::vector<double>;
 
 namespace Utility {
@@ -42,7 +48,7 @@ namespace Utility {
         // Find location of point
         unsigned location = FindPointLocation(x,y);
 
-        // Obtain a vector of the nearest xOrder*yOrder*zOrder points and ensure it doesn't go over a boundary
+        // Obtain a vector of the nearest xOrder*yOrder points and ensure it doesn't go over a boundary
         // Begin with the x direction
         // 1) Check if it is within xOrder/2 of an edge (if the order is odd, add additional point to the end)
         // 2) Fill with the surrounding xOrder elements
@@ -65,7 +71,9 @@ namespace Utility {
             }
             tmp2[i] = Polint(yInterp,tmp,yOrder,y);
         }
-        return Polint(xInterp,tmp2,xOrder,x);
+        double result = Polint(xInterp,tmp2,xOrder,x);
+        LOG_DEBUG("Interpolation result: x = " + std::to_string(x) + " y = " + std::to_string(y) + " f(x,y) = " + result);
+        return result;
     }
 
     void Grid2D::PrintGrid() {

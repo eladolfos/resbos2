@@ -1,6 +1,12 @@
 #include "ResBos/Grid3D.hh"
 #include "ResBos/Utility.hh"
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 template class std::vector<double>;
 
 namespace Utility {
@@ -79,7 +85,9 @@ namespace Utility {
             }
             tmp2[i] = Polint(yInterp,tmp,yOrder,y);
         }
-        return Polint(xInterp,tmp2,xOrder,x);
+        double result = Polint(xInterp,tmp2,xOrder,x);
+        LOG_DEBUG("Interpolation result: x = " + std::to_string(x) + " y = " + std::to_string(y) + " z = " + std::to_string(z) + " f(x,y,z) = " + result);
+        return result;
     }
 
     void Grid3D::PrintGrid() {

@@ -17,6 +17,7 @@ namespace IO {
         delete cfgModel;
     }
 
+    //TODO: adjust this and update this function
     void Settings::SetMandatory() {
         mandatorySettings.push_back("AOrder");
         mandatorySettings.push_back("BOrder");
