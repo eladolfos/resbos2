@@ -500,7 +500,7 @@ namespace Beam {
     // Function to preform the convolution integral
     double Convolution::Convolve(double x, std::function<double(double)> func) const {
         Utility::Integrate IntFp(func);
-        return IntFp.DEIntegrate(x, 1.0, 1E-8, 1E-6);
+        return IntFp.DEIntegrate(x, 1.0, 1E-16, 1E-16);
     }
 
     // Function to calculate CxF at a given x and mu
@@ -690,18 +690,22 @@ namespace Beam {
                 fpdf = pdfs.at(id) -> Apdf(pid, y, mu);
                 fpdfg = pdfs.at(id) -> Apdf(0,y,mu);
                 fpdfqb = pdfs.at(id) -> Apdf(-pid, y, mu);
-                for(int i = -5; i < 6; i++) {
-                    if(abs(i) != abs(pid) && i != 0)
+                for(int i = 1; i <= nfEff; i++) {
+                    if(abs(i) != abs(pid)) {
                         fpdfqp += pdfs.at(id) -> Apdf(i, y, mu);
+                        fpdfqp += pdfs.at(id) -> Apdf(-i, y, mu);
+                    }
                 }
             } else {
                 std::map<int, double> hoppetOut = hoppet -> GetConvolution(y, mu, 1);
                 fpdf = hoppetOut[pid];
                 fpdfg = hoppetOut[0];
                 fpdfqb = hoppetOut[-pid];
-                for(int i = -5; i < 6; i++) {
-                    if(abs(i) != abs(pid) && i != 0)
+                for(int i = 1; i <= nfEff; i++) {
+                    if(abs(i) != abs(pid)) {
                         fpdfqp += hoppetOut[i];
+                        fpdfqp += hoppetOut[-i];
+                    }
                 }
             }
             // Quark channel
@@ -793,17 +797,17 @@ namespace Beam {
             return CxFQQ + CxFQG + CxFQQB + CxFQQP;
         } else {
             if(mode == 0) {
-                fpdfg = pdfs.at(id) -> Apdf(pid, z, mu);
-                for(int ipid = -5; ipid < 6; ipid++) {
-                    if(ipid != 0)
-                        fpdf += pdfs.at(id) -> Apdf(ipid, z, mu);
+                fpdfg = pdfs.at(id) -> Apdf(pid, y, mu);
+                for(int ipid = 1; ipid <= nfEff; ipid++) {
+                    fpdf += pdfs.at(id) -> Apdf(ipid, y, mu);
+                    fpdf += pdfs.at(id) -> Apdf(-ipid, y, mu);
                 }
             } else {
-                std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
+                std::map<int, double> hoppetOut = hoppet -> GetConvolution(y, mu, 1);
                 fpdfg = hoppetOut[pid];
-                for(int ipid = -5; ipid < 6; ipid++) {
-                    if(ipid != 0)
-                        fpdf += hoppetOut[ipid];
+                for(int ipid = 1; ipid <= nfEff; ipid++) {
+                    fpdf += hoppetOut[ipid];
+                    fpdf += hoppetOut[-ipid];
                 }
             }
 
