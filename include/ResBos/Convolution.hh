@@ -59,35 +59,17 @@ namespace Beam {
             void GenerateGrid(PDFThreads,Utility::Hoppet*,Conv);
             void GenerateGrid(Conv conv);
 
-            void CalcC1fFFT(const int mode = 0);
-            void CalcC2Grid(const int mode = 0);
-
         private:
-            // Driver functions to calculate convolutions
-            void CalcCf(); 
-            void CalcC1f(); 
-            void CalcC2f(); 
-            void CalcC1P1f(); 
-            void CalcC1P2f(); 
-            void CalcC1P1P1f(); 
-            void CalcC2P1f(); 
+            // Calculate the grids
+            void CalcCGrid();
+            std::map<int,Utility::Grid2D*> CalcC1Grid(const int mode = 0);
+            std::map<int,Utility::Grid2D*> CalcC2Grid(const int mode = 0);
 
+            // Helper functions for the FFT calculation
             double C1qq(const double&) const;
             double C1qg(const double&) const;
             double C1gq(const double&) const;
     
-            double C2qq(double, const int&) const;
-            double C2qg(double) const;
-            double C2qqb(double) const;
-            double C2qqp(double) const;
-
-            // Allow convolutions to be preformed in parallel
-            ConvGrid Parallel(std::function<void(int,ConvGrid,std::thread::id)>) const;
-            void ParallelC1(int, ConvGrid, int, std::thread::id id=mainThread);
-            void ParallelC2(int, ConvGrid, int, std::thread::id id=mainThread);
-            void ConvolveWrapper(int,ConvGrid,std::thread::id,
-                                 std::function<double(int,double,double,std::thread::id)>);
-
             // Actual convolution calculations
             double CConv(int, double, double, std::thread::id id=mainThread);
             double C1Conv(int, double, double, int mode=0, std::thread::id id=mainThread);
@@ -121,7 +103,6 @@ namespace Beam {
             Scheme scheme;
             double C1, C2, C3;
             bool gridGen;
-            const int nX = 161;
 
             // FFT Convolution variables
             static constexpr unsigned int nQ = 36;

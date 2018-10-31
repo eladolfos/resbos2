@@ -133,25 +133,25 @@ namespace Beam {
 
         switch(conv) {
             case Conv::C:
-                CalcCf();
+                CalcCGrid();
                 break;
             case Conv::C1:
-                CalcC1f();
+                C1f = CalcC1Grid();
                 break;
             case Conv::C2:
-                CalcC2f();
+                C2f = CalcC2Grid();
                 break;
             case Conv::C1P1:
-                CalcC1P1f();
+                C1P1f = CalcC1Grid(1);
                 break;
             case Conv::C1P1P1:
-                CalcC1P1P1f();
+                C1P1P1f = CalcC1Grid(11);
                 break;
             case Conv::C1P2:
-                CalcC1P2f();
+                C1P2f = CalcC1Grid(2);
                 break;
             case Conv::C2P1:
-                CalcC2P1f();
+                C2P1f = CalcC2Grid(1);
                 break;
         }
     }
@@ -159,7 +159,7 @@ namespace Beam {
     using namespace std::placeholders;
 
     // Calculate the CxF that appears inside the b-space integration
-    void Convolution::CalcCf() {
+    void Convolution::CalcCGrid() {
         using namespace QCD;
 
         std::cout << "Initializing CxF..." << std::endl;
@@ -170,7 +170,7 @@ namespace Beam {
         }
 
         //Calculate the convolutions
-        for(unsigned int iX = 0; iX < nX; iX++) {
+        for(unsigned int iX = 0; iX < N; iX++) {
             const double x = Cf.at(1) -> GetX(iX);
             for(unsigned int iQ = 0; iQ < nQ; iQ++) {
                 const double mu = Cf.at(1) -> GetY(iQ);
@@ -266,7 +266,7 @@ namespace Beam {
     }
 
     // Convolution calculation for C1xF using FFTs
-    void Convolution::CalcC1fFFT(int mode) {
+    std::map<int,Utility::Grid2D*> Convolution::CalcC1Grid(int mode) {
         switch(mode) {
             case 0:
                 std::cout << "Initializing C1xF... ";
@@ -423,6 +423,7 @@ namespace Beam {
         }
 
         std::cout << "done" << std::endl;
+        return PDFMap;
     }
 
     double Convolution::C1qq(const double& x) const {
@@ -438,7 +439,7 @@ namespace Beam {
     }
 
     // Convolution calculation for C2xF using FFTs
-    void Convolution::CalcC2Grid(int mode) {
+    std::map<int, Utility::Grid2D*> Convolution::CalcC2Grid(int mode) {
         if(mode == 0) {
             std::cout << "Initializing C2xF...";
             LOG("Begin initializing C2xF");
@@ -493,105 +494,7 @@ namespace Beam {
         }
 
         std::cout << "done" << std::endl;
-    }
-
-    // Convolution calculation for C1xF
-    void Convolution::CalcC1f() {
-        std::cout << "Initializing C1xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, 0, _3);
-        C1f = Parallel(fp);
-    }
-
-    // Convolution calculation for C2xF
-    void Convolution::CalcC2f() {
-        std::cout << "Initializing C2xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC2, this, _1, _2, 0, _3);
-        C2f = Parallel(fp);
-    }
-
-    // Convolution calculation for C1xP1xF
-    void Convolution::CalcC1P1f() {
-        std::cout << "Initializing C1P1xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, 1, _3);
-        C1P1f = Parallel(fp);
-    }
-
-    // Convolution calculation for C1xP2xF
-    void Convolution::CalcC1P2f() {
-        std::cout << "Initializing C1P2xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, 2, _3);
-        C1P2f = Parallel(fp);
-    }
-
-    // Convolution calculation for C1xP1xP1xF
-    void Convolution::CalcC1P1P1f() {
-        std::cout << "Initializing C1P1P1xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC1, this, _1, _2, 11, _3);
-        C1P1P1f = Parallel(fp);
-    }
-
-    // Convolution calculation for C2xP1xF
-    void Convolution::CalcC2P1f() {
-        std::cout << "Initializing C2P1xF..." << std::endl;
-        auto fp = std::bind(&Convolution::ParallelC2, this, _1, _2, 1, _3);
-        C2P1f = Parallel(fp);
-    }
-
-    ConvGrid Convolution::Parallel(std::function<void(int,ConvGrid,std::thread::id)> func) const {
-        // Initialize the Grid2D objects
-        ConvGrid localConv;
-        for(int pid = -5; pid < 6; pid++) {
-            Utility::Grid2D* g = new Utility::Grid2D(xVec,qVec);
-            localConv[pid] = g;
-        }
-
-        // Fill the Grid2d objects
-        std::vector<std::shared_future<void>> futures;
-        for(int iQ = 0; iQ < nQ; iQ++) {
-            futures.emplace_back(
-                    pool->enqueue([this,iQ,func,localConv] {
-                        func(iQ,localConv,std::this_thread::get_id());
-                        })
-                    );
-        }
-        // Wait for all the threads to finish their calculations
-        WaitAll(futures);
-        return localConv;
-    }
-
-    // Calculate all C1x... in parallel
-    void Convolution::ParallelC1(int iQ, ConvGrid g, int mode, std::thread::id id) {
-        auto fp = std::bind(&Convolution::C1Conv, this, _1, _2, _3, mode, _4);
-        ConvolveWrapper(iQ,g,id,fp);
-    }
-
-    // Calculate all C2x... in parallel
-    void Convolution::ParallelC2(int iQ, ConvGrid g, int mode, std::thread::id id) {
-        auto fp = std::bind(&Convolution::C2Conv, this, _1, _2, _3, mode, _4);
-        ConvolveWrapper(iQ,g,id,fp);
-    }
-
-    // Wrapper around the convolution functions to make them all use the same piece of code
-    void Convolution::ConvolveWrapper(int iQ, ConvGrid g, std::thread::id id,
-            std::function<double(int,double,double,std::thread::id)> func) {
-        double mu = g.at(1) -> GetY(iQ);
-        int nf = pdfs[id] -> NF(mu);
-        for(int iX = 0; iX < nX; iX++) {
-            double x = g.at(1) -> GetX(iX);
-            for(int pid = 0; pid < 6; pid++) {
-                if(pid > nf) {
-                    g.at(pid) -> AddPoint(x,mu,0);
-                    g.at(-pid) -> AddPoint(x,mu,0);
-                    continue;
-                }
-                double conv = func(pid,x,mu,id)*x;
-                g.at(pid) -> AddPoint(x,mu,conv);
-                if(fabs(pid) == 1 || fabs(pid) == 2)
-                    g.at(-pid) -> AddPoint(x,mu,func(-pid,x,mu,id)*x);
-                else if(pid != 0) 
-                    g.at(-pid) -> AddPoint(x,mu,conv);
-            }
-        }
+        return PDFMap;
     }
 
     // Function to preform the convolution integral

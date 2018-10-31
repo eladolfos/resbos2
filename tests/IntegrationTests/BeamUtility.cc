@@ -55,7 +55,7 @@ TEST_F(BeamUtility, FFTSpeedC1) {
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
-    conv.CalcC1fFFT();
+    conv.GenerateGrid(Conv::C1);
 }
 
 TEST_F(BeamUtility, FFTSpeedC1P1) {
@@ -65,7 +65,7 @@ TEST_F(BeamUtility, FFTSpeedC1P1) {
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
-    conv.CalcC1fFFT(1);
+    conv.GenerateGrid(Conv::C1P1);
 }
 
 TEST_F(BeamUtility, FFTSpeedC1P1P1) {
@@ -75,7 +75,7 @@ TEST_F(BeamUtility, FFTSpeedC1P1P1) {
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
-    conv.CalcC1fFFT(11);
+    conv.GenerateGrid(Conv::C1P1P1);
 }
 
 TEST_F(BeamUtility, FFTSpeedC1P2) {
@@ -85,7 +85,7 @@ TEST_F(BeamUtility, FFTSpeedC1P2) {
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
-    conv.CalcC1fFFT(2);
+    conv.GenerateGrid(Conv::C1P2);
 }
 
 TEST_F(BeamUtility, SpeedC2) {
@@ -95,7 +95,7 @@ TEST_F(BeamUtility, SpeedC2) {
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
-    conv.CalcC2Grid(0);
+    conv.GenerateGrid(Conv::C2);
 }
 
 TEST_F(BeamUtility, SpeedC2P1) {
@@ -105,5 +105,5 @@ TEST_F(BeamUtility, SpeedC2P1) {
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
-    conv.CalcC2Grid(1);
+    conv.GenerateGrid(Conv::C2P1);
 }
