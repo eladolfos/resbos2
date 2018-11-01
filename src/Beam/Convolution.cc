@@ -3,7 +3,9 @@
 #include <unistd.h>
 #include <fstream>
 
+#ifdef DEBUG
 #define LOGGING_LEVEL_1
+#endif
 
 #include "ResBos/Calculation.hh"
 #include "ResBos/Convolution.hh"
@@ -162,7 +164,8 @@ namespace Beam {
     void Convolution::CalcCGrid() {
         using namespace QCD;
 
-        std::cout << "Initializing CxF..." << std::endl;
+        std::cout << "Initializing CxF..." << std::flush;
+        LOG("Begin initializing CxF");
 
         //Initialize the Grid2D objects
         for(int pid = -5; pid < 6; pid++) {
@@ -211,6 +214,8 @@ namespace Beam {
                 }
             }
         }
+        std::cout << " done" << std::endl;
+        LOG("Finished generating CxF grid");
     }
 
     // Calculate Scale Variations for the resummed CxF piece
@@ -235,6 +240,9 @@ namespace Beam {
                 std::map<int,double> hoppetOut = hoppet->GetConvolution(x,mu,1);
                 conv -= hoppetOut[pid]*log(C3/B0);
             }
+            LOG_DEBUG("Scale Variation: C1 = " + std::to_string(C1) + ", C2 = " + std::to_string(C2) + ", C3 = " + std::to_string(C3));
+            LOG_DEBUG("Scale Variation: x = " + std::to_string(x) + ", pid = " + std::to_string(pid) + ", mu = " + std::to_string(mu));
+            LOG_DEBUG("Scale Variation: result(alphas) = " + std::to_string(conv*alpi));
             return conv*alpi;
         } else if(scaleOrder==2) {
             static double A2c, B2c, logC3B0, C1Val, H1;
@@ -261,6 +269,9 @@ namespace Beam {
                     + 1.0/8.0*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
                     + 1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
             }
+            LOG_DEBUG("Scale Variation: C1 = " + std::to_string(C1) + ", C2 = " + std::to_string(C2) + ", C3 = " + std::to_string(C3));
+            LOG_DEBUG("Scale Variation: x = " + std::to_string(x) + ", pid = " + std::to_string(pid) + ", mu = " + std::to_string(mu));
+            LOG_DEBUG("Scale Variation: result(alphas^2) = " + std::to_string(conv*pow(alpi,2)));
             return conv*pow(alpi,2);
         }
     }
@@ -465,21 +476,19 @@ namespace Beam {
                 double xCheck = 3E-1;
                 bool FFT = true;
                 for(int i = N-1; i >= 0; --i) {
-                    if(pid != 0) {
-                        double x = exp(-(uMin+i*uStep));
-                        if(pid <= nf) {
-                            double test_quark = C2Conv(pid, x, Q, mode, mainThread);
-                            PDFMap[pid] -> AddPoint(iQ,i,test_quark);
-                            if(pid < 2) {
-                                test_quark = C2Conv(-pid, x, Q, mode, mainThread);
-                            }
-
-                            PDFMap[-pid] -> AddPoint(iQ,i,test_quark);
-                        } else {
-                            PDFMap[pid] -> AddPoint(iQ,i,0);
-                            PDFMap[-pid] -> AddPoint(iQ,i,0);
+                    double x = exp(-(uMin+i*uStep));
+                    if(pid <= nf) {
+                        double test_quark = C2Conv(pid, x, Q, mode, mainThread);
+                        PDFMap[pid] -> AddPoint(iQ,i,test_quark);
+                        if(pid < 2) {
+                            test_quark = C2Conv(-pid, x, Q, mode, mainThread);
                         }
-                    } 
+
+                        PDFMap[-pid] -> AddPoint(iQ,i,test_quark);
+                    } else {
+                        PDFMap[pid] -> AddPoint(iQ,i,0);
+                        PDFMap[-pid] -> AddPoint(iQ,i,0);
+                    }
                 }
             }
             auto t5 = std::chrono::high_resolution_clock::now();
@@ -561,37 +570,51 @@ namespace Beam {
         std::map<int, double> hoppetOut;
         int mode = -1, nf;
         double H1 = resbos -> GetProcess() -> H1();
+        std::string name;
         switch(conv) {
             case Conv::C1: 
                 fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
+                LOG_DEBUG("Scheme Dependence C1(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
+                        + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
                 return 0.5*H1*fpdf;
             case Conv::C1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1);
                 fpdf = hoppetOut[pid];
+                LOG_DEBUG("Scheme Dependence C1P1(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
+                        + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
                 return 0.5*H1*fpdf;
             case Conv::C1P1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1,1);
                 fpdf = hoppetOut[pid];
+                LOG_DEBUG("Scheme Dependence C1P1P1(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
+                        + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
                 return 0.5*H1*fpdf;
             case Conv::C1P2:
                 hoppetOut = hoppet -> GetConvolution(x,mu,2);
                 fpdf = hoppetOut[pid];
+                LOG_DEBUG("Scheme Dependence C1P2(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
+                        + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
                 return 0.5*H1*fpdf;
             case Conv::C2:
                 fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
                 result = 0.5*(resbos -> GetProcess() -> H2(mu) - 0.25*pow(H1,2))*fpdf;
                 mode = 0;
+                name = "C2";
                 break;
             case Conv::C2P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1);
                 fpdf = hoppetOut[pid];
                 result = 0.5*(resbos -> GetProcess() -> H2(mu) - 0.25*pow(H1,2))*fpdf;
                 mode = 1;
+                name = "C2P1";
                 break;
         }
 
         auto fp = std::bind(&Convolution::HCxF, this, pid, x, mu, _1, mode);
-        return result + Convolve(x,fp);
+        result += Convolve(x,fp);
+        LOG_DEBUG("Scheme Dependence" + name + "(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
+                    + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
+        return result;
     }
 
     // Convolution of the pdf with the hard function
@@ -736,6 +759,7 @@ namespace Beam {
             CxFQQ += CF*nfEff*((1.0+z*z)/(72.0*(1.0-z))*log(z)*(3.0*log(z)+10.0)
                     + (-19.0*z-37.0)/108.0);
             CxFQQ /= 2.0;
+            LOG_DEBUG("CxFQQ(" + std::to_string(z) + ") = " + std::to_string(CxFQQ));
             CxFQQ *= fpdf/z;
 
             // Gluon channel
@@ -765,6 +789,7 @@ namespace Beam {
             } else {
                 CxFQG = CQGMap[z];
             }
+            LOG_DEBUG("CxFQG(" + std::to_string(z) + ") = " + std::to_string(CxFQG));
             CxFQG *= fpdfg/z;
 
             // QBar channel
@@ -781,6 +806,7 @@ namespace Beam {
             } else {
                 CxFQQB = CQQBMap[z];
             }
+            LOG_DEBUG("CxFQQB(" + std::to_string(z) + ") = " + std::to_string(CxFQQB));
             CxFQQB *= fpdfqb/z;
 
             // QPrime channel
@@ -792,6 +818,7 @@ namespace Beam {
             } else {
                 CxFQQP = CQQPMap[z];
             }
+            LOG_DEBUG("CxFQQP(" + std::to_string(z) + ") = " + std::to_string(CxFQQP));
             CxFQQP *= fpdfqp/z;
 
             return CxFQQ + CxFQG + CxFQQB + CxFQQP;
@@ -834,6 +861,7 @@ namespace Beam {
                         +3.0/2.0*(1+z)*log(z)-(1-z)/(6*z)*(1-23*z+z*z));
             CxFGG += CA*CA*((1+z)/z*log(z)+2*(1-z)/z);
             CxFGG /= 2.0;
+            LOG_DEBUG("CxFGG(" + std::to_string(z) + ") = " + std::to_string(CxFGG));
             CxFGG *= fpdfg/z;
 
             // Quark Channel
@@ -858,6 +886,7 @@ namespace Beam {
                         +1.0/z*(4*ZETA3-503.0/54.0+11.0/36.0*pi2)+1007.0/108.0-pi2/3.0-5.0/2.0*ZETA3
                         +z*(pi2/3.0+2*ZETA3-133.0/108.0)+z*z*(38.0/27.0-pi2/18.0)); 
             CxFGQ += CF*CF*3.0/4.0*z+CF*CA/z*((1+z)*log(z)+2*(1-z)-(5+pi2)/4.0*z*z); 
+            LOG_DEBUG("CxFGQ(" + std::to_string(z) + ") = " + std::to_string(CxFGQ));
             CxFGQ *= fpdf/z;
 
             return CxFGG+CxFGQ;

@@ -9,6 +9,12 @@
 #include "ResBos/Pdf.hh"
 #include "ResBos/Settings.hh"
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 namespace Beam {
 
 Beam::Beam() : energy{0}, beamType{BeamType::p} {
@@ -39,12 +45,15 @@ Beam::~Beam() {
 std::pair<Beam*,Beam*> Beam::MakeBeams(const std::string beamStr, const double ecm) {
     Beam *b1, *b2;
     if(beamStr.compare("ppb") == 0) {
+        LOG_DEBUG("Making ppb beams with center of mass energy = " + std::to_string(ecm));
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
         b2 = new Beam(BeamType::pb, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else if(beamStr.compare("pp") == 0) {
+        LOG_DEBUG("Making pp beams with center of mass energy = " + std::to_string(ecm));
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
         b2 = new Beam(BeamType::p, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else if(beamStr.compare("pCu") == 0) {
+        LOG_DEBUG("Making pCu beams with center of mass energy = " + std::to_string(ecm));
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
         b2 = new Beam(BeamType::Cu, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else 
