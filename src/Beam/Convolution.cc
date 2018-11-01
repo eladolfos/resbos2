@@ -303,118 +303,148 @@ namespace Beam {
             PDFMap[pid] = new Utility::Grid2D(qVec,xVec);
         }
 
-        fftwpp::ImplicitConvolution C(N);
-
-        std::map<int,Complex*> PDFComplex1;
-        std::map<int,Complex*> PDFComplex2;
-        for(int pid = 0; pid <= 5; ++pid) {
-            PDFComplex1[pid] = utils::ComplexAlign(N);
-            PDFComplex2[pid] = utils::ComplexAlign(N);
-            if(pid != 0) {
-                PDFComplex1[-pid] = utils::ComplexAlign(N);
-                PDFComplex2[-pid] = utils::ComplexAlign(N);
-            }
-        }
-
+//        fftwpp::ImplicitConvolution C(N);
+//
+//        std::map<int,Complex*> PDFComplex1;
+//        std::map<int,Complex*> PDFComplex2;
+//        for(int pid = 0; pid <= 5; ++pid) {
+//            PDFComplex1[pid] = utils::ComplexAlign(N);
+//            PDFComplex2[pid] = utils::ComplexAlign(N);
+//            if(pid != 0) {
+//                PDFComplex1[-pid] = utils::ComplexAlign(N);
+//                PDFComplex2[-pid] = utils::ComplexAlign(N);
+//            }
+//        }
+//
+//        for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
+//            Complex* C1qqVecPos = utils::ComplexAlign(N);
+//            Complex* C1qqVecNeg = utils::ComplexAlign(N);
+//            Complex* C1gqVecPos = utils::ComplexAlign(N);
+//            Complex* C1gqVecNeg = utils::ComplexAlign(N);
+//            Complex* C1qgVec = utils::ComplexAlign(N);
+//
+//            auto t1 = std::chrono::high_resolution_clock::now();
+//            double Q = qVec[iQ];
+//            int nf = pdf -> NF(Q);
+//            for(int pid = 0; pid <= 5; ++pid) {
+//                if(pid <= nf){
+//                    for(int i = 0; i < N; ++i) {
+//                        double x = xVec[i];
+//                        C1qqVecPos[i] = C1qq(x);
+//                        C1qqVecNeg[i] = C1qq(x);
+//                        C1gqVecPos[i] = C1gq(x);
+//                        C1gqVecNeg[i] = C1gq(x);
+//                        if(mode == 0) {
+//                            PDFComplex1[pid][i] = pdf -> Apdf(pid,x,Q);
+//                            if(pid != 0) {
+//                                PDFComplex2[pid][i] = pdf -> Apdf(pid,x,Q);
+//                                PDFComplex1[-pid][i] = pdf -> Apdf(-pid,x,Q);
+//                                PDFComplex2[-pid][i] = pdf -> Apdf(-pid,x,Q);
+//                            } else {
+//                                C1qgVec[i] = C1qg(x);
+//                            }
+//                        } else if(mode == 1 || mode == 2 || mode == 11) {
+//                            if(pid == 0) {
+//                                std::map<int, double> hoppetPDF = hoppet -> GetConvolution(x,Q,mode%10,mode/10);
+//                                for(int pid2 = -5; pid2 <= 5; ++pid2) {
+//                                    PDFComplex1[pid2][i] = hoppetPDF[pid2];
+//                                    if(pid2 != 0) {
+//                                        PDFComplex2[pid2][i] = hoppetPDF[pid2];
+//                                    } else {
+//                                        C1qgVec[i] = C1qg(x);
+//                                    }
+//                                }
+//                            }
+//                        } else {
+//                            throw std::runtime_error("Invalid C1 convolution mode");
+//                        }
+//                    }
+//                    auto t2 = std::chrono::high_resolution_clock::now();
+//
+//                    if(pid != 0) {
+//                        C.convolve(PDFComplex1[pid],C1qqVecPos);
+//                        C.convolve(PDFComplex1[-pid],C1qqVecNeg);
+//                        C.convolve(PDFComplex2[pid],C1gqVecPos);
+//                        C.convolve(PDFComplex2[-pid],C1gqVecNeg);
+//                    } else {
+//                        C.convolve(C1qgVec,PDFComplex1[0]);
+//                    }
+//
+//                    auto t3 = std::chrono::high_resolution_clock::now();
+//                    double xCheck = 1E-8;
+//                    bool FFT = true;
+//                    for(int i = N-1; i >= 0; --i) {
+//                        if(pid != 0) {
+//                            double x = exp(-(uMin+i*uStep));
+//                            double gluon = C1qgVec[i].real()*uStep;
+//                            double quark = PDFComplex1[pid][i].real()*uStep;
+//                            double aquark = PDFComplex1[-pid][i].real()*uStep;
+//                            double quark2 = PDFComplex2[pid][i].real()*uStep;
+//                            double aquark2 = PDFComplex2[-pid][i].real()*uStep;
+//
+//                            if(FFT) {
+//                                PDFMap[pid] -> AddPoint(iQ,i,quark+gluon);
+//                                PDFMap[-pid] -> AddPoint(iQ,i,aquark+gluon);
+//                                PDFMap[0] -> AddPoint(iQ,i,PDFMap[0]->FindPoint(iQ,i)+quark2+aquark2);
+//                            }
+//
+//                            if(x > xCheck) {
+//                                double test_quark = C1Conv(pid, x, Q, 0, mainThread);
+//                                double test_aquark = C1Conv(-pid, x, Q, 0, mainThread);
+//
+//                                if(FFT) {
+//                                    if(fabs(test_quark/(quark+gluon)-1)>0.005) {
+//                                        std::cout << x << " " << test_quark << " " << quark+gluon << std::endl;
+//                                        LOG("Accuracy not met for x = " + std::to_string(x) + " for pid = " + std::to_string(pid));
+//                                        FFT = false;
+//                                    } else {
+//                                        xCheck += 1E-3;
+//                                    }
+//                                } else {
+//                                    PDFMap[pid] -> AddPoint(iQ,i,test_quark);
+//                                    PDFMap[-pid] -> AddPoint(iQ,i,test_aquark);
+//                                }
+//                            }
+//                        } 
+//                    }
+//                } else {
+//                    for(int i = N-1; i >= 0; --i) {
+//                        PDFMap[pid] -> AddPoint(iQ,i,0);
+//                        PDFMap[-pid] -> AddPoint(iQ,i,0);
+//                    }
+//                }
+//            }
+//            auto t4 = std::chrono::high_resolution_clock::now();
+//            auto pidTime = t4-t1;
+//            auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
+//            LOG("Total time for Q="+std::to_string(Q)+": "+std::to_string(duration)+ " ms");
+//        }
         for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
-            Complex* C1qqVecPos = utils::ComplexAlign(N);
-            Complex* C1qqVecNeg = utils::ComplexAlign(N);
-            Complex* C1gqVecPos = utils::ComplexAlign(N);
-            Complex* C1gqVecNeg = utils::ComplexAlign(N);
-            Complex* C1qgVec = utils::ComplexAlign(N);
-
             auto t1 = std::chrono::high_resolution_clock::now();
-            double Q = qVec[iQ];
-            int nf = pdf -> NF(Q);
+            const double Q = qVec[iQ];
+            const int nf = pdf -> NF(Q);
             for(int pid = 0; pid <= 5; ++pid) {
-                if(pid <= nf){
-                    for(int i = 0; i < N; ++i) {
-                        double x = xVec[i];
-                        C1qqVecPos[i] = C1qq(x);
-                        C1qqVecNeg[i] = C1qq(x);
-                        C1gqVecPos[i] = C1gq(x);
-                        C1gqVecNeg[i] = C1gq(x);
-                        if(mode == 0) {
-                            PDFComplex1[pid][i] = pdf -> Apdf(pid,x,Q);
-                            if(pid != 0) {
-                                PDFComplex2[pid][i] = pdf -> Apdf(pid,x,Q);
-                                PDFComplex1[-pid][i] = pdf -> Apdf(-pid,x,Q);
-                                PDFComplex2[-pid][i] = pdf -> Apdf(-pid,x,Q);
-                            } else {
-                                C1qgVec[i] = C1qg(x);
-                            }
-                        } else if(mode == 1 || mode == 2 || mode == 11) {
-                            if(pid == 0) {
-                                std::map<int, double> hoppetPDF = hoppet -> GetConvolution(x,Q,mode%10,mode/10);
-                                for(int pid2 = -5; pid2 <= 5; ++pid2) {
-                                    PDFComplex1[pid2][i] = hoppetPDF[pid2];
-                                    if(pid2 != 0) {
-                                        PDFComplex2[pid2][i] = hoppetPDF[pid2];
-                                    } else {
-                                        C1qgVec[i] = C1qg(x);
-                                    }
-                                }
-                            }
-                        } else {
-                            throw std::runtime_error("Invalid C1 convolution mode");
+                auto t4 = std::chrono::high_resolution_clock::now();
+                double xCheck = 3E-1;
+                bool FFT = true;
+                for(int i = N-1; i >= 0; --i) {
+                    double x = exp(-(uMin+i*uStep));
+                    if(pid <= nf) {
+                        double test_quark = C1Conv(pid, x, Q, mode, mainThread);
+                        PDFMap[pid] -> AddPoint(iQ,i,test_quark);
+                        if(pid < 2) {
+                            test_quark = C1Conv(-pid, x, Q, mode, mainThread);
                         }
-                    }
-                    auto t2 = std::chrono::high_resolution_clock::now();
 
-                    if(pid != 0) {
-                        C.convolve(PDFComplex1[pid],C1qqVecPos);
-                        C.convolve(PDFComplex1[-pid],C1qqVecNeg);
-                        C.convolve(PDFComplex2[pid],C1gqVecPos);
-                        C.convolve(PDFComplex2[-pid],C1gqVecNeg);
+                        PDFMap[-pid] -> AddPoint(iQ,i,test_quark);
                     } else {
-                        C.convolve(C1qgVec,PDFComplex1[0]);
-                    }
-
-                    auto t3 = std::chrono::high_resolution_clock::now();
-                    double xCheck = 1E-3;
-                    bool FFT = true;
-                    for(int i = N-1; i >= 0; --i) {
-                        if(pid != 0) {
-                            double x = exp(-(uMin+i*uStep));
-                            double gluon = C1qgVec[i].real()*uStep;
-                            double quark = PDFComplex1[pid][i].real()*uStep;
-                            double aquark = PDFComplex1[-pid][i].real()*uStep;
-                            double quark2 = PDFComplex2[pid][i].real()*uStep;
-                            double aquark2 = PDFComplex2[-pid][i].real()*uStep;
-
-                            if(FFT) {
-                                PDFMap[pid] -> AddPoint(iQ,i,quark+gluon);
-                                PDFMap[-pid] -> AddPoint(iQ,i,aquark+gluon);
-                                PDFMap[0] -> AddPoint(iQ,i,PDFMap[0]->FindPoint(iQ,i)+quark2+aquark2);
-                            }
-
-                            if(x > xCheck) {
-                                double test_quark = C1Conv(pid, x, Q, 0, mainThread);
-                                double test_aquark = C1Conv(-pid, x, Q, 0, mainThread);
-
-                                if(FFT) {
-                                    if(fabs(test_quark/(quark+gluon)-1)>0.005) {
-                                        LOG("Accuracy not met for x = " + std::to_string(x) + " for pid = " + std::to_string(pid));
-                                        FFT = false;
-                                    } else {
-                                        xCheck += 1E-3;
-                                    }
-                                } else {
-                                    PDFMap[pid] -> AddPoint(iQ,i,test_quark);
-                                    PDFMap[-pid] -> AddPoint(iQ,i,test_aquark);
-                                }
-                            }
-                        } 
-                    }
-                } else {
-                    for(int i = N-1; i >= 0; --i) {
                         PDFMap[pid] -> AddPoint(iQ,i,0);
                         PDFMap[-pid] -> AddPoint(iQ,i,0);
                     }
                 }
             }
-            auto t4 = std::chrono::high_resolution_clock::now();
-            auto pidTime = t4-t1;
+            auto t5 = std::chrono::high_resolution_clock::now();
+            auto pidTime = t5-t1;
             auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
             LOG("Total time for Q="+std::to_string(Q)+": "+std::to_string(duration)+ " ms");
         }
@@ -437,17 +467,17 @@ namespace Beam {
         return PDFMap;
     }
 
-    double Convolution::C1qq(const double& x) const {
-        return 0.5*QCD::CF*(1-x);
-    }
-
-    double Convolution::C1gq(const double& x) const {
-        return 0.5*QCD::CF*x;
-    }
-
-    double Convolution::C1qg(const double& x) const {
-        return 0.5*x*(1-x);
-    }
+//    double Convolution::C1qq(const double& x) const {
+//        return 0.5*QCD::CF*(1-x);
+//    }
+//
+//    double Convolution::C1gq(const double& x) const {
+//        return 0.5*QCD::CF*x;
+//    }
+//
+//    double Convolution::C1qg(const double& x) const {
+//        return 0.5*x*(1-x);
+//    }
 
     // Convolution calculation for C2xF using FFTs
     std::map<int, Utility::Grid2D*> Convolution::CalcC2Grid(int mode) {
