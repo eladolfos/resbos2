@@ -13,6 +13,12 @@
 #include "ResBos/Grid3D.hh"
 #include "ResBos/FourVector.hh"
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 //#include "ResBos/PeakFinder.hh"
 
 namespace ResBos {
@@ -69,6 +75,13 @@ namespace ResBos {
                         +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
             }
         }
+        LOG_DEBUG("Scheme: " + schemeStr);
+        LOG_DEBUG("A[1] = " + std::to_string(A1));
+        LOG_DEBUG("A[2](nf = 3,4,5) = " + std::to_string(A2[0]) + ", " + std::to_string(A2[1]) + ", " + std::to_string(A2[2]));
+        LOG_DEBUG("A[3](nf = 3,4,5) = " + std::to_string(A3[0]) + ", " + std::to_string(A3[1]) + ", " + std::to_string(A3[2]));
+        LOG_DEBUG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
+        LOG_DEBUG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
+        LOG_DEBUG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));
     }
 
 //    void Calculation::GridSetup(const IO::Settings &s) {
@@ -141,6 +154,7 @@ namespace ResBos {
         }
 
         std::cout << "Generating the grid for the calculation: " << std::endl;
+        LOG("Begin generating calculation grid");
         std::vector<std::shared_future<void>> futures;
         for(auto q : qVals) {
             for(auto y : yVals) {
@@ -156,6 +170,7 @@ namespace ResBos {
             }
         }
         WaitAll(futures);
+        LOG("Finished generating calculation grid");
     }
 
     // Returns maximum rapidity for qt=0

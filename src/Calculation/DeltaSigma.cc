@@ -5,6 +5,12 @@
 #include "ResBos/Settings.hh"
 #include "ResBos/ThreadPool.hh"
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 namespace ResBos {
     using namespace QCD;
     using namespace Beam;
@@ -34,6 +40,7 @@ namespace ResBos {
         SetMuF(s->GetSettingDouble("muF"));
         SetMuR(s->GetSettingDouble("muR"));
         Calculation::Initialize(s,resbos);
+        LOG_DEBUG("Delta Sigma Order: " + std::to_string(DeltaSigmaOrder));
     }
 
     std::vector<Conv> DeltaSigma::GetNeededConvs() const{
@@ -67,7 +74,11 @@ namespace ResBos {
 
         delSig = CalcTerms(x1,x2,Q,qt);
         double coupl = resbos -> GetProcess() -> GetCoupling(Q);
-        for(int i = 0; i < delSig.size(); i++) delSig[i] *= hbarc2/pow(ecm,2)*coupl;
+        for(int i = 0; i < delSig.size(); i++) {
+            delSig[i] *= hbarc2/pow(ecm,2)*coupl;
+            LOG_DEBUG("DelSig(" + std::to_string(i) + ", " + std::tostring(Q) + ", " + std::to_string(qt) 
+                    + ", " + std::to_string(y) + ") = " + std::to_string(delSig[i]));
+        }
         return delSig;
     }
 
