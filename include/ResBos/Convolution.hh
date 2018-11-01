@@ -117,6 +117,7 @@ namespace Beam {
             static constexpr double t0 = 1.0;
             std::map<int,std::vector<double>> C2qqVals;
             std::map<double,double> CQQMap, CQGMap, CQQBMap, CQQPMap;
+            std::map<double,double> CGGMap, CGQMap;
             std::vector<double> C2qgVals, C2qqbVals, C2qqpVals;
 
     };

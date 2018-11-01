@@ -613,7 +613,7 @@ namespace Beam {
         auto fp = std::bind(&Convolution::HCxF, this, pid, x, mu, _1, mode);
         result += Convolve(x,fp);
         LOG_DEBUG("Scheme Dependence" + name + "(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
-                    + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
+                + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
         return result;
     }
 
@@ -839,54 +839,64 @@ namespace Beam {
             }
 
             // Gluon Channel
-            double zPlus = 1+z+z*z;
-            double zMinus = 1-z+z*z;
-            CxFGG = CA*CA*(pow(zPlus,2)/(z*(1+z))*(2*xLi(3,z/(1+z))-xLi(3,-z))
-                    +(2-17*z-22*z*z-10*pow(z,3)-12*pow(z,4))/(2*z*(1+z))*ZETA3
-                    -(5-z+5*z*z+pow(z,3)-5*pow(z,4)+pow(z,5))/(z*(1-z)*(1+z))*(xLi(3,z)-ZETA3)
-                    +xLi(2,z)*log(z)/(1-z)*(3-z+3*z*z+pow(z,3)-3*pow(z,4)+pow(z,5))/(z*(1+z))
-                    +pow(zPlus,2)/(z*(1+z))*(log(z)*xLi(2,-z)-1.0/3.0*pow(log(1+z),3)
-                        +pi2/6*log(1+z))
-                    +(1-z)/(3*z)*(11-z+11*z*z)*xLi(2,1-z)+1.0/12.0*z*log(1-z)
-                    -1.0/6.0*pow(log(z),3)/(1-z)*pow(1+z-z*z,2)/(1+z)
-                    +pow(log(z),2)*(pow(zMinus,2)/(2*z*(1-z))*log(1-z)
-                        -pow(zPlus,2)/(2*z*(1+z))*log(1+z)+(25-11*z+44*z*z)/24.0)
-                    +log(z)*(pow(zPlus,2)/(z*(1+z))*pow(log(1+z),2)
-                        +pow(zMinus,2)/(2*z*(1-z))*pow(log(1-z),2)
-                        -(72+773*z+149*z*z+536*z*z*z)/(72*z))
-                    +517.0/27.0-449.0/(27.0*z)-380*z/27.0+835*z*z/54.0)
-                +CA*nfEff*((1+z)/12*pow(log(z),2)+1.0/36.0*(13+10*z)*log(z)-z/12.0*log(1-z)
-                        -83.0/54.0+121/(108*z)+55.0/54.0*z-139/108.0*z*z)
+            if(CGGMap.find(z) == CGGMap.end() ) { 
+                double zPlus = 1+z+z*z;
+                double zMinus = 1-z+z*z;
+                CxFGG = CA*CA*(pow(zPlus,2)/(z*(1+z))*(2*xLi(3,z/(1+z))-xLi(3,-z))
+                        +(2-17*z-22*z*z-10*pow(z,3)-12*pow(z,4))/(2*z*(1+z))*ZETA3
+                        -(5-z+5*z*z+pow(z,3)-5*pow(z,4)+pow(z,5))/(z*(1-z)*(1+z))*(xLi(3,z)-ZETA3)
+                        +xLi(2,z)*log(z)/(1-z)*(3-z+3*z*z+pow(z,3)-3*pow(z,4)+pow(z,5))/(z*(1+z))
+                        +pow(zPlus,2)/(z*(1+z))*(log(z)*xLi(2,-z)-1.0/3.0*pow(log(1+z),3)
+                            +pi2/6*log(1+z))
+                        +(1-z)/(3*z)*(11-z+11*z*z)*xLi(2,1-z)+1.0/12.0*z*log(1-z)
+                        -1.0/6.0*pow(log(z),3)/(1-z)*pow(1+z-z*z,2)/(1+z)
+                        +pow(log(z),2)*(pow(zMinus,2)/(2*z*(1-z))*log(1-z)
+                            -pow(zPlus,2)/(2*z*(1+z))*log(1+z)+(25-11*z+44*z*z)/24.0)
+                        +log(z)*(pow(zPlus,2)/(z*(1+z))*pow(log(1+z),2)
+                            +pow(zMinus,2)/(2*z*(1-z))*pow(log(1-z),2)
+                            -(72+773*z+149*z*z+536*z*z*z)/(72*z))
+                        +517.0/27.0-449.0/(27.0*z)-380*z/27.0+835*z*z/54.0);
+                CxFGG += CA*CA*((1+z)/z*log(z)+2*(1-z)/z);
+                CGGMap[z] = CxFGG;
+            }  else {
+                CxFGG = CGGMap[z];
+            }
+            CxFGG += CA*nfEff*((1+z)/12*pow(log(z),2)+1.0/36.0*(13+10*z)*log(z)-z/12.0*log(1-z)
+                    -83.0/54.0+121/(108*z)+55.0/54.0*z-139/108.0*z*z)
                 +CF*nfEff*((1+z)/12*pow(log(z),3)+1.0/8.0*(3+z)*pow(log(z),2)
                         +3.0/2.0*(1+z)*log(z)-(1-z)/(6*z)*(1-23*z+z*z));
-            CxFGG += CA*CA*((1+z)/z*log(z)+2*(1-z)/z);
             CxFGG /= 2.0;
             LOG_DEBUG("CxFGG(" + std::to_string(z) + ") = " + std::to_string(CxFGG));
             CxFGG *= fpdfg/z;
 
             // Quark Channel
-            CxFGQ = CF*CF*(1.0/48.0*(2-z)*pow(log(z),3)-1.0/32.0*(3*z+4)*pow(log(z),2)
-                    +5.0/16.0*(z-3)*log(z)+1.0/12.0*(1/z+z/2-1)*pow(log(1-z),3)
-                    +1.0/16.0*(z+6.0/z-6)*pow(log(1-z),2)
-                    +(5.0*z/8.0+2.0/z-2)*log(1-z)+5.0/8.0-13.0/16.0*z)
-                +CF*nfEff*(1.0/(24*z)*(1+pow(1-z,2))*pow(log(1-z),2)+1.0/18.0*(z+5/z-5)*log(1-z)
-                        -14.0/27.0+14.0/(27*z)+13.0/108.0*z)
-                +CF*CA*(-(1+pow(1+z,2))/(2*z)*xLi(3,1/(1+z))+(0.5-5/(2*z)-5.0/4.0*z)*xLi(3,z)
-                        -3.0/(4*z)*(1+pow(1+z,2))*xLi(3,-z)+(2-11/(6*z)-z/2+z*z/3
-                            +(-0.5+3/(2*z)+3*z/4)*log(z))*xLi(2,z)
-                        +(z/4.0+(1+pow(1+z,2))/(4*z)*log(z))*xLi(2,-z)
-                        +(1+pow(1+z,2))/(12*z)*pow(log(1+z),3)-1.0/(24*z)*((1+pow(1+z,2))
-                            *(3*pow(log(z),2)+pi2)-6*z*z*log(z))*log(1+z)
-                        -(1+pow(1-z,2))/(24*z)*pow(log(1-z),3)+1/(48*z)*(6*(1+pow(1-z,2))*log(z)
-                            -5*z*z-22*(1-z))*pow(log(1-z),2)
-                        +1.0/(72*z)*(-152+152*z-43*z*z+6*(-22+24*z-9*z*z+4*z*z*z)*log(z)
-                            +9*(1+pow(1-z,2))*pow(log(z),2))*log(1-z)
-                        -1.0/12.0*(1+z/2)*pow(log(z),3)+1.0/48.0*(36+9*z+8*z*z)*pow(log(z),2)
-                        +(-107/24.0-1/z+z/12-11.0/9.0*z*z)*log(z)
-                        +1.0/z*(4*ZETA3-503.0/54.0+11.0/36.0*pi2)+1007.0/108.0-pi2/3.0-5.0/2.0*ZETA3
-                        +z*(pi2/3.0+2*ZETA3-133.0/108.0)+z*z*(38.0/27.0-pi2/18.0)); 
-            CxFGQ += CF*CF*3.0/4.0*z+CF*CA/z*((1+z)*log(z)+2*(1-z)-(5+pi2)/4.0*z*z); 
-            LOG_DEBUG("CxFGQ(" + std::to_string(z) + ") = " + std::to_string(CxFGQ));
+            if(CGQMap.find(z) == CGQMap.end() ) { 
+                CxFGQ = CF*CF*(1.0/48.0*(2-z)*pow(log(z),3)-1.0/32.0*(3*z+4)*pow(log(z),2)
+                        +5.0/16.0*(z-3)*log(z)+1.0/12.0*(1/z+z/2-1)*pow(log(1-z),3)
+                        +1.0/16.0*(z+6.0/z-6)*pow(log(1-z),2)
+                        +(5.0*z/8.0+2.0/z-2)*log(1-z)+5.0/8.0-13.0/16.0*z)
+                    +CF*CA*(-(1+pow(1+z,2))/(2*z)*xLi(3,1/(1+z))+(0.5-5/(2*z)-5.0/4.0*z)*xLi(3,z)
+                            -3.0/(4*z)*(1+pow(1+z,2))*xLi(3,-z)+(2-11/(6*z)-z/2+z*z/3
+                                +(-0.5+3/(2*z)+3*z/4)*log(z))*xLi(2,z)
+                            +(z/4.0+(1+pow(1+z,2))/(4*z)*log(z))*xLi(2,-z)
+                            +(1+pow(1+z,2))/(12*z)*pow(log(1+z),3)-1.0/(24*z)*((1+pow(1+z,2))
+                                *(3*pow(log(z),2)+pi2)-6*z*z*log(z))*log(1+z)
+                            -(1+pow(1-z,2))/(24*z)*pow(log(1-z),3)+1/(48*z)*(6*(1+pow(1-z,2))*log(z)
+                                -5*z*z-22*(1-z))*pow(log(1-z),2)
+                            +1.0/(72*z)*(-152+152*z-43*z*z+6*(-22+24*z-9*z*z+4*z*z*z)*log(z)
+                                +9*(1+pow(1-z,2))*pow(log(z),2))*log(1-z)
+                            -1.0/12.0*(1+z/2)*pow(log(z),3)+1.0/48.0*(36+9*z+8*z*z)*pow(log(z),2)
+                            +(-107/24.0-1/z+z/12-11.0/9.0*z*z)*log(z)
+                            +1.0/z*(4*ZETA3-503.0/54.0+11.0/36.0*pi2)+1007.0/108.0-pi2/3.0-5.0/2.0*ZETA3
+                            +z*(pi2/3.0+2*ZETA3-133.0/108.0)+z*z*(38.0/27.0-pi2/18.0)); 
+                CxFGQ += CF*CF*3.0/4.0*z+CF*CA/z*((1+z)*log(z)+2*(1-z)-(5+pi2)/4.0*z*z); 
+                CGQMap[z] = CxFGQ;
+            } else {
+                CxFGQ = CGQMap[z];
+            }
+            CxFGQ += CF*nfEff*(1.0/(24*z)*(1+pow(1-z,2))*pow(log(1-z),2)+1.0/18.0*(z+5/z-5)*log(1-z)
+                    -14.0/27.0+14.0/(27*z)+13.0/108.0*z)
+                LOG_DEBUG("CxFGQ(" + std::to_string(z) + ") = " + std::to_string(CxFGQ));
             CxFGQ *= fpdf/z;
 
             return CxFGG+CxFGQ;
