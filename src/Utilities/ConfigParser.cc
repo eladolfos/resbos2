@@ -68,10 +68,10 @@ namespace IO {
         ExtractKey(key, sepPos, temp);
         ExtractValue(value, sepPos, temp);
 
-        if(!KeyExists(key))
+        if(!KeyExists(key)) {
             LOG_DEBUG("Found option (" + key + ": " + value + ")");
             contents.insert(std::pair<std::string, std::string>(key, value));
-        else
+        } else
             throw std::runtime_error("ConfigParser: Repeated options in " + fName + ". Please check!");
     }
 
