@@ -78,11 +78,13 @@ int main(int argc, char* argv[]) {
 //    process -> FinalizeHist(settings -> GetSetting<int>("itmax2"));
 
     // Clean-up
+    LOG("Cleaning up");
     delete pdf;
     delete hoppet;
     delete process;
     delete resbos;
 
+    LOG("ResBos finished successfully");
     return 0;
 }
 
