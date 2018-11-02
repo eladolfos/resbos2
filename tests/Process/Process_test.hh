@@ -30,6 +30,7 @@ class MockProcess : public ResBos::Process {
         MOCK_CONST_METHOD0(GetNDim, int());
         MOCK_CONST_METHOD0(H1, double());
         MOCK_CONST_METHOD1(H2, double(const double));
+        MOCK_CONST_METHOD1(H2, double(const int));
         MOCK_CONST_METHOD2(ME, double(std::vector<double>,std::vector<double>));
         MOCK_CONST_METHOD1(GetCoupling, double(const double));
         MOCK_CONST_METHOD4(CxFCxF, double(double,double,double,int));

@@ -12,6 +12,7 @@ using ::testing::Return;
 using ::testing::ReturnArg;
 using ::testing::_;
 using ::testing::AtLeast;
+using ::testing::An;
 
 class ResummationTest : public ::testing::Test {
     protected:
@@ -67,7 +68,7 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(ReturnArg<0>());
             EXPECT_CALL(*process,H1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*process,H2(_))
+            EXPECT_CALL(*process,H2(An<int>()))
                 .WillRepeatedly(Return(19.98827381748085));
 
             resbos = new MockResBos;
