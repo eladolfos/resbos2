@@ -37,6 +37,7 @@ namespace ResBos {
         if(initState == InitialState::qq) A1 = CF;
         else if(initState == InitialState::gg) A1 = CA;
         else throw std::runtime_error("Process: Currently only qq and gg initial states are supported");
+
         // Canonical Values
         double H1 = resbos -> GetProcess() -> H1();
         for(int i = 0; i < 3; i++) {
