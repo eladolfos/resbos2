@@ -165,6 +165,10 @@ double DrellYan::H1() const {
 
 double DrellYan::H2(const double Q) const {
     const int nf = resbos -> GetNF(Q);
+    return H2(nf);
+}
+
+double DrellYan::H2(const int nf) const {
     return QCD::CF*QCD::CA*(59*QCD::ZETA3/18.0-1535/192.0+215*QCD::pi2/216.0-pow(QCD::pi2,2)/240.0)
         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0+17*pow(QCD::pi2,2)/45.0)
         + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);

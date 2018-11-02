@@ -23,7 +23,8 @@ class DrellYan : public Process {
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
         virtual double H1() const;
-        virtual double H2(const double Q = 0) const;
+        virtual double H2(const double Q) const;
+        virtual double H2(const int nf = 5) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const {return coupling;}
         virtual double CxFCxF(double,double,double,int) const;
@@ -108,7 +109,8 @@ class A0 : public Process {
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
         virtual double H1() const;
-        virtual double H2(const double Q = 0) const;
+        virtual double H2(const double Q) const;
+        virtual double H2(const int nf = 5) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const {return coupling;}
         virtual double CxFCxF(double,double,double,int) const;
@@ -145,7 +147,8 @@ class Z0 : public Process {
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const;
         virtual double H1() const;
-        virtual double H2(const double Q = 0) const;
+        virtual double H2(const double Q) const;
+        virtual double H2(const int nf = 5) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const;
         virtual double CxFCxF(double,double,double,int) const;

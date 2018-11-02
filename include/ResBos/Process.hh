@@ -44,7 +44,8 @@ namespace ResBos {
             // Information pertaining to the hard part and matrix element
             virtual int GetNDim() const = 0;
             virtual double H1() const = 0;
-            virtual double H2(const double Q = 0) const = 0;
+            virtual double H2(const double Q) const = 0;
+            virtual double H2(const int nf = 5) const = 0;
             virtual double ME(std::vector<double>,std::vector<double>) const = 0;
             virtual double GetCoupling(const double) const = 0;
             virtual double CxFCxF(double,double,double,int) const = 0;
