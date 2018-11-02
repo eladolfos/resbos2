@@ -11,6 +11,7 @@ target_sources(ResbosBeam
     HoppetInterface.cc
     Pdf.cc
     )
+#add_compile_definitions(DEBUG)
 
 target_include_directories(ResbosBeam PUBLIC ${RESBOS_SOURCE_DIR}/include)
 

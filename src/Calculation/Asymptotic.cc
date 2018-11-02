@@ -22,7 +22,7 @@ namespace ResBos {
         SetMuF(s -> GetSettingDouble("muF"));
         SetMuR(s -> GetSettingDouble("muR"));
         Calculation::Initialize(s,r);
-        LOG_DEBUG("Asymptotic Order: " + std::to_string(AsymOrder));
+        LOG_DEBUG("Asymptotic Order: " + std::to_string(GetAsymOrder()));
     }
 
     std::vector<Conv> Asymptotic::GetNeededConvs() const{
@@ -62,7 +62,7 @@ namespace ResBos {
         asym = CalcTerms(x1,x2,Q,qt);
         for(int i = 0; i < asym.size(); i++) {
             asym[i] *= hbarc2*alpi/qt/pow(ecm,2)*coupl;
-            LOG_DEBUG("Asym(" + std::to_string(i) + ", " + std::tostring(Q) + ", " + std::to_string(qt) 
+            LOG_DEBUG("Asym(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
                     + ", " + std::to_string(y) + ") = " + std::to_string(asym[i]));
         }
             

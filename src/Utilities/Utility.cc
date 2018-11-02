@@ -82,7 +82,7 @@ namespace Utility {
         double errorBound = std::max(aerr, rerr*std::abs(integral)); 
 
         LOG_DEBUG("Iteration 1 (lower, upper, value, error): " + std::to_string(lowerList[0]) + ", " + std::to_string(upperList[0]) + ", " 
-                + std::to_string(integral) + ", " std::to_string(error[0]));
+                + std::to_string(integral) + ", " + std::to_string(error[0]));
 
         if(err < errorBound) return integral;
 
@@ -106,9 +106,9 @@ namespace Utility {
             double area2 = Integrators[mode](lower2, upper2, error2);
 
             LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower1, upper1, value1, error1): " + std::to_string(lower1) 
-                    + ", " + std::to_string(upper1) + ", " + std::to_string(area1) + ", " std::to_string(error1));
+                    + ", " + std::to_string(upper1) + ", " + std::to_string(area1) + ", " + std::to_string(error1));
             LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower2, upper2, value2, error2): " + std::to_string(lower2) 
-                    + ", " + std::to_string(upper2) + ", " + std::to_string(area2) + ", " std::to_string(error2));
+                    + ", " + std::to_string(upper2) + ", " + std::to_string(area2) + ", " + std::to_string(error2));
 
             double area12 = area1 + area2;
             double error12 = error1 + error2;

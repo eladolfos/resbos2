@@ -3,20 +3,21 @@
 #include <unistd.h>
 #include <fstream>
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
 #include "ResBos/Calculation.hh"
 #include "ResBos/Convolution.hh"
 #include "ResBos/Grid2D.hh"
 #include "ResBos/HoppetInterface.hh"
-#include "ResBos/Logger.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/ResBos.hh"
 #include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
+
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
 
 // Store information about the ThreadPool
 ThreadPool *pool;
@@ -734,6 +735,14 @@ namespace Beam {
         double y = x/z;
         if(y >= 1) return 0;
 
+        #ifdef DEBUG
+        static bool first = true;
+        if(first) {
+            first = false;
+            LOG_DEBUG("NOTE: IN OUTPUT, NO NF DEPEDENCE IS INCLUDED");
+        }
+        #endif
+
         double CxFQQ, CxFQG, CxFQQB, CxFQQP, CxFGG, CxFGQ;
 
         // Choose whether to convolute with PDF or with Splitting Function and PDF
@@ -783,13 +792,13 @@ namespace Beam {
                         +1.0/(216*z)*(1-z)*(136*z*z-143*z+172)-1.0/48.0*(8*z*z+3*z+3)*pow(log(z),2)
                         +1.0/36.0*(32*z*z-30*z+21)*log(z)+1.0/24.0*(1+z)*pow(log(z),3));
                 CQQMap[z] = CxFQQ;
+                LOG_DEBUG("CxFQQ(" + std::to_string(z) + ") = " + std::to_string(CxFQQ));
             } else {
                 CxFQQ = CQQMap[z];
             }
             CxFQQ += CF*nfEff*((1.0+z*z)/(72.0*(1.0-z))*log(z)*(3.0*log(z)+10.0)
                     + (-19.0*z-37.0)/108.0);
             CxFQQ /= 2.0;
-            LOG_DEBUG("CxFQQ(" + std::to_string(z) + ") = " + std::to_string(CxFQQ));
             CxFQQ *= fpdf/z;
 
             // Gluon channel
@@ -816,10 +825,10 @@ namespace Beam {
                         -(3-4*z)*z/16.0*log(1-z)-9.0/32.0);
                 CxFQG -= CF/4.0*(z*log(z)+0.5*(1-z*z)+(pi2-8)*z*(1-z));
                 CQGMap[z] = CxFQG;
+                LOG_DEBUG("CxFQG(" + std::to_string(z) + ") = " + std::to_string(CxFQG));
             } else {
                 CxFQG = CQGMap[z];
             }
-            LOG_DEBUG("CxFQG(" + std::to_string(z) + ") = " + std::to_string(CxFQG));
             CxFQG *= fpdfg/z;
 
             // QBar channel
@@ -833,10 +842,10 @@ namespace Beam {
                         +1.0/(432*z)*(1-z)*(136*z*z-143*z+172)-(8*z*z+3*z+3)/96.0*pow(log(z),2)
                         +(32*z*z-30*z+21)/72.0*log(z)+(1+z)/48.0*pow(log(z),3));
                 CQQBMap[z] = CxFQQB;
+                LOG_DEBUG("CxFQQB(" + std::to_string(z) + ") = " + std::to_string(CxFQQB));
             } else {
                 CxFQQB = CQQBMap[z];
             }
-            LOG_DEBUG("CxFQQB(" + std::to_string(z) + ") = " + std::to_string(CxFQQB));
             CxFQQB *= fpdfqb/z;
 
             // QPrime channel
@@ -845,10 +854,10 @@ namespace Beam {
                         +(1-z)/(432*z)*(136*z*z-143*z+172)+(1+z)/48.0*pow(log(z),3)
                         -(8*z*z+3*z+3)/96.0*pow(log(z),2)+(32*z*z-30*z+21)/72.0*log(z));
                 CQQPMap[z] = CxFQQP;
+                LOG_DEBUG("CxFQQP(" + std::to_string(z) + ") = " + std::to_string(CxFQQP));
             } else {
                 CxFQQP = CQQPMap[z];
             }
-            LOG_DEBUG("CxFQQP(" + std::to_string(z) + ") = " + std::to_string(CxFQQP));
             CxFQQP *= fpdfqp/z;
 
             return CxFQQ + CxFQG + CxFQQB + CxFQQP;
@@ -888,6 +897,7 @@ namespace Beam {
                         +517.0/27.0-449.0/(27.0*z)-380*z/27.0+835*z*z/54.0);
                 CxFGG += CA*CA*((1+z)/z*log(z)+2*(1-z)/z);
                 CGGMap[z] = CxFGG;
+                LOG_DEBUG("CxFGG(" + std::to_string(z) + ") = " + std::to_string(CxFGG));
             }  else {
                 CxFGG = CGGMap[z];
             }
@@ -896,7 +906,6 @@ namespace Beam {
                 +CF*nfEff*((1+z)/12*pow(log(z),3)+1.0/8.0*(3+z)*pow(log(z),2)
                         +3.0/2.0*(1+z)*log(z)-(1-z)/(6*z)*(1-23*z+z*z));
             CxFGG /= 2.0;
-            LOG_DEBUG("CxFGG(" + std::to_string(z) + ") = " + std::to_string(CxFGG));
             CxFGG *= fpdfg/z;
 
             // Quark Channel
@@ -921,12 +930,12 @@ namespace Beam {
                             +z*(pi2/3.0+2*ZETA3-133.0/108.0)+z*z*(38.0/27.0-pi2/18.0)); 
                 CxFGQ += CF*CF*3.0/4.0*z+CF*CA/z*((1+z)*log(z)+2*(1-z)-(5+pi2)/4.0*z*z); 
                 CGQMap[z] = CxFGQ;
+                LOG_DEBUG("CxFGQ(" + std::to_string(z) + ") = " + std::to_string(CxFGQ));
             } else {
                 CxFGQ = CGQMap[z];
             }
             CxFGQ += CF*nfEff*(1.0/(24*z)*(1+pow(1-z,2))*pow(log(1-z),2)+1.0/18.0*(z+5/z-5)*log(1-z)
-                    -14.0/27.0+14.0/(27*z)+13.0/108.0*z)
-                LOG_DEBUG("CxFGQ(" + std::to_string(z) + ") = " + std::to_string(CxFGQ));
+                    -14.0/27.0+14.0/(27*z)+13.0/108.0*z);
             CxFGQ *= fpdf/z;
 
             return CxFGG+CxFGQ;

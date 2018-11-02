@@ -81,20 +81,20 @@ Electroweak::Electroweak(const IO::Settings *s){
 
     LOG_DEBUG("Calculating Electroweak parameters");
     CalculateParams();
-    LOG_DEBUG("W Mass = " + std::to_string(mW));
+    LOG_DEBUG("W Mass = " + std::to_string(mW.real()) + "+" + std::to_string(mW.imag()) + "i");
     LOG_DEBUG("W Width = " + std::to_string(gamW));
-    LOG_DEBUG("Z Mass = " + std::to_string(mZ));
+    LOG_DEBUG("Z Mass = " + std::to_string(mZ.real()) + "+" + std::to_string(mZ.imag()) + "i");
     LOG_DEBUG("Z Width = " + std::to_string(gamZ));
-    LOG_DEBUG("H Mass = " + std::to_string(mH));
+    LOG_DEBUG("H Mass = " + std::to_string(mH.real()) + "+" + std::to_string(mH.imag()) + "i");
     LOG_DEBUG("H Width = " + std::to_string(gamH));
-    LOG_DEBUG("top Mass = " + std::to_string(mT));
+    LOG_DEBUG("top Mass = " + std::to_string(mT.real()) + "+" + std::to_string(mT.imag()) + "i");
     LOG_DEBUG("top Width = " + std::to_string(gamT));
-    LOG_DEBUG("alpha0 = " + std::to_string(alpha0));
     LOG_DEBUG("GF = " + std::to_string(GF));
-    LOG_DEBUG("sin^2 \\theta_w = " + std::to_string(sw*sw));
-    LOG_DEBUG("Photon Coupling = " + std::to_string(acoupl));
-    LOG_DEBUG("Z Coupling = " + std::to_string(zcoupl));
-    LOG_DEBUG("W Coupling = " + std::to_string(wcoupl));
+    LOG_DEBUG("alpha0 = " + std::to_string(alpha0.real()) + "+" + std::to_string(alpha0.imag()));
+    LOG_DEBUG("sin^2 \\theta_w = " + std::to_string((sw*sw).real()) + "+" + std::to_string((sw*sw).imag()));
+    LOG_DEBUG("Photon Coupling = " + std::to_string(acoupl.real()) + "+" + std::to_string(acoupl.imag()));
+    LOG_DEBUG("Z Coupling = " + std::to_string(zcoupl.real()) + "+" + std::to_string(zcoupl.imag()));
+    LOG_DEBUG("W Coupling = " + std::to_string(wcoupl.real()) + "+" + std::to_string(wcoupl.imag()));
 }
 
 void Electroweak::CalculateParams() {

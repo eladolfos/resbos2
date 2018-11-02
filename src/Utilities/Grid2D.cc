@@ -72,7 +72,7 @@ namespace Utility {
             tmp2[i] = Polint(yInterp,tmp,yOrder,y);
         }
         double result = Polint(xInterp,tmp2,xOrder,x);
-        LOG_DEBUG("Interpolation result: x = " + std::to_string(x) + " y = " + std::to_string(y) + " f(x,y) = " + result);
+        LOG_DEBUG("Interpolation result: x = " + std::to_string(x) + " y = " + std::to_string(y) + " f(x,y) = " + std::to_string(result));
         return result;
     }
 

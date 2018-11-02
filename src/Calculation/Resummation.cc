@@ -43,10 +43,10 @@ namespace ResBos {
         else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
-        LOG_DEBUG("Resummation A Order: " + std::to_string(AOrder));
-        LOG_DEBUG("Resummation B Order: " + std::to_string(BOrder));
-        LOG_DEBUG("Resummation C Order: " + std::to_string(COrder));
-        if(GetScheme() == Scheme::CFG) LOG_DEBUG("Resummation H Order: " + std::to_string(HOrder));
+        LOG_DEBUG("Resummation A Order: " + std::to_string(GetAOrder()));
+        LOG_DEBUG("Resummation B Order: " + std::to_string(GetBOrder()));
+        LOG_DEBUG("Resummation C Order: " + std::to_string(GetCOrder()));
+        if(GetScheme() == Scheme::CFG) LOG_DEBUG("Resummation H Order: " + std::to_string(GetHOrder()));
         LOG_DEBUG("Resummation NonPert: " + nonPertStr);
     }
 
@@ -107,7 +107,7 @@ namespace ResBos {
 
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
-            LOG_DEBUG("Resummed(" + std::to_string(resumMode) + ", " + std::tostring(Q) + ", " + std::to_string(qt) 
+            LOG_DEBUG("Resummed(" + std::to_string(resumMode) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
                     + ", " + std::to_string(y) + ") = " + std::to_string(resum[resumMode]));
         }
 

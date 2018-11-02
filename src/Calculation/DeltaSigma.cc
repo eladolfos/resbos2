@@ -40,7 +40,7 @@ namespace ResBos {
         SetMuF(s->GetSettingDouble("muF"));
         SetMuR(s->GetSettingDouble("muR"));
         Calculation::Initialize(s,resbos);
-        LOG_DEBUG("Delta Sigma Order: " + std::to_string(DeltaSigmaOrder));
+        LOG_DEBUG("Delta Sigma Order: " + std::to_string(GetDeltaSigmaOrder()));
     }
 
     std::vector<Conv> DeltaSigma::GetNeededConvs() const{
@@ -76,7 +76,7 @@ namespace ResBos {
         double coupl = resbos -> GetProcess() -> GetCoupling(Q);
         for(int i = 0; i < delSig.size(); i++) {
             delSig[i] *= hbarc2/pow(ecm,2)*coupl;
-            LOG_DEBUG("DelSig(" + std::to_string(i) + ", " + std::tostring(Q) + ", " + std::to_string(qt) 
+            LOG_DEBUG("DelSig(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
                     + ", " + std::to_string(y) + ") = " + std::to_string(delSig[i]));
         }
         return delSig;

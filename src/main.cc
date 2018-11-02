@@ -2,7 +2,10 @@
 #include "ResBos/Random.hh"
 #include "ResBos/Histogram.hh"
 
-//#define LOGGING_LEVEL_1
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
 #include "ResBos/Logger.hh"
 
 // Main function
