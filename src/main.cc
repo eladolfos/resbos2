@@ -72,8 +72,27 @@ int main(int argc, char* argv[]) {
             settings.GetSetting<std::string>("XSec"));
     if(calc == nullptr) throw std::runtime_error("ResBos: Invalid calculation mode");
     resbos -> SetCalculation(calc);
-
     calc -> Initialize(&settings,resbos);
+
+    // Setup the convolutions
+    LOG("Setting up the Convolutions");
+    bool gridGen;
+    if(settings.GetSetting<std::string>("GridGen") == "true") gridGen = true;
+    else gridGen = false;
+    Beam::Convolution *conv = new Beam::Convolution(resbos, pdf, hoppet, gridGen,
+            calc -> GetCOrder(), calc -> GetScheme(), calc -> GetC1(),
+            calc -> GetC2(), calc -> GetC3());
+    conv -> SetPDFs(pdfs);
+    conv -> GenerateGrid(Conv::C1);
+    conv -> GenerateGrid(Conv::C1P1);
+    conv -> GenerateGrid(Conv::C1P1P1);
+    conv -> GenerateGrid(Conv::C1P2);
+    conv -> GenerateGrid(Conv::C2);
+    conv -> GenerateGrid(Conv::C2P1);
+    beams[0] -> SetConvolution(conv);
+    beams[1] -> SetConvolution(conv);
+
+    // Setup the calculation grid
 
     delete pool;
 

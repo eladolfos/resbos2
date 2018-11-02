@@ -1,7 +1,9 @@
 #ifndef RESBOS2_HH
 #define RESBOS2_HH
 
-#include "ResBos/DeltaSigma.hh"
+#include "ResBos/Beam.hh"
+#include "ResBos/Calculation.hh"
+#include "ResBos/Convolution.hh"
 #include "ResBos/Enums.hh"
 #include "ResBos/Grid3D.hh"
 #include "ResBos/HoppetInterface.hh"
