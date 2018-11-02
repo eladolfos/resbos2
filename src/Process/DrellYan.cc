@@ -8,6 +8,12 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 namespace ResBos {
 
 REGISTER(DrellYan);
@@ -70,6 +76,13 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
+
+    LOG_DEBUG("Photon Coupling to up quarks and electrons: " + std::to_string(CAA_E[0]) + " , " + std::to_string(CAA_O[0]));
+    LOG_DEBUG("Photon Coupling to down quarks and electrons: " + std::to_string(CAA_E[1]) + " , " + std::to_string(CAA_O[1]));
+    LOG_DEBUG("Z Coupling to up quarks and electrons: " + std::to_string(CZZ_E[0]) + " , " + std::to_string(CZZ_O[0]));
+    LOG_DEBUG("Z Coupling to down quarks and electrons: " + std::to_string(CZZ_E[1]) + " , " + std::to_string(CZZ_O[1]));
+    LOG_DEBUG("Z-A Interference Coupling to up quarks and electrons: " + std::to_string(CZA_E[0]) + " , " + std::to_string(CZA_O[0]));
+    LOG_DEBUG("Z-A Interference Coupling to down quarks and electrons: " + std::to_string(CZA_E[1]) + " , " + std::to_string(CZA_O[1]));
 }
 
 double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const {

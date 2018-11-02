@@ -7,6 +7,12 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
 namespace Process {
 
 REGISTER(Z0);
@@ -41,6 +47,8 @@ Z0::Z0() {
 //    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
 //    C_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
 //    C_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
+//    LOG_DEBUG("Photon Coupling to up quarks and electrons: " + std::to_string(C_E[0]) + " , " + std::to_string(C_O[0]));
+//    LOG_DEBUG("Photon Coupling to down quarks and electrons: " + std::to_string(C_E[1]) + " , " + std::to_string(C_O[1]));
 }
 
 double Z0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
