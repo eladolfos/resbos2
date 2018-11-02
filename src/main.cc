@@ -2,7 +2,7 @@
 #include "ResBos/Random.hh"
 #include "ResBos/Histogram.hh"
 
-#define LOGGING_LEVEL_1
+//#define LOGGING_LEVEL_1
 #include "ResBos/Logger.hh"
 
 // Main function
@@ -16,12 +16,16 @@ int main(int argc, char* argv[]) {
 //
 //    options.parse(argc, argv);
 
+
     // Default config file to be used
     std::string processFile = "resbos.config";
     std::string modelFile = "standard.dat";
     std::string cutFile = "cuts.dat";
 
+    // Setup the ResBos class to hold all the needed peices
     LOG("Starting ResBos");
+    ResBos::ResBos *resbos = new ResBos::ResBos();
+
     LOG("Process File: " + processFile);
     LOG("Model File: " + modelFile);
     LOG("Cuts File: " + cutFile);
@@ -30,37 +34,43 @@ int main(int argc, char* argv[]) {
     LOG("Loading the settings files");
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     IO::Settings settings(cfgFiles);
+    resbos -> SetSettings(&settings);
 
     // PDF Initialization
     LOG("Initializing PDF");
-    Utility::PDF* pdf = new Utility::PDF(settings);
+    Utility::PDF* pdf = new Utility::PDF(&settings);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     int nThreads = 4;
     pool = new ThreadPool(nThreads);
     pool -> GetIDs();
     std::vector<std::thread::id> ids(nThreads);
     for(int i = 0; i < nThreads; i++) {
-        pdfs[pool->GetID(i)] = new Utility::PDF(settings);
+        pdfs[pool->GetID(i)] = new Utility::PDF(&settings);
     }
     pdfs[std::this_thread::get_id()] = pdf;
-    mainThread = std::this_thread::get_id();
-    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"), settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"), 36);
+    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"),
+            settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"));
 
     // Setup the beams
-    LOG("Setting up the beams");
-    std::pair<ResBos::Beam,ResBos::Beam> beams = ResBos::Beam::MakeBeams(settings);
+    LOG("Setting up the Beams");
+    std::pair<Beam::Beam*,Beam::Beam*> beams = Beam::Beam::MakeBeams(settings.GetSetting<std::string>("beam"),settings.GetSetting<double>("ecm"));
+    resbos -> SetBeams(beams);
 
     // Setup the process class
     LOG("Setting up the Process");
-    ResBos::Process *process = ResBos::Process::Instantiate(settings.GetSetting<std::string>("Process"),settings,beams);
-    if(process == NULL) throw std::runtime_error("Process: Invalid Process type");
+    std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Create(
+            settings.GetSetting<std::string>("Process"),resbos,settings);
+    if(process == nullptr) throw std::runtime_error("ResBos: Invalid Process type");
+    resbos -> SetProcess(process);
 
     // Setup the calculation class
-    LOG("Setting up the calculation"); 
-    ResBos::ResBos *resbos = ResBos::ResBos::Instantiate(settings.GetSetting<std::string>("XSec"),settings,process);
-    if(resbos == NULL) throw std::runtime_error("ResBos2: Invalid calculation mode");
-    resbos -> Setup(process,settings);
-    resbos -> GridSetup(process,settings,pdfs,hoppet); 
+    LOG("Setting up the Calculation"); 
+    std::shared_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Create(
+            settings.GetSetting<std::string>("XSec"));
+    if(calc == nullptr) throw std::runtime_error("ResBos: Invalid calculation mode");
+    resbos -> SetCalculation(calc);
+
+    calc -> Initialize(&settings,resbos);
 
     delete pool;
 
@@ -79,9 +89,6 @@ int main(int argc, char* argv[]) {
 
     // Clean-up
     LOG("Cleaning up");
-    delete pdf;
-    delete hoppet;
-    delete process;
     delete resbos;
 
     LOG("ResBos finished successfully");

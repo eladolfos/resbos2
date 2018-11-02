@@ -20,10 +20,10 @@ install(TARGETS Resbos
         LIBRARY DESTINATION lib
         RUNTIME DESTINATION bin)
 
-#add_executable(resbos main.cc)
-#include_directories(${LHAPDF_INCLUDE_DIR})
-#include_directories(${Hoppet_INCLUDE_DIR})
-#target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities Threads::Threads)
+add_executable(resbos main.cc ResBos.cc)
+include_directories(${LHAPDF_INCLUDE_DIR})
+include_directories(${Hoppet_INCLUDE_DIR})
+target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities Threads::Threads)
 
 #include_directories(${Resbos_SOURCE_DIR}/include)
 #add_library(resbosfitlib "")
