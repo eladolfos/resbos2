@@ -59,6 +59,18 @@ namespace Beam {
             void GenerateGrid(PDFThreads,Utility::Hoppet*,Conv);
             void GenerateGrid(Conv conv);
 
+            // Search for grids
+            bool GetC1Grid();
+            bool GetC1P1Grid();
+            bool GetC1P1P1Grid();
+            bool GetC1P2Grid();
+            bool GetC2Grid();
+            bool GetC2P1Grid();
+
+            // Convolution I/O
+            bool SaveGrid(const Conv) const;
+            bool LoadGrid(const Conv);
+
         private:
             // Calculate the grids
             void CalcCGrid();
@@ -112,7 +124,7 @@ namespace Beam {
             static constexpr double uMin = -log(xMax);
             static constexpr unsigned int N = pow(2,8);
             static constexpr double uStep = (uMax-uMin)/N;
-            static constexpr double dtt = 1.5/(double)nQ;
+            static constexpr double dtt = 1.6/(double)nQ;
             static constexpr double qBase = 0.1;
             static constexpr double t0 = 1.0;
             std::map<int,std::vector<double>> C2qqVals;

@@ -331,14 +331,19 @@ namespace Utility {
         return s1;
     }
 
+    // Calculation for alternating series proposed by Cohen, Villegas, Zagier (Convergence Acceleration of Alternating Series, Experimental Mathematics, 9:1, 3-12)
     double Integrate::OscIntegrate(std::vector<double> zeros, const double eps) {
         int n = std::ceil(-1.31*log10(eps));
+//        int n = 20;
         double d = pow(3.0+sqrt(8),n);
         d = (d+1/d)/2;
         double b = -1, c = -d, s = 0;
         for(int i = 0; i < n; ++i) {
             c = b - c;
-            s += c*std::abs(DEIntegrate(zeros[i],zeros[i+1],1E-8,1E-6));
+            if(i % 2 == 0)
+                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
+            else 
+                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
             b = (i+n)*(i-n)*b/((i+0.5)*(i+1));
         }
         return s/d;

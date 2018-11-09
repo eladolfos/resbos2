@@ -35,7 +35,7 @@ class MockProcess : public ResBos::Process {
         MOCK_CONST_METHOD1(GetCoupling, double(const double));
         MOCK_CONST_METHOD4(CxFCxF, double(double,double,double,int));
         MOCK_CONST_METHOD3(GetPhaseSpacePoint, 
-                           double(double*x, const std::vector<double>&,
+                           double(double*x, std::vector<double>&,
                                   std::vector<FourVector>&));
         
 };

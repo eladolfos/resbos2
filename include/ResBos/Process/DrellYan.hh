@@ -28,7 +28,7 @@ class DrellYan : public Process {
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const {return coupling;}
         virtual double CxFCxF(double,double,double,int) const;
-        virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+        virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
 
     protected:
@@ -114,7 +114,7 @@ class A0 : public Process {
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const {return coupling;}
         virtual double CxFCxF(double,double,double,int) const;
-        virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+        virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
 
     private:
@@ -152,7 +152,7 @@ class Z0 : public Process {
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const;
         virtual double CxFCxF(double,double,double,int) const;
-        virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+        virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
 
     private:

@@ -95,6 +95,22 @@ Electroweak::Electroweak(const IO::Settings *s){
     LOG_DEBUG("Photon Coupling = " + std::to_string(acoupl.real()) + "+" + std::to_string(acoupl.imag()));
     LOG_DEBUG("Z Coupling = " + std::to_string(zcoupl.real()) + "+" + std::to_string(zcoupl.imag()));
     LOG_DEBUG("W Coupling = " + std::to_string(wcoupl.real()) + "+" + std::to_string(wcoupl.imag()));
+
+    // Setup CKM Matrix
+    double km_l = 0.224;
+    double km_a = 0.83;
+    double km_eta = 0.35;
+    double VUB = 35.7E-4;
+    double km_rho = sqrt(pow(VUB/km_a/pow(km_l,3),2)-pow(km_eta,2));
+
+    CKM[2] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0,2);                          // V_ud
+    CKM[6] = pow(km_l,2);                                                       // V_us
+    CKM[10] = pow(km_a*pow(km_l,4),2)*(pow(km_rho,2)+pow(km_eta,2));            // V_ub
+
+    CKM[4] = pow(-km_l+0.5*pow(km_a,2)*pow(km_l,5)
+            *sqrt(pow(1.0-2.0*km_rho,2)+km_eta*km_eta),2);                      // V_cd
+    CKM[12] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0*(1.0+4*pow(km_a,2)),2);     // V_cs
+    CKM[20] = pow(km_a*km_l*km_l,2);
 }
 
 void Electroweak::CalculateParams() {

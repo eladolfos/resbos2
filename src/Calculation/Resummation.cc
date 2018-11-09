@@ -79,7 +79,7 @@ namespace ResBos {
 //                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransformFit,this,_1,Q,qt,x1,x2,resumMode));
 //                #endif
 //                Utility::Integrate FTransformInt(FTransformFunc);
-//                double res = FTransformInt.Adzint(dnlim,uplim,1E-16,1E-4,2,2);
+//                double res = FTransformInt.DEIntegrate(dnlim,uplim,1E-16,1E-4);
 //
 //                resTot += res;
 //
@@ -97,7 +97,7 @@ namespace ResBos {
             // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-8 precision
             auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
             Utility::Integrate FTransformInt(FTransformFunc);
-            double resTot = FTransformInt.OscIntegrate(besselZero,1E-8)/(2*qt*qt);
+            double resTot = FTransformInt.OscIntegrate(besselZero,1E-4)/(2*qt*qt);
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
@@ -107,7 +107,7 @@ namespace ResBos {
 
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
-            LOG_DEBUG("Resummed(" + std::to_string(resumMode) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
+            LOG("Resummed(" + std::to_string(resumMode) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
                     + ", " + std::to_string(y) + ") = " + std::to_string(resum[resumMode]));
         }
 
@@ -247,8 +247,10 @@ namespace ResBos {
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
 
+        if(GetC3()/GetBStar(b) > 3.6E4) return 0;
+        
         double sud = Sudakov(b,Q);
-        double cfcf = resbos -> GetProcess() -> CxFCxF(b,x1,x2,mode);
+        double cfcf = resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
 
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
     }
@@ -478,7 +480,7 @@ namespace ResBos {
         results[0] = 1.0/(b*qt);
         results[1] = sqrt(2*b/M_PI/qt);
         #ifndef FITTING
-        results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*resbos -> GetProcess() -> CxFCxF(b,x1,x2,mode);
+        results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
         #else
         double y = 0.5*log(x1/x2);
         results[2] = NonPert(b,sqrt(s),x1,x2)*SudCxFCxFInterp(b,sqrt(s),y,mode);

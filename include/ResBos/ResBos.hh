@@ -48,6 +48,8 @@ class ResBos {
         virtual std::pair<Beam::Beam*, Beam::Beam*> GetBeams() const {return beams;} 
         virtual double GetAlpi(double Q) const;
         virtual int GetNF(const double& Q) const;
+        virtual std::string GetPDFName() const;
+        virtual int GetISet() const;
 
         // Calculation interface
         virtual void SetCalculation(std::shared_ptr<Calculation> c) {calc = c;}

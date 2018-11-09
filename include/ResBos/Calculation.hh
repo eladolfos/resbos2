@@ -35,7 +35,6 @@ namespace ResBos {
             Calculation() {
                 resbos = NULL;
             }
-            void GridSetup(IO::Settings*);
             virtual ~Calculation() {};
 
             virtual void Initialize(IO::Settings*, ResBos*);
@@ -91,7 +90,14 @@ namespace ResBos {
             //virtual std::function<double(double*,double)> GetXSect();
             //virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
+
+            // Grid Functions
+            void GridSetup(const IO::Settings&);
             virtual void GridGen();
+
+            // Grid I/O
+            bool SaveGrid() const;
+            bool LoadGrid();
 
         protected:
             //double H(const int, const double);

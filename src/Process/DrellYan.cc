@@ -20,7 +20,9 @@ REGISTER(DrellYan);
 REGISTER(ZU);
 REGISTER(ZD);
 
-DrellYan::DrellYan(ResBos *resbos_, const IO::Settings &settings) : Process(resbos_, settings) {};
+DrellYan::DrellYan(ResBos *resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
+    name = "DrellYan";
+};
 
 // Process specific initialization
 void DrellYan::Initialize(const IO::Settings &settings) {
@@ -142,7 +144,7 @@ Partons DrellYan::GetPartons(int i) const {
 }
 
 double DrellYan::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total1, total2;
+    double total1 = 0, total2 = 0;
     Partons partons = GetPartons(mode/2);
     for(auto parton : partons) {
         total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
@@ -155,8 +157,8 @@ double DrellYan::CxFCxF(double mu, double x1, double x2, int mode) const {
     return total1 - total2;
 }
 
-double DrellYan::GetPhaseSpacePoint(double *x, const std::vector<double>& Masses, std::vector<FourVector>& momenta) const {
-
+double DrellYan::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
+    return ps -> Wresph(x, GetEW() -> GetGamZ(), Point, momenta);
 }
 
 double DrellYan::H1() const { 

@@ -6,6 +6,7 @@
 #include "ResBos/Calculation.hh"
 #include "ResBos/Convolution.hh"
 #include "ResBos/Grid2D.hh"
+#include "ResBos/Hash.hh"
 #include "ResBos/HoppetInterface.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
@@ -37,12 +38,12 @@ namespace Beam {
             hoppet = hoppet_;
 
             // Initialize C values for scale dependence
-            C1 = C1_*QCD::B0;
+            C1 = C1_;
             C2 = C2_;
-            C3 = C3_*QCD::B0;
+            C3 = C3_;
 
             // Initialize the vectors for the grids in x and Q space
-            for(int i = 0; i < N; ++i) {
+            for(int i = N; i >= 0; --i) {
                 xVec.push_back(exp(-uMin-i*uStep));
                 //                C2qqVals[3].push_back(C2qq(xVec.back(),3));
                 //                C2qqVals[4].push_back(C2qq(xVec.back(),4));
@@ -176,23 +177,26 @@ namespace Beam {
         //Calculate the convolutions
         for(unsigned int iX = 0; iX < N; iX++) {
             const double x = Cf.at(1) -> GetX(iX);
+            LOG("Evaluating for x = " + std::to_string(x));
             for(unsigned int iQ = 0; iQ < nQ; iQ++) {
                 const double mu = Cf.at(1) -> GetY(iQ);
                 const int nf = pdf -> NF(mu);
                 for(int pid = 0; pid < 6; pid++) {
-                    if(pid > nf) {
-                        Cf.at(pid) -> AddPoint(x,mu,0);
-                        Cf.at(-pid) -> AddPoint(x,mu,0);
+                    if(pid > nf || x == 1) {
+                        Cf.at(pid) -> AddPoint(iX,iQ,0);
+                        Cf.at(-pid) -> AddPoint(iX,iQ,0);
                         continue;
                     }
                     const double fpdf = pdf -> Apdf(pid,x,mu);
                     double conv = fpdf*x;
                     const double alpi = pdf->Alpi(mu);
                     if(COrder>0) {
-                        conv += alpi*GetConv(pid,x,mu,Conv::C1)*x;
+                        conv += alpi*C1f[pid] -> FindPoint(iX,iQ);
+                        if(scheme == Scheme::CSS) conv += alpi*SchemeDependence(pid,x,mu,Conv::C1)*x;
                         conv += ScaleVariation(1,pid,x,mu)*x;
                         if(COrder>1) {
-                            conv += pow(alpi,2)*GetConv(pid,x,mu,Conv::C2)*x;
+                            conv += pow(alpi,2)*C2f[pid] -> FindPoint(iX, iQ);
+                            if(scheme == Scheme::CSS) conv += pow(alpi,2)*SchemeDependence(pid,x,mu,Conv::C2)*x;
                             conv += ScaleVariation(2,pid,x,mu)*x;
                         }
                     }
@@ -201,10 +205,12 @@ namespace Beam {
                         double fpdf2 = pdf -> Apdf(-pid,x,mu);
                         double conv2 = fpdf2*x;
                         if(COrder>0) {
-                            conv2 += alpi*GetConv(-pid,x,mu,Conv::C1)*x;
+                            conv2 += alpi*C1f[-pid] -> FindPoint(iX, iQ);
+                            if(scheme == Scheme::CSS) conv2 += alpi*SchemeDependence(-pid,x,mu,Conv::C1)*x;
                             conv2 += ScaleVariation(1,-pid,x,mu)*x;
                             if(COrder>1) {
-                                conv2 +=pow(alpi,2)*GetConv(-pid,x,mu,Conv::C2)*x;
+                                conv2 +=pow(alpi,2)*C2f[-pid] -> FindPoint(iX, iQ);
+                                if(scheme == Scheme::CSS) conv2 += pow(alpi,2)*SchemeDependence(-pid,x,mu,Conv::C2)*x;
                                 conv2 += ScaleVariation(2,-pid,x,mu)*x;
                             }
                         }
@@ -225,6 +231,7 @@ namespace Beam {
         double conv=0;
         static double fpdf, logB0C2C1, A1c, B1c, alpi; 
         static int nf; 
+        if(C2*B0 == C1 && C3 == B0) return 0;
         if(scaleOrder==1) {
             fpdf = pdf->Apdf(pid,x,mu);
             logB0C2C1 = 2*log(B0*C2/C1);
@@ -301,7 +308,7 @@ namespace Beam {
 
         std::map<int,Utility::Grid2D*> PDFMap;
         for(int pid=-5; pid<=5; ++pid) {
-            PDFMap[pid] = new Utility::Grid2D(qVec,xVec);
+            PDFMap[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
 //        fftwpp::ImplicitConvolution C(N);
@@ -428,19 +435,20 @@ namespace Beam {
                 auto t4 = std::chrono::high_resolution_clock::now();
                 double xCheck = 3E-1;
                 bool FFT = true;
-                for(int i = N-1; i >= 0; --i) {
-                    double x = exp(-(uMin+i*uStep));
+                for(int i = 0; i < N; ++i) {
+                    double x = xVec[i];
                     if(pid <= nf) {
                         double test_quark = C1Conv(pid, x, Q, mode, mainThread);
-                        PDFMap[pid] -> AddPoint(iQ,i,test_quark);
-                        if(pid < 2) {
+                        PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
+                        if(pid == 1 || pid == 2) {
                             test_quark = C1Conv(-pid, x, Q, mode, mainThread);
+                            PDFMap[-pid] -> AddPoint(i,iQ,test_quark*x);
+                        } else if(pid != 0) {
+                            PDFMap[-pid] -> AddPoint(i,iQ,test_quark*x);
                         }
-
-                        PDFMap[-pid] -> AddPoint(iQ,i,test_quark);
                     } else {
-                        PDFMap[pid] -> AddPoint(iQ,i,0);
-                        PDFMap[-pid] -> AddPoint(iQ,i,0);
+                        PDFMap[pid] -> AddPoint(i,iQ,0);
+                        PDFMap[-pid] -> AddPoint(i,iQ,0);
                     }
                 }
             }
@@ -495,7 +503,7 @@ namespace Beam {
 
         std::map<int,Utility::Grid2D*> PDFMap;
         for(int pid=-5; pid<=5; ++pid) {
-            PDFMap[pid] = new Utility::Grid2D(qVec,xVec);
+            PDFMap[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
         for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
@@ -504,21 +512,20 @@ namespace Beam {
             const int nf = pdf -> NF(Q);
             for(int pid = 0; pid <= 5; ++pid) {
                 auto t4 = std::chrono::high_resolution_clock::now();
-                double xCheck = 3E-1;
-                bool FFT = true;
-                for(int i = N-1; i >= 0; --i) {
-                    double x = exp(-(uMin+i*uStep));
+                for(int i = 0; i < N; ++i) {
+                    double x = xVec[i];
                     if(pid <= nf) {
                         double test_quark = C2Conv(pid, x, Q, mode, mainThread);
-                        PDFMap[pid] -> AddPoint(iQ,i,test_quark);
-                        if(pid < 2) {
+                        PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
+                        if(pid == 1 || pid == 2) {
                             test_quark = C2Conv(-pid, x, Q, mode, mainThread);
+                            PDFMap[-pid] -> AddPoint(i,iQ,test_quark*x);
+                        } else if(pid != 0) {
+                            PDFMap[-pid] -> AddPoint(i,iQ,test_quark*x);
                         }
-
-                        PDFMap[-pid] -> AddPoint(iQ,i,test_quark);
                     } else {
-                        PDFMap[pid] -> AddPoint(iQ,i,0);
-                        PDFMap[-pid] -> AddPoint(iQ,i,0);
+                        PDFMap[pid] -> AddPoint(i,iQ,0);
+                        PDFMap[-pid] -> AddPoint(i,iQ,0);
                     }
                 }
             }
@@ -734,6 +741,7 @@ namespace Beam {
         int nfEff = pdfs.at(id) -> NF(mu);
         double y = x/z;
         if(y >= 1) return 0;
+        if(z >= 1) return 0;
 
         #ifdef DEBUG
         static bool first = true;
@@ -1004,4 +1012,159 @@ namespace Beam {
                 return C2P1f;
         }
     }
+
+    bool Convolution::SaveGrid(const Conv conv) const {
+        // Get the data needed to save the grid
+        std::map<int, Utility::Grid2D*> grid;
+        std::string gridString;
+        switch(conv) {
+            case Conv::C1:
+                grid = C1f;
+                gridString = "C1";
+                break;
+            case Conv::C1P1:
+                grid = C1P1f;
+                gridString = "C1P1";
+                break;
+            case Conv::C1P1P1:
+                grid = C1P1P1f;
+                gridString = "C1P1P1";
+                break;
+            case Conv::C1P2:
+                grid = C1P2f;
+                gridString = "C1P2";
+                break;
+            case Conv::C2:
+                grid = C2f;
+                gridString = "C2";
+                break;
+            case Conv::C2P1:
+                grid = C2P1f;
+                gridString = "C2P1";
+                break;
+        }
+        
+        // Get remaining needed metadata
+        std::string pdfName = pdf -> GetName();
+        int iset = pdf -> GetISet();
+
+        // Create unique filename
+        std::string filename = pdfName + "_" + std::to_string(iset) + "_Conv_" + gridString + ".out";
+
+        // Open output file
+        std::ofstream gridOut("ConvGrids/" + filename);
+        if(!gridOut.is_open()) {
+            throw std::runtime_error("Unable to open file: " + filename);
+        }
+
+        // Write metadata
+        gridOut << std::setprecision(8) << std::scientific << std::left;
+        gridOut << std::setw(20) << "PDF Name: " << pdfName << std::endl;
+        gridOut << std::setw(20) << "Member Set: " << iset << std::endl;
+        gridOut << std::setw(20) << "Convolution Order: " << gridString << std::endl;
+        gridOut << "------------------" << std::endl;
+        for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i)
+            gridOut << std::setw(16) << grid[0] -> GetX(i);
+        gridOut << std::endl;
+        for(unsigned int i = 0; i < grid[0] -> GetYDim(); ++i)
+            gridOut << std::setw(16) << grid[0] -> GetY(i);
+        gridOut << std::endl;
+        gridOut << "------------------" << std::endl;
+        gridOut << std::setw(16) << "-5" << std::setw(16) << "-4" << std::setw(16) << "-3";
+        gridOut << std::setw(16) << "-2" << std::setw(16) << "-1" << std::setw(16) << " 0";
+        gridOut << std::setw(16) << " 1" << std::setw(16) << " 2" << std::setw(16) << " 3";
+        gridOut << std::setw(16) << " 4" << std::setw(16) << " 5" << std::endl;
+
+        // Write out values for the grid
+        for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i) {
+            for(unsigned int j = 0; j < grid[0] -> GetYDim(); ++j) {
+                for(int k = -5; k < 6; ++k) {
+                    gridOut << std::setw(16) << grid[k] -> FindPoint(i, j);
+                }
+                gridOut << std::endl;
+            }
+        }
+
+        return true;
+    }
+
+    bool Convolution::LoadGrid(const Conv conv) {
+        // Setup needed metadata
+        std::string pdfName = pdf -> GetName();
+        int iset = pdf -> GetISet();
+        std::string gridString;
+        switch(conv) {
+            case Conv::C1:
+                gridString = "C1";
+                break;
+            case Conv::C1P1:
+                gridString = "C1P1";
+                break;
+            case Conv::C1P1P1:
+                gridString = "C1P1P1";
+                break;
+            case Conv::C1P2:
+                gridString = "C1P2";
+                break;
+            case Conv::C2:
+                gridString = "C2";
+                break;
+            case Conv::C2P1:
+                gridString = "C2P1";
+                break;
+        }
+
+        // Check if file exists
+        std::string filename = pdfName + "_" + std::to_string(iset) + "_Conv_" + gridString + ".out";
+        std::ifstream gridIn("ConvGrids/" + filename);
+        if(!gridIn.is_open()) {
+            LOG("Could not load file: " + filename);
+            return false;
+        }
+
+        // Initialize temp map to hold values
+        std::map<int, Utility::Grid2D*> grid; 
+        for(int i = -5; i < 6; ++i)
+            grid[i] = new Utility::Grid2D(xVec, qVec);
+
+        // Skip over the header since it is not needed
+        std::string line;
+        for(unsigned int i = 0; i < 8; ++i) 
+            std::getline(gridIn, line);
+
+        // Read lines in
+        double value;
+        for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i) {
+            for(unsigned int j = 0; j < grid[0] -> GetYDim(); ++j) {
+                for(int pid = -5; pid < 6; ++pid) {
+                    gridIn >> value;
+                    grid[pid] -> AddPoint(i, j, value);
+                }
+            }
+        }
+
+        switch(conv) {
+            case Conv::C1:
+                C1f = grid;
+                break;
+            case Conv::C1P1:
+                C1P1f = grid;
+                break;
+            case Conv::C1P1P1:
+                C1P1P1f = grid;
+                break;
+            case Conv::C1P2:
+                C1P2f = grid;
+                break;
+            case Conv::C2:
+                C2f = grid;
+                break;
+            case Conv::C2P1:
+                C2P1f = grid;
+                break;
+        }
+
+        return true;
+    }
 }
+

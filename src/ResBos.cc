@@ -33,7 +33,7 @@ double ResBos::XSect(double *x, double wgt) const {
     double PSwt = process -> GetPhaseSpacePoint(x,Point,momenta);
     double Q = Point[0], qt = Point[1], y = Point[2];
     if(PSwt == 0) return 0;
-    if(Cuts(momenta)) return 0;
+    if(!Cuts(momenta)) return 0;
     std::vector<double> result = calc -> GetPoint(Q,y,qt);
     double MEwt = process -> ME(Point,result);
 
@@ -81,6 +81,14 @@ double ResBos::GetAlpi(double Q) const {
 
 int ResBos::GetNF(const double& Q) const {
     return beams.first -> GetPDF() -> NF(Q);
+}
+
+std::string ResBos::GetPDFName() const {
+    return beams.first -> GetPDF() -> GetName();
+}
+
+int ResBos::GetISet() const {
+    return beams.first -> GetPDF() -> GetISet();
 }
 
 }

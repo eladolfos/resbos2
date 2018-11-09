@@ -40,6 +40,7 @@ namespace ResBos {
             virtual Partons GetPartons(int i = 0) const = 0;
             virtual int GetChannels() const = 0;
             virtual InitialState GetInitState() const = 0;
+            std::string Name() const {return name;}
 
             // Information pertaining to the hard part and matrix element
             virtual int GetNDim() const = 0;
@@ -49,7 +50,7 @@ namespace ResBos {
             virtual double ME(std::vector<double>,std::vector<double>) const = 0;
             virtual double GetCoupling(const double) const = 0;
             virtual double CxFCxF(double,double,double,int) const = 0;
-            virtual double GetPhaseSpacePoint(double *x, const std::vector<double>&,
+            virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                               std::vector<FourVector>&) const = 0;
 
         protected:
@@ -57,6 +58,7 @@ namespace ResBos {
             PhaseSpace* ps;
             Partons partons;
             Electroweak *ew;
+            std::string name;
     };
 
     class ProcessFactory {

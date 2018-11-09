@@ -30,7 +30,13 @@ namespace Utility {
             LHAPDF::PDF* GetPDF(int i) const {return pdfSet[i];}
             virtual int nPDFs() const {return set.size();}
             LHAPDF::PDFUncertainty Uncertainty(std::vector<double>,double) const;
+
+            virtual int GetISet() const {return iSet;}
+            virtual std::string GetName() const {return pdfName;}
+
         private:
+            std::string pdfName;
+            int iSet;
             LHAPDF::PDF* pdf;
             LHAPDF::PDFSet set;
             std::vector<LHAPDF::PDF*> pdfSet;

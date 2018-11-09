@@ -18,7 +18,7 @@ namespace ResBos {
 REGISTER(A0);
 
 A0::A0(ResBos* resbos_, const IO::Settings &settings) : Process(resbos_,settings) {
-
+    name = "A0";
 }
 
 // Process specific initialization
@@ -118,7 +118,7 @@ double A0::CxFCxF(double mu, double x1, double x2, int mode) const {
     }
 }
 
-double A0::GetPhaseSpacePoint(double *x, const std::vector<double>& Masses, std::vector<FourVector>& momenta) const {
+double A0::GetPhaseSpacePoint(double *x, std::vector<double>& Masses, std::vector<FourVector>& momenta) const {
 
 }
 

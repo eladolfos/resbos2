@@ -136,8 +136,7 @@ double Beam::BeamPDF(const int pid, const double x, const double Q) const {
     else if(beamType == BeamType::n) {
         return pdf -> Apdf(Neutron(pid),x,Q);
     } else if(beamType == BeamType::Cu) {
-        int pid2 = Neutron(pid);
-        return 0.4*pdf -> Apdf(pid,x,Q) + 0.6*pdf -> Apdf(pid2,x,Q);
+        return 0.4*pdf -> Apdf(pid,x,Q) + 0.6*pdf -> Apdf(Neutron(pid),x,Q);
     } else {
         throw std::runtime_error("Beam: Invalid beam type");
     }

@@ -2,6 +2,7 @@
 #define ELECTROWEAK_HH
 
 #include <complex>
+#include <map>
 
 #include "ResBos/Enums.hh"
 
@@ -33,6 +34,7 @@ class Electroweak {
         virtual std::complex<double> GetMtComplex() const {return mT;}
         virtual double GetMtReal() const {return real(mT);}
         virtual double GetGamT() const {return gamT;}
+        virtual double GetCKM(int pid1, int pid2) const {return CKM.at(std::abs(pid1*pid2));}
 
     private:
         void CalculateParams();
@@ -43,6 +45,7 @@ class Electroweak {
         EWInputs inputs;
         double GF, gamW, gamZ, gamH, gamT;
         bool fixedAlpha;
+        std::map<int,double> CKM;
 };
 
 #endif

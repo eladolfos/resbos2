@@ -18,6 +18,7 @@ namespace Process {
 REGISTER(Z0);
 
 Z0::Z0() {
+    name = "Z0";
 // Process specific initialization
 //    mz = s.GetSetting<double>("MZ");
 //    mw = s.GetSetting<double>("MW");

@@ -1,7 +1,13 @@
 #include <cmath>
+#include <iostream>
+#include <iomanip>
+#include <fstream>
 
 #include "ResBos/Calculation.hh"
 #include "ResBos/Electroweak.hh"
+#include "ResBos/FourVector.hh"
+#include "ResBos/Grid3D.hh"
+#include "ResBos/Hash.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/QCDConst.hh"
 #include "ResBos/ResBos.hh"
@@ -9,9 +15,6 @@
 #include "ResBos/ThreadPool.hh"
 
 #include "ResBos/PhaseSpace.hh"
-#include "ResBos/GridIO.hh"
-#include "ResBos/Grid3D.hh"
-#include "ResBos/FourVector.hh"
 
 #ifdef DEBUG
 #define LOGGING_LEVEL_1
@@ -83,60 +86,17 @@ namespace ResBos {
         LOG_DEBUG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
         LOG_DEBUG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
         LOG_DEBUG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));
+
     }
 
-//    void Calculation::GridSetup(const IO::Settings &s) {
-//        //Check if the grid has already been generated to save computation time
-//        IO::GridIO gridIO(s);
-//        if(gridIO.FindGrid3D(gType)) {
-//            grid=gridIO.LoadGrid3D();
-//        } else {
-//            // Calculate the needed convolution grids if needed
-//            Convolution *convolution = new Convolution(s.GetSetting<int>("COrder"),GetScheme(),this,s);
-//            std::vector<Conv> convs = GetNeededConvs();
-//
-//            //Check for each grid before generating it. If it exists load it instead
-//            for(auto conv : convs) {
-//                if(gridIO.FindGrid2D(conv)) {
-//                    convolution->SetHoppet(hoppet);
-//                    convolution->SetPDFs(pdfs);
-//                    convolution->SetGrid(conv,gridIO.LoadGrid2D());
-//                } else {
-//                    convolution->GenerateGrid(resbos->GetProcess(),pdfs,hoppet,conv);
-//                    gridIO.SaveGrid2D(convolution->GetGrid(conv));
-//                }
-//            }
-//            if(gType==GridType::Resum || gType==GridType::Tot)
-////                convolution->GenerateGrid(process,pdfs,hoppet,Conv::C);
-////            if(settings.KeyExisits("ScaleVar") || settings.KeyExisits("PDFVar")) process -> SetVariations(GetVariations(settings,process,hoppet,convolution));
-////            process -> InitHist();
-//
-//            // Find the peak location for the resummed piece
-//            //qMin = s.GetSetting<double>("Qmin");
-//            //qMax = s.GetSetting<double>("Qmax");
-//            //PeakFinder p(this);
-//            //p.FindPeaks(qMin,qMax);
-//            //exit(-1);
-//
-//            // Generate Q, qt, y grid if not fitting
-//            if(s.GetSetting<std::string>("Mode") != "Fit") {
-//                qMin = s.GetSetting<double>("Qmin");
-//                qMax = s.GetSetting<double>("Qmax");
-//                qTMin = s.GetSetting<double>("qTmin");
-//                qTMax = s.GetSetting<double>("qTmax");
-//                yMin = s.GetSetting<double>("Ymin");
-//                yMax = s.GetSetting<double>("Ymax");
-//                GridGen();
-//
-//                gridIO.SaveGrid3D(grid);
-//            }
-//
-//            beams.first.SetConvolution(convolution);
-//            beams.second.SetConvolution(convolution);
-//
-//        }
-//
-//    }
+    void Calculation::GridSetup(const IO::Settings &s) {
+            qMin = s.GetSetting<double>("Qmin");
+            qMax = s.GetSetting<double>("Qmax");
+            qTMin = s.GetSetting<double>("qTmin");
+            qTMax = s.GetSetting<double>("qTmax");
+            yMin = s.GetSetting<double>("Ymin");
+            yMax = s.GetSetting<double>("Ymax");
+    }
 
     void Calculation::GridGen() {
         int nQ = (qMax-qMin)/5+1;
@@ -229,8 +189,378 @@ namespace ResBos {
 
     std::vector<double> Calculation::GetPoint(double Q, double qt, double y) {
         std::vector<double> result;
-        for(int i = 0; i < grid.size(); ++i) result.push_back(grid[i] -> Interpolate(Q,qt,y));
+        for(int i = 0; i < grid.size(); ++i) result.push_back(grid[i] -> Interpolate(Q,y,qt));
         return result;
+    }
+
+    bool Calculation::SaveGrid() const {
+        // Parameters of the grid generation
+        std::string pdfName = resbos -> GetPDFName(); 
+        int iset = resbos -> GetISet();
+        std::string pdf = pdfName + "_" + std::to_string(iset);
+        double ecm = resbos -> GetECM();
+
+        // Open up info file of all grids, and find the last used number
+        std::fstream gridKeys("Grids/gridlist.txt", 
+                std::ios::in | std::ios::out | std::ios::app);
+        int gridFileNum;
+
+        // Ensure the file is found and open and get the last key
+        if(gridKeys.is_open()) {
+            std::string line;
+            // Get the last line
+            gridKeys.seekg(-1, std::ios_base::end);
+            if(gridKeys.peek() == '\n') {
+                gridKeys.seekg(-1, std::ios_base::cur);
+                for(int i = gridKeys.tellg(); i > 0; --i) {
+                    if(gridKeys.peek() == '\n') {
+                        gridKeys.get();
+                        break;
+                    }
+                    gridKeys.seekg(i, std::ios_base::beg);
+                }
+            }
+            getline(gridKeys,line);
+            std::cout << line << std::endl;
+            try {
+                gridFileNum = std::stoi(line.substr(0, line.find(' '))) + 1; 
+            } catch(const std::exception &e) {
+                gridFileNum = 0;
+            }
+        } 
+        gridKeys.clear();
+
+        // If the file doesn't exist, we need to had a header line
+        gridKeys << std::setprecision(2) << std::left << std::fixed;
+        if(gridFileNum == 0) { 
+            gridKeys << std::setw(5) << "Key" << std::setw(12) << "Process";
+            gridKeys << std::setw(23) << "PDF" << std::setw(10) << "ecm(GeV)";
+            gridKeys << std::setw(10) << "GridType" <<  std::setw(9) << "C1(muR)";
+            gridKeys << std::setw(9) << "C2(muF)" << std::setw(9) << "C3";
+            gridKeys << std::setw(9) << "qMin" << std::setw(9) << "qMax";
+            gridKeys << std::setw(9) << "qTMin" << std::setw(9) << "qTMax";
+            gridKeys << std::setw(9) << "yMin" << std::setw(9) << "yMax" << std::endl;
+        }
+
+        // Add information line to the gridlist file
+        std::string gridtype;
+        double scale1, scale2, scale3;
+        if(gType == GridType::Resum) {
+            gridtype = "w" + std::to_string(AOrder) + std::to_string(BOrder)
+                + std::to_string(COrder);
+            if(scheme == Scheme::CFG) gridtype += std::to_string(HOrder);
+            scale1 = C1/QCD::B0;
+            scale2 = C2;
+            scale3 = C3/QCD::B0;
+        } else if(gType == GridType::DelSig) {
+            gridtype = "delsig" + std::to_string(DeltaSigmaOrder);
+            scale1 = muR;
+            scale2 = muF;
+            scale3 = 0;
+        } else if(gType == GridType::Asym) {
+            gridtype = "asym" + std::to_string(AsymOrder);
+            scale1 = muR;
+            scale2 = muF;
+            scale3 = 0;
+        }
+
+        std::string processName = resbos -> GetProcess() -> Name();
+        gridKeys << std::setw(5) << gridFileNum << std::setw(12) << processName;
+        gridKeys << std::setw(23) << pdf << std::setw(10) << ecm;
+        gridKeys << std::setw(10) << gridtype << std::setw(9) << scale1;
+        gridKeys << std::setw(9) << scale2 << std::setw(9) << scale3;
+        gridKeys << std::setw(9) << qMin << std::setw(9) << qMax;
+        gridKeys << std::setw(9) << qTMin << std::setw(9) << qTMax;
+        gridKeys << std::setw(9) << yMin << std::setw(9) << yMax << std::endl;
+
+        // Create file
+        std::string filename = "ResBos_GridFile_" 
+            + std::to_string(gridFileNum) + ".out"; 
+        std::ofstream gridOut("Grids/" + filename);
+       
+        // Ensure file opened
+        if(!gridOut.is_open())
+            throw std::runtime_error("Unable to open grid file: " + filename);
+
+        // Write header of the file
+        gridOut << std::setprecision(5) << std::fixed << std::left;
+        gridOut << std::setw(20) << "Process: " << processName << std::endl;
+        gridOut << std::setw(20) << "PDF: " << pdfName << std::endl;
+        gridOut << std::setw(20) << "iSet: " << iset << std::endl;
+        gridOut << std::setw(20) << "ECM: " << ecm << std::endl;
+        if(gType == GridType::Resum) {
+            gridOut << std::setw(20) << "GridType:" << "Resum" << std::endl;
+            gridOut << std::setw(20) << "Scheme: ";
+            if(scheme == Scheme::CSS) gridOut << "CSS" << std::endl;
+            else gridOut << "CFG" << std::endl;
+            gridOut << std::setw(20) << "A Order: " << AOrder << std::endl;
+            gridOut << std::setw(20) << "B Order: " << BOrder << std::endl;
+            gridOut << std::setw(20) << "C Order: " << COrder << std::endl;
+            if(scheme == Scheme::CFG) 
+                gridOut << std::setw(20) << "H Order: " << HOrder << std::endl;
+            gridOut << std::setw(20) << "C1, C2, C3: " 
+                << C1 << ", " << C2 << ", " << C3 << std::endl;
+        } else if(gType == GridType::DelSig) {
+            gridOut << std::setw(20) << "GridType:" << "Delta Sigma" << std::endl;
+            gridOut << std::setw(20) << "Delta Sigma Order: " << DeltaSigmaOrder << std::endl;
+            gridOut << std::setw(20) << "muR, muF: " 
+                << muR << ", " << muF << std::endl;
+        } else if(gType == GridType::Asym) {
+            gridOut << std::setw(20) << "GridType:" << "Asymptotic" << std::endl;
+            gridOut << std::setw(20) << "Asymptotic Order: " << AsymOrder << std::endl;
+            gridOut << std::setw(20) << "muR, muF: " 
+                << muR << ", " << muF << std::endl;
+        }
+        gridOut << std::setw(20) << "Q Min/Max: " << qMin << ", " << qMax << std::endl;
+        gridOut << std::setw(20) << "Qt Min/Max: " << qTMin << ", " << qTMax << std::endl;
+        gridOut << std::setw(20) << "y Min/Max: " << yMin << ", " << yMax << std::endl;
+        gridOut << "----------------------------------" << std::endl;
+        gridOut << std::scientific << std::setprecision(8); 
+        gridOut << std::setw(15) << "Q" << std::setw(15) << "Qt" << std::setw(15) << "y";
+
+        int nChannels = grid.size();
+        for(int i = 0; i < nChannels; ++i) {
+            if(gType == GridType::Resum)
+                gridOut << std::setw(17) << "Resum" + std::to_string(i);
+            else if(gType == GridType::DelSig)
+                gridOut << std::setw(17) << "DelSig" + std::to_string(i);
+            else if(gType == GridType::Asym)
+                gridOut << std::setw(17) << "Asym" + std::to_string(i);
+        }
+        gridOut << std::endl;
+
+        // Write out contents of the grid
+        for(unsigned int iQ = 0; iQ < grid.at(0) -> GetXDim(); ++iQ) {
+            for(unsigned int iY = 0; iY < grid.at(0) -> GetYDim(); ++iY) {
+                for(unsigned int iQt = 0; iQt < grid.at(0) -> GetZDim(); ++iQt) {
+                    gridOut << std::setw(15) << grid.at(0) -> GetX(iQ);
+                    gridOut << std::setw(15) << grid.at(0) -> GetZ(iQt);
+                    gridOut << std::setw(15) << grid.at(0) -> GetY(iY);
+                    for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+                        gridOut << std::setw(17) << grid.at(iChannel) -> FindPoint(iQ,iY,iQt);
+                    }
+                    gridOut << std::endl;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    bool Calculation::LoadGrid() {
+        // Open the index file to check if a grid has been generated for these set of points 
+        std::ifstream gridKeys("Grids/gridlist.txt");
+        if(!gridKeys.is_open()) return false;
+
+        // Skip over header line
+        std::string line;
+        std::getline(gridKeys, line);
+
+        // Load information needed for the comparison to the grid lists
+        int key;
+        std::string processName = resbos -> GetProcess() -> Name();
+        std::string pdfName = resbos -> GetPDFName(); 
+        int iset = resbos -> GetISet();
+        pdfName += "_" + std::to_string(iset);
+        double ecm = resbos -> GetECM();
+
+        std::string gridtype;
+        double scale1, scale2, scale3;
+        if(gType == GridType::Resum) {
+            gridtype = "w" + std::to_string(AOrder) + std::to_string(BOrder)
+                + std::to_string(COrder);
+            if(scheme == Scheme::CFG) gridtype += std::to_string(HOrder);
+            scale1 = C1/QCD::B0;
+            scale2 = C2;
+            scale3 = C3/QCD::B0;
+        } else if(gType == GridType::DelSig) {
+            gridtype = "delsig" + std::to_string(DeltaSigmaOrder);
+            scale1 = muR;
+            scale2 = muF;
+            scale3 = 0;
+        } else if(gType == GridType::Asym) {
+            gridtype = "asym" + std::to_string(AsymOrder);
+            scale1 = muR;
+            scale2 = muF;
+            scale3 = 0;
+        }
+
+        bool found = false;
+        while(gridKeys >> key) {
+            std::string dummy;
+            std::string processName_, pdfName_, gridtype_;
+            double scale1_, scale2_, scale3_, ecm_;
+            double qMin_, qMax_, qTMin_, qTMax_, yMin_, yMax_;
+            gridKeys >> processName_ >> pdfName_ >> ecm_ >> gridtype_ >> scale1_ >> scale2_ >> scale3_;
+            gridKeys >> qMin_ >> qMax_ >> qTMin_ >> qTMax_ >> yMin_ >> yMax_;
+
+            // Check each line to see if a valid grid file exists
+            if(processName_ != processName) continue;
+            if(pdfName_ != pdfName) continue;
+            if(std::abs(ecm_-ecm)/ecm > 1E-3) continue;
+            if(gridtype_ != gridtype) continue;
+            if(std::abs(scale1_-scale1) > 1E-3) continue;
+            if(std::abs(scale2_-scale2) > 1E-3) continue;
+            if(std::abs(scale3_-scale3) > 1E-3) continue;
+
+            // Check if the grid can still be used because it was generated for a larger region
+            if(qTMin == 0) qTMin_ -= 0.1;
+            if(qMin_ > qMin) continue;
+            if(qMax_ < qMax) continue;
+            if(qTMin_ > qTMin) continue;
+            if(qTMax_ < qTMax) continue;
+            if(yMin_ > yMin) continue;
+            if(yMax_ < yMax) continue;
+
+            // Here the grid file key has been found, and the loop can be broken
+            found = true;
+            break;
+        }
+
+        if(!found) return false;
+
+        // If the file is found, we know its key and can construct the name
+        std::string filename = "ResBos_GridFile_" 
+            + std::to_string(key) + ".out"; 
+
+        // Load file
+        std::ifstream gridIn("Grids/" + filename);
+        if(!gridIn.is_open()) {
+            throw std::runtime_error("Grid file has been deleted or moved, but not updated in gridlist file");
+        }
+
+
+        // Skip over the header
+        std::stringstream ss;
+        ss << std::left;
+        ss << std::setw(15) << "Q" << std::setw(15) << "Qt" << std::setw(15) << "y";
+        std::string lastHeaderLine = ss.str();
+        while(getline(gridIn,line)) {
+            if(line.find(lastHeaderLine) != std::string::npos) break;
+        }
+            
+        std::cout << line << std::endl; // Check that we read the header correctly
+
+        // Read in the data
+        int nChannels = 2*resbos -> GetProcess() -> GetChannels();
+        std::vector<double> QGrid, QTGrid, YGrid;
+        std::map<int,std::vector<double>> values;
+        std::string token;
+        while(gridIn >> token) {
+            QGrid.push_back(std::stod(token));
+            gridIn >> token;
+            QTGrid.push_back(std::stod(token));
+            gridIn >> token;
+            YGrid.push_back(std::stod(token));
+            for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+                gridIn >> token;
+                values[iChannel].push_back(std::stod(token));
+            }
+        }
+
+        // Vectors of unique values of Q, qT, and Y
+        std::vector<double> uQGrid(QGrid), uQTGrid(QTGrid), uYGrid(YGrid);
+
+        // Find unique values for Q
+        std::sort(uQGrid.begin(), uQGrid.end());
+        auto itQ = std::unique(uQGrid.begin(), uQGrid.end());
+        uQGrid.resize(std::distance(uQGrid.begin(),itQ));
+
+        // Find unique values for QT
+        std::sort(uQTGrid.begin(), uQTGrid.end());
+        auto itQT = std::unique(uQTGrid.begin(), uQTGrid.end());
+        uQTGrid.resize(std::distance(uQTGrid.begin(),itQT));
+
+        // Find unique values for Y
+        std::sort(uYGrid.begin(), uYGrid.end());
+        auto itY = std::unique(uYGrid.begin(), uYGrid.end());
+        uYGrid.resize(std::distance(uYGrid.begin(),itY));
+
+        // Create grid
+        for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+            grid[iChannel] = new Utility::Grid3D(uQGrid, uYGrid, uQTGrid);
+        }
+
+        // Fill in the grid
+        for(int i = 0; i < QGrid.size(); ++i) {
+            std::cout << QGrid[i] << " " << QTGrid[i] << " " << YGrid[i] << " ";
+            for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+                std::cout << values[iChannel][i] << " ";
+                grid[iChannel] -> AddPoint(QGrid[i], YGrid[i], QTGrid[i], values[iChannel][i]);
+            }
+            std::cout << std::endl;
+        }
+
+        // Create file
+        filename = "tmp.out"; 
+        std::ofstream gridOut(filename);
+       
+        // Ensure file opened
+        if(!gridOut.is_open())
+            throw std::runtime_error("Unable to open grid file: " + filename);
+
+        // Write header of the file
+        gridOut << std::setprecision(5) << std::fixed << std::left;
+        gridOut << std::setw(20) << "Process: " << processName << std::endl;
+        gridOut << std::setw(20) << "PDF: " << pdfName << std::endl;
+        gridOut << std::setw(20) << "iSet: " << iset << std::endl;
+        gridOut << std::setw(20) << "ECM: " << ecm << std::endl;
+        if(gType == GridType::Resum) {
+            gridOut << std::setw(20) << "GridType:" << "Resum" << std::endl;
+            gridOut << std::setw(20) << "Scheme: ";
+            if(scheme == Scheme::CSS) gridOut << "CSS" << std::endl;
+            else gridOut << "CFG" << std::endl;
+            gridOut << std::setw(20) << "A Order: " << AOrder << std::endl;
+            gridOut << std::setw(20) << "B Order: " << BOrder << std::endl;
+            gridOut << std::setw(20) << "C Order: " << COrder << std::endl;
+            if(scheme == Scheme::CFG) 
+                gridOut << std::setw(20) << "H Order: " << HOrder << std::endl;
+            gridOut << std::setw(20) << "C1, C2, C3: " 
+                << C1 << ", " << C2 << ", " << C3 << std::endl;
+        } else if(gType == GridType::DelSig) {
+            gridOut << std::setw(20) << "GridType:" << "Delta Sigma" << std::endl;
+            gridOut << std::setw(20) << "Delta Sigma Order: " << DeltaSigmaOrder << std::endl;
+            gridOut << std::setw(20) << "muR, muF: " 
+                << muR << ", " << muF << std::endl;
+        } else if(gType == GridType::Asym) {
+            gridOut << std::setw(20) << "GridType:" << "Asymptotic" << std::endl;
+            gridOut << std::setw(20) << "Asymptotic Order: " << AsymOrder << std::endl;
+            gridOut << std::setw(20) << "muR, muF: " 
+                << muR << ", " << muF << std::endl;
+        }
+        gridOut << std::setw(20) << "Q Min/Max: " << qMin << ", " << qMax << std::endl;
+        gridOut << std::setw(20) << "Qt Min/Max: " << qTMin << ", " << qTMax << std::endl;
+        gridOut << std::setw(20) << "y Min/Max: " << yMin << ", " << yMax << std::endl;
+        gridOut << "----------------------------------" << std::endl;
+        gridOut << std::scientific << std::setprecision(8); 
+        gridOut << std::setw(15) << "Q" << std::setw(15) << "Qt" << std::setw(15) << "y";
+
+        for(int i = 0; i < nChannels; ++i) {
+            if(gType == GridType::Resum)
+                gridOut << std::setw(15) << "Resum" + std::to_string(i);
+            else if(gType == GridType::DelSig)
+                gridOut << std::setw(15) << "DelSig" + std::to_string(i);
+            else if(gType == GridType::Asym)
+                gridOut << std::setw(15) << "Asym" + std::to_string(i);
+        }
+        gridOut << std::endl;
+
+        // Write out contents of the grid
+        for(unsigned int iQ = 0; iQ < grid.at(0) -> GetXDim(); ++iQ) {
+            for(unsigned int iY = 0; iY < grid.at(0) -> GetYDim(); ++iY) {
+                for(unsigned int iQt = 0; iQt < grid.at(0) -> GetZDim(); ++iQt) {
+                    gridOut << std::setw(15) << grid.at(0) -> GetX(iQ);
+                    gridOut << std::setw(15) << grid.at(0) -> GetZ(iQt);
+                    gridOut << std::setw(15) << grid.at(0) -> GetY(iY);
+                    for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+                        gridOut << std::setw(15) << grid.at(iChannel) -> FindPoint(iQ,iY,iQt);
+                    }
+                    gridOut << std::endl;
+                }
+            }
+        }
+
+        return true;
     }
 
 //    std::pair<BDFMap,BDFMap> ResBos::CalcMap(int pid1, int pid2, double x1, double x2, double Q) const {

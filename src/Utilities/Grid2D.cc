@@ -46,7 +46,7 @@ namespace Utility {
 
     double Grid2D::Interpolate(double x, double y, int xOrder, int yOrder){
         // Find location of point
-        unsigned location = FindPointLocation(x,y);
+        //unsigned location = FindPointLocation(x,y);
 
         // Obtain a vector of the nearest xOrder*yOrder points and ensure it doesn't go over a boundary
         // Begin with the x direction

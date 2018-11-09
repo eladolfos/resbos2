@@ -57,6 +57,10 @@ int main(int argc, char* argv[]) {
     // Setup the beams
     LOG("Setting up the Beams");
     std::pair<Beam::Beam*,Beam::Beam*> beams = Beam::Beam::MakeBeams(settings.GetSetting<std::string>("beam"),settings.GetSetting<double>("ecm"));
+    beams.first -> SetPDF(pdf);
+    beams.second -> SetPDF(pdf);
+    beams.first -> SetHoppet(hoppet);
+    beams.second -> SetHoppet(hoppet);
     resbos -> SetBeams(beams);
 
     // Setup the process class
@@ -73,26 +77,47 @@ int main(int argc, char* argv[]) {
     if(calc == nullptr) throw std::runtime_error("ResBos: Invalid calculation mode");
     resbos -> SetCalculation(calc);
     calc -> Initialize(&settings,resbos);
+    calc -> GridSetup(settings);
 
-    // Setup the convolutions
-    LOG("Setting up the Convolutions");
-    bool gridGen;
-    if(settings.GetSetting<std::string>("GridGen") == "true") gridGen = true;
-    else gridGen = false;
-    Beam::Convolution *conv = new Beam::Convolution(resbos, pdf, hoppet, gridGen,
-            calc -> GetCOrder(), calc -> GetScheme(), calc -> GetC1(),
-            calc -> GetC2(), calc -> GetC3());
-    conv -> SetPDFs(pdfs);
-    conv -> GenerateGrid(Conv::C1);
-    conv -> GenerateGrid(Conv::C1P1);
-    conv -> GenerateGrid(Conv::C1P1P1);
-    conv -> GenerateGrid(Conv::C1P2);
-    conv -> GenerateGrid(Conv::C2);
-    conv -> GenerateGrid(Conv::C2P1);
-    beams[0] -> SetConvolution(conv);
-    beams[1] -> SetConvolution(conv);
+    // Check if calculation grid exists already and not in fitting mode
+    if(!calc -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") { 
 
-    // Setup the calculation grid
+        // Setup the convolutions
+        LOG("Setting up the Convolutions");
+        bool gridGen;
+        if(settings.GetSetting<std::string>("GridGen") == "true") gridGen = true;
+        else gridGen = false;
+        Beam::Convolution *conv = new Beam::Convolution(resbos, pdf, hoppet, gridGen,
+                calc -> GetCOrder(), calc -> GetScheme(), calc -> GetC1(),
+                calc -> GetC2(), calc -> GetC3());
+        conv -> SetPDFs(pdfs);
+        std::vector<Conv> convEnums = {
+            Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1
+        };
+        
+        // If using Convolution interpolation grids, then try to load.
+        // If it fails to load, it means it doesn't exist and needs to be generated
+        // After generating, save the grid so it can be loaded next time
+        if(gridGen) {
+            for(auto convEnum : convEnums) {
+                if(!conv -> LoadGrid(convEnum)) {
+                    conv -> GenerateGrid(convEnum);
+                    conv -> SaveGrid(convEnum);
+                }
+            }
+        }
+
+        conv -> GenerateGrid(Conv::C);
+
+        beams.first -> SetConvolution(conv);
+        beams.second -> SetConvolution(conv);
+
+        // Setup the calculation grid
+        LOG("Setting up the Calculation grid");
+        calc -> GridGen();
+        calc -> SaveGrid();
+
+    }
 
     delete pool;
 

@@ -6,9 +6,9 @@ namespace Utility {
     // Initialize the PDF for the calculation given the input settings
     PDF::PDF(const IO::Settings *s) {
         // Get the name of the PDF from the settings
-        std::string pdfName = s->GetSettingString("PDF");
+        pdfName = s->GetSettingString("PDF");
         // Get the set number from the settings
-        int iSet = s->GetSettingInt("iSet");
+        iSet = s->GetSettingInt("iSet");
         // If it is less than 0, run over central PDF and all error sets, else use only given set
         LHAPDF::PDFSet PDF(pdfName);
         set = PDF;
@@ -31,7 +31,7 @@ namespace Utility {
     }
 
     // Initialize the PDF for the calculation for a given set and set index
-    PDF::PDF(std::string pdfName, int iSet, const IO::Settings *s) {
+    PDF::PDF(std::string pdfName_, int iSet_, const IO::Settings *s) : pdfName(pdfName_), iSet(iSet_) {
         LHAPDF::PDFSet PDF(pdfName);
         set = PDF;
         pdf = PDF.mkPDF(iSet);
@@ -49,6 +49,8 @@ namespace Utility {
     }
 
     PDF::PDF(const PDF& other) {
+        pdfName = other.pdfName;
+        iSet = other.iSet;
         set = other.set;
         pdf = LHAPDF::mkPDF(other.pdf -> lhapdfID());
         as = other.as;
