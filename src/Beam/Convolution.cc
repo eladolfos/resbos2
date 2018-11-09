@@ -6,7 +6,6 @@
 #include "ResBos/Calculation.hh"
 #include "ResBos/Convolution.hh"
 #include "ResBos/Grid2D.hh"
-#include "ResBos/Hash.hh"
 #include "ResBos/HoppetInterface.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
