@@ -7,7 +7,6 @@
 #include "ResBos/Electroweak.hh"
 #include "ResBos/FourVector.hh"
 #include "ResBos/Grid3D.hh"
-#include "ResBos/Hash.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/QCDConst.hh"
 #include "ResBos/ResBos.hh"
