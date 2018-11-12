@@ -7,8 +7,8 @@ TEST_F(DeltaSigmaTest, V0) {
     EXPECT_CALL(*settingsCFG,GetSettingInt("DeltaSigmaOrder"))
         .WillOnce(Return(0));
 
-    DeltaSigmaCSS = ResBos::CalculationFactory::Create("DeltaSigma");
-    DeltaSigmaCFG = ResBos::CalculationFactory::Create("DeltaSigma");
+    DeltaSigmaCSS = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
+    DeltaSigmaCFG = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     DeltaSigmaCSS -> Initialize(settingsCSS,resbos);
     DeltaSigmaCFG -> Initialize(settingsCFG,resbos);
 
@@ -26,8 +26,8 @@ TEST_F(DeltaSigmaTest, V1) {
     EXPECT_CALL(*settingsCFG,GetSettingInt("DeltaSigmaOrder"))
         .WillOnce(Return(1));
 
-    DeltaSigmaCSS = ResBos::CalculationFactory::Create("DeltaSigma");
-    DeltaSigmaCFG = ResBos::CalculationFactory::Create("DeltaSigma");
+    DeltaSigmaCSS = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
+    DeltaSigmaCFG = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     DeltaSigmaCSS -> Initialize(settingsCSS,resbos);
     DeltaSigmaCFG -> Initialize(settingsCFG,resbos);
 
@@ -45,8 +45,8 @@ TEST_F(DeltaSigmaTest, V2) {
     EXPECT_CALL(*settingsCFG,GetSettingInt("DeltaSigmaOrder"))
         .WillOnce(Return(2));
 
-    DeltaSigmaCSS = ResBos::CalculationFactory::Create("DeltaSigma");
-    DeltaSigmaCFG = ResBos::CalculationFactory::Create("DeltaSigma");
+    DeltaSigmaCSS = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
+    DeltaSigmaCFG = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     DeltaSigmaCSS -> Initialize(settingsCSS,resbos);
     DeltaSigmaCFG -> Initialize(settingsCFG,resbos);
 

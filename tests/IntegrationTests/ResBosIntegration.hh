@@ -110,7 +110,7 @@ class ResBosIntegration : public ::testing::Test {
                 .WillRepeatedly(Return(116));
 
             // Process setup
-            process = ResBos::ProcessFactory::Create("DrellYan", resbos, *settings);
+            process = ResBos::ProcessFactory::Instance().Create("DrellYan", resbos, *settings);
             process -> Initialize(*settings);
 
             resbos -> SetProcess(process);

@@ -9,7 +9,7 @@ TEST_F(ResBosIntegration, Initialize) {
     EXPECT_CALL(*settings, GetSettingInt("AsymOrder"))
         .WillOnce(Return(1));
 
-    Asym = ResBos::CalculationFactory::Create("Asymptotic");
+    Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);
@@ -25,7 +25,7 @@ TEST_F(ResBosIntegration, Asym1) {
     EXPECT_CALL(*settings, GetSettingInt("AsymOrder"))
         .WillOnce(Return(1));
 
-    Asym = ResBos::CalculationFactory::Create("Asymptotic");
+    Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);
@@ -49,7 +49,7 @@ TEST_F(ResBosIntegration, Asym2) {
     EXPECT_CALL(*settings, GetSettingInt("AsymOrder"))
         .WillOnce(Return(2));
 
-    Asym = ResBos::CalculationFactory::Create("Asymptotic");
+    Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);
@@ -73,7 +73,7 @@ TEST_F(ResBosIntegration, Asym3) {
     EXPECT_CALL(*settings, GetSettingInt("AsymOrder"))
         .WillOnce(Return(3));
 
-    Asym = ResBos::CalculationFactory::Create("Asymptotic");
+    Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);
@@ -97,7 +97,7 @@ TEST_F(ResBosIntegration, DeltaSigma0) {
     EXPECT_CALL(*settings, GetSettingInt("DeltaSigmaOrder"))
         .WillOnce(Return(0));
 
-    Asym = ResBos::CalculationFactory::Create("DeltaSigma");
+    Asym = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);
@@ -121,7 +121,7 @@ TEST_F(ResBosIntegration, DeltaSigma1) {
     EXPECT_CALL(*settings, GetSettingInt("DeltaSigmaOrder"))
         .WillOnce(Return(1));
 
-    Asym = ResBos::CalculationFactory::Create("DeltaSigma");
+    Asym = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);
@@ -145,7 +145,7 @@ TEST_F(ResBosIntegration, DeltaSigma2) {
     EXPECT_CALL(*settings, GetSettingInt("DeltaSigmaOrder"))
         .WillOnce(Return(2));
 
-    Asym = ResBos::CalculationFactory::Create("DeltaSigma");
+    Asym = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);
@@ -185,7 +185,7 @@ TEST_F(ResBosIntegration, Resum1100) {
     EXPECT_CALL(*settings,GetSettingString("NonPert"))
         .WillOnce(Return("SIYY"));
 
-    Asym = ResBos::CalculationFactory::Create("Resummation");
+    Asym = ResBos::CalculationFactory::Instance().Create("Resummation");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);
@@ -227,7 +227,7 @@ TEST_F(ResBosIntegration, Resum2211) {
     EXPECT_CALL(*settings,GetSettingString("NonPert"))
         .WillOnce(Return("SIYY"));
 
-    Asym = ResBos::CalculationFactory::Create("Resummation");
+    Asym = ResBos::CalculationFactory::Instance().Create("Resummation");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);
@@ -270,7 +270,7 @@ TEST_F(ResBosIntegration, Resum3322) {
     EXPECT_CALL(*settings,GetSettingString("NonPert"))
         .WillOnce(Return("SIYY"));
 
-    Asym = ResBos::CalculationFactory::Create("Resummation");
+    Asym = ResBos::CalculationFactory::Instance().Create("Resummation");
     Asym -> Initialize(settings,resbos);
 
     resbos -> SetCalculation(Asym);

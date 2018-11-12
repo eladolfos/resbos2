@@ -5,7 +5,7 @@ TEST_F(BeamCalculation, Asym1) {
     EXPECT_CALL(*settings,GetSettingInt("AsymOrder"))
         .WillOnce(Return(1));
 
-    Asym = ResBos::CalculationFactory::Create("Asymptotic");
+    Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
     std::vector<double> results = Asym -> GetCalc(Q,qt,y);
@@ -18,7 +18,7 @@ TEST_F(BeamCalculation, Asym2) {
     EXPECT_CALL(*settings,GetSettingInt("AsymOrder"))
         .WillOnce(Return(2));
 
-    Asym = ResBos::CalculationFactory::Create("Asymptotic");
+    Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
     std::vector<double> results = Asym -> GetCalc(Q,qt,y);
@@ -31,7 +31,7 @@ TEST_F(BeamCalculation, Asym3) {
     EXPECT_CALL(*settings,GetSettingInt("AsymOrder"))
         .WillOnce(Return(3));
 
-    Asym = ResBos::CalculationFactory::Create("Asymptotic");
+    Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
     std::vector<double> results = Asym -> GetCalc(Q,qt,y);
@@ -44,7 +44,7 @@ TEST_F(BeamCalculation, DeltaSigma0) {
     EXPECT_CALL(*settings,GetSettingInt("DeltaSigmaOrder"))
         .WillOnce(Return(0));
 
-    Asym = ResBos::CalculationFactory::Create("DeltaSigma");
+    Asym = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     Asym -> Initialize(settings,resbos);
 
     std::vector<double> results = Asym -> GetCalc(Q,qt,y);
@@ -57,7 +57,7 @@ TEST_F(BeamCalculation, DeltaSigma1) {
     EXPECT_CALL(*settings,GetSettingInt("DeltaSigmaOrder"))
         .WillOnce(Return(1));
 
-    Asym = ResBos::CalculationFactory::Create("DeltaSigma");
+    Asym = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     Asym -> Initialize(settings,resbos);
 
     std::vector<double> results = Asym -> GetCalc(Q,qt,y);
@@ -70,7 +70,7 @@ TEST_F(BeamCalculation, DeltaSigma2) {
     EXPECT_CALL(*settings,GetSettingInt("DeltaSigmaOrder"))
         .WillOnce(Return(2));
 
-    Asym = ResBos::CalculationFactory::Create("DeltaSigma");
+    Asym = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     Asym -> Initialize(settings,resbos);
 
     std::vector<double> results = Asym -> GetCalc(Q,qt,y);

@@ -10,7 +10,10 @@
 
 namespace ResBos {
 
-std::map<std::string, CalculationFactory::TCreateMethod> CalculationFactory::methods;
+CalculationFactory& CalculationFactory::Instance() {
+    static CalculationFactory factory = CalculationFactory();
+    return factory;
+}
 
 bool CalculationFactory::Register(const std::string name,
                                   CalculationFactory::TCreateMethod funcCreate) {

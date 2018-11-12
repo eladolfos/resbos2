@@ -121,16 +121,18 @@ namespace ResBos {
             using TCreateMethod = std::unique_ptr<Calculation>(*)();
             TCreateMethod CreateFunc;
 
-            CalculationFactory() = delete;
-            static bool Register(const std::string, TCreateMethod);
-            static std::unique_ptr<Calculation> Create(const std::string&);
+            static CalculationFactory& Instance();
+
+            bool Register(const std::string, TCreateMethod);
+            std::unique_ptr<Calculation> Create(const std::string&);
 
         private:
-            static std::map<std::string, TCreateMethod> methods;
+            CalculationFactory() : methods() {};
+            std::map<std::string, TCreateMethod> methods;
     };
 
 #define REGISTER_CALC(calculation) \
-    bool calculation::registered = CalculationFactory::Register(calculation::GetName(), \
+    bool calculation::registered = CalculationFactory::Instance().Register(calculation::GetName(), \
             calculation::Create);
 
 }

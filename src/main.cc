@@ -65,14 +65,15 @@ int main(int argc, char* argv[]) {
 
     // Setup the process class
     LOG("Setting up the Process");
-    std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Create(
+    std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
             settings.GetSetting<std::string>("Process"),resbos,settings);
     if(process == nullptr) throw std::runtime_error("ResBos: Invalid Process type");
+    process -> Initialize(settings);
     resbos -> SetProcess(process);
 
     // Setup the calculation class
     LOG("Setting up the Calculation"); 
-    std::shared_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Create(
+    std::shared_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Instance().Create(
             settings.GetSetting<std::string>("XSec"));
     if(calc == nullptr) throw std::runtime_error("ResBos: Invalid calculation mode");
     resbos -> SetCalculation(calc);

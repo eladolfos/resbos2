@@ -5,7 +5,7 @@
 
 TEST_F(ProcessTest, Registration) {
     for(auto process_str : processes) {
-        auto process = ResBos::ProcessFactory::Create(process_str,resbos,settings);
+        auto process = ResBos::ProcessFactory::Instance().Create(process_str,resbos,settings);
         EXPECT_TRUE(process -> IsRegistered());
     }
 }

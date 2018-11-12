@@ -66,16 +66,18 @@ namespace ResBos {
             using TCreateMethod = std::unique_ptr<Process>(*)(ResBos*, const IO::Settings&);
             TCreateMethod CreateFunc;
 
-            ProcessFactory() = delete;
-            static bool Register(const std::string, TCreateMethod);
-            static std::unique_ptr<Process> Create(const std::string&,ResBos*,const IO::Settings&);
+            static ProcessFactory& Instance();
+
+            bool Register(const std::string, TCreateMethod);
+            std::unique_ptr<Process> Create(const std::string&,ResBos*,const IO::Settings&);
 
         private:
-            static std::map<std::string, TCreateMethod> methods;
+            ProcessFactory() : methods() {};
+            std::map<std::string, TCreateMethod> methods;
     };
 
 #define REGISTER(process) \
-    bool process::registered = ProcessFactory::Register(process::GetName(), \
+    bool process::registered = ProcessFactory::Instance().Register(process::GetName(), \
             process::Create);
 
 }

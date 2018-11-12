@@ -20,8 +20,8 @@ TEST_F(ResummationTest, W111) {
     EXPECT_CALL(*settingsCFG,GetSettingInt("HOrder"))
         .WillOnce(Return(1));
 
-    ResumCSS = ResBos::CalculationFactory::Create("Resummation");
-    ResumCFG = ResBos::CalculationFactory::Create("Resummation");
+    ResumCSS = ResBos::CalculationFactory::Instance().Create("Resummation");
+    ResumCFG = ResBos::CalculationFactory::Instance().Create("Resummation");
     ResumCSS -> Initialize(settingsCSS,resbos);
     ResumCFG -> Initialize(settingsCFG,resbos);
 
@@ -52,8 +52,8 @@ TEST_F(ResummationTest, W221) {
     EXPECT_CALL(*settingsCFG,GetSettingInt("HOrder"))
         .WillOnce(Return(1));
 
-    ResumCSS = ResBos::CalculationFactory::Create("Resummation");
-    ResumCFG = ResBos::CalculationFactory::Create("Resummation");
+    ResumCSS = ResBos::CalculationFactory::Instance().Create("Resummation");
+    ResumCFG = ResBos::CalculationFactory::Instance().Create("Resummation");
     ResumCSS -> Initialize(settingsCSS,resbos);
     ResumCFG -> Initialize(settingsCFG,resbos);
 
@@ -84,8 +84,8 @@ TEST_F(ResummationTest, W331) {
     EXPECT_CALL(*settingsCFG,GetSettingInt("HOrder"))
         .WillOnce(Return(1));
 
-    ResumCSS = ResBos::CalculationFactory::Create("Resummation");
-    ResumCFG = ResBos::CalculationFactory::Create("Resummation");
+    ResumCSS = ResBos::CalculationFactory::Instance().Create("Resummation");
+    ResumCFG = ResBos::CalculationFactory::Instance().Create("Resummation");
     ResumCSS -> Initialize(settingsCSS,resbos);
     ResumCFG -> Initialize(settingsCFG,resbos);
 

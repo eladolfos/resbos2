@@ -7,8 +7,8 @@ TEST_F(AsymptoticTest, C1) {
     EXPECT_CALL(*settingsCFG,GetSettingInt("AsymOrder"))
         .WillOnce(Return(1));
 
-    AsymCSS = ResBos::CalculationFactory::Create("Asymptotic");
-    AsymCFG = ResBos::CalculationFactory::Create("Asymptotic");
+    AsymCSS = ResBos::CalculationFactory::Instance().Create("Asymptotic");
+    AsymCFG = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     AsymCSS -> Initialize(settingsCSS,resbos);
     AsymCFG -> Initialize(settingsCFG,resbos);
 
@@ -26,8 +26,8 @@ TEST_F(AsymptoticTest, C2) {
     EXPECT_CALL(*settingsCFG,GetSettingInt("AsymOrder"))
         .WillOnce(Return(2));
 
-    AsymCSS = ResBos::CalculationFactory::Create("Asymptotic");
-    AsymCFG = ResBos::CalculationFactory::Create("Asymptotic");
+    AsymCSS = ResBos::CalculationFactory::Instance().Create("Asymptotic");
+    AsymCFG = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     AsymCSS -> Initialize(settingsCSS,resbos);
     AsymCFG -> Initialize(settingsCFG,resbos);
 
@@ -45,8 +45,8 @@ TEST_F(AsymptoticTest, C3) {
     EXPECT_CALL(*settingsCFG,GetSettingInt("AsymOrder"))
         .WillOnce(Return(3));
 
-    AsymCSS = ResBos::CalculationFactory::Create("Asymptotic");
-    AsymCFG = ResBos::CalculationFactory::Create("Asymptotic");
+    AsymCSS = ResBos::CalculationFactory::Instance().Create("Asymptotic");
+    AsymCFG = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     AsymCSS -> Initialize(settingsCSS,resbos);
     AsymCFG -> Initialize(settingsCFG,resbos);
 

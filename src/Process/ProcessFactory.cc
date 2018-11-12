@@ -10,7 +10,10 @@
 
 namespace ResBos {
 
-std::map<std::string, ProcessFactory::TCreateMethod> ProcessFactory::methods;
+ProcessFactory& ProcessFactory::Instance() {
+    static ProcessFactory factory = ProcessFactory();
+    return factory;
+}
 
 bool ProcessFactory::Register(const std::string name, 
                               ProcessFactory::TCreateMethod funcCreate) {

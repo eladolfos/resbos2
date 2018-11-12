@@ -105,7 +105,7 @@ class ProcessCalculation : public ::testing::Test {
                 .WillRepeatedly(Return(std::make_pair(beam,beam)));
 
             // Process Setup
-            process = ResBos::ProcessFactory::Create("DrellYan", resbos, *settings);
+            process = ResBos::ProcessFactory::Instance().Create("DrellYan", resbos, *settings);
             process -> Initialize(*settings);
 
             EXPECT_CALL(*resbos,GetProcess())

@@ -141,9 +141,9 @@ class DrellYanTest : public ::testing::Test {
                 .Times(3)
                 .WillRepeatedly(Return(116));
 
-            processDY = ResBos::ProcessFactory::Create("DrellYan",resbos,settings); 
-            processZU = ResBos::ProcessFactory::Create("ZU",resbos,settings); 
-            processZD = ResBos::ProcessFactory::Create("ZD",resbos,settings); 
+            processDY = ResBos::ProcessFactory::Instance().Create("DrellYan",resbos,settings); 
+            processZU = ResBos::ProcessFactory::Instance().Create("ZU",resbos,settings); 
+            processZD = ResBos::ProcessFactory::Instance().Create("ZD",resbos,settings); 
 
             processDY->Initialize(settings);
             processZU->Initialize(settings);
@@ -211,7 +211,7 @@ class A0Test : public ::testing::Test {
             EXPECT_CALL(settings,GetSettingDouble("Qtmax"))
                 .WillOnce(Return(116));
 
-            process = ResBos::ProcessFactory::Create("A0",resbos,settings); 
+            process = ResBos::ProcessFactory::Instance().Create("A0",resbos,settings); 
             process->Initialize(settings);
         }
 
