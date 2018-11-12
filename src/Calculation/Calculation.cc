@@ -98,12 +98,12 @@ namespace ResBos {
     }
 
     void Calculation::GridGen() {
-        int nQ = (qMax-qMin)/5+1;
+        int nQ = (qMax-qMin)/10+1;
         if(qTMin == 0) qTMin += 1E-1;
         int nQT = 10*log(qTMax/qTMin)+3;
         int nY = (yMax-yMin)/0.1+1;
 
-        for(int i = 0; i < nQ; i++) qVals.push_back(qMin+i*5);
+        for(int i = 0; i < nQ; i++) qVals.push_back(qMin+i*10);
         for(int i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
         for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
 
@@ -118,18 +118,14 @@ namespace ResBos {
         std::vector<std::shared_future<void>> futures;
         for(auto q : qVals) {
             for(auto y : yVals) {
-                futures.emplace_back(
-                    pool->enqueue([this,q,y] {
-                        for(auto qT : qTVals) {
-                                std::vector<double> result = GetCalc(q,qT,y);
-                                for(int i = 0; i < result.size(); i++) {
-                                    grid[i] -> AddPoint(q,y,qT,result[i]);
-                                }
-                        }
-                }));
+                for(auto qT : qTVals) {
+                    std::vector<double> result = GetCalc(q,qT,y);
+                    for(int i = 0; i < result.size(); i++) {
+                        grid[i] -> AddPoint(q,y,qT,result[i]);
+                    }
+                }
             }
         }
-        WaitAll(futures);
         LOG("Finished generating calculation grid");
     }
 
@@ -315,7 +311,7 @@ namespace ResBos {
         gridOut << std::setw(20) << "y Min/Max: " << yMin << ", " << yMax << std::endl;
         gridOut << "----------------------------------" << std::endl;
         gridOut << std::scientific << std::setprecision(8); 
-        gridOut << std::setw(15) << "Q" << std::setw(15) << "Qt" << std::setw(15) << "y";
+        gridOut << std::setw(17) << "Q" << std::setw(17) << "Qt" << std::setw(17) << "y";
 
         int nChannels = grid.size();
         for(int i = 0; i < nChannels; ++i) {
@@ -332,9 +328,9 @@ namespace ResBos {
         for(unsigned int iQ = 0; iQ < grid.at(0) -> GetXDim(); ++iQ) {
             for(unsigned int iY = 0; iY < grid.at(0) -> GetYDim(); ++iY) {
                 for(unsigned int iQt = 0; iQt < grid.at(0) -> GetZDim(); ++iQt) {
-                    gridOut << std::setw(15) << grid.at(0) -> GetX(iQ);
-                    gridOut << std::setw(15) << grid.at(0) -> GetZ(iQt);
-                    gridOut << std::setw(15) << grid.at(0) -> GetY(iY);
+                    gridOut << std::setw(17) << grid.at(0) -> GetX(iQ);
+                    gridOut << std::setw(17) << grid.at(0) -> GetZ(iQt);
+                    gridOut << std::setw(17) << grid.at(0) -> GetY(iY);
                     for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
                         gridOut << std::setw(17) << grid.at(iChannel) -> FindPoint(iQ,iY,iQt);
                     }
@@ -432,7 +428,7 @@ namespace ResBos {
         // Skip over the header
         std::stringstream ss;
         ss << std::left;
-        ss << std::setw(15) << "Q" << std::setw(15) << "Qt" << std::setw(15) << "y";
+        ss << std::setw(17) << "Q" << std::setw(17) << "Qt" << std::setw(17) << "y";
         std::string lastHeaderLine = ss.str();
         while(getline(gridIn,line)) {
             if(line.find(lastHeaderLine) != std::string::npos) break;
