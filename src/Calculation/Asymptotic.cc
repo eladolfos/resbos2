@@ -62,7 +62,7 @@ namespace ResBos {
         asym = CalcTerms(x1,x2,Q,qt);
         for(int i = 0; i < asym.size(); i++) {
             asym[i] *= hbarc2*alpi/qt/pow(ecm,2)*coupl;
-            LOG_DEBUG("Asym(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
+            LOG("Asym(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
                     + ", " + std::to_string(y) + ") = " + std::to_string(asym[i]));
         }
             
