@@ -108,7 +108,7 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        conv -> GenerateGrid(Conv::C);
+        if(settings.GetSetting<std::string>("XSec") == "Resummation") conv -> GenerateGrid(Conv::C);
 
         beams.first -> SetConvolution(conv);
         beams.second -> SetConvolution(conv);
