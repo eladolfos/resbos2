@@ -34,7 +34,8 @@ namespace ResBos {
         else throw std::runtime_error("Process: Invalid scheme choice. Valid options are CSS or CFG");
 
         // Initialize A and B coefficients
-        A2.resize(3); A3.resize(3); B1.resize(3); B2.resize(3); B3.resize(3);
+        A2.resize(3); A3.resize(3); A4.resize(3); 
+        B1.resize(3); B2.resize(3); B3.resize(3);
         InitialState initState = resbos -> GetProcess() -> GetInitState();
         if(initState == InitialState::qq) A1 = CF;
         else if(initState == InitialState::gg) A1 = CA;
@@ -54,6 +55,8 @@ namespace ResBos {
                 B3[i] = (7358.86-721.516*nf+20.5951*nf*nf)/pow(4.0,3)
                     -(beta1(nf)*H1
                             +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2)));
+                // From 1808.08981: A4,q = 20702(2) - 5171.9(2) nf + 195.5722 nf^2 + 3.272344 nf^3 (expansion is alphas/(4pi))
+                A4[i] = (20702 - 5171.9*nf + 195.5722*nf*nf + 3.272344*nf*nf*nf)/pow(4.0,4);
             } else if(initState == InitialState::gg) {
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
                 B1[i] = -2*beta0(nf);
@@ -62,6 +65,8 @@ namespace ResBos {
                                 /resbos->GetProcess()->GetEW()->GetMhReal(),2)))/pow(4.0,3)
                         -(beta1(nf)*H1
                                 +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2)));
+                // From 1808.08981: A4,g = 40880(30) - 11714(2) nf + 440.0488 nf^2 + 7.362774 nf^3 (expansion is alphas/(4pi))
+                A4[i] = (40880 - 11714*nf + 440.0488*nf*nf + 7.362774*nf*nf*nf)/pow(4.0,4);
             } else {
                 throw std::runtime_error("Process: Currently only qq and gg initial states are supported");
             }
@@ -78,13 +83,14 @@ namespace ResBos {
                         +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
             }
         }
-        LOG_DEBUG("Scheme: " + schemeStr);
-        LOG_DEBUG("A[1] = " + std::to_string(A1));
-        LOG_DEBUG("A[2](nf = 3,4,5) = " + std::to_string(A2[0]) + ", " + std::to_string(A2[1]) + ", " + std::to_string(A2[2]));
-        LOG_DEBUG("A[3](nf = 3,4,5) = " + std::to_string(A3[0]) + ", " + std::to_string(A3[1]) + ", " + std::to_string(A3[2]));
-        LOG_DEBUG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
-        LOG_DEBUG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
-        LOG_DEBUG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));
+        LOG("Scheme: " + schemeStr);
+        LOG("A[1] = " + std::to_string(A1));
+        LOG("A[2](nf = 3,4,5) = " + std::to_string(A2[0]) + ", " + std::to_string(A2[1]) + ", " + std::to_string(A2[2]));
+        LOG("A[3](nf = 3,4,5) = " + std::to_string(A3[0]) + ", " + std::to_string(A3[1]) + ", " + std::to_string(A3[2]));
+        LOG("A[4](nf = 3,4,5) = " + std::to_string(A4[0]) + ", " + std::to_string(A4[1]) + ", " + std::to_string(A4[2]));
+        LOG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
+        LOG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
+        LOG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));
 
     }
 

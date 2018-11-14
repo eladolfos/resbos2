@@ -50,6 +50,7 @@ namespace ResBos {
             virtual inline double GetA1() const {return A1;}
             virtual inline double GetA2(int nf) const {return A2[nf-3];}
             virtual inline double GetA3(int nf) const {return A3[nf-3];}
+            virtual inline double GetA4(int nf) const {return A4[nf-3];}
             virtual inline double GetB1(int nf) const {return B1[nf-3];}
             virtual inline double GetB2(int nf) const {return B2[nf-3];}
             virtual inline double GetB3(int nf) const {return B3[nf-3];}
@@ -112,7 +113,7 @@ namespace ResBos {
             double C1, C2, C3, muR, muF;
             int AOrder, BOrder, COrder, HOrder;
             double A1;
-            std::vector<double> A2, A3, B1, B2, B3;
+            std::vector<double> A2, A3, A4, B1, B2, B3;
             double qMin, qMax, qTMin, qTMax, yMin, yMax;
     };
 
