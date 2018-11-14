@@ -69,7 +69,7 @@ class ResummationTest : public ::testing::Test {
             EXPECT_CALL(*process,H1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
             EXPECT_CALL(*process,H2(An<int>()))
-                .WillRepeatedly(Return(19.98827381748085));
+                .WillRepeatedly(Return(18.5227));
 
             resbos = new MockResBos;
             EXPECT_CALL(*resbos,GetProcess())
@@ -83,8 +83,12 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(0.118/M_PI));
             EXPECT_CALL(*resbos,GetNF(_))
                 .WillRepeatedly(Return(5));
-            EXPECT_CALL(*resbos,H(_,_))
-                .WillRepeatedly(Return(1+0.118*4.0/3.0*(M_PI*M_PI-4)));
+            EXPECT_CALL(*resbos,H(0,_))
+                .WillRepeatedly(Return(1));
+            EXPECT_CALL(*resbos,H(1,_))
+                .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)));
+            EXPECT_CALL(*resbos,H(2,_))
+                .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)+pow(0.118/M_PI,2)*18.5227));
         }
 
         // Clean-up work for each test
@@ -94,7 +98,7 @@ class ResummationTest : public ::testing::Test {
             delete resbos;
         }
 
-        const double Q = 91.18, qt = 55.3035, y = 0; 
+        const double Q = 91.18, qt = 4.3035, y = 0; 
         std::unique_ptr<ResBos::Calculation> ResumCSS, ResumCFG;
         IO::MockSettings *settingsCSS;
         IO::MockSettings *settingsCFG;
