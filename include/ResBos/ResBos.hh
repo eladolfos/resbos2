@@ -55,6 +55,11 @@ class ResBos {
         virtual void SetCalculation(std::shared_ptr<Calculation> c) {calc = c;}
         virtual std::shared_ptr<Calculation> GetCalculation() const {return calc;} 
 
+        // MCFM Interface pieces
+        static ResBos& MCFMInstance();
+        virtual bool SetupMCFMInterface(std::string);
+        virtual double GetMatrixElement(double*) const;
+
     private:
         // Helper functions for event generation
         bool Cuts(const std::vector<FourVector>&) const;
@@ -69,6 +74,20 @@ class ResBos {
         std::shared_ptr<Calculation> calc;
 };
 
+}
+
+extern "C" {
+    class ResBos::ResBos;
+    typedef ResBos::ResBos RESBOS;
+
+    // Constructor
+    RESBOS* CreateResbos(char*, size_t);
+
+    // Destructor
+    void DeleteResbos(RESBOS*);
+
+    // Functions
+    double MatrixElement(const RESBOS*, double*);
 }
 
 #endif

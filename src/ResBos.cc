@@ -42,6 +42,16 @@ double ResBos::XSect(double *x, double wgt) const {
     return MEwt*PSwt;
 }
 
+double ResBos::GetMatrixElement(double *x) const {
+    std::vector<double> result = calc -> GetPoint(x[0], x[1], x[2]);
+    std::vector<double> Point = {x[0], x[1], x[2], x[3], x[4]};
+    return process -> ME(Point, result);
+}
+
+bool ResBos::SetupMCFMInterface(std::string filename) {
+    std::cout << "here" << std::endl;    
+}
+
 bool ResBos::Cuts(const std::vector<FourVector>& momenta) const {
     return true;
 }
@@ -91,4 +101,35 @@ int ResBos::GetISet() const {
     return beams.first -> GetPDF() -> GetISet();
 }
 
+}
+
+RESBOS* CreateResbos(char* fname, size_t len) {
+    std::string filename(fname, 0, len);
+
+    RESBOS* resbos = new RESBOS(); 
+
+    // Load Settings
+
+    // Setup beams
+    
+    // Setup process
+    
+    // Setup calculation
+    
+    return resbos;
+}
+
+void DeleteResbos(RESBOS* resbos) {
+    delete resbos;
+}
+
+double MatrixElement(const RESBOS* resbos, double* x) {
+    std::cout << "Calling matrix element" << std::endl;
+    std::cout << "Q = " << x[0] << std::endl;
+    std::cout << "qt = " << x[1] << std::endl;
+    std::cout << "y = " << x[2] << std::endl;
+    std::cout << "cost = " << x[3] << std::endl;
+    std::cout << "phi = " << x[4] << std::endl;
+    return 3;
+    //return resbos -> GetMatrixElement(x);
 }
