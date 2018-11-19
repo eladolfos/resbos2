@@ -248,9 +248,16 @@ namespace ResBos {
         if(nonPert < 1E-16) return 0;
 
         if(GetC3()/GetBStar(b) > 3.6E4) return 0;
+        if(GetC3()/GetBStar(b) < 1.3) return 0;
         
         double sud = Sudakov(b,Q);
         double cfcf = resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
+      
+        if(mode == 0) {
+            if(GetScheme() == Scheme::CSS) std::cout << "CSS: ";
+            else std::cout << "CFG: ";
+            std::cout << b << " " << sud << " " << cfcf << " " << std::endl;
+        }
 
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
     }

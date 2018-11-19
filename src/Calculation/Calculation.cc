@@ -94,6 +94,32 @@ namespace ResBos {
 
     }
 
+    void Calculation::SetScheme(Scheme s) {
+        if(scheme == s) return;
+        scheme = s;
+        for(int i = 0; i < 3; ++i) {
+            int nf = i+3;
+            double H1 = resbos -> GetProcess() -> H2(nf);
+            if(scheme == Scheme::CSS) {
+                B2[i] += beta0(nf)*H1;
+                B3[i] += beta1(nf)*H1
+                        +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
+            } else {
+                B2[i] -= beta0(nf)*H1;
+                B3[i] -= beta1(nf)*H1
+                        +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
+            }
+        }
+        LOG("A[1] = " + std::to_string(A1));
+        LOG("A[2](nf = 3,4,5) = " + std::to_string(A2[0]) + ", " + std::to_string(A2[1]) + ", " + std::to_string(A2[2]));
+        LOG("A[3](nf = 3,4,5) = " + std::to_string(A3[0]) + ", " + std::to_string(A3[1]) + ", " + std::to_string(A3[2]));
+        LOG("A[4](nf = 3,4,5) = " + std::to_string(A4[0]) + ", " + std::to_string(A4[1]) + ", " + std::to_string(A4[2]));
+        LOG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
+        LOG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
+        LOG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));
+
+    }
+
     void Calculation::GridSetup(const IO::Settings &s) {
             qMin = s.GetSetting<double>("Qmin");
             qMax = s.GetSetting<double>("Qmax");

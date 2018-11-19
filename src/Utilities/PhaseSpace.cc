@@ -321,6 +321,8 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
     double yb = yMax*(2.0*x[2]-1.0);
     double WtYb = 2.0*yMax;
     double x1 = sqrt(tau)*exp(yb), x2 = tau/x1;
+
+    std::cout << Q << " " << qt << " " << yb << std::endl;
    
     double r[2];
     r[0] = x[3];

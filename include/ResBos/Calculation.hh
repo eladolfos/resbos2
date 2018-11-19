@@ -83,7 +83,7 @@ namespace ResBos {
             virtual inline void SetScales(double C1, double C2, double C3, double muR, double muF) {
                 SetResumScales(C1,C2,C3); SetMuR(muR); SetMuF(muF);
             }
-            virtual inline void SetScheme(Scheme s) {scheme = s;}
+            virtual void SetScheme(Scheme s);
 
             // Other
             virtual double GetYMax(double,double);

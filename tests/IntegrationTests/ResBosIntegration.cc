@@ -203,9 +203,9 @@ TEST_F(ResBosIntegration, Resum1100) {
     }
 }
 
-TEST_F(ResBosIntegration, Resum2211) {
+TEST_F(ResBosIntegration, Resum3211) {
     EXPECT_CALL(*settings, GetSettingInt("AOrder"))
-        .WillOnce(Return(2));
+        .WillOnce(Return(3));
     EXPECT_CALL(*settings, GetSettingInt("BOrder"))
         .WillOnce(Return(2));
     EXPECT_CALL(*settings, GetSettingInt("COrder"))
@@ -234,14 +234,20 @@ TEST_F(ResBosIntegration, Resum2211) {
     resbos -> GetBeams().first -> GetConvolution() -> SetOrder(1);
     resbos -> GetBeams().second -> GetConvolution() -> SetOrder(1);
     
+    resbos -> GetBeams().first -> GetConvolution() -> SetScheme(Scheme::CSS);
+    resbos -> GetBeams().second -> GetConvolution() -> SetScheme(Scheme::CSS);
+    resbos -> GetCalculation() -> SetScheme(Scheme::CSS);
     std::vector<double> resultCSS = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
     resbos -> GetCalculation() -> SetScheme(Scheme::CFG);
+    resbos -> GetBeams().first -> GetConvolution() -> SetScheme(Scheme::CFG);
+    resbos -> GetBeams().second -> GetConvolution() -> SetScheme(Scheme::CFG);
     std::vector<double> resultCFG = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
     for(size_t i = 0; i < resultCSS.size(); ++i) {
+        std::cout << std::scientific << std::setprecision(16);
         std::cout << resultCSS[i] << " " << resultCFG[i] << std::endl;
-        EXPECT_LT(fabs(resultCSS[i] - resultCFG[i]),1E-4);
+        EXPECT_LT(fabs(resultCSS[i] - resultCFG[i]),1E-2*(resultCSS[i]+0.1));
     }
 }
 
