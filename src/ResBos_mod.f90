@@ -63,7 +63,6 @@ contains ! Implementation of the functions. We just wrap the C function here.
         implicit none
         class(resbos), intent(in) :: this
         double precision, allocatable, intent(in) :: x(:)
-        write(*,*) x
         matrix_element = matrix_element_c(this%ptr, x)
     end function
 end module

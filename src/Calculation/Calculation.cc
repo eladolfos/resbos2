@@ -216,7 +216,15 @@ namespace ResBos {
 
     std::vector<double> Calculation::GetPoint(double Q, double qt, double y) {
         std::vector<double> result;
-        for(int i = 0; i < grid.size(); ++i) result.push_back(grid[i] -> Interpolate(Q,y,qt));
+        for(int i = 0; i < grid.size(); ++i) {
+            int QOrder = 4;
+            if(grid[i] -> GetXDim() < QOrder) QOrder = grid[i] -> GetXDim();
+            int yOrder = 4;
+            if(grid[i] -> GetYDim() < yOrder) yOrder = grid[i] -> GetYDim();
+            int qtOrder = 4;
+            if(grid[i] -> GetZDim() < qtOrder) qtOrder = grid[i] -> GetZDim();
+            result.push_back(grid[i] -> Interpolate(Q,y,qt,QOrder,yOrder,qtOrder));
+        }
         return result;
     }
 
@@ -466,8 +474,6 @@ namespace ResBos {
             if(line.find(lastHeaderLine) != std::string::npos) break;
         }
             
-        std::cout << line << std::endl; // Check that we read the header correctly
-
         // Read in the data
         int nChannels = 2*resbos -> GetProcess() -> GetChannels();
         std::vector<double> QGrid, QTGrid, YGrid;
@@ -510,80 +516,8 @@ namespace ResBos {
 
         // Fill in the grid
         for(int i = 0; i < QGrid.size(); ++i) {
-            std::cout << QGrid[i] << " " << QTGrid[i] << " " << YGrid[i] << " ";
             for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
-                std::cout << values[iChannel][i] << " ";
                 grid[iChannel] -> AddPoint(QGrid[i], YGrid[i], QTGrid[i], values[iChannel][i]);
-            }
-            std::cout << std::endl;
-        }
-
-        // Create file
-        filename = "tmp.out"; 
-        std::ofstream gridOut(filename);
-       
-        // Ensure file opened
-        if(!gridOut.is_open())
-            throw std::runtime_error("Unable to open grid file: " + filename);
-
-        // Write header of the file
-        gridOut << std::setprecision(5) << std::fixed << std::left;
-        gridOut << std::setw(20) << "Process: " << processName << std::endl;
-        gridOut << std::setw(20) << "PDF: " << pdfName << std::endl;
-        gridOut << std::setw(20) << "iSet: " << iset << std::endl;
-        gridOut << std::setw(20) << "ECM: " << ecm << std::endl;
-        if(gType == GridType::Resum) {
-            gridOut << std::setw(20) << "GridType:" << "Resum" << std::endl;
-            gridOut << std::setw(20) << "Scheme: ";
-            if(scheme == Scheme::CSS) gridOut << "CSS" << std::endl;
-            else gridOut << "CFG" << std::endl;
-            gridOut << std::setw(20) << "A Order: " << AOrder << std::endl;
-            gridOut << std::setw(20) << "B Order: " << BOrder << std::endl;
-            gridOut << std::setw(20) << "C Order: " << COrder << std::endl;
-            if(scheme == Scheme::CFG) 
-                gridOut << std::setw(20) << "H Order: " << HOrder << std::endl;
-            gridOut << std::setw(20) << "C1, C2, C3: " 
-                << C1 << ", " << C2 << ", " << C3 << std::endl;
-        } else if(gType == GridType::DelSig) {
-            gridOut << std::setw(20) << "GridType:" << "Delta Sigma" << std::endl;
-            gridOut << std::setw(20) << "Delta Sigma Order: " << DeltaSigmaOrder << std::endl;
-            gridOut << std::setw(20) << "muR, muF: " 
-                << muR << ", " << muF << std::endl;
-        } else if(gType == GridType::Asym) {
-            gridOut << std::setw(20) << "GridType:" << "Asymptotic" << std::endl;
-            gridOut << std::setw(20) << "Asymptotic Order: " << AsymOrder << std::endl;
-            gridOut << std::setw(20) << "muR, muF: " 
-                << muR << ", " << muF << std::endl;
-        }
-        gridOut << std::setw(20) << "Q Min/Max: " << qMin << ", " << qMax << std::endl;
-        gridOut << std::setw(20) << "Qt Min/Max: " << qTMin << ", " << qTMax << std::endl;
-        gridOut << std::setw(20) << "y Min/Max: " << yMin << ", " << yMax << std::endl;
-        gridOut << "----------------------------------" << std::endl;
-        gridOut << std::scientific << std::setprecision(8); 
-        gridOut << std::setw(15) << "Q" << std::setw(15) << "Qt" << std::setw(15) << "y";
-
-        for(int i = 0; i < nChannels; ++i) {
-            if(gType == GridType::Resum)
-                gridOut << std::setw(15) << "Resum" + std::to_string(i);
-            else if(gType == GridType::DelSig)
-                gridOut << std::setw(15) << "DelSig" + std::to_string(i);
-            else if(gType == GridType::Asym)
-                gridOut << std::setw(15) << "Asym" + std::to_string(i);
-        }
-        gridOut << std::endl;
-
-        // Write out contents of the grid
-        for(unsigned int iQ = 0; iQ < grid.at(0) -> GetXDim(); ++iQ) {
-            for(unsigned int iY = 0; iY < grid.at(0) -> GetYDim(); ++iY) {
-                for(unsigned int iQt = 0; iQt < grid.at(0) -> GetZDim(); ++iQt) {
-                    gridOut << std::setw(15) << grid.at(0) -> GetX(iQ);
-                    gridOut << std::setw(15) << grid.at(0) -> GetZ(iQt);
-                    gridOut << std::setw(15) << grid.at(0) -> GetY(iY);
-                    for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
-                        gridOut << std::setw(15) << grid.at(iChannel) -> FindPoint(iQ,iY,iQt);
-                    }
-                    gridOut << std::endl;
-                }
             }
         }
 

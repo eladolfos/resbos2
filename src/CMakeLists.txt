@@ -21,6 +21,20 @@ install(TARGETS Resbos
         LIBRARY DESTINATION lib
         RUNTIME DESTINATION bin)
 
+add_library(MCFMInterface "")
+target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads)
+target_sources(MCFMInterface
+    PRIVATE
+    MCFMInterface.cc
+    )
+
+target_include_directories(MCFMInterface PUBLIC ${Resbos_SOURCE_DIR}/include)
+
+install(TARGETS MCFMInterface
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+        RUNTIME DESTINATION bin)
+
 add_executable(resbos main.cc ResBos.cc)
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
