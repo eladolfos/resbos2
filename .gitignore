@@ -9,7 +9,6 @@ fort*
 *.Po
 autom4te.cache/*
 resbos
-ResBos
 ResBos2
 Makefile
 lib/
@@ -28,3 +27,9 @@ tmp/
 *.out
 *.mod
 inp/*
+*.mc
+resbos.config
+ConvGrids/
+Grids/
+*.tar.gz
+_*

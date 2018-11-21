@@ -5,7 +5,7 @@ AC_PREREQ([2.63])
 AC_INIT(ResBos, 2.0, isaacs21@msu.edu)
 AM_INIT_AUTOMAKE(ResBos,2.0)
 AC_OUTPUT(Makefile src/Makefile)
-AC_CONFIG_SRCDIR([src/Error.cc])
+AC_CONFIG_SRCDIR([src/ResBos2.cc])
 AC_CONFIG_HEADERS([config.h])
 AC_PREFIX_DEFAULT(`pwd`)
 
@@ -32,13 +32,12 @@ AC_SUBST(AM_FFLAGS)
 AC_CHECK_LIB([gfortran], [main])
 AC_LHAPDF(6.0,,AC_MSG_ERROR(Requires LHAPDF-6))
 ROOT_PATH(5.28/00, ,AC_MSG_ERROR(Requires ROOT))
-`cd src && $ROOTCINT -f ParticleDict.cc -c -p Particle.hh linkdef.h && cd ..`
 AC_HOPPET(1.2.0,,AC_MSG_ERROR(Requires HOPPET-1.2.0))
 AC_CHECK_LIB(profiler,main)
 AC_CHECK_LIB(tcmalloc,main)
 
 # Checks for header files.
-AC_CHECK_HEADERS([stdint.h])
+AC_CHECK_HEADERS([stdint.h,sys/stat.h,sys/types.h,unistd.h])
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_HEADER_STDBOOL

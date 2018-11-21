@@ -1,0 +1,279 @@
+ +------------------------------------------------------+
+ |                                                      |
+ | BAT version 1.1.0-DEV                                |
+ | Copyright (C) 2007-2018, the BAT core developer team |
+ | All rights reserved.                                 |
+ |                                                      |
+ | For the licensing terms see doc/COPYING              |
+ | For documentation see http://mpp.mpg.de/bat          |
+ | Please cite: DOI 10.1016/j.cpc.2009.06.026           |
+ |              http://arxiv.org/abs/0808.2552          |
+ |                                                      |
+ +------------------------------------------------------+
+Summary : Opening logfile log.txt
+Summary : Test model created
+Summary : Marginalize using Metropolis
+Summary : Pre-run Metropolis MCMC for model "SIYY-g" ...
+Summary :  --> Perform MCMC pre-run with 4 chains, each with maximum 100000 iterations
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 500 iterations. Efficiency of 
+Detail  :          chain 0 is below 15 % (13 %). Scale decreased to 0.7553
+Detail  :          chain 1 is below 15 % (5 %). Scale decreased to 0.7553
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 500 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.417 <-- Greater than threshold
+Detail  :          g2   :  1.026
+Detail  :          g3   :  1.689 <-- Greater than threshold
+Detail  :          bmax :  1.002
+Detail  :          Q0   :  1.566 <-- Greater than threshold
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 1000 iterations. Efficiency of 
+Detail  :          chain 0 is below 15 % (11 %). Scale decreased to 0.5035
+Detail  :          chain 2 is below 15 % (5 %). Scale decreased to 0.7553
+Detail  :          chain 3 is below 15 % (0.6 %). Scale decreased to 0.7553
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 1000 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.178 <-- Greater than threshold
+Detail  :          g2   :  1.036
+Detail  :          g3   :  1.993 <-- Greater than threshold
+Detail  :          bmax :  1.044
+Detail  :          Q0   :  1.155 <-- Greater than threshold
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 1500 iterations. Efficiency of 
+Detail  :          chain 0 is below 15 % (4 %). Scale decreased to 0.3357
+Detail  :          chain 1 is below 15 % (2 %). Scale decreased to 0.5035
+Detail  :          chain 2 is below 15 % (4 %). Scale decreased to 0.5035
+Detail  :          chain 3 is below 15 % (4 %). Scale decreased to 0.5035
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 1500 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.122 <-- Greater than threshold
+Detail  :          g2   :  1.033
+Detail  :          g3   :  2.049 <-- Greater than threshold
+Detail  :          bmax :  1.084
+Detail  :          Q0   :  1.080
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 2000 iterations. Efficiency of 
+Detail  :          chain 0 is below 15 % (15 %). Scale decreased to 0.2238
+Detail  :          chain 1 is below 15 % (12 %). Scale decreased to 0.3357
+Detail  :          chain 2 is below 15 % (10 %). Scale decreased to 0.3357
+Detail  :          chain 3 is below 15 % (5 %). Scale decreased to 0.3357
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 2000 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.093
+Detail  :          g2   :  1.028
+Detail  :          g3   :  1.751 <-- Greater than threshold
+Detail  :          bmax :  1.135 <-- Greater than threshold
+Detail  :          Q0   :  1.060
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 2500 iterations. Efficiency of 
+Detail  :          chain 2 is below 15 % (6 %). Scale decreased to 0.2238
+Detail  :          chain 3 is below 15 % (8 %). Scale decreased to 0.2238
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 2500 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.084
+Detail  :          g2   :  1.021
+Detail  :          g3   :  1.788 <-- Greater than threshold
+Detail  :          bmax :  1.183 <-- Greater than threshold
+Detail  :          Q0   :  1.050
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 3000 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.065
+Detail  :          g2   :  1.016
+Detail  :          g3   :  1.452 <-- Greater than threshold
+Detail  :          bmax :  1.152 <-- Greater than threshold
+Detail  :          Q0   :  1.041
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 3500 iterations. Efficiency of 
+Detail  :          chain 1 is below 15 % (8 %). Scale decreased to 0.2238
+Detail  :          chain 2 is below 15 % (7 %). Scale decreased to 0.1492
+Detail  :          chain 3 is above 35 % (38 %). Scale increased to 0.3357
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 3500 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.049
+Detail  :          g2   :  1.012
+Detail  :          g3   :  1.279 <-- Greater than threshold
+Detail  :          bmax :  1.108 <-- Greater than threshold
+Detail  :          Q0   :  1.032
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 4000 iterations. Efficiency of 
+Detail  :          chain 0 is above 35 % (45 %). Scale increased to 0.3357
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 4000 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.040
+Detail  :          g2   :  1.009
+Detail  :          g3   :  1.225 <-- Greater than threshold
+Detail  :          bmax :  1.089
+Detail  :          Q0   :  1.028
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 4500 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.035
+Detail  :          g2   :  1.007
+Detail  :          g3   :  1.196 <-- Greater than threshold
+Detail  :          bmax :  1.066
+Detail  :          Q0   :  1.025
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 5000 iterations. Efficiency of 
+Detail  :          chain 3 is below 15 % (10 %). Scale decreased to 0.2238
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 5000 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.036
+Detail  :          g2   :  1.006
+Detail  :          g3   :  1.152 <-- Greater than threshold
+Detail  :          bmax :  1.048
+Detail  :          Q0   :  1.021
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 5500 iterations. Efficiency of 
+Detail  :          chain 0 is above 35 % (51 %). Scale increased to 0.5035
+Detail  :          chain 1 is above 35 % (45 %). Scale increased to 0.3357
+Detail  :      * Convergence status: Set of 4 Markov chains did not converge after 5500 iterations.
+Detail  :        - Parameter :  R-Value
+Detail  :          g1   :  1.030
+Detail  :          g2   :  1.005
+Detail  :          g3   :  1.117 <-- Greater than threshold
+Detail  :          bmax :  1.035
+Detail  :          Q0   :  1.019
+Detail  :      * Efficiency status: Efficiencies not within predefined range after 6000 iterations. Efficiency of 
+Detail  :          chain 0 is above 35 % (35 %). Scale increased to 0.7553
+Detail  :          chain 2 is above 35 % (36 %). Scale increased to 0.2238
+Summary :  --> Set of 4 Markov chains converged within 6500 iterations, and all scales are adjusted.
+Summary :  --> 12 updates to multivariate proposal function's covariances were made.
+Detail  :  --> Scale factors and efficiencies (measured in last 500 iterations):
+Detail  :        - Chain : Scale factor    Efficiency
+Detail  :              0 :        0.7553        24.7 %
+Detail  :              1 :        0.3357        20.5 %
+Detail  :              2 :        0.2238        21.3 %
+Detail  :              3 :        0.2238        34.3 %
+Summary : Run Metropolis MCMC for model "SIYY-g" ...
+Summary :  --> Perform MCMC run with 4 chains, each with 100000 iterations.
+Detail  :  --> iteration number  10000 ( 10 %)
+Detail  :  --> iteration number  20000 ( 20 %)
+Detail  :  --> iteration number  30000 ( 30 %)
+Detail  :  --> iteration number  40000 ( 40 %)
+Detail  :  --> iteration number  50000 ( 50 %)
+Detail  :  --> iteration number  60000 ( 60 %)
+Detail  :  --> iteration number  70000 ( 70 %)
+Detail  :  --> iteration number  80000 ( 80 %)
+Detail  :  --> iteration number  90000 ( 90 %)
+Detail  :  --> iteration number 100000 (100 %)
+Summary :  --> Markov chains ran for 100000 iterations.
+Detail  :  --> Efficiencies (measured in 100000 iterations):
+Detail  :        - Chain : Efficiency
+Detail  :              0 :     31.6 %
+Detail  :              1 :     20.4 %
+Detail  :              2 :     28.8 %
+Detail  :              3 :     31.6 %
+Detail  :  --> Global mode from MCMC:
+Detail  :           g1   :    1.979
+Detail  :           g2   :    2
+Detail  :           g3   :    0.006104
+Detail  :           bmax :    1.4866
+Detail  :           Q0   :    0.50566
+Summary : Printing all marginalized distributions (5 x 1D + 10 x 2D = 15) into file SIYYg_plots.pdf
+Summary : 
+Summary :  -----------------------------------------------------
+Summary :  Summary
+Summary :  -----------------------------------------------------
+Summary : 
+Summary :  Model summary
+Summary :  =============
+Summary :  Model: SIYY-g
+Summary :  Number of parameters: 5
+Summary : 
+Summary :  List of parameters and ranges:
+Summary :  0) g1   : [0, 2]
+Summary :  1) g2   : [0, 2]
+Summary :  2) g3   : [0, 0.5]
+Summary :  3) bmax : [0.5, 1.5]
+Summary :  4) Q0   : [0.5, 2]
+Summary : 
+Summary : 
+Summary :  Results of the optimization
+Summary :  ===========================
+Summary :  Optimization algorithm used: Default
+Summary :  Best Fit Results
+Summary :  ===========================
+Summary :  Log of the maximum posterior: -86.680400
+Summary : 
+Summary :  Global mode:
+Summary :  0)  Parameter "g1"   : 2 +- 0.05638
+Summary :  1)  Parameter "g2"   : 2 +- 0.01259
+Summary :  2)  Parameter "g3"   : 8.581e-11 +- 0.03627
+Summary :  3)  Parameter "bmax" : 1.5 +- 0.21558
+Summary :  4)  Parameter "Q0"   : 0.5 +- 0.014184
+Summary : 
+Summary :  Marginalization algorithm used: Metropolis
+Summary : 
+Summary :  Results of the marginalization
+Summary :  ==============================
+Summary :  List of variables and properties of the marginalized distributions:
+Summary : 
+Summary :   (0) Parameter "g1" :
+Summary :       Mean +- sqrt(Variance):         +1.895 +- 0.1058
+Summary :       Median +- central 68% interval: +1.927 + 0.05507 - 0.1199
+Summary :       (Marginalized) mode:            +1.99
+Summary :        5% quantile:                   +1.687
+Summary :       10% quantile:                   +1.758
+Summary :       16% quantile:                   +1.807
+Summary :       84% quantile:                   +1.982
+Summary :       90% quantile:                   +1.989
+Summary :       95% quantile:                   +1.994
+Summary :       Smallest interval containing 73.3% and local mode:
+Summary :       (1.86, 2) (local mode at 1.99 with rel. height 1; rel. area 1)
+Summary : 
+Summary :   (1) Parameter "g2" :
+Summary :       Mean +- sqrt(Variance):         +1.975 +- 0.02512
+Summary :       Median +- central 68% interval: +1.982 + 0.01215 - 0.02898
+Summary :       (Marginalized) mode:            +1.99
+Summary :        5% quantile:                   +1.924
+Summary :       10% quantile:                   +1.942
+Summary :       16% quantile:                   +1.953
+Summary :       84% quantile:                   +1.994
+Summary :       90% quantile:                   +1.996
+Summary :       95% quantile:                   +1.998
+Summary :       Smallest interval containing 80.3% and local mode:
+Summary :       (1.96, 2) (local mode at 1.99 with rel. height 1; rel. area 1)
+Summary : 
+Summary :   (2) Parameter "g3" :
+Summary :       Mean +- sqrt(Variance):         +0.06982 +- 0.0689
+Summary :       Median +- central 68% interval: +0.04887 + 0.07879 - 0.03608
+Summary :       (Marginalized) mode:            +0.0025
+Summary :        5% quantile:                   +0.003757
+Summary :       10% quantile:                   +0.007696
+Summary :       16% quantile:                   +0.01279
+Summary :       84% quantile:                   +0.1277
+Summary :       90% quantile:                   +0.1575
+Summary :       95% quantile:                   +0.2051
+Summary :       Smallest interval containing 70.1% and local mode:
+Summary :       (0, 0.085) (local mode at 0.0025 with rel. height 1; rel. area 1)
+Summary : 
+Summary :   (3) Parameter "bmax" :
+Summary :       Mean +- sqrt(Variance):         +1.3053 +- 0.15446
+Summary :       Median +- central 68% interval: +1.3412 + 0.11699 - 0.20091
+Summary :       (Marginalized) mode:            +1.485
+Summary :        5% quantile:                   +0.99799
+Summary :       10% quantile:                   +1.0757
+Summary :       16% quantile:                   +1.1403
+Summary :       84% quantile:                   +1.4582
+Summary :       90% quantile:                   +1.4747
+Summary :       95% quantile:                   +1.4873
+Summary :       Smallest intervals containing 69.2% and local modes:
+Summary :       (1.23, 1.24) (local mode at 1.235 with rel. height 0.45345; rel. area 0.027315)
+Summary :       (1.26, 1.5) (local mode at 1.485 with rel. height 1; rel. area 0.97268)
+Summary : 
+Summary :   (4) Parameter "Q0" :
+Summary :       Mean +- sqrt(Variance):         +0.53162 +- 0.034633
+Summary :       Median +- central 68% interval: +0.52162 + 0.036466 - 0.015587
+Summary :       (Marginalized) mode:            +0.5075
+Summary :        5% quantile:                   +0.50188
+Summary :       10% quantile:                   +0.50377
+Summary :       16% quantile:                   +0.50603
+Summary :       84% quantile:                   +0.55808
+Summary :       90% quantile:                   +0.57355
+Summary :       95% quantile:                   +0.59845
+Summary :       Smallest interval containing 76.6% and local mode:
+Summary :       (0.5, 0.545) (local mode at 0.5075 with rel. height 1; rel. area 1)
+Summary : 
+Summary :  Status of the MCMC
+Summary :  ==================
+Summary :  Convergence reached:                    yes
+Summary :  Number of iterations until convergence: 6500
+Summary :  Number of chains:                       4
+Summary :  Number of iterations per chain:         100000
+Detail  :  Scale factors and efficiencies (measured in last 100000 iterations):
+Detail  :  Chain : Scale factor    Efficiency
+Detail  :      0 :       0.7553        31.6 %
+Detail  :      1 :       0.3357        20.4 %
+Detail  :      2 :       0.2238        28.8 %
+Detail  :      3 :       0.2238        31.6 %
+Summary : Exiting

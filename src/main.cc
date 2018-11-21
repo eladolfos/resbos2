@@ -1,53 +1,12 @@
-/********************************************************************************************************************************************************
- *                                                                            /////////////////////                                                     *
- * RRRRRRRRRRRRRRRRR                                        BBBBBBBBBBBBBBBBB  //////////////////                                   222222222222222     *
- * R::::::::::::::::R                                       B::::::::::::::::B  //////////////                                     2:::::::::::::::22   *
- * R::::::RRRRRR:::::R                                      B::::::BBBBBB:::::B  //////////                                        2::::::222222:::::2  *
- * RR:::::R     R:::::R                                     BB:::::B     B:::::B ///////                                           2222222     2:::::2  *
- *  R::::R     R:::::R    eeeeeeeeeeee        ssssssssss     B::::B     B:::::B   ooooooooooo       ssssssssss                                2:::::2   *
- *  R::::R     R:::::R  ee::::::::::::ee    ss::::::::::s    B::::B     B:::::B oo:::::::::::oo   ss::::::::::s                               2:::::2   * 
- *  R::::RRRRRR:::::R  e::::::eeeee:::::eess:::::::::::::s   B::::BBBBBB:::::B o:::::::::::::::oss:::::::::::::s                           2222::::2    * 
- *  R:::::::::::::RR  e::::::e     e:::::es::::::ssss:::::s  B:::::::::::::BB  o:::::ooooo:::::os::::::ssss:::::s ---------------     22222::::::22     * 
- *  R::::RRRRRR:::::R e:::::::eeeee::::::e s:::::s  ssssss   B::::BBBBBB:::::B o::::o     o::::o s:::::s  ssssss  -:::::::::::::-   22::::::::222       * 
- *  R::::R     R:::::Re:::::::::::::::::e    s::::::s        B::::B     B:::::Bo::::o     o::::o   s::::::s       ---------------  2:::::22222          * 
- *  R::::R     R:::::Re::::::eeeeeeeeeee        s::::::s     B::::B     B:::::Bo::::o     o::::o      s::::::s                    2:::::2               * 
- *  R::::R     R:::::Re:::::::e           ssssss   s:::::s   B::::B     B:::::Bo::::o     o::::ossssss   s:::::s                  2:::::2               * 
- * RR:::::R     R:::::Re::::::::e          s:::::ssss::::::sBB:::::BBBBBB::::::Bo:::::ooooo:::::os:::::ssss::::::s                 2:::::2       222222 *
- * R::::::R     R:::::R e::::::::eeeeeeee  s::::::::::::::s B:::::::::::::::::B o:::::::::::::::os::::::::::::::s                  2::::::2222222:::::2 *
- * R::::::R     R:::::R  ee:::::::::::::e   s:::::::::::ss  B::::::::::::::::B   oo:::::::::::oo  s:::::::::::ss                   2::::::::::::::::::2 *
- * RRRRRRRR     RRRRRRR    eeeeeeeeeeeeee    sssssssssss    BBBBBBBBBBBBBBBBB      ooooooooooo     sssssssssss                     22222222222222222222 *
- *                                                                        ////                                                                          *
- *                                                                        //                                                                            * 
- *                                                                        /                                                                             *
- *                              -------------------->--------------------*--------------------<--------------------                                     *
- *                                                                      /                                                                               *
- *                                                                     /                                                                                *
- *                                                                   . |                                                                                *
- *                                                                  .  |                                                                                *
- *                                                                .    |                                                                                *
- *                                                              .      |                                                                                *
- *                                                                                                                                                      *
- ********************************************************************************************************************************************************
- ********************************************************************************************************************************************************
- *******************************************************                                 ****************************************************************
- *******************************************************            ResBos-2             ****************************************************************
- *******************************************************         Version: 2.0.0          ****************************************************************
- *******************************************************                                 ****************************************************************
- ********************************************************************************************************************************************************/
+#include "ResBos/main.hh"
+#include "ResBos/Random.hh"
+#include "ResBos/Histogram.hh"
 
-#include "Error.hh"
-#include "Pdf.hh"
-#include "Process.hh"
-#include "ProcessFactory.hh"
-#include "Resbos.hh"
-#include "Log.hh"
-#include "Root.hh"
-#include "Settings.hh"
-#include "Vegas.hh"
-#include "LevinMethod.hh"
-#include "HoppetInterface.hh"
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
 
-#include "Fit.hh"
+#include "ResBos/Logger.hh"
 
 // Function to print out a splash to remind the user of the code and to let them know what to cite
 void PrintSplash() {
@@ -71,285 +30,139 @@ void PrintSplash() {
     std::cout << "****************************************************" << std::endl; 
 }
 
-// Main function that interacts with all the other pieces of the code
-int main(int argv, char* argc[]) {
+// Main function
+int main(int argc, char* argv[]) {
     PrintSplash();
-
-    // I/O Variables
-    std::string cutFile, outfile, weight, rootfile, modelFile, processFile;
-    std::ofstream output;
-    std::ifstream in;
-    LOGGER::teestream out(std::cout, output);
-
-    // Program settings
-    Settings *settings;
-    Process *process;
-
-    // ROOT Options
-    TFile *rootout;
-
-    if(argv < 2) {
-        // Default config file to be used
-        processFile = "resbos.config";
-        modelFile = "standard.dat";
-        cutFile = "cuts.dat";
-        outfile = "resbos.out";
-        weight = "weights.dat";
-        rootfile = "resbos.root";
-    } else if(argv == 2) {
-        // Allow the user to run with a different named config file from the command line
-        std::string prefix = std::string(argc[1]);
-        processFile = prefix+".config";
-        modelFile = "standard_"+prefix+".dat";
-        cutFile = "cuts_"+prefix+".dat";
-        outfile = prefix+".out";
-        weight = prefix+"_wgt.dat";
-        rootfile = prefix+".root";
-    } else {
-        throw std::runtime_error("ResBos: Too many arguments");
-    }
-
-    // Initialize the settings class based on the user input files
-    std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
-    settings = new Settings(cfgFiles);
-
-    // Determine if we are preforming the non-perturbative fit or not
-    if(settings -> GetSetting<std::string>("Mode") == "MCFull"){
-        // PDF Initialization
-        PDF* pdf = new PDF(settings);
-   
-        // Process Initialization
-        process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
-        if(process == NULL) throw std::runtime_error("Process: Invalid process type");
-        process -> SetScheme(settings -> GetSetting<std::string>("Scheme"));
-        process -> fitting = false;
-        process -> RunMode = "MCFull";
-
-        process -> Initialize(settings);
-        process -> SetProcessType();
-        process -> ABSetup();
-        process -> InitSudGrid();
-        process -> SetPDF(pdf);
-        process -> SetWriteGridCxF(false);
-
-        // Initialize Hoppet for the convolutions with the splitting kernels
-		HoppetStart(process);
-
-        // For testing Hoppet
-        bool HoppetDebug = false;
-        if(HoppetDebug) {
-            std::map<int,double > f111,f12,f21,f3;
-		    f111 = GetConvolution(91.18,0.01,1,1,1);
-		    std::cout << f111[0] << std::endl;
-		    f12 = GetConvolution(91.18,0.01,0,1,2);
-		    f21 = GetConvolution(91.18,0.01,0,2,1);
-		    f3 = GetConvolution(91.18,0.01,0,0,3);
-            for(int i = -6; i < 7; i++) {
-		        std::cout << f12[i] << "\t" << f21[i] << "\t" << f3[i] << std::endl;
-            }
-        }
-
-        // For testing Asymptotic piece
-        bool AsymDebug = false;
-        if(AsymDebug) {
-            process -> testAsym();
-        }
-
-        // Generate CxFGrid to improve calculation speed later
-        std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
-        std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
-        std::chrono::duration<double> elapsedTime;
-        start = std::chrono::system_clock::now();
-        process -> InitCxFGrid();
-        end = std::chrono::system_clock::now();
-        elapsedTime = end-start;
-        std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
-        process -> TestQt();
-
-        process -> WriteGrid(settings);
-        exit(-1);
-
-
-        // Initialize particles for storage of output (WILL BE CHANGED!!)
-        std::vector<int> PID = {23,11,-11};
-        process -> SetPID(PID);
-
-//        // Find Crossing Grid
-//        std::cout << "Calculating Crossing points for W+Y and Pert Piece to preform proper matching. This may take a few minutes. Please wait..." << std::endl;
-//        start = std::chrono::system_clock::now();
-//        process -> InitCrossingGrid(settings);
-//        end = std::chrono::system_clock::now();
-//        std::cout << std::endl;
+    // Parse the command line options
+//    cxxopts::Options options("ResBos2","ResBos2: A Monte Carlo Resummation code");
+//    options.add_options()
+//        ("p,process","Change the input process file. Default is resbos.config",cxxopts::value<std::string>())
+//        ("m,params","Change the input parameter file. Default is standard.dat",cxxopts::value<std::string>())
+//        ("c,cuts","Change the input cuts file. Default is cuts.dat",cxxopts::value<std::string>());
 //
-//        elapsedTime = end-start;
-//        std::cout << "Crossing point generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+//    options.parse(argc, argv);
 
-        // ROOT Initialization
-        ROOT::RootOutput *rootOut = new ROOT::RootOutput(rootfile);
-        process -> SetROOT(rootOut);
-        process -> GetROOT() -> AddProcessInfo(process);
-        process -> SetWriteRoot(false);
 
-        // VEGAS Initialization
-        Vegas v(process -> GetNDim(), settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
-        v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
-        v.VEGAS(process -> GetXSect()); 
-        process -> SetWriteRoot(true);
-        v.init = 1;
-        v.itmx = settings -> GetSetting<int>("itmax2");
-        v.SetNCalls(settings -> GetSetting<int>("ncall2"));
-        v.VEGAS(process -> GetXSect());
+    // Default config file to be used
+    std::string processFile = "resbos.config";
+    std::string modelFile = "standard.dat";
+    std::string cutFile = "cuts.dat";
 
-        // Save and close root files
-        process -> GetROOT() -> CloseROOT();
+    // Setup the ResBos class to hold all the needed peices
+    LOG("Starting ResBos");
+    ResBos::ResBos *resbos = new ResBos::ResBos();
 
-    } else if(settings -> GetSetting<std::string>("Mode") == "Fit") {
-        // Preforming non-perturbative fit
-        int nparm = 12;
-        std::vector<std::string> Names, parName;
-        Names.push_back("ptE288200");
-        Names.push_back("ptE288300");
-        Names.push_back("ptE288400");
-        Names.push_back("ptE605");
-        Names.push_back("ptR209");
-        Names.push_back("ptD0z1");
-        Names.push_back("ptD0z2");
-        Names.push_back("ptCDFz1");
-        Names.push_back("ptCDFz2");
-//        Names.push_back("ptATLAS");
-        Names.push_back("ptATLAS8");
-//        Names.push_back("ptCMS");
-//        Names.push_back("ptCMS8");
-        std::vector<double> parms, stepSize, min, max;
+    LOG("Process File: " + processFile);
+    LOG("Model File: " + modelFile);
+    LOG("Cuts File: " + cutFile);
 
-        std::string gees = settings -> GetSetting<std::string>("g");
-        std::stringstream ss(gees);
-        double i;
-        while( ss >> i) {
-            parms.push_back(i);
-            if(ss.peek() == ',' || ss.peek() == ' ') ss.ignore();
-        }
+    // Load the settings files
+    LOG("Loading the settings files");
+    std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
+    IO::Settings settings(cfgFiles);
+    resbos -> SetSettings(&settings);
 
-        std::string Norms = settings -> GetSetting<std::string>("Norms");
-        std::stringstream ss2(Norms);
-        double j;
-        while( ss2 >> j) {
-            parms.push_back(j);
-            if(ss2.peek() == ',' || ss2.peek() == ' ') ss2.ignore();
-        }
+    // PDF Initialization
+    LOG("Initializing PDF");
+    Utility::PDF* pdf = new Utility::PDF(&settings);
+    std::map<std::thread::id,Utility::PDF*> pdfs;
+    int nThreads = 4;
+    pool = new ThreadPool(nThreads);
+    pool -> GetIDs();
+    std::vector<std::thread::id> ids(nThreads);
+    for(int i = 0; i < nThreads; i++) {
+        pdfs[pool->GetID(i)] = new Utility::PDF(&settings);
+    }
+    pdfs[std::this_thread::get_id()] = pdf;
+    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"),
+            settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"));
 
-        std::string gerrors = settings -> GetSetting<std::string>("gerror");
-        std::cout << gerrors << std::endl;
-        std::stringstream sserror(gerrors);
-        double k;
-        while( sserror >> k) {
-            stepSize.push_back(k);
-            if(sserror.peek() == ',' || sserror.peek() == ' ') sserror.ignore();
-        }
+    // Setup the beams
+    LOG("Setting up the Beams");
+    std::pair<Beam::Beam*,Beam::Beam*> beams = Beam::Beam::MakeBeams(settings.GetSetting<std::string>("beam"),settings.GetSetting<double>("ecm"));
+    beams.first -> SetPDF(pdf);
+    beams.second -> SetPDF(pdf);
+    beams.first -> SetHoppet(hoppet);
+    beams.second -> SetHoppet(hoppet);
+    resbos -> SetBeams(beams);
 
-        for(int iParm = 0; iParm < 3; iParm++) {
-            min.push_back(-2.0);
-            max.push_back(3.0);
-        }
+    // Setup the process class
+    LOG("Setting up the Process");
+    std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
+            settings.GetSetting<std::string>("Process"),resbos,settings);
+    if(process == nullptr) throw std::runtime_error("ResBos: Invalid Process type");
+    process -> Initialize(settings);
+    resbos -> SetProcess(process);
 
-        for(int iParm = 3; iParm < nparm; iParm++) {
-            stepSize.push_back(0.999*parms[iParm]);
-            min.push_back(-2.0);
-            max.push_back(3.0);
-        }
+    // Setup the calculation class
+    LOG("Setting up the Calculation"); 
+    std::shared_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Instance().Create(
+            settings.GetSetting<std::string>("XSec"));
+    if(calc == nullptr) throw std::runtime_error("ResBos: Invalid calculation mode");
+    resbos -> SetCalculation(calc);
+    calc -> Initialize(&settings,resbos);
+    calc -> GridSetup(settings);
 
-        parName.push_back("g1");
-        parName.push_back("g2");
-        parName.push_back("g3");
-        parName.push_back("N1");
-        parName.push_back("N2");
-        parName.push_back("N3");
-        parName.push_back("N4");
-        parName.push_back("N5");
-        parName.push_back("N6");
-        parName.push_back("N7");
-        parName.push_back("N8");
-        parName.push_back("N9");
+    // Check if calculation grid exists already and not in fitting mode
+    if(!calc -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") { 
 
+        // Setup the convolutions
+        LOG("Setting up the Convolutions");
+        bool gridGen;
+        if(settings.GetSetting<std::string>("GridGen") == "true") gridGen = true;
+        else gridGen = false;
+        Beam::Convolution *conv = new Beam::Convolution(resbos, pdf, hoppet, gridGen,
+                calc -> GetCOrder(), calc -> GetScheme(), calc -> GetC1(),
+                calc -> GetC2(), calc -> GetC3());
+        conv -> SetPDFs(pdfs);
+        std::vector<Conv> convEnums = {
+            Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1
+        };
         
-        FitNonPert(nparm, Names, settings, parms, stepSize, min, max, parName);
-
-    } else if(settings -> GetSetting<std::string>("Mode") == "Grid") {
-        // PDF Initialization
-        PDF* pdf = new PDF(settings);
-   
-        // Process Initialization
-        process = ProcessFactory::Get() -> CreateProcess(settings->GetSetting<std::string>("Process"));
-        if(process == NULL) throw std::runtime_error("Process: Invalid process type");
-        process -> SetScheme(settings -> GetSetting<std::string>("Scheme"));
-        process -> fitting = false;
-        process -> RunMode = "Grid";
-
-        process -> Initialize(settings);
-        process -> SetProcessType();
-        process -> ABSetup();
-        process -> InitSudGrid();
-        process -> SetPDF(pdf);
-
-        // Check if the grid is to be read in, and if so what the name of the grid is
-        if(settings -> GetSetting<std::string>("ReadGrid") == "true") {
-            std::string name = settings -> GetSetting<std::string>("GridName");
-            process -> InitGrid(name);
-        } else {
-            // Generate CxFGrid to improve calculation speed later
-            std::cout << "Generating the CxFGrid to improve calcution speed. This may take a few minutes. Please wait..." << std::endl;
-            std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
-            std::chrono::duration<double> elapsedTime;
-            start = std::chrono::system_clock::now();
-            process -> InitCxFGrid();
-            end = std::chrono::system_clock::now();
-            elapsedTime = end-start;
-            std::cout << "CxFGrid generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
-
-            // Create the grid
-            std::vector<double> Qval = ReadInput(settings->GetSetting<std::string>("QGrid"));
-            std::vector<double> Qtval = ReadInput(settings->GetSetting<std::string>("QtGrid"));
-            std::vector<double> Yval = ReadInput(settings->GetSetting<std::string>("YGrid"));
-            process -> InitGrid(Qval,Qtval,Yval);   
-            // Save grid if asked to be saved
-            if(settings -> GetSetting<std::string>("SaveGrid") == "true") {
-                if(settings -> KeyExisits("GridName")) process -> SaveGrid(settings -> GetSetting<std::string>("GridName"));
-                else process -> SaveGrid();
+        // If using Convolution interpolation grids, then try to load.
+        // If it fails to load, it means it doesn't exist and needs to be generated
+        // After generating, save the grid so it can be loaded next time
+        if(gridGen) {
+            for(auto convEnum : convEnums) {
+                if(!conv -> LoadGrid(convEnum)) {
+                    conv -> GenerateGrid(convEnum);
+                    conv -> SaveGrid(convEnum);
+                }
             }
         }
 
-        // Initialize particles for storage of output (WILL BE CHANGED!!)
-        std::vector<int> PID = {11,-11};
-        process -> SetPID(PID);
+        if(settings.GetSetting<std::string>("XSec") == "Resummation") conv -> GenerateGrid(Conv::C);
 
-        // Find Crossing Grid
-        std::cout << "Calculating Crossing points for W+Y and Pert Piece to preform proper matching. This may take a few minutes. Please wait..." << std::endl;
-        std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
-        std::chrono::duration<double> elapsedTime;
-        start = std::chrono::system_clock::now();
-        process -> InitCrossingGrid(settings);
-        end = std::chrono::system_clock::now();
-        std::cout << std::endl;
+        beams.first -> SetConvolution(conv);
+        beams.second -> SetConvolution(conv);
 
-        elapsedTime = end-start;
-        std::cout << "Crossing point generation complete. Took " << elapsedTime.count() << " seconds." << std::endl;
+        // Setup the calculation grid
+        LOG("Setting up the Calculation grid");
+        calc -> GridGen();
+        calc -> SaveGrid();
 
-        // ROOT Initialization
-        ROOT::RootOutput *rootOut = new ROOT::RootOutput(rootfile);
-        process -> SetROOT(rootOut);
-        process -> GetROOT() -> AddProcessInfo(process);
-
-        // VEGAS Initialization
-        Vegas v(process -> GetNDim(), settings -> GetSetting<int>("iseed"), settings -> GetSetting<int>("itmax1"), settings -> GetSetting<int>("ncall1"));
-        v.SetRange(process -> GetRangeLow(settings), process -> GetRangeHigh(settings));
-        v.VEGAS(process -> GetXSect()); 
-
-        // Save and close root files
-        process -> GetROOT() -> CloseROOT();
-        
-    } else {
-        throw std::runtime_error("Error: Running mode " + settings -> GetSetting<std::string>("Mode") + " does not exist");
     }
 
+    delete pool;
+
+    LOG("Beginning VEGAS integration");
+    Vegas v2(5, settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
+    std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
+    v2.SetRange(low2,high2);
+    v2.VEGAS(resbos->GetXSect());
+    v2.init = 1;
+//    process -> ToggleWrite();
+    v2.itmx = settings.GetSetting<int>("itmax2");
+    v2.SetNCalls(settings.GetSetting<int>("ncall2"));
+    v2.VEGAS(resbos->GetXSect());
+
+//    process -> FinalizeHist(settings -> GetSetting<int>("itmax2"));
+
+    // Clean-up
+    LOG("Cleaning up");
+    delete resbos;
+
+    LOG("ResBos finished successfully");
     return 0;
 }
+

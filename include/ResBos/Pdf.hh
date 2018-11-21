@@ -1,0 +1,48 @@
+#ifndef PDF_H
+#define PDF_H
+
+#include <cmath>
+#include <mutex>
+
+#include "LHAPDF/LHAPDF.h"
+#include "LHAPDF/AlphaS.h"
+
+namespace IO {
+    class Settings;
+}
+
+namespace Utility {
+
+    // Class for interfacing to LHAPDF, and ensuring thread safety
+    class PDF{
+        public:
+            PDF() {pdf = NULL;}
+            PDF(const PDF&);
+            PDF(const IO::Settings *s);
+            PDF(std::string pdfName, int iSet, const IO::Settings *s);
+            virtual ~PDF() {delete pdf;}
+
+            virtual double Alphas(double Q);
+            virtual double Alpi(double Q) {return Alphas(Q)/M_PI;}
+            virtual double Apdf(int pid, double x, double Q);
+            virtual int NF(double Q);
+            LHAPDF::PDF* GetPDF() const {return pdf;}
+            LHAPDF::PDF* GetPDF(int i) const {return pdfSet[i];}
+            virtual int nPDFs() const {return set.size();}
+            LHAPDF::PDFUncertainty Uncertainty(std::vector<double>,double) const;
+
+            virtual int GetISet() const {return iSet;}
+            virtual std::string GetName() const {return pdfName;}
+
+        private:
+            std::string pdfName;
+            int iSet;
+            LHAPDF::PDF* pdf;
+            LHAPDF::PDFSet set;
+            std::vector<LHAPDF::PDF*> pdfSet;
+            LHAPDF::AlphaS_ODE as;
+            std::mutex alphasMutex, pdfMutex, nfMutex;
+    };
+}
+
+#endif

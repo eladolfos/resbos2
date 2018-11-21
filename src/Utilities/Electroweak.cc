@@ -1,0 +1,133 @@
+#include "ResBos/Settings.hh"
+#include "ResBos/Electroweak.hh"
+
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
+Electroweak::Electroweak(const IO::Settings *s){ 
+    // Setup how the vector boson masses are to be handled
+    std::string schemeStr = s->GetSettingString("EWMassScheme");
+    LOG_DEBUG("Electroweak Scheme: " + schemeStr);
+    if(schemeStr.compare("OnShell") == 0) massScheme = EWMassScheme::OnShell;
+    else if(schemeStr.compare("PoleScheme") == 0) massScheme = EWMassScheme::PoleScheme;
+    else if(schemeStr.compare("ComplexMass") == 0) massScheme = EWMassScheme::ComplexMass;
+    else throw std::runtime_error("Electroweak: Invalid mass scheme choice. Check manual for valid options.");
+
+    // Setup what the EW input parameters
+//    bool flagGF = s.KeyExisits("GF");
+//    bool flagA0 = s.KeyExisits("alpha0");
+//    bool flagAMZ = s.KeyExisits("alphaMz");
+//    bool flagMZ = s.KeyExisits("Mz");
+//    bool flagMW = s.KeyExisits("Mw");
+//    bool flagSW = s.KeyExisits("sw");
+//    std::cout << flagGF << flagA0 << flagAMZ << flagMZ << flagMW << flagSW << std::endl;
+//    if(flagGF && flagMW && flagMZ) {inputs=EWInputs::GFMWMZ; std::cout << "1" << std::endl;}
+//    else if(flagA0 && flagMW && flagMZ) {inputs=EWInputs::AMWMZ;  std::cout << "2" << std::endl;}
+//    else if(flagA0 && flagSW && flagMZ) {inputs=EWInputs::ASWMZ;  std::cout << "3" << std::endl;}
+//    else if(flagA0 && flagSW && flagGF) {inputs=EWInputs::ASWGF;  std::cout << "4" << std::endl;}
+//    else if(flagA0 && flagGF && flagMZ) {inputs=EWInputs::AGFMZ;  std::cout << "5" << std::endl;}
+
+//    fixedAlpha = s.GetSetting<bool>("FixedAlpha");
+
+    inputs = EWInputs::GFMWMZ;
+    switch(inputs) {
+        case(EWInputs::GFMWMZ):
+            GF = s->GetSettingDouble("GF");
+            mW = s->GetSettingDouble("Mw");
+            mZ = s->GetSettingDouble("Mz");
+            gamW = s->GetSettingDouble("gamW");
+            gamZ = s->GetSettingDouble("gamZ");
+            break;
+        case(EWInputs::AMWMZ):
+            alpha0 = s->GetSettingDouble("alpha0");
+            mW = s->GetSettingDouble("Mw");
+            mZ = s->GetSettingDouble("Mz");
+            gamW = s->GetSettingDouble("gamW");
+            gamZ = s->GetSettingDouble("gamZ");
+            break;
+        case(EWInputs::ASWMZ):
+            alpha0 = s->GetSettingDouble("alpha0");
+            sw = s->GetSettingDouble("sw");
+            mZ = s->GetSettingDouble("Mz");
+            gamZ = s->GetSettingDouble("gamZ");
+            break;
+        case(EWInputs::ASWGF):
+            alpha0 = s->GetSettingDouble("alpha0");
+            sw = s->GetSettingDouble("sw");
+            GF = s->GetSettingDouble("GF");
+            break;
+        case(EWInputs::AGFMZ):
+            alpha0 = s->GetSettingDouble("alpha0");
+            GF = s->GetSettingDouble("GF");
+            mZ = s->GetSettingDouble("Mz");
+            gamZ = s->GetSettingDouble("gamZ");
+            break;
+    }
+
+    mT = s->GetSettingDouble("mT");
+    mH = s->GetSettingDouble("mH");
+    gamT = s->GetSettingDouble("gamT");
+    gamH = s->GetSettingDouble("gamH");
+
+    if(massScheme==EWMassScheme::ComplexMass) {
+        mZ.imag(gamZ);
+        mW.imag(gamW);
+        mH.imag(gamH);
+        mT.imag(gamT);
+    }
+
+    LOG_DEBUG("Calculating Electroweak parameters");
+    CalculateParams();
+    LOG_DEBUG("W Mass = " + std::to_string(mW.real()) + "+" + std::to_string(mW.imag()) + "i");
+    LOG_DEBUG("W Width = " + std::to_string(gamW));
+    LOG_DEBUG("Z Mass = " + std::to_string(mZ.real()) + "+" + std::to_string(mZ.imag()) + "i");
+    LOG_DEBUG("Z Width = " + std::to_string(gamZ));
+    LOG_DEBUG("H Mass = " + std::to_string(mH.real()) + "+" + std::to_string(mH.imag()) + "i");
+    LOG_DEBUG("H Width = " + std::to_string(gamH));
+    LOG_DEBUG("top Mass = " + std::to_string(mT.real()) + "+" + std::to_string(mT.imag()) + "i");
+    LOG_DEBUG("top Width = " + std::to_string(gamT));
+    LOG_DEBUG("GF = " + std::to_string(GF));
+    LOG_DEBUG("alpha0 = " + std::to_string(alpha0.real()) + "+" + std::to_string(alpha0.imag()));
+    LOG_DEBUG("sin^2 \\theta_w = " + std::to_string((sw*sw).real()) + "+" + std::to_string((sw*sw).imag()));
+    LOG_DEBUG("Photon Coupling = " + std::to_string(acoupl.real()) + "+" + std::to_string(acoupl.imag()));
+    LOG_DEBUG("Z Coupling = " + std::to_string(zcoupl.real()) + "+" + std::to_string(zcoupl.imag()));
+    LOG_DEBUG("W Coupling = " + std::to_string(wcoupl.real()) + "+" + std::to_string(wcoupl.imag()));
+
+    // Setup CKM Matrix
+    double km_l = 0.224;
+    double km_a = 0.83;
+    double km_eta = 0.35;
+    double VUB = 35.7E-4;
+    double km_rho = sqrt(pow(VUB/km_a/pow(km_l,3),2)-pow(km_eta,2));
+
+    CKM[2] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0,2);                          // V_ud
+    CKM[6] = pow(km_l,2);                                                       // V_us
+    CKM[10] = pow(km_a*pow(km_l,4),2)*(pow(km_rho,2)+pow(km_eta,2));            // V_ub
+
+    CKM[4] = pow(-km_l+0.5*pow(km_a,2)*pow(km_l,5)
+            *sqrt(pow(1.0-2.0*km_rho,2)+km_eta*km_eta),2);                      // V_cd
+    CKM[12] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0*(1.0+4*pow(km_a,2)),2);     // V_cs
+    CKM[20] = pow(km_a*km_l*km_l,2);
+}
+
+void Electroweak::CalculateParams() {
+    if(inputs != EWInputs::GFMWMZ) 
+        throw std::runtime_error("Electroweak: Currently those inputs are not implemented!");
+
+//    if(massScheme==EWMassScheme::PoleScheme) 
+//        throw std::runtime_error("Electroweak: Currently the Pole Mass Scheme is not implemented!");
+
+    std::complex<double> cws = mW*mW/mZ/mZ;
+    sws = static_cast<std::complex<double>>(1) - cws;
+
+    cw = sqrt(cws);
+    sw = sqrt(sws);
+    
+    alpha0 = sqrt(2.0)*mW*mW*GF*sws/M_PI;
+    acoupl = 2.0*M_PI*alpha0;
+    zcoupl = M_PI*alpha0/sws/cws;
+    wcoupl = sqrt(2.0)*mW*mW*GF/2.0;
+}

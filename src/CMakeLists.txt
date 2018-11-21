@@ -1,0 +1,55 @@
+add_subdirectory(Utilities)
+add_subdirectory(fftwpp)
+add_subdirectory(Beam)
+add_subdirectory(Calculation)
+add_subdirectory(Process)
+
+include_directories(${RESBOS_SOURCE_DIR}/include)
+include_directories(${LHAPDF_INCLUDE_DIR})
+include_directories(${FFTW_INCLUDE_DIR})
+add_library(Resbos "")
+target_link_libraries(Resbos ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY})
+target_sources(Resbos
+    PRIVATE
+    ResBos.cc
+    )
+
+target_include_directories(Resbos PUBLIC ${Resbos_SOURCE_DIR}/include)
+
+install(TARGETS Resbos
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+        RUNTIME DESTINATION bin)
+
+add_library(MCFMInterface "")
+target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads)
+target_sources(MCFMInterface
+    PRIVATE
+    MCFMInterface.cc
+    )
+
+target_include_directories(MCFMInterface PUBLIC ${Resbos_SOURCE_DIR}/include)
+
+install(TARGETS MCFMInterface
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+        RUNTIME DESTINATION bin)
+
+add_executable(resbos main.cc ResBos.cc)
+include_directories(${LHAPDF_INCLUDE_DIR})
+include_directories(${Hoppet_INCLUDE_DIR})
+#add_compile_definitions(DEBUG)
+target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities Threads::Threads)
+
+#include_directories(${Resbos_SOURCE_DIR}/include)
+#add_library(resbosfitlib "")
+#set_target_properties(resbosfitlib PROPERTIES DEFINE_SYMBOL FITTING)
+#include_directories(${LHAPDF_INCLUDE_DIR})
+#include_directories(${Hoppet_INCLUDE_DIR})
+#include_directories(${ROOT_INCLUDE_DIR})
+#include_directories(${YODA_INCLUDE_DIR})
+#target_link_libraries(resbosfitlib ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
+#target_sources(resbosfitlib
+#    PRIVATE
+#    )
+#target_include_directories(resbosfitlib PUBLIC ${Resbos_SOURCE_DIR}/include)

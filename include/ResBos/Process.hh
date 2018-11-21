@@ -1,0 +1,85 @@
+#ifndef PROCESS_HH
+#define PROCESS_HH
+
+#include <vector>
+#include <unordered_map>
+#include <map>
+#include <memory>
+
+#include "ResBos/Enums.hh"
+#include "ResBos/FourVector.hh"
+
+class Electroweak;
+class PhaseSpace;
+
+namespace IO {
+    class Settings;
+}
+
+namespace ResBos {
+    class ResBos;
+
+    typedef std::vector<std::pair<int,int>> Partons;
+
+    class Process {
+        public:
+            // General setup for the process class
+            Process() {
+                ps = NULL;
+                ew = NULL;
+            }
+            Process(ResBos*, const IO::Settings&);
+            virtual ~Process();
+            
+            virtual void Initialize(const IO::Settings&) = 0;
+            virtual bool IsRegistered() = 0;
+
+            // Information about the calculation
+            virtual Electroweak* GetEW() const {return ew;}
+            virtual PhaseSpace* GetPS() const {return ps;}
+            virtual Partons GetPartons(int i = 0) const = 0;
+            virtual int GetChannels() const = 0;
+            virtual InitialState GetInitState() const = 0;
+            std::string Name() const {return name;}
+
+            // Information pertaining to the hard part and matrix element
+            virtual int GetNDim() const = 0;
+            virtual double H1() const = 0;
+            virtual double H2(const double Q) const = 0;
+            virtual double H2(const int nf = 5) const = 0;
+            virtual double ME(std::vector<double>,std::vector<double>) const = 0;
+            virtual double GetCoupling(const double) const = 0;
+            virtual double CxFCxF(double,double,double,int) const = 0;
+            virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
+                                              std::vector<FourVector>&) const = 0;
+
+        protected:
+            ResBos *resbos;
+            PhaseSpace* ps;
+            Partons partons;
+            Electroweak *ew;
+            std::string name;
+    };
+
+    class ProcessFactory {
+        public: 
+            using TCreateMethod = std::unique_ptr<Process>(*)(ResBos*, const IO::Settings&);
+            TCreateMethod CreateFunc;
+
+            static ProcessFactory& Instance();
+
+            bool Register(const std::string, TCreateMethod);
+            std::unique_ptr<Process> Create(const std::string&,ResBos*,const IO::Settings&);
+
+        private:
+            ProcessFactory() : methods() {};
+            std::map<std::string, TCreateMethod> methods;
+    };
+
+#define REGISTER(process) \
+    bool process::registered = ProcessFactory::Instance().Register(process::GetName(), \
+            process::Create);
+
+}
+
+#endif

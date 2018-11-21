@@ -1,0 +1,75 @@
+#ifndef PDF_TEST_HH
+#define PDF_TEST_HH
+
+#include "gmock/gmock.h"
+#include "../Utilities/Settings_test.hh"
+#include "ResBos/Pdf.hh"
+
+using ::testing::Return;
+using ::testing::_;
+
+class MockPDF : public Utility::PDF {
+    public:
+        double Alphas(double q) {return q;}
+        double Alpi(double q) {return q;}
+        double Apdf(int pid, double x, double q) {
+            if(pid != 0) 
+                return x;
+            return x;
+        }
+        int NF(double q) {return 5;}
+
+//        MOCK_CONST_METHOD1(Alphas,double(double));
+//        MOCK_CONST_METHOD1(Alpi,double(double));
+//        MOCK_CONST_METHOD3(Apdf,double(int,double,double));
+//        MOCK_CONST_METHOD1(NF,int(double));
+//        MOCK_CONST_METHOD0(nPDFs,int());
+};
+
+class PdfTest : public ::testing::Test {
+    protected:
+        // Set-up work for each test
+        virtual void SetUp() {
+            IO::MockSettings settings;
+
+            EXPECT_CALL(settings,GetSettingString("PDF"))
+                .WillOnce(Return("CT14nnlo"));
+
+            EXPECT_CALL(settings,GetSettingInt("iSet"))
+                .WillOnce(Return(0));
+
+            EXPECT_CALL(settings,GetSettingDouble("mz"))
+                .WillOnce(Return(91.18))
+                .WillOnce(Return(91.18));
+
+            EXPECT_CALL(settings,GetSettingDouble("md"))
+                .WillOnce(Return(0.0));
+
+            EXPECT_CALL(settings,GetSettingDouble("mu"))
+                .WillOnce(Return(0.0));
+
+            EXPECT_CALL(settings,GetSettingDouble("ms"))
+                .WillOnce(Return(0.0));
+
+            EXPECT_CALL(settings,GetSettingDouble("mc"))
+                .WillOnce(Return(1.3));
+
+            EXPECT_CALL(settings,GetSettingDouble("mb"))
+                .WillOnce(Return(4.75));
+
+            EXPECT_CALL(settings,GetSettingDouble("mt"))
+                .WillOnce(Return(172));
+
+            pdf = new Utility::PDF(&settings);
+        }
+
+        // Clean-up work for each test
+        virtual void TearDown() {
+            delete pdf; 
+        }
+
+        Utility::PDF* pdf;
+};
+
+#endif
+

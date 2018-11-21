@@ -1,0 +1,560 @@
+#include "ResBos/Process.hh"
+#include "ResBos/QCDConst.hh"
+#include "ResBos/ResBos.hh"
+#include "ResBos/Resummation.hh"
+#include "ResBos/Settings.hh"
+#include "ResBos/ThreadPool.hh"
+#include "ResBos/Utility.hh"
+
+#ifdef DEBUG
+#define LOGGING_LEVEL_1
+#endif
+
+#include "ResBos/Logger.hh"
+
+namespace ResBos {
+    using namespace std::placeholders;
+    REGISTER_CALC(Resummation);
+
+    // Initialize the Resummation class
+    void Resummation::Initialize(IO::Settings *s, ResBos *r) {
+        gType = GridType::Resum;
+        SetAOrder(s->GetSettingInt("AOrder"));
+        SetBOrder(s->GetSettingInt("BOrder"));
+        SetCOrder(s->GetSettingInt("COrder"));
+        SetHOrder(s->GetSettingInt("HOrder"));
+        Q0 = s->GetSettingDouble("Q0");
+        bMax = s->GetSettingDouble("bMax");
+        SetC1(s->GetSettingDouble("C1")*QCD::B0);
+        SetC2(s->GetSettingDouble("C2"));
+        SetC3(s->GetSettingDouble("C3")*QCD::B0);
+        
+        std::string gees = s -> GetSettingString("g");
+        std::stringstream ss(gees);
+        double i;
+        while(ss>>i) {
+            g.push_back(i);
+            if(ss.peek() == ',' || ss.peek() == ' ') ss.ignore();
+        }
+
+        std::string nonPertStr = s->GetSettingString("NonPert");
+        if(nonPertStr.compare("Gaussian") == 0) iNonPert = NonPertEnum::Gaussian;
+        else if(nonPertStr.compare("BLNY") == 0) iNonPert = NonPertEnum::BLNY;
+        else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
+        else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
+        Calculation::Initialize(s,r);
+        LOG_DEBUG("Resummation A Order: " + std::to_string(GetAOrder()));
+        LOG_DEBUG("Resummation B Order: " + std::to_string(GetBOrder()));
+        LOG_DEBUG("Resummation C Order: " + std::to_string(GetCOrder()));
+        if(GetScheme() == Scheme::CFG) LOG_DEBUG("Resummation H Order: " + std::to_string(GetHOrder()));
+        LOG_DEBUG("Resummation NonPert: " + nonPertStr);
+    }
+
+    // Driver function to get Resummation piece
+    std::vector<double> Resummation::GetCalc(double Q, double qt, double y) {
+        std::vector<double> resum(resbos -> GetProcess() -> GetChannels()*2);
+
+        // Ensure that the rapidity is in a physically allowed region
+        if(fabs(y)>GetYMax(Q,qt)) return resum;
+
+        // Calculate the partonic fractions
+        double ecm = resbos -> GetECM();
+        double x1 = Q/ecm*exp(y);
+        double x2 = Q/ecm*exp(-y);
+
+        // Ensure that the partonic fractions are in a physically allowed region
+        if(x1 > 1 || x2 > 1) return resum;
+
+        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
+        for(int resumMode = 0; resumMode < resum.size(); resumMode++) {
+//            double resTot = 0;
+//            // Preform integral over the zeros of the bessel function to improve numerical integration of an oscillating function
+//            int i;
+//            for(i = 0; i < nBesselJ; i++) {
+//                double dnlim = besselZero[i];
+//                double uplim = besselZero[i+1];
+//                #ifndef FITTING
+//                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
+//                #else
+//                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransformFit,this,_1,Q,qt,x1,x2,resumMode));
+//                #endif
+//                Utility::Integrate FTransformInt(FTransformFunc);
+//                double res = FTransformInt.DEIntegrate(dnlim,uplim,1E-16,1E-4);
+//
+//                resTot += res;
+//
+//                // Once the contribution is small compared to the total break out of loop and approximate the rest with an asymptotic form
+//                if(std::abs(res/resTot) < sudErr && i > 0) break;
+//            }
+//
+//            // Calculate the remaining contribution for b->Infinity with an asymptotic form
+//            double bE = besselZero[i]/qt;
+//            double res = FTAsym(bE,x1,x2,Q*Q,qt,resumMode);
+//            resTot /= (2*qt*qt);
+//            resTot += res;
+
+            // Preform integral over the zeros of the bessel function using an accelerated series approach
+            // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-8 precision
+            auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
+            Utility::Integrate FTransformInt(FTransformFunc);
+            double resTot = FTransformInt.OscIntegrate(besselZero,1E-4)/(2*qt*qt);
+
+            // Calculate the Hard factor if CFG scheme at the scale muR
+            double muR = GetC2()*Q;
+            double HardPart = 1.0;
+            if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),muR);
+            double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+
+            // Obtain the result in terms of pb instead of 1/GeV^2
+            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
+            LOG("Resummed(" + std::to_string(resumMode) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
+                    + ", " + std::to_string(y) + ") = " + std::to_string(resum[resumMode]));
+        }
+
+        return resum;
+    }
+
+    std::vector<Conv> Resummation::GetNeededConvs() const{
+        std::vector<Conv> neededGrids;
+        if(GetCOrder()>0) {
+            neededGrids.push_back(Conv::C1);
+            if(GetCOrder()>1) {
+                neededGrids.push_back(Conv::C2);
+            }
+        }
+        return neededGrids;
+    }
+
+//    // Similar to above but for use in Vegas to also do b-space
+//    std::vector<double> Resummation::GetResummationVegas(double Q, double qt, double y, double b) {
+//        std::vector<double> resum = {0,0,0,0};
+//
+//        // Ensure that the rapidity is in a physically allowed region
+//        if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
+//
+//        // Calculate the partonic fractions
+//        double x1 = Q/process->ECM()*exp(y);
+//        double x2 = Q/process->ECM()*exp(-y);
+//
+//        // Ensure that the partonic fractions are in a physically allowed region
+//        if(x1 > 1 || x2 > 1) return resum;
+//
+//        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
+//        std::vector<double> resTot = FTransformVec(qt*b,Q,qt,x1,x2);
+//
+//        // Calculate the Hard factor if CFG scheme at the scale muR
+//        double muR = C2*Q;
+//        double HardPart = 1.0;
+//        if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(HOrder,muR);
+//        double coupl = process -> GetCoupling(Q);
+//
+//        // Obtain the result in terms of pb instead of 1/GeV^2
+//        for(int i = 0; i < resum.size(); i++) resum[i] = resTot[i]*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart;
+//
+//        return resum;
+//    }
+//
+//    // Similar to above but for the variations
+//    std::vector<double> Resummation::GetResummationVegasVar(double Q, double qt, double y, double b,Variation* var) {
+//        std::vector<double> resum = {0,0,0,0};
+//
+//        // Ensure that the rapidity is in a physically allowed region
+//        if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
+//
+//        // Calculate the partonic fractions
+//        double x1 = Q/process->ECM()*exp(y);
+//        double x2 = Q/process->ECM()*exp(-y);
+//
+//        // Ensure that the partonic fractions are in a physically allowed region
+//        if(x1 > 1 || x2 > 1) return resum;
+//
+//        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
+//        std::vector<double> resTot = FTransformVecVar(qt*b,Q,qt,x1,x2,var);
+//
+//        // Calculate the Hard factor if CFG scheme at the scale muR
+//        double muR = C2*Q;
+//        double HardPart = 1.0;
+//        if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(HOrder,muR);
+//        double coupl = process -> GetCoupling(Q);
+//
+//        // Obtain the result in terms of pb instead of 1/GeV^2
+//        for(int i = 0; i < resum.size(); i++) resum[i] = resTot[i]*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart;
+//
+//        return resum;
+//    }
+//
+//    // Similar to above but for use in Vegas to also do b-space
+//    double Resummation::GetResummationVegasTest(double Q, double qt, double y, double b) {
+//        double resum = 0;
+//
+//        // Ensure that the rapidity is in a physically allowed region
+//        if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
+//
+//        // Calculate the partonic fractions
+//        double x1 = Q/process->ECM()*exp(y);
+//        double x2 = Q/process->ECM()*exp(-y);
+//
+//        // Ensure that the partonic fractions are in a physically allowed region
+//        if(x1 > 1 || x2 > 1) return resum;
+//
+//        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
+//        for(int resumMode = 0; resumMode < 1; resumMode++) {
+//            double resTot = FTransform(b*qt,Q,qt,x1,x2,resumMode)/qt;
+//
+//            // Calculate the Hard factor if CFG scheme at the scale muR
+//            double muR = C2*Q;
+//            double HardPart = 1.0;
+//            if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(HOrder,muR);
+//            double coupl = process -> GetCoupling(Q);
+//
+//            // Obtain the result in terms of pb instead of 1/GeV^2
+//            resum = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart;
+//        }
+//
+//        return resum;
+//    }
+//
+//    // The integrand to be Fourier Transformed returning a vector
+//    std::vector<double> Resummation::FTransformVec(double eta, double Q, double qt, double x1, double x2) {
+//        std::vector<double> result = {0,0,0,0};
+//        double b = eta/qt;
+//        double nonPert = NonPert(b,Q,x1,x2);
+//        if(nonPert < 1E-16) return result;
+//
+//        double sud = Sudakov(b,Q);
+//        std::vector<double> cfcf = CxFCxFVec(b,x1,x2);
+//        for(int i = 0; i < result.size(); i++) result[i] = eta*sud*cfcf[i]*nonPert*Utility::BesJ0(eta);
+//
+//        return result;
+//    }
+//
+//    // The integrand to be Fourier Transformed returning a vector for scale or PDF variation
+//    std::vector<double> Resummation::FTransformVecVar(double eta, double Q, double qt, double x1, double x2, Variation* var) {
+//        std::vector<double> result = {0,0,0,0};
+//        double b = eta/qt;
+//        double nonPert = NonPert(b,Q,x1,x2);
+//        if(nonPert < 1E-16) return result;
+//
+//        double sud = SudakovVar(b,Q,var);
+//        std::vector<double> cfcf = CxFCxFVecVar(b,x1,x2,var);
+//        for(int i = 0; i < result.size(); i++) result[i] = eta*sud*cfcf[i]*nonPert*Utility::BesJ0(eta);
+//        return result;
+//    }
+
+    // The integrand to be Fourier Transformed
+    double Resummation::FTransform(double eta, double Q, double qt, double x1, double x2, int mode) {
+        double b = eta/qt;
+        double nonPert = NonPert(b,Q,x1,x2);
+        if(nonPert < 1E-16) return 0;
+
+        if(GetC3()/GetBStar(b) > 3.6E4) return 0;
+        if(GetC3()/GetBStar(b) < 1.3) return 0;
+        
+        double sud = Sudakov(b,Q);
+        double cfcf = resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
+      
+        if(mode == 0) {
+            if(GetScheme() == Scheme::CSS) std::cout << "CSS: ";
+            else std::cout << "CFG: ";
+            std::cout << b << " " << sud << " " << cfcf << " " << std::endl;
+        }
+
+        return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
+    }
+
+    // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh
+    double Resummation::NonPert(double b, double Q, double x1, double x2) {
+        double b2 = b*b;
+        switch(iNonPert) {
+            case NonPertEnum::Gaussian:
+                return exp(-b2*g[0]);
+            case NonPertEnum::BLNY:
+                return exp(-b2*(g[0]+g[2]*log(100*x1*x2)+g[1]*log(Q/2.0/Q0)));
+            case NonPertEnum::SIYY:
+                double x0 = 0.01, lambda = 0.2;
+                return exp(-(b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda)))+g[1]*log(b/GetBStar(b))*log(Q/Q0)));
+        }
+    }
+
+    // Calculation of the perturbative Sudakov factor
+    double Resummation::Sudakov(double b, double Q) {
+        double bStar = GetBStar(b);
+
+        double uplim = 2*log(GetC2()*Q);
+        double dnlim = 2*log(GetC1()/bStar);
+
+        auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
+        Utility::Integrate SudIntegral(SudFunc);
+        if(uplim > dnlim) return exp(-SudIntegral.DEIntegrate(dnlim,uplim,1E-8,1E-6));
+        else return exp(SudIntegral.DEIntegrate(uplim,dnlim,1E-8,1E-6));
+    }
+
+//    // Calculation of the perturbative Sudakov factor
+//    double Resummation::SudakovVar(double b, double Q, Variation* var) {
+//        double bStar = GetBStar(b);
+//
+//        double uplim = 2*log(var -> GetC2()*Q);
+//        double dnlim = 2*log(var -> GetC1()/bStar);
+//
+//        auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudIntVar,this,_1,Q,var));
+//        Utility::Integrate SudIntegral(SudFunc);
+//        if(uplim > dnlim) return exp(-SudIntegral.Adzint(dnlim,uplim,1E-8,1E-4,2,2));
+//        else return exp(SudIntegral.Adzint(uplim,dnlim,1E-16,1E-8,2,2));
+//    }
+
+    // Calculation of the perturbative Sudakov integrand
+    double Resummation::SudInt(double logMu2, double Q) {
+        double mu = sqrt(exp(logMu2));
+        double alpi = resbos -> GetAlpi(mu);
+        int nf = resbos -> GetNF(mu);
+
+        double sQ = GetC2()*Q;
+        double dlQ = log(sQ*sQ)-logMu2;
+        return GetA(nf,alpi,GetC1())*dlQ+GetB(nf,alpi,GetC1(),GetC2());
+    }
+
+//    // Calculation of the perturbative Sudakov integrand
+//    double Resummation::SudIntVar(double logMu2, double Q, Variation *var) {
+//        double mu = sqrt(exp(logMu2));
+//        double alpi = process -> pdf -> Alpi(mu);
+//        int nf = process -> pdf -> NF(mu);
+//
+//        double sQ = var -> GetC2()*Q;
+//        double dlQ = log(sQ*sQ)-logMu2;
+//        return GetA(nf,alpi,var -> GetC1())*dlQ+GetB(nf,alpi,var -> GetC1(), var -> GetC2());
+//    }
+
+    double Resummation::GetA(int nf, double alpi, double C1) const {
+        double logB0C1 = log(QCD::B0/C1);
+        if(GetAOrder()==1) return alpi*GetA1();
+        if(GetAOrder()==2) return alpi*(GetA1()+alpi*GetA2(nf));
+        if(GetAOrder()==3) return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*GetA3(nf)));
+        if(GetAOrder()==4) return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*(GetA3(nf)+alpi*GetA4(nf))));
+    }
+
+    double Resummation::GetB(int nf, double alpi, double C1, double C2) const {
+        double logB0C1 = log(QCD::B0/C1), logB0C2C1 = log(QCD::B0*C2/C1);
+        if(GetBOrder()==1) return alpi*GetB1(nf);
+        if(GetBOrder()==2) return alpi*(GetB1(nf)+alpi*GetB2(nf));
+        if(GetBOrder()==3) return alpi*(GetB1(nf)+alpi*(GetB2(nf)+alpi*GetB3(nf)));
+    }
+
+//    // Calculation of the convolution with the pdfs
+//    double Resummation::CxFCxF(double b, double x1, double x2, int mode) {
+//        double convPart1a, convPart2a, convPart1b, convPart2b;
+//        double bStar = GetBStar(b);
+//        double mu = GetC3()/bStar;
+//        double result1 = 0, result2 = 0;
+//        int nf = process -> NF(mu);
+//
+//        // Needed for DYTot and other channels with interference
+//        Partons partons;
+//        if(mode < 2) partons = process -> GetPartons(0);
+//        else partons = process -> GetPartons(1);
+//
+//        // Loop over the partons interacting
+//        for(auto parton : partons) {
+//            convPart1a = GetConvolution(1,parton.first,x1,mu,Conv::C);
+//            convPart2a = GetConvolution(2,parton.first,x2,mu,Conv::C);
+//            convPart1b = GetConvolution(1,parton.second,x2,mu,Conv::C);
+//            convPart2b = GetConvolution(2,parton.second,x1,mu,Conv::C);
+//
+//            result1 += convPart1a*convPart1b;
+//            result2 += convPart2a*convPart2b;
+//            if(process -> GetInitState() == InitialState::gg) {
+//                if(GetCOrder() > 1) {
+//                    result1 += GetConvolution(1,parton.first,x1,mu,Conv::G1)*GetConvolution(2,parton.second,x2,mu,Conv::G1);
+//                    result2 += GetConvolution(1,parton.first,x2,mu,Conv::G1)* GetConvolution(2,parton.second,x1,mu,Conv::G1);
+//                }
+//            }
+//            if(parton.first==parton.second) {
+//                result1 /= 2.0;
+//                result2 /= 2.0;
+//            }
+//        }
+//
+//        if(mode%2 == 0) return result1+result2;
+//        else return result1-result2;
+//    }
+
+//    // Calculation of the convolution with the pdfs returning a vector
+//    std::vector<double> Resummation::CxFCxFVec(double b, double x1, double x2) {
+//        double convPart1a, convPart2a, convPart1b, convPart2b;
+//        double bStar = GetBStar(b);
+//        double mu = C3/bStar;
+//        //if(mu < 1.3) mu = 1.3;
+//        int nf = process -> pdf -> NF(mu);
+//
+//        std::vector<double> results;
+//        for(int mode = 0; mode < 2; mode++) {
+//            double result1 = 0, result2 = 0;
+//            // Needed for DYTot and other channels with interference
+//            Partons partons;
+//            if(mode < 1) partons = partons1;
+//            else partons = partons2;
+//
+//            // Loop over the partons interacting
+//            for(auto parton : partons) {
+//                convPart1a = process -> GetConvolution(parton.first,x1,mu,Conv::C);
+//                convPart2a = process -> GetConvolution(parton.first,x2,mu,Conv::C);
+//                convPart1b = process -> GetConvolution(parton.second,x2,mu,Conv::C);
+//                convPart2b = process -> GetConvolution(parton.second,x1,mu,Conv::C);
+//
+//                result1 += convPart1a*convPart1b;
+//                result2 += convPart2a*convPart2b;
+//                if(process -> GetInitState() == InitialState::gg) {
+//                    if(COrder > 1) {
+//                        result1 += process -> GetConvolution(parton.first,x1,mu,Conv::G1) * process -> GetConvolution(parton.second,x2,mu,Conv::G1);
+//                        result2 += process -> GetConvolution(parton.first,x2,mu,Conv::G1) * process -> GetConvolution(parton.second,x1,mu,Conv::G1);
+//                    }
+//                    result1 /= 2.0;
+//                    result2 /= 2.0;
+//                }
+//            }
+//            results.push_back(result1+result2);
+//            results.push_back(result1-result2);
+//        }
+//        return results;
+//    }
+//
+//    // Calculation of the convolution with the pdfs returning a vector for variations
+//    std::vector<double> Resummation::CxFCxFVecVar(double b, double x1, double x2, Variation *var) {
+//        double convPart1a, convPart2a, convPart1b, convPart2b;
+//        double bStar = GetBStar(b);
+//        double mu = C3/bStar;
+//        //if(mu < 1.3) mu = 1.3;
+//        int nf = process -> pdf -> NF(mu);
+//
+//        std::vector<double> results;
+//        for(int mode = 0; mode < 2; mode++) {
+//            double result1 = 0, result2 = 0;
+//            // Needed for DYTot and other channels with interference
+//            Partons partons;
+//            if(mode < 1) partons = partons1;
+//            else partons = partons2;
+//
+//            // Loop over the partons interacting
+//            for(auto parton : partons) {
+//                convPart1a = var -> GetConv() -> GetConv(parton.first,x1,mu,Conv::C);
+//                convPart2a = var -> GetConv() -> GetConv(parton.first,x2,mu,Conv::C);
+//                convPart1b = var -> GetConv() -> GetConv(parton.second,x2,mu,Conv::C);
+//                convPart2b = var -> GetConv() -> GetConv(parton.second,x1,mu,Conv::C);
+//
+//                result1 += convPart1a*convPart1b;
+//                result2 += convPart2a*convPart2b;
+//                if(process -> GetInitState() == InitialState::gg) {
+//                    if(COrder > 1) {
+//                        result1 += var -> GetConv() -> GetConv(parton.first,x1,mu,Conv::G1) * var -> GetConv() -> GetConv(parton.second,x2,mu,Conv::G1);
+//                        result2 += var -> GetConv() -> GetConv(parton.first,x2,mu,Conv::G1) * var -> GetConv() -> GetConv(parton.second,x1,mu,Conv::G1);
+//                    }
+//                    result1 /= 2.0;
+//                    result2 /= 2.0;
+//                }
+//            }
+//            results.push_back(result1+result2);
+//            results.push_back(result1-result2);
+//        }
+//        return results;
+//    }
+
+    // Asymptotic calculation for the Fourier Transform
+    double Resummation::FTAsym(double b, double x1, double x2, double s, double qt, int mode) {
+        double dbe = 1.0/(b*qt*qt);
+
+        double fic0 = FIC(b,x1,x2,s,qt,mode);
+        double fic1 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode)-FIC(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
+        double fic2 = (FIC(b+dbe,x1,x2,s,qt,mode)-2.0*FIC(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
+
+        double fis0 = FIS(b,x1,x2,s,qt,mode);
+        double fis1 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode)-FIS(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
+        double fis2 = (FIS(b+dbe,x1,x2,s,qt,mode)-2.0*FIS(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
+
+        double t1 = b*qt-M_PI/4.0;
+        double t2 = cos(t1);
+        double t3 = sin(t1);
+        double t4 = 1.0/qt;
+
+        double yic = t2*(-t4*t4*fic1)+t3*(-t4*fic0+t4*t4*t4*fic2);
+        double yis = t3*(-t4*t4*fis1)+t2*(t4*fic0-t4*t4*t4*fic2);
+
+        return 0.5*(yic-yis);
+    }
+
+    // Helper function for the asymptotic calculation
+    std::vector<double> Resummation::FICIS(double b, double x1, double x2, double s, double qt, int mode) {
+        std::vector<double> results;
+        results.resize(3);
+
+        results[0] = 1.0/(b*qt);
+        results[1] = sqrt(2*b/M_PI/qt);
+        #ifndef FITTING
+        results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
+        #else
+        double y = 0.5*log(x1/x2);
+        results[2] = NonPert(b,sqrt(s),x1,x2)*SudCxFCxFInterp(b,sqrt(s),y,mode);
+        #endif
+        
+        return results;
+    }
+
+    // Helper function for the asymptotic calculation
+    double Resummation::FIC(double b, double x1, double x2, double s, double qt, int mode) {
+        std::vector<double> results = FICIS(b,x1,x2,s,qt,mode);
+        double t3 = p00+p02*pow(results[0],2)+p04*pow(results[0],4);
+        return results[1]*t3*results[2];
+    }
+
+    // Helper function for the asymptotic calculation
+    double Resummation::FIS(double b, double x1, double x2, double s, double qt, int mode) {
+        std::vector<double> results =FICIS(b,x1,x2,s,qt,mode);
+        double t3 = q01*results[0]+q03*pow(results[0],3);
+        return results[1]*t3*results[2];
+    }
+
+    // Fitting functions
+    #ifdef FITTING
+    void Resummation::GenerateBGrid(std::vector<double> bVec, std::vector<double> qVec, std::vector<double> yVec) {
+        std::cout << "Generating b-space grid..." << std::endl;
+        for(int i = -5; i < 6; ++i) {
+            Utility::Grid3D* temp1 = new Utility::Grid3D(bVec,qVec,yVec);
+            Utility::Grid3D* temp2 = new Utility::Grid3D(bVec,qVec,yVec);
+            sSudCxFGrid1[i] = temp1;
+            sSudCxFGrid2[i] = temp2;
+        }
+        for(auto b : bVec) {
+            for(auto q : qVec) {
+                for(auto y : yVec) {
+                    double sqrtSud = sqrt(Sudakov(b,q));
+                    double x1 = q/process->ECM()*exp(y);
+                    double x2 = q/process->ECM()*exp(-y);
+                    double bStar = GetBStar(b);
+                    double mu = GetC3()/bStar;
+                    for(int i = -5; i < 6; ++i) {
+                        sSudCxFGrid1[i]->AddPoint(b,q,y,sqrtSud*GetConvolution(1,i,x1,mu,Conv::C));
+                        sSudCxFGrid2[i]->AddPoint(b,q,y,sqrtSud*GetConvolution(2,i,x2,mu,Conv::C));
+                    }
+                }
+            }
+        }
+        std::cout << "Finished generating b-space grid." << std::endl;
+    }
+
+    double Resummation::FTransformFit(double eta, double Q, double qt, double x1, double x2, int mode) {
+        double b = eta/qt;
+        double nonPert = NonPert(b,Q,x1,x2);
+        if(nonPert < 1E-16) return 0;
+
+        double y = 0.5*log(x1/x2); 
+        double sudcfcf = SudCxFCxFInterp(b,Q,y,mode);
+
+        return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
+    }
+
+    double Resummation::SudCxFCxFInterp(double b, double Q, double y, int mode) {
+        return 0;
+    }
+
+
+    #endif
+}
+

@@ -1,16 +1,23 @@
-- Implement the QCD class
-- Implement the EW class
-- Write the following processes:
-    - WW
-    - ZZ
-    - WJ
-    - ZJ
-    - AJ
-    - AG
-    - ZG
-    - ZA
-- Implement MPI
-- Implement cuts
-- Improve user interface
-- Implement kinematical correction (2)
-- Improve speed
+High Priority
+-Matching efficiently of the resummed and asymptotic grids
+-Ensure that the grid generation is correct
+-Interfaces to SHERPA and MCFM for the perturbative piece
+-Validate scale variations
+-Interface histogram output to VEGAS code
+
+Medium Priority
+-Introduce Command Line Parser
+-VEGAS Interface
+-Clean up code
+-Improve speed
+-Make code look more professional
+-Scale variations and PDF variations more efficiently
+-Allow different EW schemes / Reweighting with a user hook
+-Recode the remaining processes
+-Work on the peak finding algorithm and the width of it for alpha_s extraction
+-Remove mandatory requirements of having ROOT
+
+Low Priority
+-Improve integration of b-space
+-Improve comments
+-Polish build pipeline to make the make command look cleaner, and to remove unneeded checks

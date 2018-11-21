@@ -1,0 +1,102 @@
+image:
+    name: "registry.gitlab.com/resbos2/resbos2/build_test:latest"
+
+stages:
+    - Build
+    - UnitTest
+    - IntegrationTest
+    - End2EndTest
+
+Build:code:
+    stage: Build
+    script:
+        - mkdir -p _build
+        - cd _build
+        - cmake -DCMAKE_BUILD_TYPE=DEBUG .. 
+        - make -j8
+        - make install
+    artifacts:
+        paths:
+            - src/
+            - tests/
+            - _build/
+    cache:
+        paths:
+            - _build/
+
+UnitTest:Utilities:
+    stage: UnitTest
+    dependencies:
+        - Build:code
+    script:
+        - cd _build/
+        - ./tests/Utilities/testUtilities
+        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Utilities\).\)*$
+
+UnitTest:Beam:
+    stage: UnitTest
+    dependencies:
+        - Build:code
+    script:
+        - cd _build/
+        - ./tests/Beam/testBeam
+        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Beam\).\)*$
+
+UnitTest:Process:
+    stage: UnitTest
+    dependencies:
+        - Build:code
+    script:
+        - cd _build/
+        - ./tests/Process/testProcess
+        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Process\).\)*$
+
+UnitTest:Calculation:
+    stage: UnitTest
+    dependencies:
+        - Build:code
+    script:
+        - cd _build/
+        - ./tests/Calculation/testCalculation
+        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Calculation\).\)*$
+
+IntegrationTest:BeamUtility:
+    stage: IntegrationTest
+    dependencies:
+        - Build:code
+        - UnitTest:Beam
+        - UnitTest:Utilities
+    script:
+        - cd _build/
+        - ./tests/IntegrationTests/IntegrationTest --gtest_filter=BeamUtility.*
+
+IntegrationTest:BeamCalculation:
+    stage: IntegrationTest
+    dependencies:
+        - Build:code
+        - UnitTest:Beam
+        - UnitTest:Calculation
+    script:
+        - cd _build/
+        - ./tests/IntegrationTests/IntegrationTest --gtest_filter=BeamCalculation.*
+
+IntegrationTest:ProcessCalculation:
+    stage: IntegrationTest
+    dependencies:
+        - Build:code
+        - UnitTest:Process
+        - UnitTest:Calculation
+    script:
+        - cd _build/
+        - ./tests/IntegrationTests/IntegrationTest --gtest_filter=ProcessCalculation.*
+
+IntegrationTest:ResBos:
+    stage: IntegrationTest
+    dependencies:
+        - Build:code
+        - UnitTest:Process
+        - UnitTest:Calculation
+        - UnitTest:Beam
+    script:
+        - cd _build/
+        - ./tests/IntegrationTests/IntegrationTest --gtest_filter=ResBosIntegration.*

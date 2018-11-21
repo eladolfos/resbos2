@@ -1,0 +1,60 @@
+#ifndef VEGAS_HH
+#define VEGAS_HH
+
+#include <stdint.h>
+#include <vector>
+#include <future>
+#include <algorithm>
+#include <fstream>
+#include <cmath>
+#include <iostream>
+#include "KBNSummation.hh"
+
+//class Random;
+#include "ResBos/Random.hh"
+
+#define ndmx 100
+#define TINY 1.0E-30
+
+
+class Vegas{
+    public:
+        Vegas(const int&, const int&, const int&, const int&, const int&) noexcept;
+        void SetRange(std::vector<double>,std::vector<double>);
+        inline void SetNCalls(int nCalls) noexcept {ncall = nCalls;};
+        double VEGAS(std::function<double(double*,double)> f) noexcept;
+        double GetError() {return sd;}
+
+        int init, mds, ncall, nprn, itmx, refine;
+        double alph, wgt, chi2a, avgi;
+        
+    private:
+        std::mutex GridRefine, RandomNumber;
+        static const int nGrid = 10;
+        void rebin(double ra, int j) noexcept;
+        void threadIntegrate(int calls, int iThread) noexcept;
+        std::function<double(double*,double)> func;
+        std::vector<Random> rand;
+        int ndo, nd, ng, npg, kd[ndmx];
+        const int nDim;
+        double dxg, dv2g, xjac, dx[ndmx], xu[ndmx], xl[ndmx];
+        double ti, tsi, D[ndmx][nGrid], Di[ndmx][ndmx], fb, f2b, calls, ti2;
+        double cd[ndmx][ndmx];
+        double x[ndmx], xi[ndmx][ndmx], f, f2, sd, xo, xn, dt[ndmx], rc, r[ndmx];
+        int ia[ndmx], it, ndm, xnd, kg[ndmx];
+        double si, si2, schi, swgt;
+        double inCall, fun2;
+        double sint2, sint, result;
+        unsigned nCubes, nCubeNpg;
+        int nThreads, ndThread;
+        std::vector<double> tsiThreads, tiThreads;
+        std::vector<std::vector<std::vector<double>>> DThreads;
+        int totCalls;
+
+        KBNSummation sfun, sfun2, d[ndmx][nGrid], di[ndmx][nGrid];
+        
+};
+
+uint64_t next(uint64_t x);
+
+#endif

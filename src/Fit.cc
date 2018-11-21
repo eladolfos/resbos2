@@ -1,63 +1,22 @@
-#include "Fit.hh"
-#include "ProcessFactory.hh"
-#include "Process.hh"
-#include "Pdf.hh"
+#include <BAT/BCAux.h>
+#include <BAT/BCLog.h>
+#include <BAT/BCHistogramFitter.h>
 
-#include <future>
+#include <TH1D.h>
+#include <TF1.h>
+#include <TCanvas.h>
 
-// Vector to store the experiments to be fitted
-std::vector<Experiment*> experimentList;
+void Fitter(std::vector<double>& parMin, std::vector<double>& parMax) {
+    // Open log file
+    BCLog::OpenLog("log.txt");
+    BCLog::SetLogLevel(BCLog::detail);
 
-double smpsna(int n, double dx, std::vector<double> f, double err) {
-    // Function preforming a fixed Simpson integration
-    // The reason we use Simpson here is to ensure that the choice of points to evaluate at does not effect the fitting procedure
-    double simp, errd, add, tprz;
-    double se, so, smpsna;
-    int ms, nz, nm1, im1;
-    double tiny = 1E-25;
-    if(dx < 0) return 0;
-    if(n < 0 || n > 1000) simp = 0;
-    else if(n == 1) simp = 0;
-    else if(n == 2) {
-        simp = (f[0] + f[1])/2.0;
-        errd = (f[0] - f[1])/2.0;
-    } else {
-        ms = n%2;
-        if(ms == 0) {
-            add = (9.0*f[n-1]+19.0*f[n-2]-5.0*f[n-3]+f[n-4])/24.0;
-            nz = n - 1;
-        } else {
-            add = 0;
-            nz = n;
-        }
+    // Set nicer style for drawing than the ROOT default
+    BCAux::SetStyle();
 
-        if(nz == 3) {
-            simp = (f[0] + 4.0*f[1] + f[2])/3.0;
-            tprz = (f[0] + 2.0*f[1] + f[2])/2.0;
-        } else {
-            se = f[1];
-            so = 0;
-            nm1 = nz - 1;
-            for(int i = 3; i < nm1; i+= 2) {
-                im1 = i -1;
-                se += f[i];
-                so += f[im1];
-            }
-            simp = (f[0] + 4.0*se + 2.0*so + f[nz-1])/3.0;
-            tprz = (f[0] + 2.0*(se+so) + f[nz-1])/2.0;
-        }
-
-        errd = tprz - simp;
-        simp = simp + add;
-    }
-
-    smpsna = simp*dx;
-
-    if(std::abs(simp) > tiny) {
-        err = errd/simp;
-    } else err = 0;
-
-    return smpsna;
+    // -----------------------
+    // Load data
+    // -----------------------
 }
 
 Experiment::Experiment(std::string name, Settings *s) {
@@ -372,73 +331,8 @@ void fcn(int &npar, double *deriv, double &f, double par[], int flag) {
         f += e -> GetChi2();
         std::cout << e -> GetID() << "\t" << e -> GetChi2() << std::endl;
     }
+    // ----------------------
+    // Define fit function with 3 parameters
+    // ----------------------
+    TF1 f1("f",fptr,&Fit::Evaluate,0,100,npar,"MyFunction","Evaluate");
 }
-
-void FitNonPert(const int nparm, std::vector<std::string> expNames, Settings *s, std::vector<double> parms, std::vector<double> step,
-        std::vector<double> min, std::vector<double> max, std::vector<std::string> parmName) {
-    TMinuit minuit(nparm);
-    minuit.SetFCN(fcn);
-
-    double par[nparm];
-    double stepSize[nparm];
-    double minVal[nparm];
-    double maxVal[nparm];
-    std::string parName[nparm];
-
-    std::cout << "Initializing data" << std::endl;
-    for(auto e : expNames) {
-        Experiment *exp = new Experiment(e, s);
-        experimentList.push_back(exp);
-    }
-
-    std::cout << "Initializing minuit" << std::endl;
-    for(int i = 0; i < nparm; i++) {
-        par[i] = parms[i];
-        stepSize[i] = step[i];
-        minVal[i] = min[i];
-        maxVal[i] = max[i];
-        parName[i] = parmName[i]; 
-    }
-
-    for(int i = 0; i < nparm; i++) {
-        minuit.DefineParameter(i, parName[i].c_str(),
-                par[i], stepSize[i], minVal[i], maxVal[i]);
-    }
-    minuit.FixParameter(3);
-    minuit.FixParameter(4);
-    minuit.FixParameter(5);
-    minuit.FixParameter(6);
-    minuit.FixParameter(7);
-    minuit.FixParameter(8);
-    minuit.FixParameter(9);
-    minuit.FixParameter(11);
-
-    std::cout << "Fitting..." << std::endl;
-    do {
-        minuit.Migrad();
-        std::cout << minuit.GetStatus() << std::endl;
-    } while(minuit.GetStatus() == 4); 
-
-    std::cout << "Fitting complete" << std::endl;
-    double output[nparm], err[nparm];
-
-    for(int i = 0; i < nparm; i++) {
-        minuit.GetParameter(i, output[i], err[i]);
-        std::cout << parName[i] << "\t" << output[i] << " +/- " << err[i] << std::endl;
-    }
-
-    //    TGraph *g1g2 = (TGraph*) minuit.Contour(100,0,1);
-    //    g1g2 -> Draw();
-    //    TGraph *g1g3 = (TGraph*) minuit.Contour(100,0,2);
-    //    g1g3 -> Draw();
-    //    TGraph *g2g3 = (TGraph*) minuit.Contour(100,1,2);
-    //    g2g3 -> Draw();
-
-    return;
-}
-
-void Experiment::SetG(double g1New, double g2New, double g3New) {
-    g1 = g1New; g2 = g2New; g3 = g3New;
-    p -> SetG(g1,g2,g3);
-}
-
