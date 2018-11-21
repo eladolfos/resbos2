@@ -77,7 +77,6 @@ class ResBos {
 }
 
 extern "C" {
-    class ResBos::ResBos;
     typedef ResBos::ResBos RESBOS;
 
     // Constructor
