@@ -253,6 +253,8 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,FourVector &
     return yJaco1*yJaco2*pow(2.0*pi,4)*dPhase2;
 }
 
+std::mutex writelock2;
+
 // Specialized phase space generator for Vector boson resummation
 double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace, std::vector<FourVector> &p){
     double YM = Mass[0];
@@ -261,6 +263,10 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
 
     double Q2, Q, WtQ2;
     double yMinQ, yMaxQ, yVar, yNorm;
+    if(qMax == qMin) {
+        qMax += Yg;
+        qMin -= Yg;
+    }
     switch(iMonte){
         case 0:
         case 3:
@@ -326,8 +332,6 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
     double yb = yMax*(2.0*x[2]-1.0);
     double WtYb = 2.0*yMax;
     double x1 = sqrt(tau)*exp(yb), x2 = tau/x1;
-
-    std::cout << Q << " " << qt << " " << yb << std::endl;
    
     double r[2];
     r[0] = x[3];
@@ -414,7 +418,7 @@ constexpr int LeviCevita(const int i, const int j, const int k, const int l) {
 
 // Calculate the remaining vector needed for the transformation between CS-Frame and Lab Frame
 FourVector PhaseSpace::GetYVect(const double dQ, const FourVector Q, const FourVector X, const FourVector Z) const {
-    FourVector Y;
+    FourVector Y = {0,0,0,0};
     for(int i = 0; i < 4; i++){
         for(int j = 0; j < 4; j++) {
             for(int k = 0; k < 4; k++) {
@@ -427,7 +431,7 @@ FourVector PhaseSpace::GetYVect(const double dQ, const FourVector Q, const FourV
         }
     }
 
-    Y[3] = -Y.E();
+    Y[3] = -Y[3];
 
     return Y;
 

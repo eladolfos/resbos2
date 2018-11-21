@@ -17,14 +17,14 @@ ResBos::ResBos(IO::Settings* _settings, Process* _process, Calculation* _calc,
        std::pair<Beam::Beam*,Beam::Beam*> _beams) 
     : settings(_settings), process(_process), calc(_calc), beams(_beams) {}
 
-ResBos::~ResBos(){
-    delete settings;
-}
+ResBos::~ResBos(){}
 
 std::function<double(double*, double)> ResBos::GetXSect() const {
     auto func = [this](double *x, double wgt) {return XSect(x,wgt);};
     return func;
 }
+
+std::mutex writelock;
 
 double ResBos::XSect(double *x, double wgt) const {
     std::vector<double> Point(process -> GetNDim());
