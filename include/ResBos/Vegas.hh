@@ -8,14 +8,21 @@
 #include <fstream>
 #include <cmath>
 #include <iostream>
-#include "KBNSummation.hh"
 
-//class Random;
 #include "ResBos/Random.hh"
 
 #define ndmx 100
 #define TINY 1.0E-30
 
+class KBNSummation{
+    public:
+        KBNSummation(): sum{0}, correction{0} { };
+        inline double GetSum() noexcept {return sum + correction;};
+        void AddTerm(double value) noexcept;
+        inline void Reset() noexcept {sum = 0; correction = 0;} ;
+    private:
+        double sum, correction;
+};
 
 class Vegas{
     public:
