@@ -8,6 +8,7 @@ namespace ResBos {
 class Wpm : public Process {
     public:
         void Initialize(const IO::Settings&);
+        void InitializeMCFM() {return;};
 
         // Information about the calculation
         virtual int GetChannels() const {return nChannels;}

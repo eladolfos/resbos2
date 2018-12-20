@@ -37,7 +37,6 @@ RESBOS* CreateResbos(char* fname, size_t len) {
     std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
             settings.GetSetting<std::string>("Process"),resbos,settings);
     if(process == nullptr) throw std::runtime_error("ResBos: Invalid Process type");
-    process -> Initialize(settings);
     resbos -> SetProcess(process);
     
     // Setup calculation
@@ -87,6 +86,10 @@ RESBOS* CreateResbos(char* fname, size_t len) {
     }
 
     return resbos;
+}
+
+void InitElectroweak(RESBOS* resbos, double mZ, double mW, double GF) {
+    resbos -> InitElectroweak(mZ,mW,GF);
 }
 
 void DeleteResbos(RESBOS* resbos) {

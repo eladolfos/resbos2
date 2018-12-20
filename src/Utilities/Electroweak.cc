@@ -131,3 +131,21 @@ void Electroweak::CalculateParams() {
     zcoupl = M_PI*alpha0/sws/cws;
     wcoupl = sqrt(2.0)*mW*mW*GF/2.0;
 }
+
+void Electroweak::MCFMInit(double mzIn, double mwIn, double GFin) {
+
+    GF = GFin;
+    mW = mwIn;
+    mZ = mzIn;
+
+    std::complex<double> cws = mW*mW/mZ/mZ;
+    sws = static_cast<std::complex<double>>(1) - cws;
+
+    cw = sqrt(cws);
+    sw = sqrt(sws);
+
+    alpha0 = sqrt(2.0)*mW*mW*GF*sws/M_PI;
+    acoupl = 2.0*M_PI*alpha0;
+    zcoupl = M_PI*alpha0/sws/cws;
+    wcoupl = sqrt(2.0)*mW*mW*GF/2.0;
+}

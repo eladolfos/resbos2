@@ -16,6 +16,9 @@ class Electroweak {
         Electroweak(const IO::Settings *s);
         virtual ~Electroweak() {};
 
+        // MCFM Init
+        virtual void MCFMInit(double mzIn, double mwIn, double GFin);
+
         // Getters
         virtual std::complex<double> GetAlpha0() const {return alpha0;}
         virtual std::complex<double> GetSW2() const {return sws;}

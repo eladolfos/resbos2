@@ -79,12 +79,68 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 
-    LOG_DEBUG("Photon Coupling to up quarks and electrons: " + std::to_string(CAA_E[0]) + " , " + std::to_string(CAA_O[0]));
-    LOG_DEBUG("Photon Coupling to down quarks and electrons: " + std::to_string(CAA_E[1]) + " , " + std::to_string(CAA_O[1]));
-    LOG_DEBUG("Z Coupling to up quarks and electrons: " + std::to_string(CZZ_E[0]) + " , " + std::to_string(CZZ_O[0]));
-    LOG_DEBUG("Z Coupling to down quarks and electrons: " + std::to_string(CZZ_E[1]) + " , " + std::to_string(CZZ_O[1]));
-    LOG_DEBUG("Z-A Interference Coupling to up quarks and electrons: " + std::to_string(CZA_E[0]) + " , " + std::to_string(CZA_O[0]));
-    LOG_DEBUG("Z-A Interference Coupling to down quarks and electrons: " + std::to_string(CZA_E[1]) + " , " + std::to_string(CZA_O[1]));
+    LOG("Photon Coupling to up quarks and electrons: " + std::to_string(CAA_E[0]) + " , " + std::to_string(CAA_O[0]));
+    LOG("Photon Coupling to down quarks and electrons: " + std::to_string(CAA_E[1]) + " , " + std::to_string(CAA_O[1]));
+    LOG("Z Coupling to up quarks and electrons: " + std::to_string(CZZ_E[0]) + " , " + std::to_string(CZZ_O[0]));
+    LOG("Z Coupling to down quarks and electrons: " + std::to_string(CZZ_E[1]) + " , " + std::to_string(CZZ_O[1]));
+    LOG("Z-A Interference Coupling to up quarks and electrons: " + std::to_string(CZA_E[0]) + " , " + std::to_string(CZA_O[0]));
+    LOG("Z-A Interference Coupling to down quarks and electrons: " + std::to_string(CZA_E[1]) + " , " + std::to_string(CZA_O[1]));
+}
+
+// Process specific initialization for MCFM Interface
+void DrellYan::InitializeMCFM() {
+    // Define couplings using EW class
+    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
+    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
+    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
+    double gau=-1;
+    double gad=1.0;
+    double gal=1.0;
+    gvu=gvu/2.0; 
+    gvd=gvd/2.0;
+    gvl=gvl/2.0;
+    gau=gau/2.0;
+    gad=gad/2.0;
+    gal=gal/2.0;
+
+    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
+    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+
+    double EL_Z = (gvl-gal)*FAC/2.0;
+    double ER_Z = (gvl+gal)*FAC/2.0;
+
+    double QL_Z1 = (gvu-gau)*FAC/2.0; 
+    double QR_Z1 = (gvu+gau)*FAC/2.0;
+    double QL_Z2 = (gvd-gad)*FAC/2.0;
+    double QR_Z2 = (gvd+gad)*FAC/2.0;
+
+    double QL_A1 = (2.0/3.0)*FAC_A;
+    double QR_A1 = (2.0/3.0)*FAC_A;
+    double QL_A2 = (-1.0/3.0)*FAC_A;
+    double QR_A2 = (-1.0/3.0)*FAC_A;
+    double EL_A = -1.0*FAC_A;
+    double ER_A = -1.0*FAC_A;
+
+    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
+    CAA_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
+    CAA_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
+    CZZ_E[0] = ( QL_Z1*QL_Z1 + QR_Z1*QR_Z1 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+    CZZ_O[0] = ( QL_Z1*QL_Z1 - QR_Z1*QR_Z1 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+    CZA_E[0] = ( QL_Z1*QL_A1 + QR_Z1*QR_A1 )*( EL_Z*EL_A + ER_Z*ER_A );
+    CZA_O[0] = ( QL_Z1*QL_A1 - QR_Z1*QR_A1 )*( EL_Z*EL_A - ER_Z*ER_A );
+    CAA_E[1] = ( QL_A2*QL_A2 + QR_A2*QR_A2 )*( EL_A*EL_A + ER_A*ER_A );
+    CAA_O[1] = ( QL_A2*QL_A2 - QR_A2*QR_A2 )*( EL_A*EL_A - ER_A*ER_A );
+    CZZ_E[1] = ( QL_Z2*QL_Z2 + QR_Z2*QR_Z2 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+    CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+    CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
+    CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
+
+    LOG("Photon Coupling to up quarks and electrons: " + std::to_string(CAA_E[0]) + " , " + std::to_string(CAA_O[0]));
+    LOG("Photon Coupling to down quarks and electrons: " + std::to_string(CAA_E[1]) + " , " + std::to_string(CAA_O[1]));
+    LOG("Z Coupling to up quarks and electrons: " + std::to_string(CZZ_E[0]) + " , " + std::to_string(CZZ_O[0]));
+    LOG("Z Coupling to down quarks and electrons: " + std::to_string(CZZ_E[1]) + " , " + std::to_string(CZZ_O[1]));
+    LOG("Z-A Interference Coupling to up quarks and electrons: " + std::to_string(CZA_E[0]) + " , " + std::to_string(CZA_O[0]));
+    LOG("Z-A Interference Coupling to down quarks and electrons: " + std::to_string(CZA_E[1]) + " , " + std::to_string(CZA_O[1]));
 }
 
 double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const {

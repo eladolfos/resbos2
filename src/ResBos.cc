@@ -1,6 +1,7 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Beam.hh"
 #include "ResBos/Calculation.hh"
+#include "ResBos/Electroweak.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/Settings.hh"
@@ -23,8 +24,6 @@ std::function<double(double*, double)> ResBos::GetXSect() const {
     auto func = [this](double *x, double wgt) {return XSect(x,wgt);};
     return func;
 }
-
-std::mutex writelock;
 
 double ResBos::XSect(double *x, double wgt) const {
     std::vector<double> Point(process -> GetNDim());
@@ -49,6 +48,11 @@ double ResBos::GetMatrixElement(double *x) const {
 
 bool ResBos::SetupMCFMInterface(std::string filename) {
     std::cout << "here" << std::endl;    
+}
+
+void ResBos::InitElectroweak(double mZ, double mW, double GF) {
+    GetProcess() -> GetEW() -> MCFMInit(mZ, mW, GF); 
+    GetProcess() -> InitializeMCFM();
 }
 
 bool ResBos::Cuts(const std::vector<FourVector>& momenta) const {

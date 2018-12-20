@@ -253,12 +253,6 @@ namespace ResBos {
         double sud = Sudakov(b,Q);
         double cfcf = resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
       
-        if(mode == 0) {
-            if(GetScheme() == Scheme::CSS) std::cout << "CSS: ";
-            else std::cout << "CFG: ";
-            std::cout << b << " " << sud << " " << cfcf << " " << std::endl;
-        }
-
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
     }
 

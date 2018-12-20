@@ -14,6 +14,7 @@ class DrellYan : public Process {
         static std::string GetName() {return "DrellYan";}
         bool IsRegistered() {return registered;}
         void Initialize(const IO::Settings&);
+        void InitializeMCFM();
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
@@ -100,6 +101,7 @@ class A0 : public Process {
         static std::string GetName() {return "A0";}
         bool IsRegistered() {return registered;}
         void Initialize(const IO::Settings&);
+        void InitializeMCFM() {return;};
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
@@ -138,6 +140,7 @@ class Z0 : public Process {
         static std::string GetName() {return "Z0";}
         bool IsRegistered() {return registered;}
         void Initialize(const IO::Settings&);
+        void InitializeMCFM() {return;};
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;

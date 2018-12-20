@@ -59,6 +59,7 @@ class ResBos {
         static ResBos& MCFMInstance();
         virtual bool SetupMCFMInterface(std::string);
         virtual double GetMatrixElement(double*) const;
+        virtual void InitElectroweak(double mZ, double mW, double GF);
 
     private:
         // Helper functions for event generation
@@ -87,6 +88,7 @@ extern "C" {
 
     // Functions
     double MatrixElement(const RESBOS*, double*);
+    void InitElectroweak(RESBOS*, double, double, double);
 }
 
 #endif

@@ -32,6 +32,7 @@ namespace ResBos {
             virtual ~Process();
             
             virtual void Initialize(const IO::Settings&) = 0;
+            virtual void InitializeMCFM() = 0;
             virtual bool IsRegistered() = 0;
 
             // Information about the calculation

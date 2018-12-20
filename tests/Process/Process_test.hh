@@ -15,6 +15,7 @@ typedef std::vector<std::pair<int,int>> Partons;
 class MockProcess : public ResBos::Process {
     public:
         MOCK_METHOD1(Initialize,void(const IO::Settings&));
+        MOCK_METHOD0(InitializeMCFM,void());
         MOCK_METHOD0(IsRegistered,bool());
 
         // Mock Information about the calculation

@@ -253,8 +253,6 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,FourVector &
     return yJaco1*yJaco2*pow(2.0*pi,4)*dPhase2;
 }
 
-std::mutex writelock2;
-
 // Specialized phase space generator for Vector boson resummation
 double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace, std::vector<FourVector> &p){
     double YM = Mass[0];
