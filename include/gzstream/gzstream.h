@@ -81,6 +81,7 @@ public:
     void open( const char* name, int open_mode);
     void close();
     gzstreambuf* rdbuf() { return &buf; }
+    int is_open() {return buf.is_open();}
 };
 
 // ----------------------------------------------------------------------------
@@ -91,32 +92,24 @@ public:
 
 class igzstream : public gzstreambase, public std::istream {
 public:
-    igzstream() : std::istream( &buf) {b_open=false;} 
+    igzstream() : std::istream( &buf) {} 
     igzstream( const char* name, int open_mode = std::ios::in)
-        : gzstreambase( name, open_mode), std::istream( &buf) {b_open=true;}  
+        : gzstreambase( name, open_mode), std::istream( &buf) {}  
     gzstreambuf* rdbuf() { return gzstreambase::rdbuf(); }
     void open( const char* name, int open_mode = std::ios::in) {
         gzstreambase::open( name, open_mode);
-        b_open = true;
     }
-    bool is_open() {return b_open;}
-private:
-    bool b_open;
 };
 
 class ogzstream : public gzstreambase, public std::ostream {
 public:
-    ogzstream() : std::ostream( &buf) {b_open=false;}
+    ogzstream() : std::ostream( &buf) {}
     ogzstream( const char* name, int mode = std::ios::out)
-        : gzstreambase( name, mode), std::ostream( &buf) { b_open=true;}  
+        : gzstreambase( name, mode), std::ostream( &buf) {}  
     gzstreambuf* rdbuf() { return gzstreambase::rdbuf(); }
     void open( const char* name, int open_mode = std::ios::out) {
         gzstreambase::open( name, open_mode);
-        b_open = true;
     }
-    bool is_open() {return b_open;}
-private:
-    bool b_open;
 };
 
 #ifdef GZSTREAM_NAMESPACE
