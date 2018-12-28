@@ -1,3 +1,7 @@
+if(USE-GZIP)
+    add_subdirectory(gzstream)
+endif(USE-GZIP)
+
 add_subdirectory(Utilities)
 add_subdirectory(fftwpp)
 add_subdirectory(Beam)
@@ -39,7 +43,7 @@ add_executable(resbos main.cc ResBos.cc)
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
 #add_compile_definitions(DEBUG)
-target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities Threads::Threads)
+target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities gzstream Threads::Threads)
 
 #include_directories(${Resbos_SOURCE_DIR}/include)
 #add_library(resbosfitlib "")

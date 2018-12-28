@@ -21,6 +21,10 @@
 
 #include "ResBos/Logger.hh"
 
+#ifdef HAVE_GZIP
+#include "gzstream/gzstream.h"
+#endif
+
 //#include "ResBos/PeakFinder.hh"
 
 namespace ResBos {
@@ -309,9 +313,15 @@ namespace ResBos {
         gridKeys << std::setw(9) << yMin << std::setw(9) << yMax << std::endl;
 
         // Create file
+#ifdef HAVE_GZIP
+        std::string filename = "ResBos_GridFile_" 
+            + std::to_string(gridFileNum) + ".out.gz"; 
+        ogzstream gridOut(("Grids/" + filename).c_str());
+#else
         std::string filename = "ResBos_GridFile_" 
             + std::to_string(gridFileNum) + ".out"; 
         std::ofstream gridOut("Grids/" + filename);
+#endif
        
         // Ensure file opened
         if(!gridOut.is_open())
@@ -454,12 +464,21 @@ namespace ResBos {
 
         if(!found) return false;
 
+#ifdef HAVE_GZIP
+        // If the file is found, we know its key and can construct the name
+        std::string filename = "ResBos_GridFile_" 
+            + std::to_string(key) + ".out.gz"; 
+        // Load file
+        igzstream gridIn(("Grids/" + filename).c_str());
+
+#else
         // If the file is found, we know its key and can construct the name
         std::string filename = "ResBos_GridFile_" 
             + std::to_string(key) + ".out"; 
-
         // Load file
         std::ifstream gridIn("Grids/" + filename);
+#endif
+
         if(!gridIn.is_open()) {
             throw std::runtime_error("Grid file has been deleted or moved, but not updated in gridlist file");
         }
