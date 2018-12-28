@@ -464,22 +464,29 @@ namespace ResBos {
 
         if(!found) return false;
 
+        std::ifstream *gridIn;
 #ifdef HAVE_GZIP
         // If the file is found, we know its key and can construct the name
         std::string filename = "ResBos_GridFile_" 
-            + std::to_string(key) + ".out.gz"; 
+            + std::to_string(key) + ".out"; 
         // Load file
-        igzstream gridIn(("Grids/" + filename).c_str());
-
+        gridIn = new igzstream(("Grids/" + filename + ".gz").c_str());
+        
+        try{
+            if(!gridIn -> is_open())
+                throw std::runtime_error("No gzip file");
+        } catch {
+            gridIn = new std::ifstream("Grids/" + filename);
+        }
 #else
         // If the file is found, we know its key and can construct the name
         std::string filename = "ResBos_GridFile_" 
             + std::to_string(key) + ".out"; 
         // Load file
-        std::ifstream gridIn("Grids/" + filename);
+        gridIn = new std::ifstream("Grids/" + filename);
 #endif
 
-        if(!gridIn.is_open()) {
+        if(!gridIn -> is_open()) {
             throw std::runtime_error("Grid file has been deleted or moved, but not updated in gridlist file");
         }
 
@@ -489,7 +496,7 @@ namespace ResBos {
         ss << std::left;
         ss << std::setw(17) << "Q" << std::setw(17) << "Qt" << std::setw(17) << "y";
         std::string lastHeaderLine = ss.str();
-        while(getline(gridIn,line)) {
+        while(getline(*gridIn,line)) {
             if(line.find(lastHeaderLine) != std::string::npos) break;
         }
             
@@ -498,14 +505,14 @@ namespace ResBos {
         std::vector<double> QGrid, QTGrid, YGrid;
         std::map<int,std::vector<double>> values;
         std::string token;
-        while(gridIn >> token) {
+        while(*gridIn >> token) {
             QGrid.push_back(std::stod(token));
-            gridIn >> token;
+            *gridIn >> token;
             QTGrid.push_back(std::stod(token));
-            gridIn >> token;
+            *gridIn >> token;
             YGrid.push_back(std::stod(token));
             for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
-                gridIn >> token;
+                *gridIn >> token;
                 values[iChannel].push_back(std::stod(token));
             }
         }
