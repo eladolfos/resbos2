@@ -28,8 +28,9 @@ install(TARGETS Resbos
 add_library(MCFMInterface "")
 if(USE-GZIP)
 target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads gzstream)
-endif(USE-GZIP)
+else(USE-GZIP)
 target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads)
+endif(USE-GZIP)
 target_sources(MCFMInterface
     PRIVATE
     MCFMInterface.cc
@@ -48,8 +49,9 @@ include_directories(${Hoppet_INCLUDE_DIR})
 #add_compile_definitions(DEBUG)
 if(USE-GZIP)
 target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities gzstream Threads::Threads)
-endif(USE-GZIP)
+else(USE-GZIP)
 target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities Threads::Threads)
+endif(USE-GZIP)
 
 #include_directories(${Resbos_SOURCE_DIR}/include)
 #add_library(resbosfitlib "")

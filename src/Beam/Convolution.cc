@@ -17,6 +17,10 @@
 #define LOGGING_LEVEL_1
 #endif
 
+#ifdef HAVE_GZIP
+#include "gzstream/gzstream.h"
+#endif
+
 #include "ResBos/Logger.hh"
 
 // Store information about the ThreadPool
@@ -1050,8 +1054,14 @@ namespace Beam {
         // Create unique filename
         std::string filename = pdfName + "_" + std::to_string(iset) + "_Conv_" + gridString + ".out";
 
+#ifdef HAVE_GZIP
+        // Open output file
+        ogzstream gridOut(("ConvGrids/" + filename + ".gz").c_str());
+#else
         // Open output file
         std::ofstream gridOut("ConvGrids/" + filename);
+#endif
+        // Check to ensure the file opens correctly
         if(!gridOut.is_open()) {
             throw std::runtime_error("Unable to open file: " + filename);
         }
@@ -1115,16 +1125,70 @@ namespace Beam {
 
         // Check if file exists
         std::string filename = pdfName + "_" + std::to_string(iset) + "_Conv_" + gridString + ".out";
-        std::ifstream gridIn("ConvGrids/" + filename);
-        if(!gridIn.is_open()) {
-            LOG("Could not load file: " + filename);
-            return false;
-        }
 
         // Initialize temp map to hold values
         std::map<int, Utility::Grid2D*> grid; 
         for(int i = -5; i < 6; ++i)
             grid[i] = new Utility::Grid2D(xVec, qVec);
+
+#ifdef HAVE_GZIP
+        try {
+            // Load file
+            igzstream gridIn(("Grids/" + filename + ".gz").c_str());
+
+            // Check to see if the file exists zipped, if not try with an unzipped version
+            if(!gridIn.is_open())
+                throw std::runtime_error("No gzip file");
+
+            // Skip over the header since it is not needed
+            std::string line;
+            for(unsigned int i = 0; i < 8; ++i) 
+                std::getline(gridIn, line);
+    
+            // Read lines in
+            double value;
+            for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i) {
+                for(unsigned int j = 0; j < grid[0] -> GetYDim(); ++j) {
+                    for(int pid = -5; pid < 6; ++pid) {
+                        gridIn >> value;
+                        grid[pid] -> AddPoint(i, j, value);
+                    }
+                }
+            }
+
+        // Catch a non-exsistent gzip file and search to see if there is one unzipped
+        } catch (std::exception &e) {
+            std::ifstream gridIn("Grids/" + filename);
+
+            if(!gridIn.is_open()) {
+                LOG("Could not load file: " + filename);
+                return false;
+            }
+
+            // Skip over the header since it is not needed
+            std::string line;
+            for(unsigned int i = 0; i < 8; ++i) 
+                std::getline(gridIn, line);
+    
+            // Read lines in
+            double value;
+            for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i) {
+                for(unsigned int j = 0; j < grid[0] -> GetYDim(); ++j) {
+                    for(int pid = -5; pid < 6; ++pid) {
+                        gridIn >> value;
+                        grid[pid] -> AddPoint(i, j, value);
+                    }
+                }
+            }
+        }
+#else //NO HAVE_GZIP
+        // Load file
+        std::ifstream gridIn("ConvGrids/" + filename);
+
+        if(!gridIn.is_open()) {
+            LOG("Could not load file: " + filename);
+            return false;
+        }
 
         // Skip over the header since it is not needed
         std::string line;
@@ -1141,6 +1205,7 @@ namespace Beam {
                 }
             }
         }
+#endif
 
         switch(conv) {
             case Conv::C1:

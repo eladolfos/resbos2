@@ -464,29 +464,84 @@ namespace ResBos {
 
         if(!found) return false;
 
-        std::ifstream *gridIn;
-#ifdef HAVE_GZIP
-        // If the file is found, we know its key and can construct the name
-        std::string filename = "ResBos_GridFile_" 
-            + std::to_string(key) + ".out"; 
-        // Load file
-        gridIn = new igzstream(("Grids/" + filename + ".gz").c_str());
-        
-        try{
-            if(!gridIn -> is_open())
-                throw std::runtime_error("No gzip file");
-        } catch {
-            gridIn = new std::ifstream("Grids/" + filename);
-        }
-#else
-        // If the file is found, we know its key and can construct the name
-        std::string filename = "ResBos_GridFile_" 
-            + std::to_string(key) + ".out"; 
-        // Load file
-        gridIn = new std::ifstream("Grids/" + filename);
-#endif
+        // Initialize variables for readin
+        int nChannels = 2*resbos -> GetProcess() -> GetChannels();
+        std::vector<double> QGrid, QTGrid, YGrid;
+        std::map<int,std::vector<double>> values;
+        std::string token;
 
-        if(!gridIn -> is_open()) {
+        // If the file is found, we know its key and can construct the name
+        std::string filename = "ResBos_GridFile_" 
+            + std::to_string(key) + ".out"; 
+       
+#ifdef HAVE_GZIP
+        try{
+             // Load file
+             igzstream gridIn(("Grids/" + filename + ".gz").c_str());
+
+            // Check to see if the file exists zipped, if not try with an unzipped version
+            if(!gridIn.is_open())
+                throw std::runtime_error("No gzip file");
+
+            // Skip over the header
+            std::stringstream ss;
+            ss << std::left;
+            ss << std::setw(17) << "Q" << std::setw(17) << "Qt" << std::setw(17) << "y";
+            std::string lastHeaderLine = ss.str();
+            while(getline(gridIn,line)) {
+                if(line.find(lastHeaderLine) != std::string::npos) break;
+            }
+                
+            // Read in the data
+            while(gridIn >> token) {
+                QGrid.push_back(std::stod(token));
+                gridIn >> token;
+                QTGrid.push_back(std::stod(token));
+                gridIn >> token;
+                YGrid.push_back(std::stod(token));
+                for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+                    gridIn >> token;
+                    values[iChannel].push_back(std::stod(token));
+                }
+            }
+
+        // Catch a non-exsistent gzip file and search to see if there is one unzipped
+        } catch (std::exception &e) {
+            
+            // Load file
+            std::ifstream gridIn("Grids/" + filename);
+
+            if(!gridIn.is_open()) {
+                throw std::runtime_error("Grid file has been deleted or moved, but not updated in gridlist file");
+            }
+
+            // Skip over the header
+            std::stringstream ss;
+            ss << std::left;
+            ss << std::setw(17) << "Q" << std::setw(17) << "Qt" << std::setw(17) << "y";
+            std::string lastHeaderLine = ss.str();
+            while(getline(gridIn,line)) {
+                if(line.find(lastHeaderLine) != std::string::npos) break;
+            }
+                
+            // Read in the data
+            while(gridIn >> token) {
+                QGrid.push_back(std::stod(token));
+                gridIn >> token;
+                QTGrid.push_back(std::stod(token));
+                gridIn >> token;
+                YGrid.push_back(std::stod(token));
+                for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+                    gridIn >> token;
+                    values[iChannel].push_back(std::stod(token));
+                }
+            }
+        }
+#else //NOT HAVE_GZIP
+        // Load file
+        std::ifstream gridIn("Grids/" + filename);
+
+        if(!gridIn.is_open()) {
             throw std::runtime_error("Grid file has been deleted or moved, but not updated in gridlist file");
         }
 
@@ -496,26 +551,23 @@ namespace ResBos {
         ss << std::left;
         ss << std::setw(17) << "Q" << std::setw(17) << "Qt" << std::setw(17) << "y";
         std::string lastHeaderLine = ss.str();
-        while(getline(*gridIn,line)) {
+        while(getline(gridIn,line)) {
             if(line.find(lastHeaderLine) != std::string::npos) break;
         }
             
         // Read in the data
-        int nChannels = 2*resbos -> GetProcess() -> GetChannels();
-        std::vector<double> QGrid, QTGrid, YGrid;
-        std::map<int,std::vector<double>> values;
-        std::string token;
-        while(*gridIn >> token) {
+        while(gridIn >> token) {
             QGrid.push_back(std::stod(token));
-            *gridIn >> token;
+            gridIn >> token;
             QTGrid.push_back(std::stod(token));
-            *gridIn >> token;
+            gridIn >> token;
             YGrid.push_back(std::stod(token));
             for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
-                *gridIn >> token;
+                gridIn >> token;
                 values[iChannel].push_back(std::stod(token));
             }
         }
+#endif //HAVE_GZIP
 
         // Vectors of unique values of Q, qT, and Y
         std::vector<double> uQGrid(QGrid), uQTGrid(QTGrid), uYGrid(YGrid);
