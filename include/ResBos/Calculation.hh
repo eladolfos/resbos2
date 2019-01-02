@@ -47,18 +47,23 @@ namespace ResBos {
             virtual inline int GetBOrder() const {return BOrder;}
             virtual inline int GetCOrder() const {return COrder;}
             virtual inline int GetHOrder() const {return HOrder;}
+
             virtual inline double GetA1() const {return A1;}
             virtual inline double GetA2(int nf) const {return A2[nf-3];}
             virtual inline double GetA3(int nf) const {return A3[nf-3];}
             virtual inline double GetA4(int nf) const {return A4[nf-3];}
+            virtual inline double GetA5(int nf) const {return A5[nf-3];}
+
             virtual inline double GetB1(int nf) const {return B1[nf-3];}
             virtual inline double GetB2(int nf) const {return B2[nf-3];}
             virtual inline double GetB3(int nf) const {return B3[nf-3];}
+
             virtual inline double GetC1() const {return C1;}
             virtual inline double GetC2() const {return C2;}
             virtual inline double GetC3() const {return C3;}
             virtual inline double GetMuR() const {return muR;}
             virtual inline double GetMuF() const {return muR;}
+
             virtual inline Scheme GetScheme() const {return scheme;}
             virtual std::vector<Conv> GetNeededConvs() const = 0;
             virtual std::vector<double> GetPoint(double,double,double);
@@ -108,7 +113,7 @@ namespace ResBos {
             ResBos *resbos;
 
         private:
-            A5Choice A5err;
+            A5Choice A5Err;
             Scheme scheme;
             int AsymOrder, DeltaSigmaOrder;
             double C1, C2, C3, muR, muF;

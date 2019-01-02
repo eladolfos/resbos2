@@ -1134,7 +1134,7 @@ namespace Beam {
 #ifdef HAVE_GZIP
         try {
             // Load file
-            igzstream gridIn(("Grids/" + filename + ".gz").c_str());
+            igzstream gridIn(("ConvGrids/" + filename + ".gz").c_str());
 
             // Check to see if the file exists zipped, if not try with an unzipped version
             if(!gridIn.is_open())
@@ -1158,7 +1158,7 @@ namespace Beam {
 
         // Catch a non-exsistent gzip file and search to see if there is one unzipped
         } catch (std::exception &e) {
-            std::ifstream gridIn("Grids/" + filename);
+            std::ifstream gridIn("ConvGrids/" + filename);
 
             if(!gridIn.is_open()) {
                 LOG("Could not load file: " + filename);

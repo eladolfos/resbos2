@@ -324,6 +324,9 @@ namespace ResBos {
         if(GetAOrder()==2) return alpi*(GetA1()+alpi*GetA2(nf));
         if(GetAOrder()==3) return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*GetA3(nf)));
         if(GetAOrder()==4) return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*(GetA3(nf)+alpi*GetA4(nf))));
+        if(GetAOrder()==5) 
+            return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*(GetA3(nf)
+                            +alpi*(GetA4(nf)+alpi*GetA5(nf)))));
     }
 
     double Resummation::GetB(int nf, double alpi, double C1, double C2) const {
