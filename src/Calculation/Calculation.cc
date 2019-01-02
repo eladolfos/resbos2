@@ -38,7 +38,7 @@ namespace ResBos {
         else throw std::runtime_error("Process: Invalid scheme choice. Valid options are CSS or CFG");
 
         // Initialize A and B coefficients
-        A2.resize(3); A3.resize(3); A4.resize(3); 
+        A2.resize(3); A3.resize(3); A4.resize(3); A5.resize(3);
         B1.resize(3); B2.resize(3); B3.resize(3);
         InitialState initState = resbos -> GetProcess() -> GetInitState();
         if(initState == InitialState::qq) A1 = CF;
@@ -61,6 +61,21 @@ namespace ResBos {
                             +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2)));
                 // From 1808.08981: A4,q = 20702(2) - 5171.9(2) nf + 195.5722 nf^2 + 3.272344 nf^3 (expansion is alphas/(4pi))
                 A4[i] = (20702 - 5171.9*nf + 195.5722*nf*nf + 3.272344*nf*nf*nf)/pow(4.0,4);
+
+                // From 1812.11818: A5,q = (1.7 +/- 0.5, 1.1 +/- 0.5, 0.7 +/- 0.5) * 10^5 (expansion is alphas/(4pi))
+                if(A5Err == A5Central) {
+                    if(nf == 3) A5[i] = 1.7e5/pow(4.0,4);
+                    else if(nf == 4) A5[i] = 1.1e5/pow(4.0,4);
+                    else if(nf == 5) A5[i] = 0.7e5/pow(4.0,4);
+                } else if(A5Err == A5Plus) {
+                    if(nf == 3) A5[i] = 2.2e5/pow(4.0,4);
+                    else if(nf == 4) A5[i] = 1.6e5/pow(4.0,4);
+                    else if(nf == 5) A5[i] = 1.2e5/pow(4.0,4);
+                } else if(A5Err == A5Minus) {
+                    if(nf == 3) A5[i] = 1.2e5/pow(4.0,4);
+                    else if(nf == 4) A5[i] = 0.6e5/pow(4.0,4);
+                    else if(nf == 5) A5[i] = 0.2e5/pow(4.0,4);
+                }
             } else if(initState == InitialState::gg) {
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
                 B1[i] = -2*beta0(nf);
@@ -92,6 +107,7 @@ namespace ResBos {
         LOG("A[2](nf = 3,4,5) = " + std::to_string(A2[0]) + ", " + std::to_string(A2[1]) + ", " + std::to_string(A2[2]));
         LOG("A[3](nf = 3,4,5) = " + std::to_string(A3[0]) + ", " + std::to_string(A3[1]) + ", " + std::to_string(A3[2]));
         LOG("A[4](nf = 3,4,5) = " + std::to_string(A4[0]) + ", " + std::to_string(A4[1]) + ", " + std::to_string(A4[2]));
+        LOG("A[5](nf = 3,4,5) = " + std::to_string(A5[0]) + ", " + std::to_string(A5[1]) + ", " + std::to_string(A5[2]));
         LOG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
         LOG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
         LOG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));

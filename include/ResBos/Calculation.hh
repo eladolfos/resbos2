@@ -108,12 +108,14 @@ namespace ResBos {
             ResBos *resbos;
 
         private:
+            A5Choice A5err;
             Scheme scheme;
             int AsymOrder, DeltaSigmaOrder;
             double C1, C2, C3, muR, muF;
             int AOrder, BOrder, COrder, HOrder;
             double A1;
-            std::vector<double> A2, A3, A4, B1, B2, B3;
+            std::vector<double> A2, A3, A4, A5;
+            std::vector<double> B1, B2, B3;
             double qMin, qMax, qTMin, qTMax, yMin, yMax;
     };
 

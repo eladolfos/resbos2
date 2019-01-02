@@ -1181,7 +1181,7 @@ namespace Beam {
                 }
             }
         }
-#else //NO HAVE_GZIP
+#else //NOT HAVE_GZIP
         // Load file
         std::ifstream gridIn("ConvGrids/" + filename);
 
@@ -1205,7 +1205,7 @@ namespace Beam {
                 }
             }
         }
-#endif
+#endif //HAVE_GZIP
 
         switch(conv) {
             case Conv::C1:
