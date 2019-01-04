@@ -11,7 +11,8 @@ find_library(Hoppet_LIBRARY NAMES hoppet_v1
     HINTS $ENV{Hoppet_ROOT_DIR}/lib ${Hoppet_ROOT_DIR}/lib)
 
 IF(${Hoppet_LIBRARY} MATCHES "Hoppet_LIBRARY-NOTFOUND")
-    FIND_PROGRAM(Hoppet_CONFIG_EXECUTABLE NAMES hoppet-config)
+    FIND_PROGRAM(Hoppet_CONFIG_EXECUTABLE NAMES hoppet-config
+        HINTS $ENV{Hoppet_ROOT_DIR}/bin ${Hoppet_ROOT_DIR}/bin)
     IF(${Hoppet_CONFIG_EXECUTABLE} MATCHES "Hoppet_CONFIG_EXECUTABLE-NOTFOUND")
         MESSAGE(STATUS "Looking for Hoppet... hoppet-config executable not found")
     ELSE(${Hoppet_CONFIG_EXECUTABLE} MATCHES "Hoppet_CONFIG_EXECUTABLE-NOTFOUND")
