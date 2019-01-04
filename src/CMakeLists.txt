@@ -53,6 +53,11 @@ else(USE-GZIP)
 target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities Threads::Threads)
 endif(USE-GZIP)
 
+install(TARGETS resbos
+        ARCHIVE DESTINATION lib
+        LIBRARY DESTINATION lib
+        RUNTIME DESTINATION bin)
+
 #include_directories(${Resbos_SOURCE_DIR}/include)
 #add_library(resbosfitlib "")
 #set_target_properties(resbosfitlib PROPERTIES DEFINE_SYMBOL FITTING)
