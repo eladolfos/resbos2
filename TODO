@@ -1,23 +1,18 @@
-High Priority
--Matching efficiently of the resummed and asymptotic grids
--Ensure that the grid generation is correct
--Interfaces to SHERPA and MCFM for the perturbative piece
--Validate scale variations
--Interface histogram output to VEGAS code
-
-Medium Priority
--Introduce Command Line Parser
--VEGAS Interface
--Clean up code
--Improve speed
--Make code look more professional
--Scale variations and PDF variations more efficiently
--Allow different EW schemes / Reweighting with a user hook
--Recode the remaining processes
--Work on the peak finding algorithm and the width of it for alpha_s extraction
--Remove mandatory requirements of having ROOT
-
-Low Priority
--Improve integration of b-space
--Improve comments
--Polish build pipeline to make the make command look cleaner, and to remove unneeded checks
+- Add in basic fixed order calculation
+- Add in calculation of basic YTerm
+- Change total to WmA for the calculation
+- Add in a new total that includes the basic fixed order calculation for independent testing of the code
+- Finish up the other processes:
+    - ZU
+    - ZD
+    - A0
+    - Z0
+    - WPlus
+    - WMinus
+    - Higgs
+- Add in the different Higgs decay modes
+- Add in other EW schemes
+- Add in cuts
+- Make all the options only in the resbos.config file to make this easier
+- Ensure that the cross-section comes out right
+- Histogramming and event output
