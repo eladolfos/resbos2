@@ -2,7 +2,7 @@
 #define ENUMS_HH
 
 //Enumerate the calculation enums
-enum class GridType {Tot, Resum, Asym, DelSig};
+enum class GridType {Tot, Resum, Asym, DelSig, Pert, Y, WmA};
 enum class Scheme {CFG, CSS}; 
 enum class Conv {C, C1, C2, C1P1, C1P1P1, C1P2, C2P1, G1, G1P1}; 
 enum class Splitting {P1 = 1, P2 = 2, P3 = 3, P1P1 = 11, P1P1P1 = 111, P1P2 = 12, P2P1 = 21}; 
@@ -24,6 +24,10 @@ inline GridType ToGridType(const char s) {
     else if(s == 'R') return GridType::Resum;
     else if(s == 'A') return GridType::Asym;
     else if(s == 'D') return GridType::DelSig;
+    else if(s == 'P') return GridType::Pert;
+    else if(s == 'W') return GridType::WmA;
+    else if(s == 'Y') return GridType::Y;
+    else throw std::runtime_error("Grid is corrupt. " + s " is not a valid grid type");
 }
 
 #endif
