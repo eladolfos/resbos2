@@ -324,6 +324,13 @@ namespace ResBos {
             scale1 = muR;
             scale2 = muF;
             scale3 = 0;
+        } else if(gType == GridType::Pert) {
+            gridtype = "Pert" + std::to_string(PertOrder);
+            scale1 = muR;
+            scale2 = muF;
+            scale3 = 0;
+        } else {
+            throw std::runtime_error("Invalid grid type");
         }
 
         std::string processName = resbos -> GetProcess() -> Name();
@@ -378,6 +385,13 @@ namespace ResBos {
             gridOut << std::setw(20) << "Asymptotic Order: " << AsymOrder << std::endl;
             gridOut << std::setw(20) << "muR, muF: " 
                 << muR << ", " << muF << std::endl;
+        } else if(gType == GridType::Pert) {
+            gridOut << std::setw(20) << "GridType:" << "Perturbative" << std::endl;
+            gridOut << std::setw(20) << "Perturbative Order: " << PertOrder << std::endl;
+            gridOut << std::setw(20) << "muR, muF: " 
+                << muR << ", " << muF << std::endl;
+        } else {
+            throw std::runtime_error("Invalid grid type");
         }
         gridOut << std::setw(20) << "Q Min/Max: " << qMin << ", " << qMax << std::endl;
         gridOut << std::setw(20) << "Qt Min/Max: " << qTMin << ", " << qTMax << std::endl;
@@ -394,6 +408,8 @@ namespace ResBos {
                 gridOut << std::setw(17) << "DelSig" + std::to_string(i);
             else if(gType == GridType::Asym)
                 gridOut << std::setw(17) << "Asym" + std::to_string(i);
+            else if(gType == GridType::Pert)
+                gridOut << std::setw(17) << "Pert" + std::to_string(i);
         }
         gridOut << std::endl;
 
@@ -451,6 +467,13 @@ namespace ResBos {
             scale1 = muR;
             scale2 = muF;
             scale3 = 0;
+        } else if(gType == GridType::Pert) {
+            gridtype = "pert" + std::to_string(AsymOrder);
+            scale1 = muR;
+            scale2 = muF;
+            scale3 = 0;
+        } else {
+            throw std::runtime_error("Invalid grid mode");
         }
 
         bool found = false;

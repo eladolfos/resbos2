@@ -42,6 +42,7 @@ namespace ResBos {
 
             // Getters
             virtual inline int GetAsymOrder() const {return AsymOrder;}
+            virtual inline int GetPertOrder() const {return PertOrder;}
             virtual inline int GetDeltaSigmaOrder() const {return DeltaSigmaOrder;}
             virtual inline int GetAOrder() const {return AOrder;}
             virtual inline int GetBOrder() const {return BOrder;}
@@ -72,6 +73,7 @@ namespace ResBos {
 
             // Setters
             virtual inline void SetAsymOrder(int order) {AsymOrder = order;}
+            virtual inline void SetPertOrder(int order) {PertOrder = order;}
             virtual inline void SetDeltaSigmaOrder(int order) {DeltaSigmaOrder = order;}
             virtual inline void SetAOrder(int AOrder) {this -> AOrder = AOrder;}
             virtual inline void SetBOrder(int BOrder) {this -> BOrder = BOrder;}
@@ -115,7 +117,7 @@ namespace ResBos {
         private:
             A5Choice A5Err;
             Scheme scheme;
-            int AsymOrder, DeltaSigmaOrder;
+            int AsymOrder, PertOrder, DeltaSigmaOrder;
             double C1, C2, C3, muR, muF;
             int AOrder, BOrder, COrder, HOrder;
             double A1;

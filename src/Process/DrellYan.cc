@@ -231,6 +231,82 @@ double DrellYan::H2(const int nf) const {
         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0+17*pow(QCD::pi2,2)/45.0)
         + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }
+        
+double DrellYan::GetPert(double x1, double x2, double sh, double th, double uh, double mu,
+        double Q, double qt, int mode) const {
+    double qqb = 0, qg = 0, gq = 0, qbg = 0, gqb = 0;
+    double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
+    double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
+    int signQQB = 1, signG1 = 1, signG2 = 1, signG3 = 1, signG4 = 1;
+    if(mode % nAngular == 1) {
+        signQQB = -1;
+        signG2 = -1;
+        signG4 = -1;
+    } else if(mode % nAngular == 3) {
+        signQQB = -1;
+        signG1 = -1;
+        signG4 = -1;
+    } else if(mode % nAngular == 4) {
+        signG1 = -1;
+        signG2 = -1;
+    }
+    Partons partons = GetPartons(mode/nAngular);
+    for(auto parton : partons) {
+        qqb +=  1.0/sh*(
+                resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu)*
+                resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu)*
+                Amp2QQ(sh,th,uh,Q,qt,mode) + signQQB*
+                resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.second,x1,mu)*
+                resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.first,x2,mu)*
+                Amp2QQ(sh,uh,th,Q,qt,mode));
+
+        gqb += gPDF1*resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu);
+        gq  += gPDF1*resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.first,x2,mu);
+
+        qg  += gPDF2*resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu);
+        qbg += gPDF2*resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.second,x1,mu);
+    }
+
+    double gContrib = 1.0/sh * (
+            (signG1*gq + signG3*gqb) * Amp2GQ(sh,th,uh,Q,qt,mode) +
+            (signG2*qg + signG4*qbg) * Amp2GQ(sh,uh,th,Q,qt,mode));
+
+    return qqb + gContrib;
+}
+
+double DrellYan::Amp2QQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+    double result = (pow(sh+uh,2) + pow(sh+th,2))/uh/th; // = t/u + u/t + 2sQ^2/(ut)
+    double mt = sqrt(Q*Q + qt*qt);
+
+    double factor = 1.0;
+    if(mode % nAngular == 1) 
+        factor = qt*Q/mt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
+    else if(mode % nAngular == 2)
+        factor = qt*qt/mt/mt;
+    else if(mode % nAngular == 3)
+        factor = Q/mt;
+    else if(mode % nAngular == 4)
+        factor = 2*qt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
+
+    return factor*result*2.0/3.0/M_PI;
+}
+
+double DrellYan::Amp2GQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+    double result = -(pow(sh+th,2)+pow(uh+th,2))/uh/sh/4.0/M_PI;
+    double mt = sqrt(Q*Q + qt*qt);
+
+    double factor = 1.0;
+    if(mode % nAngular == 1) 
+        factor = qt*Q/mt/mt*(2.0*pow(sh+th,2)-pow(sh+uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
+    else if(mode % nAngular == 2)
+        factor = qt*qt/mt/mt*(pow(Q*Q+sh,2)+pow(Q*Q-uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
+    else if(mode % nAngular == 3)
+        factor = Q/mt*(1.0 - 2.0*uh*(Q*Q-sh)/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
+    else if(mode % nAngular == 4)
+        factor = 2*qt/mt*(1.0+(2.0*sh*(Q*Q-sh))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
+
+    return factor*result;
+}
 
 Partons ZU::GetPartons(int i) const {
     Partons partons;

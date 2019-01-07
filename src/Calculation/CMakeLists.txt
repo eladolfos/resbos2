@@ -10,6 +10,7 @@ target_sources(ResbosCalculation
     Asymptotic.cc
     Crossing.cc
     DeltaSigma.cc
+    Perturbative.cc
     Resummation.cc
     Total.cc
     )

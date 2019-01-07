@@ -40,6 +40,7 @@ namespace ResBos {
             virtual PhaseSpace* GetPS() const {return ps;}
             virtual Partons GetPartons(int i = 0) const = 0;
             virtual int GetChannels() const = 0;
+            virtual int GetNAngular() const = 0;
             virtual InitialState GetInitState() const = 0;
             std::string Name() const {return name;}
 
@@ -53,6 +54,7 @@ namespace ResBos {
             virtual double CxFCxF(double,double,double,int) const = 0;
             virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                               std::vector<FourVector>&) const = 0;
+            virtual double GetPert(double,double,double,double,double,double,double,double,int) const = 0;
 
         protected:
             ResBos *resbos;

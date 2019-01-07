@@ -19,6 +19,7 @@ class DrellYan : public Process {
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
+        int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const {return initState;}
 
         // Information pertaining to the hard part and matrix element
@@ -31,13 +32,18 @@ class DrellYan : public Process {
         virtual double CxFCxF(double,double,double,int) const;
         virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
+        virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
 
     protected:
         // Factory variables
         DrellYan(ResBos*,const IO::Settings&);
         static bool registered;
 
-        const int nChannels = 2, nDim = 5;
+        // Perturbative functions
+        double Amp2QQ(double,double,double,double,double,int) const;
+        double Amp2GQ(double,double,double,double,double,int) const;
+
+        const int nChannels = 2, nDim = 5, nAngular = 5;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 
@@ -106,6 +112,7 @@ class A0 : public Process {
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
+        int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const {return initState;}
 
         // Information pertaining to the hard part and matrix element
@@ -118,13 +125,18 @@ class A0 : public Process {
         virtual double CxFCxF(double,double,double,int) const;
         virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
+        virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
 
     private:
         // Factory variables
         A0(ResBos* resbos_, const IO::Settings& settings);
         static bool registered;
 
-        const int nChannels = 2, nDim = 5;
+        // Perturbative functions
+        double Amp2QQ(double,double,double,double,double,int) const;
+        double Amp2GQ(double,double,double,double,double,int) const;
+
+        const int nChannels = 1, nDim = 5, nAngular = 5;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 
@@ -144,7 +156,8 @@ class Z0 : public Process {
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
-        virtual int GetChannels() const;
+        virtual int GetChannels() const {return nChannels;}
+        int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const;
 
         // Information pertaining to the hard part and matrix element
@@ -157,13 +170,14 @@ class Z0 : public Process {
         virtual double CxFCxF(double,double,double,int) const;
         virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
+        virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
 
     private:
         // Factory variables
         Z0(ResBos* resbos_, const IO::Settings& settings);
         static bool registered;
 
-        const int nChannels = 2, nDim = 5;
+        const int nChannels = 1, nDim = 5, nAngular = 5;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 
