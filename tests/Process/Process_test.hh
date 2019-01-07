@@ -26,6 +26,7 @@ class MockProcess : public ResBos::Process {
         MOCK_CONST_METHOD1(GetPartons, Partons(int));
         MOCK_CONST_METHOD0(GetChannels, int());
         MOCK_CONST_METHOD0(GetInitState, InitialState());
+        MOCK_CONST_METHOD0(GetNAngular, int());
 
         // Mock information pertaining to the hard part and matrix element
         MOCK_CONST_METHOD0(GetNDim, int());
@@ -38,6 +39,7 @@ class MockProcess : public ResBos::Process {
         MOCK_CONST_METHOD3(GetPhaseSpacePoint, 
                            double(double*x, std::vector<double>&,
                                   std::vector<FourVector>&));
+        MOCK_CONST_METHOD9(GetPert, double(double,double,double,double,double,double,double,double,int));
         
 };
 
