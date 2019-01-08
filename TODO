@@ -2,11 +2,14 @@
 - Change total to WmA for the calculation
 - Add in a new total that includes the basic fixed order calculation for independent testing of the code
 - Finish up the other processes:
-    - ZU
-    - ZD
     - A0
     - Z0
     - Higgs
+    - WW
+    - ZZ
+    - AA
+    - Hj
+    - etc
 - Add in the different Higgs decay modes
 - Add in other EW schemes
 - Add in cuts

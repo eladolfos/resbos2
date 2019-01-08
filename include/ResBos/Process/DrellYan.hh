@@ -68,7 +68,9 @@ class ZU : public DrellYan {
 
     private:
         // Factory variables
-        ZU(ResBos* resbos_, const IO::Settings& settings) : DrellYan(resbos_, settings) {};
+        ZU(ResBos* resbos_, const IO::Settings& settings) : DrellYan(resbos_, settings) {
+            name = "ZU";
+        };
         static bool registered;
 
         const int nChannels = 1;
@@ -92,7 +94,9 @@ class ZD : public DrellYan {
 
     private:
         // Factory variables
-        ZD(ResBos* resbos_, const IO::Settings& settings) : DrellYan(resbos_, settings) {};
+        ZD(ResBos* resbos_, const IO::Settings& settings) : DrellYan(resbos_, settings) {
+            name = "ZD";
+        };
         static bool registered;
 
         const int nChannels = 1;
