@@ -9,7 +9,7 @@
     - Hj
     - etc
 - Add in the different Higgs decay modes
-- Add in other EW schemes
+- Add in other EW schemes (ZFitter interface?)
 - Add in cuts
 - Make all the options only in the resbos.config file to make this easier
 - Ensure that the cross-section comes out right
@@ -20,3 +20,6 @@
     - Z0
     - etc.
 - Histogramming and event output
+- Fitting for Non-Pert function
+- Use a better logger
+- MCFM Phase space factors

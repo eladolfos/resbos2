@@ -8,46 +8,51 @@ namespace ResBos {
 class Higgs : public Process {
     public:
         static std::unique_ptr<Process> Create(ResBos* resbos_, const IO::Settings &settings) {
-            return new Higgs(resbos,settings);
+            return std::unique_ptr<Higgs>(new Higgs(resbos_,settings));
         }
 
         static std::string GetName() {return "Higgs";}
         bool IsRegistered() {return registered;}
         void Initialize(const IO::Settings&);
+        void InitializeMCFM();
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
+        int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const {return initState;}
 
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
         virtual double H1() const;
         virtual double H2(const double Q) const;
-        virtual double H2(const int nf = 5) const;
+        virtual double H2(const int nf = 5) const {return 0;}
         virtual double ME(std::vector<double>,std::vector<double>) const;
-        virtual double GetCoupling(const double) const {return coupling;}
+        virtual double GetCoupling(const double) const;
         virtual double CxFCxF(double,double,double,int) const;
         virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
+        virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
 
     private:
         // Factory variables
-        Higgs(ResBos::ResBos*, const IO::Settings &);
+        Higgs(ResBos*, const IO::Settings &);
         static bool registered;
 
-        const int nChannels = 2;
+        // Perturbative functions
+        double Amp2GG(double,double,double,double) const;
+        double Amp2GQ(double,double,double,double) const;
+        double Amp2QQ(double,double,double,double) const;
+
+        const int nChannels = 1, nAngular = 1;
         int nDim;
-        const double coupling = 0.5;
         const InitialState initState = InitialState::gg;
 };
 
+/*
 class HiggsJet : public Process {
     public:
-        HiggsJet(ResBos::ResBos*, const IO::Settings &);
-        static Process* create(ResBos::ResBos* r, const IO::Settings &s) {
-            return new HiggsJet(r,s);
-        }
+        HiggsJet(ResBos*, const IO::Settings &);
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
@@ -183,7 +188,7 @@ class HiggsBbar : public Process {
 
         double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
 };
-
+*/
 }
 
 #endif

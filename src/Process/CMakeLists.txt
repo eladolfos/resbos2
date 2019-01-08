@@ -5,8 +5,9 @@ target_sources(ResbosProcess
     PRIVATE
     Process.cc
     ProcessFactory.cc
-    DrellYan.cc
     A0.cc
+    DrellYan.cc
+    Higgs.cc
     Wpm.cc
     Z0.cc
     )

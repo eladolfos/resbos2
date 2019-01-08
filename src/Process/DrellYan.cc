@@ -17,8 +17,6 @@
 namespace ResBos {
 
 REGISTER(DrellYan);
-REGISTER(ZU);
-REGISTER(ZD);
 
 DrellYan::DrellYan(ResBos *resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
     name = "DrellYan";
@@ -308,6 +306,8 @@ double DrellYan::Amp2GQ(double sh, double th, double uh, double Q, double qt, in
     return factor*result;
 }
 
+REGISTER(ZU);
+
 Partons ZU::GetPartons(int i) const {
     Partons partons;
     partons.push_back(std::make_pair(2,-2));
@@ -328,6 +328,8 @@ double ZU::CxFCxF(double mu, double x1, double x2, int mode) const {
     if(mode % 2 == 0) return total1+total2;
     return total1 - total2;
 }
+
+REGISTER(ZD);
 
 Partons ZD::GetPartons(int i) const {
     Partons partons;
