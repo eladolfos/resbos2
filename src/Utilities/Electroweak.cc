@@ -112,7 +112,7 @@ Electroweak::Electroweak(const IO::Settings *s){
     CKM[12] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0*(1.0+4*pow(km_a,2)),2);     // V_cs
     CKM[20] = pow(km_a*km_l*km_l,2);
 }
-
+        
 void Electroweak::CalculateParams() {
     if(inputs != EWInputs::GFMWMZ) 
         throw std::runtime_error("Electroweak: Currently those inputs are not implemented!");
