@@ -117,4 +117,60 @@ namespace ResBos {
         return resbos -> GetProcess() -> GetPert(x1,x2,sh,th,uh,GetMuR()*Q,Q,qt,mode)/T2;
     }
 
+    double CSMatrix(int i, int j, double Q, double qt) {
+        double r = qt/Q;
+        double sinCS = -r/sqrt(1+r*r);
+        double cosCS = 1.0/sqrt(1+r*r);
+        if(i == 0) {
+            if(j == 0) 
+                return 1;
+            else
+                return 0;
+        } else if(i == 1) {
+            if(j == 0) 
+                return 0;
+            else if(j == 1 || j == 2)
+                return 1.0/(4*cosCS*cosCS);
+            else
+                return -1.0/(4*cosCS*cosCS);
+        } else if(i == 2) {
+            if(j == 0)
+                return 0.5;
+            else if(j == 1 || j == 2)
+                return -(1+cosCS*cosCS)/(8*sinCS*sinCS*cosCS*cosCS);
+            else
+                return (1-3*cosCS*cosCS)/(8*sinCS*sinCS*cosCS*cosCS);
+        } else if(i == 3) {
+            if(j == 1)
+                return 1.0/(4*sqrt(2)*sinCS*cosCS);
+            else if(j == 2)
+                return -1.0/(4*sqrt(2)*sinCS*cosCS);
+            else
+                return 0;
+        }
+    }
+
+    double Perturbative::Born(double x1, double S, double T, double U, Q, qt, mode) {
+        double alphas = resbos -> GetAlpi(GetMuR()*Q) * M_PI;
+        double x2bar = (-Q*Q-x1*(T-Q*Q))/(x1*S+U-Q*Q);
+        double B = -U/(S+T-Q*Q);
+        double X1 = x1*S+U-Q*Q;
+        double w1 = w1qq(x1,x2bar);
+        std::vector<double> TBeta = {
+            NUL(Q,t,u)*AUL(s,t,u,Q),
+            NL1(Q,t,u)*AL1(s,t,u,Q),
+            NL2(Q,t,u)*AL2(s,t,u,Q),
+            NL12(Q,t,u)*AL12(s,t,u,Q)
+        }
+
+        std::vector<double> H(4,0);
+        for(int i = 0; i < 4; ++i) {
+            for(int j = 0; j < 4; ++j) {
+                H[i] += CSMatrix(i,j)*TBeta[j]; // (U+L, L, T, I)
+            }
+        }
+
+        
+    }
+
 }
