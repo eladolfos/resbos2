@@ -8,6 +8,7 @@ target_sources(ResbosProcess
     DrellYan.cc
     A0.cc
     Wpm.cc
+    Z0.cc
     )
 
 target_include_directories(ResbosProcess PUBLIC ${RESBOS_SOURCE_DIR}/include)

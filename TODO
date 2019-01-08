@@ -2,8 +2,6 @@
 - Change total to WmA for the calculation
 - Add in a new total that includes the basic fixed order calculation for independent testing of the code
 - Finish up the other processes:
-    - A0
-    - Z0
     - Higgs
     - WW
     - ZZ
@@ -15,4 +13,10 @@
 - Add in cuts
 - Make all the options only in the resbos.config file to make this easier
 - Ensure that the cross-section comes out right
+    - DrellYan
+    - ZU
+    - ZD
+    - A0
+    - Z0
+    - etc.
 - Histogramming and event output

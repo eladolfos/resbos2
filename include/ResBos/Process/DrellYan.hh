@@ -125,7 +125,7 @@ class A0 : public Process {
         virtual double H2(const double Q) const;
         virtual double H2(const int nf = 5) const;
         virtual double ME(std::vector<double>,std::vector<double>) const;
-        virtual double GetCoupling(const double) const {return coupling;}
+        virtual double GetCoupling(const double) const;
         virtual double CxFCxF(double,double,double,int) const;
         virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
@@ -145,6 +145,14 @@ class A0 : public Process {
         const InitialState initState = InitialState::qq;
 
         double C_E[2],C_O[2];
+        double alpha(double Q) const {return 1.0/137.0;}
+        const std::map<int,double> charge = {
+            {1,1.0/9.0},
+            {2,4.0/9.0},
+            {3,1.0/9.0},
+            {4,4.0/9.0},
+            {5,1.0/9.0}
+        };
 };
 
 class Z0 : public Process {
@@ -162,10 +170,10 @@ class Z0 : public Process {
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}
-        virtual InitialState GetInitState() const;
+        virtual InitialState GetInitState() const {return initState;}
 
         // Information pertaining to the hard part and matrix element
-        virtual int GetNDim() const;
+        virtual int GetNDim() const {return nDim;}
         virtual double H1() const;
         virtual double H2(const double Q) const;
         virtual double H2(const int nf = 5) const;
@@ -181,11 +189,17 @@ class Z0 : public Process {
         Z0(ResBos* resbos_, const IO::Settings& settings);
         static bool registered;
 
+        // Perturbative functions
+        double Amp2QQ(double,double,double,double,double,int) const;
+        double Amp2GQ(double,double,double,double,double,int) const;
+
         const int nChannels = 1, nDim = 5, nAngular = 5;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 
-        double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+        double C_E[2],C_O[2];
+        double charge(int,int) const;
+        std::map<int,double> ZFFA, ZFFV;
 };
 
 }

@@ -24,16 +24,6 @@ A0::A0(ResBos* resbos_, const IO::Settings &settings) : Process(resbos_,settings
 
 // Process specific initialization
 void A0::Initialize(const IO::Settings &settings) {
-//    mz = settings.GetSetting<double>("MZ");
-//    mw = settings.GetSetting<double>("MW");
-//    double cws = mw*mw/mz/mz;
-//    double sws = 1 - cws;
-//    double aem = sqrt(2.0)*mw*mw*GMU*sws/M_PI;
-//    double acoupl=2.0*M_PI*aem;
-//    double zcoupl=M_PI*aem/sws/cws;
-//    double wcoupl=sqrt(2.0)*mw*mw*GMU/2.0;
-//    double sw2_eff=1-mw*mw/(mz*mz);
-
     ps = new PhaseSpace(pow(resbos -> GetECM(),2));
     std::vector<double> Mass = {0,0,0};
     ps->SetMass(Mass);
@@ -95,32 +85,38 @@ double A0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
             ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
 }
 
+double A0::GetCoupling(const double Q) const {
+    return M_PI*pow(alpha(Q*Q),2)*4.0/9.0/Q/Q;
+}
+
 Partons A0::GetPartons(int i) const {
-    Partons results;
-    if(i==0) {
-        results.push_back(partons[0]);
-        results.push_back(partons[1]);
-    } else if(i==1) {
-        results.push_back(partons[2]);
-        results.push_back(partons[3]);
-        results.push_back(partons[4]);
-    } else return partons;
-    return results;
+    Partons partons;
+    partons.push_back(std::make_pair(2,-2));
+    partons.push_back(std::make_pair(4,-4));
+    partons.push_back(std::make_pair(1,-1));
+    partons.push_back(std::make_pair(3,-3));
+    partons.push_back(std::make_pair(5,-5));
+    return partons;
 }
 
 double A0::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total;
+    double total1 = 0, total2 = 0;
+    Partons partons = GetPartons(mode/2);
     for(auto parton : partons) {
-        if(parton.first % 2 == 0) {
-
-        } else {
-
-        }
+        total1 += charge.at(parton.first)
+               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
+               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
+        total2 += charge.at(parton.first)
+               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
+               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
     }
+
+    if(mode % 2 == 0) return total1+total2;
+    return total1 - total2;
 }
 
-double A0::GetPhaseSpacePoint(double *x, std::vector<double>& Masses, std::vector<FourVector>& momenta) const {
-
+double A0::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
+    return ps -> Wresph(x, 0.0, Point, momenta);
 }
 
 double A0::H1() const { 
@@ -160,18 +156,24 @@ double A0::GetPert(double x1, double x2, double sh, double th, double uh, double
     Partons partons = GetPartons(mode/nAngular);
     for(auto parton : partons) {
         qqb +=  1.0/sh*(
+                charge.at(parton.first) *
                 resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu)*
                 resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu)*
                 Amp2QQ(sh,th,uh,Q,qt,mode) + signQQB*
+                charge.at(parton.first) *
                 resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.second,x1,mu)*
                 resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.first,x2,mu)*
                 Amp2QQ(sh,uh,th,Q,qt,mode));
 
-        gqb += gPDF1*resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu);
-        gq  += gPDF1*resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.first,x2,mu);
+        gqb += gPDF1*resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu)
+             * charge.at(parton.first);
+        gq  += gPDF1*resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.first,x2,mu)
+             * charge.at(parton.first);
 
-        qg  += gPDF2*resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu);
-        qbg += gPDF2*resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.second,x1,mu);
+        qg  += gPDF2*resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu)
+             * charge.at(parton.first);
+        qbg += gPDF2*resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.second,x1,mu)
+             * charge.at(parton.first);
     }
 
     double gContrib = 1.0/sh * (
