@@ -1,9 +1,9 @@
 include_directories(${RESBOS_SOURCE_DIR}/include)
-include_directories(${FFTW_INCLUDE_DIR})
+#include_directories(${FFTW_INCLUDE_DIR})
 add_library(ResbosUtilities "")
 target_link_libraries(ResbosUtilities LINK_PUBLIC 
     ${RESBOS_UTILITIES_LIBRARIES}
-    ${FFTW_LIBRARY}
+    #    ${FFTW_LIBRARY}
     )
 target_sources(ResbosUtilities
     PRIVATE

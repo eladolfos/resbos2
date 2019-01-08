@@ -83,7 +83,7 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_package(LHAPDF REQUIRED)
 find_package(Hoppet REQUIRED)
-find_package(FFTW REQUIRED)
+#find_package(FFTW REQUIRED)
 
 # Optionally search for OpenMP
 #find_package(OpenMP)

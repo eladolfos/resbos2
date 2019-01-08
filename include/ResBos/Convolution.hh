@@ -9,9 +9,9 @@
 #include "ResBos/Enums.hh"
 #include "ResBos/QCDConst.hh"
 
-#include "fftwpp/Array.h"
-#include "fftwpp/Complex.h"
-#include "fftwpp/convolution.h"
+//#include "fftwpp/Array.h"
+//#include "fftwpp/Complex.h"
+//#include "fftwpp/convolution.h"
 
 const extern std::thread::id mainThread;
 
