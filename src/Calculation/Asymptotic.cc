@@ -1,4 +1,5 @@
 #include "ResBos/Asymptotic.hh"
+#include "ResBos/Electroweak.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/QCDConst.hh"
 #include "ResBos/ResBos.hh"
@@ -79,33 +80,38 @@ namespace ResBos {
         for(int i = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
             double q_qb=0, qb_q=0;
             for(auto parton : resbos -> GetProcess() -> GetPartons(i)) {
+                double ckm = 1.0;
+                if(resbos -> GetProcess() -> Name() == "WPlus"
+                || resbos -> GetProcess() -> Name() == "WMinus") {
+                    ckm = resbos -> GetProcess() -> GetEW() -> GetCKM(parton.first, parton.second);
+                }
                 ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
                         cMap12=beams.first -> BeamMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
                         cMap21=beams.second -> BeamMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
                         cMap22=beams.second -> BeamMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
 
                 // Alpha_s contribution to asymptotic piece
-                q_qb += (C11(nf,cMap11,cMap22)*dlnQ+C10(nf,cMap11,cMap22));
-                qb_q += (C11(nf,cMap12,cMap21)*dlnQ+C10(nf,cMap12,cMap21));
+                q_qb += ckm*(C11(nf,cMap11,cMap22)*dlnQ+C10(nf,cMap11,cMap22));
+                qb_q += ckm*(C11(nf,cMap12,cMap21)*dlnQ+C10(nf,cMap12,cMap21));
 
                 // Alpha_s^2 contribution to asymptotic piece
                 if(GetAsymOrder() > 1) {
                     q_qb += (C23(nf,cMap11,cMap22)*pow(dlnQ,3)
                             +C22(nf,cMap11,cMap22)*pow(dlnQ,2)
                             +C21(nf,cMap11,cMap22)*dlnQ
-                            +C20(nf,cMap11,cMap22))*alpi;
+                            +C20(nf,cMap11,cMap22))*alpi*ckm;
                     qb_q += (C23(nf,cMap12,cMap21)*pow(dlnQ,3)
                             +C22(nf,cMap12,cMap21)*pow(dlnQ,2)
                             +C21(nf,cMap12,cMap21)*dlnQ
-                            +C20(nf,cMap12,cMap21))*alpi;
+                            +C20(nf,cMap12,cMap21))*alpi*ckm;
 
                     if(GetMuF() != 1 || GetMuR() != 1) {
                         lnMuR = -2*log(GetMuR());
                         lnMuF = -2*log(GetMuF());
                         q_qb += (C21log(nf,cMap11,cMap22,lnMuR,lnMuF)*dlnQ
-                                +C20log(nf,cMap11,cMap22,lnMuR,lnMuF))*alpi;
+                                +C20log(nf,cMap11,cMap22,lnMuR,lnMuF))*alpi*ckm;
                         qb_q += (C21log(nf,cMap21,cMap12,lnMuR,lnMuF)*dlnQ
-                                +C20log(nf,cMap21,cMap12,lnMuR,lnMuF))*alpi;
+                                +C20log(nf,cMap21,cMap12,lnMuR,lnMuF))*alpi*ckm;
                     }
 
                     // Alpha_s^3 contribution to asymptotic piece
@@ -115,25 +121,26 @@ namespace ResBos {
                                 +C33(nf,cMap11,cMap22)*pow(dlnQ,3)
                                 +C32(nf,cMap11,cMap22)*pow(dlnQ,2)
                                 +C31(nf,cMap11,cMap22)*dlnQ
-                                +C30(nf,Q,cMap11,cMap22))*pow(alpi,2);
+                                +C30(nf,Q,cMap11,cMap22))*pow(alpi,2)*ckm;
                         qb_q += (C35(nf,cMap21,cMap12)*pow(dlnQ,5)
                                 +C34(nf,cMap21,cMap12)*pow(dlnQ,4)
                                 +C33(nf,cMap21,cMap12)*pow(dlnQ,3)
                                 +C32(nf,cMap21,cMap12)*pow(dlnQ,2)
                                 +C31(nf,cMap21,cMap12)*dlnQ
-                                +C30(nf,Q,cMap21,cMap12))*pow(alpi,2);
+                                +C30(nf,Q,cMap21,cMap12))*pow(alpi,2)*ckm;
                         if(GetMuF() != 1 || GetMuR() != 1) {
                             q_qb += (C33log(nf,cMap11,cMap22,lnMuR,lnMuF)*pow(dlnQ,3) 
                                     +C32log(nf,cMap11,cMap22,lnMuR,lnMuF)*pow(dlnQ,2)
                                     +C31log(nf,cMap11,cMap22,lnMuR,lnMuF)*dlnQ
-                                    +C30log(nf,cMap11,cMap22,lnMuR,lnMuF))*pow(alpi,2);
+                                    +C30log(nf,cMap11,cMap22,lnMuR,lnMuF))*pow(alpi,2)*ckm;
                             qb_q += (C33log(nf,cMap21,cMap12,lnMuR,lnMuF)*pow(dlnQ,3)
                                     +C32log(nf,cMap21,cMap12,lnMuR,lnMuF)*pow(dlnQ,2)
                                     +C31log(nf,cMap21,cMap12,lnMuR,lnMuF)*dlnQ
-                                    +C30log(nf,cMap21,cMap12,lnMuR,lnMuF))*pow(alpi,2);
+                                    +C30log(nf,cMap21,cMap12,lnMuR,lnMuF))*pow(alpi,2)*ckm;
                         }
                     }
-                }
+                }  
+
                 if(parton.first == parton.second) {
                     q_qb /= 2.0;
                     qb_q /= 2.0;
