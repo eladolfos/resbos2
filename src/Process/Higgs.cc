@@ -64,7 +64,7 @@ double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
 }
         
 double Higgs::GetCoupling(const double Q) const {
-    double result = sqrt(2.0)*GetEW()->GetGF()*M_PI/578.0;
+    double result = sqrt(2.0)*GetEW()->GetGF()*M_PI/576.0;
     result *= pow(resbos -> GetAlpi(Q)*Q,2);
     //TODO Add in scale dependence here
     return result;
@@ -110,12 +110,12 @@ double Higgs::GetPert(double x1, double x2, double sh, double th, double uh, dou
 
     double gg =  1.0/sh*gPDF1*gPDF2*Amp2GG(sh,th,uh,Q);
 
-    for(int pid = 0; pid < 5; ++pid) {
+    for(int pid = 1; pid < 6; ++pid) {
         gq += gPDF1*resbos->GetBeams().second->PDF(Beam::BDF::PDF,pid,x2,mu);
         gq += gPDF1*resbos->GetBeams().second->PDF(Beam::BDF::PDF,-pid,x2,mu);
 
-        qg += gPDF1*resbos->GetBeams().first->PDF(Beam::BDF::PDF,pid,x1,mu);
-        qg += gPDF1*resbos->GetBeams().first->PDF(Beam::BDF::PDF,-pid,x1,mu);
+        qg += gPDF2*resbos->GetBeams().first->PDF(Beam::BDF::PDF,pid,x1,mu);
+        qg += gPDF2*resbos->GetBeams().first->PDF(Beam::BDF::PDF,-pid,x1,mu);
 
         qqb += resbos->GetBeams().first->PDF(Beam::BDF::PDF,pid,x1,mu)
              * resbos->GetBeams().first->PDF(Beam::BDF::PDF,-pid,x2,mu);
