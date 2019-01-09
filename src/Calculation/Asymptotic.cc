@@ -85,10 +85,10 @@ namespace ResBos {
                 || resbos -> GetProcess() -> Name() == "WMinus") {
                     ckm = resbos -> GetProcess() -> GetEW() -> GetCKM(parton.first, parton.second);
                 }
-                ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
-                        cMap12=beams.first -> BeamMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
-                        cMap21=beams.second -> BeamMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
-                        cMap22=beams.second -> BeamMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
+                ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder()-1,parton.first, x1,GetMuF()*Q),
+                        cMap12=beams.first -> BeamMap(GetAsymOrder()-1,parton.second,x1,GetMuF()*Q),
+                        cMap21=beams.second -> BeamMap(GetAsymOrder()-1,parton.first, x2,GetMuF()*Q),
+                        cMap22=beams.second -> BeamMap(GetAsymOrder()-1,parton.second,x2,GetMuF()*Q);
 
                 // Alpha_s contribution to asymptotic piece
                 q_qb += ckm*(C11(nf,cMap11,cMap22)*dlnQ+C10(nf,cMap11,cMap22));
