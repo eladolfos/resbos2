@@ -14,7 +14,7 @@ class FourVector {
         virtual ~FourVector();
         FourVector(const double&, const double&, const double&, const double&);
         FourVector(const std::vector<double>&);
-        FourVector(const std::array<double,4>& p_) : p{p_} {}
+        FourVector(const std::array<double,4>& p_) : p(p_) {}
         FourVector(const FourVector&);
         constexpr FourVector(FourVector&&) = default;
 
