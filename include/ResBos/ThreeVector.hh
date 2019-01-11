@@ -14,7 +14,7 @@ class ThreeVector {
         ThreeVector() = default;
         ThreeVector(const double&, const double&, const double&);
         ThreeVector(const std::vector<double>&);
-        ThreeVector(const std::array<double,3>& p_) : p{p_} {}
+        ThreeVector(const std::array<double,3>& p_) : p(p_) {}
         ThreeVector(const ThreeVector&);
         constexpr ThreeVector(ThreeVector&&) = default;
         virtual ~ThreeVector() {};
