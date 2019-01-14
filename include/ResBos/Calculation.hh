@@ -113,6 +113,7 @@ namespace ResBos {
             GridType gType; 
             MapGrid3D grid;
             ResBos *resbos;
+            bool KinCorr;
 
         private:
             A5Choice A5Err;

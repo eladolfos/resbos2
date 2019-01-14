@@ -49,8 +49,14 @@ namespace ResBos {
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>GetYMax(Q,qt)) return asym;
 
-        double x1 = Q/ecm*exp(y); 
-        double x2 = Q/ecm*exp(-y); 
+        double x1, x2;
+        if(!KinCorr) {
+            x1 = Q/ecm*exp(y);
+            x2 = Q/ecm*exp(-y);
+        } else {
+            x1 = sqrt(Q*Q+qt*qt)/ecm*exp(y);
+            x2 = sqrt(Q*Q+qt*qt)/ecm*exp(-y);
+        }
 
         // Ensure that the x values are valid
         if(x1 > 1 || x2 > 1) {

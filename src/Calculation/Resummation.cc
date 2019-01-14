@@ -59,8 +59,14 @@ namespace ResBos {
 
         // Calculate the partonic fractions
         double ecm = resbos -> GetECM();
-        double x1 = Q/ecm*exp(y);
-        double x2 = Q/ecm*exp(-y);
+        double x1, x2;
+        if(!KinCorr) {
+            x1 = Q/ecm*exp(y);
+            x2 = Q/ecm*exp(-y);
+        } else {
+            x1 = sqrt(Q*Q+qt*qt)/ecm*exp(y);
+            x2 = sqrt(Q*Q+qt*qt)/ecm*exp(-y);
+        }
 
         // Ensure that the partonic fractions are in a physically allowed region
         if(x1 > 1 || x2 > 1) return resum;

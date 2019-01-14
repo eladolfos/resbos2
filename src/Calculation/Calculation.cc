@@ -32,6 +32,13 @@ namespace ResBos {
 
     void Calculation::Initialize(IO::Settings *s, ResBos *resbos_) {
         resbos = std::move(resbos_);
+
+        // Check if Kinematic Correction should be used
+        if(s->GetSettingBool("KinematicCorrection")) {
+            KinCorr = true;
+        }
+
+        // Initialize the scheme
         std::string schemeStr = s->GetSettingString("Scheme");
         if(schemeStr.compare("CSS") == 0) scheme = Scheme::CSS;
         else if(schemeStr.compare("CFG") == 0) scheme = Scheme::CFG;
