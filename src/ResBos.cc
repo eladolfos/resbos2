@@ -32,7 +32,7 @@ double ResBos::XSect(double *x, double wgt) const {
     double Q = Point[0], qt = Point[1], y = Point[2];
     if(PSwt == 0) return 0;
     if(!Cuts(momenta)) return 0;
-    std::vector<double> result = calc -> GetPoint(Q,y,qt);
+    std::vector<double> result = calc -> GetPoint(Q,qt,y);
     double MEwt = process -> ME(Point,result);
 
     if(WriteHists()) FillHists(momenta,MEwt*PSwt);
@@ -41,8 +41,9 @@ double ResBos::XSect(double *x, double wgt) const {
 }
 
 double ResBos::GetMatrixElement(double *x) const {
-    std::vector<double> result = calc -> GetPoint(x[0], x[1], x[2]);
-    std::vector<double> Point = {x[0], x[1], x[2], x[3], x[4]};
+    std::vector<double> Point = {x[0], x[1], x[2], x[3], 0};
+    double Q = Point[0], qt = Point[1], y = Point[2];
+    std::vector<double> result = calc -> GetPoint(Q,qt,y);
     return process -> ME(Point, result);
 }
 
