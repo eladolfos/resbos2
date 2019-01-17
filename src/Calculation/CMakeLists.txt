@@ -5,7 +5,7 @@ include_directories(${Hoppet_INCLUDE_DIR})
 target_link_libraries(ResbosCalculation ${RESBOS_CALCULATION_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY})
 target_sources(ResbosCalculation
     PRIVATE
-    Calculation.cc
+    Calculation_BY.cc
     CalculationFactory.cc
     Asymptotic.cc
     Crossing.cc
