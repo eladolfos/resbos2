@@ -3,7 +3,7 @@
 #include <iomanip>
 #include <fstream>
 
-#include "ResBos/Calculation.hh"
+#include "ResBos/Calculation_BY.hh"
 #include "ResBos/Electroweak.hh"
 #include "ResBos/FourVector.hh"
 #include "ResBos/Grid3D.hh"
@@ -217,7 +217,7 @@ namespace ResBos {
 
 //CBY
 // Read in the grid points to generate the grid at
-std::vector<double> GetVect(std::string filename) {
+std::vector<double> Calculation::GetVect(std::string filename) {
     std::ifstream input(filename);
 
     std::vector<double> x_;
