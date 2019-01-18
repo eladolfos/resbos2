@@ -14,7 +14,7 @@
 #include <chrono>
 #include <ctime>
 #include <algorithm>
-
+#include <iomanip>
 
 Vegas::Vegas(const int& dim, const int& iseed, const int& itmax, const int& calls, const int& nThreads_) noexcept :
         nDim{dim}, itmx{itmax}, ncall{calls}, nThreads{nThreads_} { ///Vegas initialization function
@@ -89,7 +89,8 @@ double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///M
             ndo = nd;
         }
         if(nprn >= 0){
-            std::cout << " Iteration, Integral, Accumulated Integral, Chi**2/it, Time for Iteration" << std::endl;
+            std::cout << std::left << std::setw(11) << "Iteration" << std::setw(22) <<  "Integral" << std::setw(24) <<  "Accumulated Integral" << std::setw(11) <<
+                "Chi**2/it" << std::setw(22) <<  "Time for Iteration" << std::endl;
         }
     }
 
@@ -172,7 +173,8 @@ double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///M
         sd = sqrt(1/swgt);
         tsi = sqrt(tsi);
         if(nprn>=0){
-            std::cout<< it+1 << " " << ti << " " << tsi << " " << avgi << " " << sd << " " << chi2a << " " << elapsedTime.count() << std::endl;
+            std::cout << std::left << std::setw(11) << it+1 << std::setw(7) << ti << " +/- " << std::setw(10) << tsi << std::setw(7) << avgi << " +/- " 
+                << std::setw(12) << sd << std::setw(12) << chi2a << std::setw(22) << elapsedTime.count() << std::endl;
             if(nprn>0){
                 for(int j = 0; j < nDim; j++){
                     for(int i = 0; i < nd; i++){
