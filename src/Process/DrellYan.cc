@@ -157,7 +157,7 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     double AA_PROP = 1.0;
     double ZA_PROP = Q_V*Q_V*(Q_V*Q_V-mz*mz)/Propagator;
 
-    double ALFA_Q2 = 1.0/132.3572536;
+    double ALFA_Q2 = GetEW() -> GetAlphaEM(Q_V*Q_V);
     ZA_PROP = ZA_PROP*(ALFA_Q2/EW_ALFA);
     AA_PROP = AA_PROP*pow(ALFA_Q2/EW_ALFA,2);
 
