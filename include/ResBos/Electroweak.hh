@@ -16,6 +16,9 @@ class Electroweak {
         Electroweak(const IO::Settings *s);
         virtual ~Electroweak() {};
 
+        // Init functions
+        virtual void initAlpha(const IO::Settings*);
+
         // MCFM Init
         virtual void MCFMInit(double mzIn, double mwIn, double GFin);
 
@@ -45,6 +48,7 @@ class Electroweak {
         virtual double GetGamT() const {return gamT;}
 
         virtual double GetCKM(int pid1, int pid2) const {return CKM.at(std::abs(pid1*pid2));}
+        virtual double GetAlphaEM(double);
 
     private:
         void CalculateParams();
@@ -54,7 +58,11 @@ class Electroweak {
         EWMassScheme massScheme;
         EWInputs inputs;
         double GF, gamW, gamZ, gamH, gamT;
-        bool fixedAlpha;
+        double alphaEM0, alphaEMMz;
+        int alphaEMOrder;
+        const std::array<double,5> Q2Step{0.26e-6, 0.011, 0.25, 3.5, 90.};
+        std::array<double,5> betaEM{0.1061, 0.2122, 0.460, 0.700, 0.725};
+        std::array<double,5> alphaEMStep;
         std::map<int,double> CKM;
 };
 
