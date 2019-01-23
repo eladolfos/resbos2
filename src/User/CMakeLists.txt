@@ -8,7 +8,7 @@ target_link_libraries(ResbosUser LINK_PUBLIC
 target_sources(ResbosUser
     PRIVATE
     UserCuts.cc
-    #    UserHists.cc
+    UserHistograms.cc
     )
 
 target_include_directories(ResbosUser PUBLIC ${RESBOS_SOURCE_DIR}/include)
