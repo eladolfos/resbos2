@@ -1,10 +1,3 @@
-- Get the G Terms working correctly for gluon initiated states
-- Add in calculation of basic YTerm
-- Change total to WmA for the calculation
-- Add in a new total that includes the basic fixed order calculation for independent testing of the code
-- Update GTests for untested code
-- Add in the different Higgs decay modes
-- Make all the options only in the resbos.config file
 - Ensure that the cross-section comes out right
     - DrellYan
     - ZU
@@ -12,7 +5,14 @@
     - A0
     - Z0
     - etc.
-- Add in cuts
+- Allow user to define decay products (electron or muon)
+- Get the G Terms working correctly for gluon initiated states
+- Add in calculation of basic YTerm
+- Change total to WmA for the calculation
+- Add in a new total that includes the basic fixed order calculation for independent testing of the code
+- Update GTests for untested code
+- Add in the different Higgs decay modes
+- Make all the options only in the resbos.config file
 - Histogramming and event output
 - Finish up the other processes:
     - WW
