@@ -27,7 +27,9 @@ class FourVector {
         virtual double M() const;
         virtual double Pt2() const;
         virtual double Pt() const;
+        virtual double Phi() const;
         virtual double Rapidity() const;
+        virtual double DeltaR(const FourVector&) const;
         virtual ThreeVector GetVect() const;
         
         // Setters
