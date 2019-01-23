@@ -21,6 +21,7 @@ class DrellYan : public Process {
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const {return initState;}
+        virtual const std::vector<int>& PIDs() const {return pids;}
 
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
@@ -48,6 +49,9 @@ class DrellYan : public Process {
         const InitialState initState = InitialState::qq;
 
         double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+
+        // Particles produced
+        const std::vector<int> pids{23,11,-11};
 };
 
 class ZU : public DrellYan {
@@ -118,6 +122,7 @@ class A0 : public Process {
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const {return initState;}
+        virtual const std::vector<int>& PIDs() const {return pids;}
 
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
@@ -153,6 +158,9 @@ class A0 : public Process {
             {4,4.0/9.0},
             {5,1.0/9.0}
         };
+
+        // Particles produced
+        const std::vector<int> pids{22,11,-11};
 };
 
 class Z0 : public Process {
@@ -171,6 +179,7 @@ class Z0 : public Process {
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const {return initState;}
+        virtual const std::vector<int>& PIDs() const {return pids;}
 
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
@@ -200,6 +209,9 @@ class Z0 : public Process {
         double C_E[2],C_O[2];
         double charge(int,int) const;
         std::map<int,double> ZFFA, ZFFV;
+
+        // Particles produced
+        const std::vector<int> pids{23,11,-11};
 };
 
 }

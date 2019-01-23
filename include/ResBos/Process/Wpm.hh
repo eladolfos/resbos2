@@ -14,6 +14,7 @@ class Wpm : public Process {
         virtual int GetChannels() const {return nChannels;}
         virtual InitialState GetInitState() const {return initState;}
         int GetNAngular() const {return nAngular;}
+        virtual const std::vector<int>& PIDs() const {return pids;}
 
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
@@ -41,6 +42,7 @@ class Wpm : public Process {
 
         double fL2;
         int sign;
+        std::vector<int> pids;
 };
 
 class WPlus : public Wpm {
@@ -58,9 +60,10 @@ class WPlus : public Wpm {
 
     private:
         // Factory variables
-        WPlus(ResBos* resbos_ ,const IO::Settings& settings) : Wpm(resbos_,settings) {
+        WPlus(ResBos* resbos_, const IO::Settings& settings) : Wpm(resbos_,settings) {
             name = "WPlus";
             sign = 1;
+            pids = {24,-11,12};
         };
         static bool registered;
 
@@ -81,9 +84,10 @@ class WMinus : public Wpm {
 
     private:
         // Factory variables
-        WMinus(ResBos* resbos_ ,const IO::Settings& settings) : Wpm(resbos_,settings) { 
+        WMinus(ResBos* resbos_, const IO::Settings& settings) : Wpm(resbos_,settings) { 
             name = "WMinus";
             sign = -1;
+            pids = {-24,11,-12};
         };
         static bool registered;
 

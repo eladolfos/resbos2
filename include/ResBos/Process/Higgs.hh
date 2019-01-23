@@ -21,6 +21,7 @@ class Higgs : public Process {
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const {return initState;}
+        virtual const std::vector<int>& PIDs() const {return pids;}
 
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
@@ -47,6 +48,9 @@ class Higgs : public Process {
         const int nChannels = 1, nAngular = 1;
         int nDim;
         const InitialState initState = InitialState::gg;
+
+        // Particles produced
+        std::vector<int> pids;
 };
 
 /*

@@ -42,6 +42,7 @@ namespace ResBos {
             virtual int GetChannels() const = 0;
             virtual int GetNAngular() const = 0;
             virtual InitialState GetInitState() const = 0;
+            virtual const std::vector<int>& PIDs() const = 0;
             std::string Name() const {return name;}
 
             // Information pertaining to the hard part and matrix element
