@@ -16,7 +16,9 @@ ResBos::ResBos() {
 
 ResBos::ResBos(IO::Settings* _settings, Process* _process, Calculation* _calc,
        std::pair<Beam::Beam*,Beam::Beam*> _beams) 
-    : settings(_settings), process(_process), calc(_calc), beams(_beams) {}
+    : settings(_settings), process(_process), calc(_calc), beams(_beams) {
+        cuts = std::unique_ptr<Cuts>(new Cuts(settings));
+    }
 
 ResBos::~ResBos(){}
 
@@ -31,7 +33,7 @@ double ResBos::XSect(double *x, double wgt) const {
     double PSwt = process -> GetPhaseSpacePoint(x,Point,momenta);
     double Q = Point[0], qt = Point[1], y = Point[2];
     if(PSwt == 0) return 0;
-    if(!Cuts(momenta)) return 0;
+    if(!cuts->MakeCuts(process->PIDs(),momenta)) return 0;
     std::vector<double> result = calc -> GetPoint(Q,qt,y);
     double MEwt = process -> ME(Point,result);
 
@@ -54,10 +56,6 @@ bool ResBos::SetupMCFMInterface(std::string filename) {
 void ResBos::InitElectroweak(double mZ, double mW, double GF) {
     GetProcess() -> GetEW() -> MCFMInit(mZ, mW, GF); 
     GetProcess() -> InitializeMCFM();
-}
-
-bool ResBos::Cuts(const std::vector<FourVector>& momenta) const {
-    return true;
 }
 
 bool ResBos::WriteHists() const {

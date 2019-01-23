@@ -35,8 +35,20 @@ double FourVector::Pt() const {
     return sqrt(Pt2());
 }
 
+double FourVector::Phi() const {
+    double phi = atan2(p[1],p[0]);
+    if(phi < 0) return phi + 2*M_PI;
+    return phi;
+}
+
 double FourVector::Rapidity() const {
     return 0.5*log((p[3]+p[2])/(p[3]-p[2]));
+}
+
+double FourVector::DeltaR(const FourVector& v) const {
+    double DEta = Rapidity() - v.Rapidity();
+    double DPhi = Phi() - v.Phi();
+    return sqrt(DEta*DEta+DPhi*DPhi);
 }
 
 ThreeVector FourVector::GetVect() const {

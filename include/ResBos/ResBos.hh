@@ -7,6 +7,7 @@
 
 #include "ResBos/Enums.hh"
 #include "ResBos/FourVector.hh"
+#include "ResBos/Cuts.hh"
 
 namespace Beam {
     class Beam;
@@ -20,6 +21,7 @@ namespace ResBos {
 
 class Calculation;
 class Process;
+//class Cuts;
 
 class ResBos {
     public:
@@ -39,7 +41,10 @@ class ResBos {
         virtual double H(const int&, const double&) const;
 
         // Setting interface
-        virtual void SetSettings(IO::Settings* s) {settings = s;}
+        virtual void SetSettings(IO::Settings* s) {
+            settings = s;
+            cuts = std::unique_ptr<Cuts>(new Cuts(settings));
+        }
         virtual IO::Settings* GetSettings() const {return settings;}
 
         // Beam interface
@@ -63,7 +68,7 @@ class ResBos {
 
     private:
         // Helper functions for event generation
-        bool Cuts(const std::vector<FourVector>&) const;
+//        bool Cuts(const std::vector<FourVector>&) const;
         bool WriteHists() const;
         bool FillHists(const std::vector<FourVector>&,const double&) const;
 
@@ -73,6 +78,7 @@ class ResBos {
         std::shared_ptr<Process> process;
         std::pair<Beam::Beam*,Beam::Beam*> beams;
         std::shared_ptr<Calculation> calc;
+        std::unique_ptr<Cuts> cuts;
 };
 
 }

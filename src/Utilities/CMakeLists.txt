@@ -8,6 +8,7 @@ target_link_libraries(ResbosUtilities LINK_PUBLIC
 target_sources(ResbosUtilities
     PRIVATE
     ConfigParser.cc
+    Cuts.cc
     Electroweak.cc
     Event.cc
     FourVector.cc
