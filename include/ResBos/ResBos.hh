@@ -7,7 +7,6 @@
 
 #include "ResBos/Enums.hh"
 #include "ResBos/FourVector.hh"
-#include "ResBos/Cuts.hh"
 
 namespace Beam {
     class Beam;
@@ -21,7 +20,8 @@ namespace ResBos {
 
 class Calculation;
 class Process;
-//class Cuts;
+class Cuts;
+class HistogramCollection;
 
 class ResBos {
     public:
@@ -41,10 +41,7 @@ class ResBos {
         virtual double H(const int&, const double&) const;
 
         // Setting interface
-        virtual void SetSettings(IO::Settings* s) {
-            settings = s;
-            cuts = std::unique_ptr<Cuts>(new Cuts(settings));
-        }
+        virtual void SetSettings(IO::Settings* s);
         virtual IO::Settings* GetSettings() const {return settings;}
 
         // Beam interface
@@ -66,11 +63,15 @@ class ResBos {
         virtual double GetMatrixElement(double*) const;
         virtual void InitElectroweak(double mZ, double mW, double GF);
 
+        // Histogram Interface
+        virtual bool FinalizeHist(); 
+        virtual bool SaveHists() const;
+
     private:
         // Helper functions for event generation
 //        bool Cuts(const std::vector<FourVector>&) const;
         bool WriteHists() const;
-        bool FillHists(const std::vector<FourVector>&,const double&) const;
+//        bool FillHists(const std::vector<FourVector>&,const double&) const;
 
         // Variables
         bool writeHists_;
@@ -79,6 +80,7 @@ class ResBos {
         std::pair<Beam::Beam*,Beam::Beam*> beams;
         std::shared_ptr<Calculation> calc;
         std::unique_ptr<Cuts> cuts;
+        std::unique_ptr<HistogramCollection> hists;
 };
 
 }

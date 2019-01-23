@@ -6,6 +6,15 @@
 #define LOGGING_LEVEL_1
 #endif
 
+#ifdef HAVE_ROOT
+#ifdef ROOT6
+#include "TROOT.h"
+#endif
+#ifdef ROOT5
+#include "TThread.h"
+#endif
+#endif
+
 #include "ResBos/Logger.hh"
 
 // Function to print out a splash to remind the user of the code and to let them know what to cite
@@ -42,6 +51,15 @@ int main(int argc, char* argv[]) {
 //
 //    options.parse(argc, argv);
 
+// Ensure that if ROOT is used that it is thread safe
+#ifdef HAVE_ROOT
+#ifdef ROOT6
+    ROOT::EnableThreadSafety();
+#endif
+#ifdef ROOT5
+    TThread::Initialize();
+#endif
+#endif
 
     // Default config file to be used
     std::string processFile = "resbos.config";
@@ -151,12 +169,13 @@ int main(int argc, char* argv[]) {
     v2.SetRange(low2,high2);
     v2.VEGAS(resbos->GetXSect());
     v2.init = 1;
-//    process -> ToggleWrite();
+    resbos -> ToggleWrite();
     v2.itmx = settings.GetSetting<int>("itmax2");
     v2.SetNCalls(settings.GetSetting<int>("ncall2"));
     v2.VEGAS(resbos->GetXSect());
 
-//    process -> FinalizeHist(settings -> GetSetting<int>("itmax2"));
+    resbos -> FinalizeHist();
+    resbos -> SaveHists();
 
     // Clean-up
     LOG("Cleaning up");

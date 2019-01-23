@@ -1,9 +1,12 @@
 #include "ResBos/Histogram.hh"
+#include "ResBos/Settings.hh"
 
 #include <fstream>
 #include <stdexcept>
 #include <algorithm>
 #include <iostream>
+
+namespace ResBos {
 
 Histogram::Histogram(const size_t& nbins, const double& lower, const double& upper, const std::string& name_, const std::string& path_) :
                     name{name_}, path{path_} {
@@ -34,13 +37,13 @@ int Histogram::FindBin(const double& x) const {
 void Histogram::Fill(const double& x, const double& wgt) {
     const int loc = FindBin(x);
     if(loc != -1) {
-        binvals[loc] += wgt;
+        binvals[loc-1] += wgt;
     }
 }
 
 void Histogram::Scale(const double& scale) {
-    for(auto bin : binvals) {
-        bin *= scale;
+    for(size_t i = 0; i < binvals.size(); ++i) {
+        binvals[i] *= scale;
     }
 }
 
@@ -79,7 +82,7 @@ void Histogram::Save() const {
 }
 
 void Histogram::Save(const std::string& filename) const {
-    std::ofstream out(filename);
+    std::ofstream out(path+filename+".txt");
     out << name << std::endl;
     out << "bin edges:\t\tbin value:" << std::endl;
     for(size_t i = 0; i < binvals.size(); ++i) {
@@ -142,14 +145,15 @@ ROOTHistogram::ROOTHistogram(const size_t& nbins, const double& lower, const dou
 }
 
 ROOTHistogram::ROOTHistogram(const std::vector<double>& binedges, const std::string& name, const std::string& path) {
-    const size_t nbins = binedges.size();
+    const size_t nbins = binedges.size()-1;
     double bins[nbins];
-    for(size_t i = 0; i < nbins; ++i) bins[i] = binedges[i];
+    for(size_t i = 0; i <= nbins; ++i) bins[i] = binedges[i];
     histogram = new TH1D(name.c_str(),"",nbins,bins);
 }
 
 void ROOTHistogram::Fill(const double& x, const double& wgt) {
-    histogram -> Fill(x,wgt);
+    double bwidth = histogram -> GetBinWidth(histogram -> FindBin(x));
+    histogram -> Fill(x,wgt/bwidth);
 }
 
 void ROOTHistogram::Scale(const double& scale) {
@@ -169,11 +173,100 @@ double ROOTHistogram::Integral(const size_t& low, const size_t& high) const {
 }
 
 void ROOTHistogram::Save() const {
-
 }
 
 void ROOTHistogram::Save(const std::string& filename) const {
-    
 }
 
 #endif
+
+HistogramCollection::HistogramCollection(IO::Settings *settings) {
+    std::string mode = settings -> GetSettingString("HistogramMode");
+    if(mode == "BuiltIn") outputMode = HistOut::Native;
+    else if(mode == "YODA") outputMode = HistOut::YODA;
+    else if(mode == "ROOT") outputMode = HistOut::ROOT;
+    else throw std::runtime_error("Output mode " + mode + " is not supported");
+
+#ifdef HAVE_ROOT
+    if(outputMode == HistOut::ROOT) {
+        f = new TFile("resbos.root","RECREATE");
+    }
+#endif
+
+    InitializeHists();
+}
+
+bool HistogramCollection::AddHistogram(const size_t& nbins, const double& lower,
+        const double& upper, const std::string& name, const std::string& path) {
+    Histogram *hist;
+    switch(outputMode) {
+        case HistOut::Native:
+            hist = new Histogram(nbins,lower,upper,name,path); 
+            break;
+        case HistOut::YODA:
+#ifdef HAVE_YODA
+            hist = new YODAHistogram(nbins,lower,upper,name,path);
+            break;
+#else
+            throw std::runtime_error("ResBos2 not compiled with YODA histogram support");
+#endif
+        case HistOut::ROOT:
+#ifdef HAVE_ROOT
+            hist = new ROOTHistogram(nbins,lower,upper,name,path);
+            break;
+#else
+            throw std::runtime_error("ResBos2 not compiled with ROOT histogram support");
+#endif
+        default:
+            throw std::runtime_error("Invalid histogramming mode");
+    }
+    hists[name] = hist;
+    return true;
+}
+
+bool HistogramCollection::AddHistogram(const std::vector<double>& bins,
+        const std::string& name, const std::string& path) {
+    Histogram *hist;
+    switch(outputMode) {
+        case HistOut::Native:
+            hist = new Histogram(bins,name,path); 
+            break;
+        case HistOut::YODA:
+#ifdef HAVE_YODA
+            hist = new YODAHistogram(bins,name,path);
+            break;
+#else
+            throw std::runtime_error("ResBos2 not compiled with YODA histogram support");
+#endif
+        case HistOut::ROOT:
+#ifdef HAVE_ROOT
+            hist = new ROOTHistogram(bins,name,path);
+            break;
+#else
+            throw std::runtime_error("ResBos2 not compiled with ROOT histogram support");
+#endif
+        default:
+            throw std::runtime_error("Invalid histogramming mode");
+    }
+    hists[name] = hist;
+    return true;
+}
+
+bool HistogramCollection::SaveHists() const {
+#ifdef HAVE_ROOT
+    if(outputMode == HistOut::ROOT) {
+        f -> Write();
+        f -> Close();
+    } else {
+#endif
+    for(auto hist : hists) {
+        hist.second -> Save(hist.second->GetName());
+    }
+#ifdef HAVE_ROOT
+    }
+#endif
+    return true;
+}
+
+
+}

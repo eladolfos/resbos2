@@ -18,6 +18,9 @@ enum class VarType {PDF,Scale};
 enum class EWInputs {GFMWMZ,AMWMZ,ASWMZ,ASWGF,AGFMZ,EMWMZ,ESWMZ,ESWGF};
 enum class EWMassScheme {OnShell,PoleScheme,ComplexMass};
 
+// Enumerate Histogram outputs
+enum class HistOut {Native,YODA,ROOT};
+
 // Compare grid type to letter from saved grid
 inline GridType ToGridType(const char s) {
     if(s == 'T') return GridType::Tot;

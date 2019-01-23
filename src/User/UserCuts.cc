@@ -1,4 +1,6 @@
 #include "ResBos/Cuts.hh"
+#include "ResBos/FourVector.hh"
+#include "ResBos/ThreeVector.hh"
 
 using namespace ResBos;
 

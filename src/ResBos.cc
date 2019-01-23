@@ -1,7 +1,9 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Beam.hh"
 #include "ResBos/Calculation.hh"
+#include "ResBos/Cuts.hh"
 #include "ResBos/Electroweak.hh"
+#include "ResBos/Histogram.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/Settings.hh"
@@ -18,9 +20,16 @@ ResBos::ResBos(IO::Settings* _settings, Process* _process, Calculation* _calc,
        std::pair<Beam::Beam*,Beam::Beam*> _beams) 
     : settings(_settings), process(_process), calc(_calc), beams(_beams) {
         cuts = std::unique_ptr<Cuts>(new Cuts(settings));
+        hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
     }
 
 ResBos::~ResBos(){}
+
+void ResBos::SetSettings(IO::Settings *s) {
+    settings = s;
+    cuts = std::unique_ptr<Cuts>(new Cuts(settings));
+    hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
+}
 
 std::function<double(double*, double)> ResBos::GetXSect() const {
     auto func = [this](double *x, double wgt) {return XSect(x,wgt);};
@@ -37,7 +46,10 @@ double ResBos::XSect(double *x, double wgt) const {
     std::vector<double> result = calc -> GetPoint(Q,qt,y);
     double MEwt = process -> ME(Point,result);
 
-    if(WriteHists()) FillHists(momenta,MEwt*PSwt);
+    if(WriteHists()) {
+        double histwgt = wgt*MEwt*PSwt/settings->GetSettingInt("itmax2");    
+        hists->FillHists(process->PIDs(),momenta,histwgt);
+    }
 
     return MEwt*PSwt;
 }
@@ -62,9 +74,17 @@ bool ResBos::WriteHists() const {
     return writeHists_;
 }
 
-bool ResBos::FillHists(const std::vector<FourVector>& momenta, const double& wgt) const {
-    return true;
+bool ResBos::FinalizeHist() {
+    return hists -> Finalize();   
 }
+
+bool ResBos::SaveHists() const {
+    return hists -> SaveHists();
+}
+
+//bool ResBos::FillHists(const std::vector<FourVector>& momenta, const double& wgt) const {
+//    return true;
+//}
 
 double ResBos::H(const int& order, const double& Q) const {
     double value = 0;
