@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <limits>
+#include <cmath>
 
 #include "ResBos/Cuts.hh"
 #include "ResBos/FourVector.hh"
