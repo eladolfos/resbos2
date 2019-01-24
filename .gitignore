@@ -33,3 +33,4 @@ ConvGrids/
 Grids/
 *.tar.gz
 _*
+build*
