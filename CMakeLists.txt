@@ -33,7 +33,7 @@ add_custom_target(Download)
 add_custom_target(Resbos-build-install)
 
 set(CMAKE_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 11)
 if(CMAKE_CXX_COMPILER_ID MATCHES GNU) 
     set(CMAKE_CXX_FLAGS_DEBUG "-fprofile-arcs -ftest-coverage -g")
 endif()

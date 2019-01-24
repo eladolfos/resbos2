@@ -10,6 +10,7 @@
 
 #ifdef HAVE_YODA
 #include "YODA/Histo1D.h"
+#include "YODA/WriterYODA.h"
 #endif
 
 #ifdef HAVE_ROOT

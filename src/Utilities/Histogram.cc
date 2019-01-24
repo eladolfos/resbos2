@@ -92,8 +92,6 @@ void Histogram::Save(const std::string& filename) const {
 
 #ifdef HAVE_YODA
 
-#include "YODA/WriterYODA.h"
-
 YODAHistogram::YODAHistogram(const size_t& nbins, const double& lower, const double& upper, const std::string& name_, const std::string& path_) {
     name = name_;
     path = path_;
@@ -132,7 +130,7 @@ void YODAHistogram::Save() const {
 }
 
 void YODAHistogram::Save(const std::string& filename) const {
-    std::string outfile = path + filename;
+    std::string outfile = path + filename +".yoda";
     YODA::WriterYODA::write(outfile,histogram);
 }
 
