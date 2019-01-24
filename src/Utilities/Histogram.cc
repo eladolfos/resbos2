@@ -37,7 +37,7 @@ int Histogram::FindBin(const double& x) const {
 void Histogram::Fill(const double& x, const double& wgt) {
     const int loc = FindBin(x);
     if(loc != -1) {
-        binvals[loc-1] += wgt;
+        binvals[loc-1] += wgt/(binedges[loc]-binedges[loc-1]);
     }
 }
 
