@@ -1,0 +1,60 @@
+#include "ResBos/FourVector.hh"
+#include "ResBos/ThreeVector.hh"
+#include "ResBos/Histogram.hh"
+
+using namespace ResBos;
+typedef HistogramCollection HC;
+
+// All histograms desired for output should be defined here. Below are some basic examples
+// For additional details, please see the ResBos2 Manual
+void HC::InitializeHists() {
+    // Create histograms for the pt of the electron and positron, with 100 bins from 0 to 100 GeV
+    AddHistogram(100,0,100,"pt_e");
+    AddHistogram(100,0,100,"pt_p");
+
+    // Create a histogram for the transverse momentum of the intermediate boson
+    // This is done using bins defined in a std::vector<double> 
+    // You need to define all the bin edges (See manual for details)
+    std::vector<double> qtBins = {
+        0.0, 2.0, 4.0, 6.0, 8.0, 10., 12., 14., 16., 18.,
+        20., 22., 24., 26., 28., 30., 35., 40., 45., 50.,
+        55., 60., 70., 80., 90., 100, 120, 140, 160, 180,
+        200, 250, 300, 350, 400, 500, 600
+    };
+    AddHistogram(qtBins,"qt");
+    AddHistogram(qtBins,"qtNorm");
+}
+
+// Here all the histograms are filled. They can be accessed through the hists 
+// map by the use of the above name.
+// For additional details, please see the ResBos2 Manual
+bool HC::FillHists(const std::vector<int>& pids, const std::vector<FourVector>& momenta, const double& wgt) {
+    // Load the momentum into four vectors associated with the name of the particle
+    FourVector electron, positron, Zboson;
+    for(int i = 0; i < pids.size(); ++i) {
+        if(pids[i] == 11) electron = momenta[i];
+        else if(pids[i] == -11) positron = momenta[i];
+        else if(pids[i] == 23) Zboson = momenta[i];
+    }
+
+    // Calculate the transverse momentum of the electron, positron and Z, and fill the histograms
+    hists["pt_e"] -> Fill(electron.Pt(), wgt); 
+    hists["pt_p"] -> Fill(positron.Pt(), wgt); 
+    hists["qt"] -> Fill(Zboson.Pt(), wgt);
+
+    // Transverse momentum can also be calculated from the electron and positron
+    hists["qtNorm"] -> Fill((electron+positron).Pt(), wgt);
+
+    // This is a flag to let the ResBos code know if the filling was preformed successfully.
+    return true;
+}
+
+// At the end, if you wish to preform any actions on the histogram as a whole, that can be preformed here.
+// For additional details, please see the ResBos2 Manual
+bool HC::Finalize() {
+    // Here we normalize the qtNorm histogram to 1
+    hists["qtNorm"] -> Normalize();
+
+    // This is a flag to let the ResBos code know if the finalization was preformed successfully.
+    return true;
+}
