@@ -1,3 +1,4 @@
+- Event output
 - Ensure that the cross-section comes out right
     - DrellYan
     - ZU
@@ -13,7 +14,6 @@
 - Update GTests for untested code
 - Add in the different Higgs decay modes
 - Make all the options only in the resbos.config file
-- Histogramming and event output
 - Finish up the other processes:
     - WW
     - ZZ
