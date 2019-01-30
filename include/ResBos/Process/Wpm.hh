@@ -28,6 +28,9 @@ class Wpm : public Process {
                                           std::vector<FourVector>&) const;
         virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
 
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&) = 0;
+
     protected:
         // Factory variables
         Wpm(ResBos*,const IO::Settings&);
@@ -58,6 +61,9 @@ class WPlus : public Wpm {
         virtual Partons GetPartons(int i = 0) const;
         virtual InitialState GetInitState() const {return initState;}
 
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
+
     private:
         // Factory variables
         WPlus(ResBos* resbos_, const IO::Settings& settings) : Wpm(resbos_,settings) {
@@ -81,6 +87,9 @@ class WMinus : public Wpm {
 
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
+
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
 
     private:
         // Factory variables

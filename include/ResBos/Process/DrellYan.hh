@@ -35,6 +35,9 @@ class DrellYan : public Process {
                                           std::vector<FourVector>&) const;
         virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
 
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
+
     protected:
         // Factory variables
         DrellYan(ResBos*,const IO::Settings&);
@@ -70,6 +73,9 @@ class ZU : public DrellYan {
         // Information pertaining to the hard part and matrix element
         virtual double CxFCxF(double,double,double,int) const;
 
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
+
     private:
         // Factory variables
         ZU(ResBos* resbos_, const IO::Settings& settings) : DrellYan(resbos_, settings) {
@@ -95,6 +101,9 @@ class ZD : public DrellYan {
 
         // Information pertaining to the hard part and matrix element
         virtual double CxFCxF(double,double,double,int) const;
+
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
 
     private:
         // Factory variables
@@ -135,6 +144,9 @@ class A0 : public Process {
         virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
         virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
+
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
 
     private:
         // Factory variables
@@ -192,6 +204,9 @@ class Z0 : public Process {
         virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
         virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
+
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
 
     private:
         // Factory variables

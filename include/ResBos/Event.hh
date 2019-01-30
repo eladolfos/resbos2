@@ -5,6 +5,8 @@
 #include <vector>
 #include <map>
 
+#include "ResBos/Particle.hh"
+
 #include "LHEF/LHEF3.h"
 
 typedef std::array<double,5> Scales;
@@ -31,6 +33,10 @@ class Event {
         void AddScales(const Scales&);
         void SetXSec(const double& xsec_) {xsec = xsec_; xsec_vars.push_back(xsec_);}
         void AddXSecVar(const double& xsec_) {xsec_vars.push_back(xsec_);}
+        void SetBeams(const double& beamA_, const double& beamB_) {
+            beamA = beamA_;
+            beamB = beamB_;
+        }
         
         // Getters
         std::vector<Particle> Particles() const {return particles;}

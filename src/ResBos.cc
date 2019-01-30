@@ -3,10 +3,13 @@
 #include "ResBos/Calculation.hh"
 #include "ResBos/Cuts.hh"
 #include "ResBos/Electroweak.hh"
+#include "ResBos/Event.hh"
 #include "ResBos/Histogram.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/Settings.hh"
+
+#include "LHEF/LHEFResBos.h"
 
 namespace ResBos {
 
@@ -31,12 +34,12 @@ void ResBos::SetSettings(IO::Settings *s) {
     hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
 }
 
-std::function<double(double*, double)> ResBos::GetXSect() const {
+std::function<double(double*, double)> ResBos::GetXSect() {
     auto func = [this](double *x, double wgt) {return XSect(x,wgt);};
     return func;
 }
 
-double ResBos::XSect(double *x, double wgt) const {
+double ResBos::XSect(double *x, double wgt) {
     std::vector<double> Point(process -> GetNDim());
     std::vector<FourVector> momenta;
     double PSwt = process -> GetPhaseSpacePoint(x,Point,momenta);
@@ -49,6 +52,15 @@ double ResBos::XSect(double *x, double wgt) const {
     if(WriteHists()) {
         double histwgt = wgt*MEwt*PSwt/settings->GetSettingInt("itmax2");    
         hists->FillHists(process->PIDs(),momenta,histwgt);
+    }
+
+    if(WriteEvent()) {
+        std::lock_guard<std::mutex> LHEWriteLock(LHEWriteMutex);
+        double eventwgt = wgt*MEwt*PSwt/settings->GetSettingInt("itmax2");    
+        event -> Clear();
+        process -> MakeEvent(*event, momenta);
+        event -> SetXSec(eventwgt);
+        lhe -> SetEvent(*event);
     }
 
     return MEwt*PSwt;
@@ -72,6 +84,23 @@ void ResBos::InitElectroweak(double mZ, double mW, double GF) {
 
 bool ResBos::WriteHists() const {
     return writeHists_;
+}
+
+bool ResBos::WriteEvent() const {
+    return writeEvent_;
+}
+
+bool ResBos::SetupLHEOut() {
+    event = std::unique_ptr<Event>(new Event());
+    event -> SetBeams(GetECM(),GetECM());
+    event -> SetXSec(1.0);
+
+    std::ofstream lhefile("resbos.lhe");
+    lhe = std::unique_ptr<LHEF3FromResBos>(new LHEF3FromResBos(lhefile));
+    lhe -> SetInit(*event);
+
+    writeEvent_ = true;
+    return true;
 }
 
 bool ResBos::FinalizeHist() {

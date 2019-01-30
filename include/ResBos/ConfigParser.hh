@@ -41,6 +41,7 @@ namespace IO {
     };
 
     template <> std::string Convert::StringtoT<std::string>(std::string const &val);
+    template <> bool Convert::StringtoT<bool>(std::string const &val);
 
     class ConfigParser {
         // Configuration file parsing class

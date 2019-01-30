@@ -12,13 +12,13 @@ class Event;
 
 class LHEF3FromResBos {
     public:
-        LHEF3FromResBos();
+        LHEF3FromResBos(std::ostream& osLHEF) : writer(osLHEF) {}
         virtual ~LHEF3FromResBos() {}
 
-        virtual bool OpenLHEF(std::string);
+        virtual bool OpenLHEF(std::string) {};
         virtual bool SetInit(const Event&);
         virtual bool SetEvent(const Event&);
-        virtual bool CloseLHEF(bool);
+        virtual bool CloseLHEF(bool) {};
 
     private:
         // LHEF3 writer

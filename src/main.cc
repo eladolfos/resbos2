@@ -170,6 +170,9 @@ int main(int argc, char* argv[]) {
     v2.VEGAS(resbos->GetXSect());
     v2.init = 1;
     resbos -> ToggleWrite();
+    if(settings.GetSetting<bool>("WriteEvent")) {
+        resbos -> SetupLHEOut();
+    }
     v2.itmx = settings.GetSetting<int>("itmax2");
     v2.SetNCalls(settings.GetSetting<int>("ncall2"));
     v2.VEGAS(resbos->GetXSect());
