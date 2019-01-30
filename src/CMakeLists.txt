@@ -28,9 +28,9 @@ install(TARGETS Resbos
 
 add_library(MCFMInterface "")
 if(USE-GZIP)
-target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads gzstream)
+target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser ${LHAPDF_LIBRARY} Threads::Threads gzstream)
 else(USE-GZIP)
-target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads)
+target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser ${LHAPDF_LIBRARY} Threads::Threads)
 endif(USE-GZIP)
 target_sources(MCFMInterface
     PRIVATE
