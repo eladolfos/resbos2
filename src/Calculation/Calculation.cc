@@ -164,12 +164,18 @@ namespace ResBos {
     }
 
     void Calculation::GridGen() {
-        int nQ = (qMax-qMin)/10+1;
         if(qTMin == 0) qTMin += 1E-1;
         int nQT = 10*log(qTMax/qTMin)+3;
         int nY = (yMax-yMin)/0.1+1;
 
-        for(int i = 0; i < nQ; i++) qVals.push_back(qMin+i*10);
+        double Qval = qMin;
+        while(Qval < qMax) { 
+            if(QVal < 100) QVal += 10;
+            else if(QVal < 500) QVal += 50;
+            else if(QVal < 1000) QVal += 100;
+            else QVal += 500;
+            qVals.push_back(QVal);
+        }
         for(int i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
         for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
 
