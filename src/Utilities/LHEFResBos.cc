@@ -107,106 +107,9 @@ bool LHEF3FromResBos::SetEvent(const Event& event) {
     // The value of the QCD coupling used in this event
     hepeup.AQCDUP = event.AlphaS();
 
-    // Find incoming particles
-    size_t in1 = 0, in2 = 0;
-    for(size_t i = 0; i < event.size(); ++i) {
-        if(event[i].Mother1() == 1 && in1 == 0) in1 = i;
-        if(event[i].Mother1() == 2 && in2 == 0) in2 = i;
-        if(in1 != 0 && in2 != 0) break;
-    }
-
-    // Find resonances
-    std::vector<size_t> resonances;
-    std::vector<std::pair<size_t,size_t>> decayProducts;
-    for(size_t i = 0; i < event.size(); ++i) {
-        if(abs(event[i].Status()) != 2) continue;
-        resonances.push_back(i);
-        decayProducts.push_back(std::make_pair(event[i].Daughter1(),event[i].Daughter2()));
-    }
-
-    // To store which particles have already been attached
-    std::vector<size_t> attached;
-
-    // The PDG id's for the particle entries in this event.
-    // The status codes for the particle entries in this event.
-    // Indices for the first and last mother for the particle entries in
-    // this event.
-    // The colour-line indices (first(second) is (anti)colour) for the
-    // particle entries in this event.
-    // Lab frame momentum (Px, Py, Pz, E and M in GeV) for the particle
-    // entries in this event.
-    // Invariant lifetime (c*tau, distance from production to decay in
-    // mm) for the particle entries in this event.
-    // Spin info for the particle entries in this event given as the
-    // cosine of the angle between the spin vector of a particle and the
-    // 3-momentum of the decaying particle, specified in the lab frame.
-    hepeup.IDUP.push_back(event[in1].PID());
-    hepeup.IDUP.push_back(event[in2].PID());
-    hepeup.ISTUP.push_back(-1);
-    hepeup.ISTUP.push_back(-1);
-    hepeup.MOTHUP.push_back(std::make_pair(0,0));
-    hepeup.MOTHUP.push_back(std::make_pair(0,0));
-    hepeup.ICOLUP.push_back(event[in1].Cols());
-    hepeup.ICOLUP.push_back(event[in2].Cols());
-    std::vector<double> p{0.0,0.0,event[in1].Pz(),event[in1].E(),event[in1].M()};
-    hepeup.PUP.push_back(p);
-    p = {0.0,0.0,event[in2].Pz(),event[in2].E(),event[in2].M()};
-    hepeup.PUP.push_back(p);
-    hepeup.VTIMUP.push_back(0);
-    hepeup.VTIMUP.push_back(0);
-    hepeup.SPINUP.push_back(9);
-    hepeup.SPINUP.push_back(9);
-
-    attached.push_back(in1);
-    attached.push_back(in2);
-
-    // Attach resonances
-    for(auto loc : resonances) {
-        Particle part = event[loc];
-        hepeup.IDUP.push_back(part.PID());
-        hepeup.ISTUP.push_back(2);
-        hepeup.MOTHUP.push_back(std::make_pair(1,2));
-        hepeup.ICOLUP.push_back(part.Cols());
-        p = {part.Px(),part.Py(),part.Pz(),part.E(),part.M()};
-        hepeup.PUP.push_back(p);
-        hepeup.VTIMUP.push_back(0);
-        hepeup.SPINUP.push_back(9);
-
-        attached.push_back(loc);
-    }
-
-    // Attach decay products
-    for(size_t i = 0; i < decayProducts.size(); ++i) { 
-        Particle daughter1 = event[decayProducts[i].first];
-        Particle daughter2 = event[decayProducts[i].second];
-        if(abs(daughter1.Status()) != 2) {
-            hepeup.IDUP.push_back(daughter1.PID());
-            hepeup.ISTUP.push_back(1);
-            hepeup.MOTHUP.push_back(std::make_pair(daughter1.Mother1(),daughter1.Mother2()));
-            hepeup.ICOLUP.push_back(daughter1.Cols());
-            p = {daughter1.Px(),daughter1.Py(),daughter1.Pz(),daughter1.E(),daughter1.M()};
-            hepeup.VTIMUP.push_back(0);
-            hepeup.SPINUP.push_back(9);
-
-            attached.push_back(decayProducts[i].first);
-        }
-        if(abs(daughter2.Status()) != 2) {
-            hepeup.IDUP.push_back(daughter2.PID());
-            hepeup.ISTUP.push_back(1);
-            hepeup.MOTHUP.push_back(std::make_pair(daughter2.Mother1(),daughter2.Mother2()));
-            hepeup.ICOLUP.push_back(daughter2.Cols());
-            p = {daughter2.Px(),daughter2.Py(),daughter2.Pz(),daughter2.E(),daughter2.M()};
-            hepeup.VTIMUP.push_back(0);
-            hepeup.SPINUP.push_back(9);
-
-            attached.push_back(decayProducts[i].second);
-        }
-    }
-
-    // Attach remaining particles
+    // Add all particles to the event
+    std::vector<double> p;
     for(size_t i = 0; i < event.size(); ++i) {  
-        if(std::find(attached.begin(),attached.end(),i) == attached.end()) continue;
-
         hepeup.IDUP.push_back(event[i].PID());
         hepeup.ISTUP.push_back(1);
         hepeup.MOTHUP.push_back(std::make_pair(event[i].Mother1(),event[i].Mother2()));
@@ -240,7 +143,7 @@ bool LHEF3FromResBos::SetEvent(const Event& event) {
 
     // Write the event
     writer.hepeup = hepeup;
-    if(writeToFile) writer.writeEvent(&hepeup);
+    writer.writeEvent(&hepeup);
 
     return true;
 }

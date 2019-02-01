@@ -191,5 +191,19 @@ Partons WMinus::GetPartons(int i) const {
     return partons;
 }
 
+void Wpm::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
+    Particle WBoson(pids[0],momenta[0],2), 
+             lepton(pids[1],momenta[1],1),
+             neutrino(pids[2],momenta[2],1);
+
+    WBoson.SetDaughters(2,3);
+    lepton.SetMothers(1,0);
+    neutrino.SetMothers(1,0);
+
+    event.AddParticle(WBoson);
+    event.AddParticle(lepton);
+    event.AddParticle(neutrino);
+}
+
 
 }

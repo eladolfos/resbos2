@@ -142,6 +142,11 @@ double Higgs::Amp2QQ(double sh, double th, double uh, double Q) const {
     return result*16.0/9.0/M_PI/Q/Q;
 }
 
+void Higgs::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
+    //TODO: Figure out how to do this for all the different decay modes
+}
+
+
 //REGISTER(HiggsJet);
 
 }

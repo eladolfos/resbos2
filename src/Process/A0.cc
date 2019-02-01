@@ -217,4 +217,18 @@ double A0::Amp2GQ(double sh, double th, double uh, double Q, double qt, int mode
     return factor*result;
 }
 
+void A0::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
+    Particle ABoson(pids[0],momenta[0],2), 
+             lepton(pids[1],momenta[1],1),
+             alepton(pids[2],momenta[2],1);
+
+    ABoson.SetDaughters(2,3);
+    lepton.SetMothers(1,0);
+    alepton.SetMothers(1,0);
+
+    event.AddParticle(ABoson);
+    event.AddParticle(lepton);
+    event.AddParticle(alepton);
+}
+
 }

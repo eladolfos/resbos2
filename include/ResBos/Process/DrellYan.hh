@@ -73,9 +73,6 @@ class ZU : public DrellYan {
         // Information pertaining to the hard part and matrix element
         virtual double CxFCxF(double,double,double,int) const;
 
-        // Function to generate an event to be passed to LHE
-        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
-
     private:
         // Factory variables
         ZU(ResBos* resbos_, const IO::Settings& settings) : DrellYan(resbos_, settings) {
@@ -101,9 +98,6 @@ class ZD : public DrellYan {
 
         // Information pertaining to the hard part and matrix element
         virtual double CxFCxF(double,double,double,int) const;
-
-        // Function to generate an event to be passed to LHE
-        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
 
     private:
         // Factory variables
