@@ -168,8 +168,8 @@ namespace ResBos {
         int nQT = 10*log(qTMax/qTMin)+3;
         int nY = (yMax-yMin)/0.1+1;
 
-        double Qval = qMin;
-        while(Qval < qMax) { 
+        double QVal = qMin;
+        while(QVal < qMax) { 
             if(QVal < 100) QVal += 10;
             else if(QVal < 500) QVal += 50;
             else if(QVal < 1000) QVal += 100;
