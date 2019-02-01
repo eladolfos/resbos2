@@ -2,6 +2,13 @@ include_directories(${RESBOS_SOURCE_DIR}/include)
 include_directories(${ROOT_INCLUDE_DIR})
 include_directories(${YODA_INCLUDE_DIR})
 #include_directories(${FFTW_INCLUDE_DIR})
+
+get_directory_property( DirDefs DIRECTORY ${CMAKE_SOURCE_DIR} COMPILE_DEFINITIONS )
+foreach( d ${DirDefs} )
+    message( STATUS "Found Define: " ${d} )
+endforeach()
+message( STATUS "DirDefs: " ${DirDefs} )
+
 add_library(ResbosUtilities "")
 target_link_libraries(ResbosUtilities LINK_PUBLIC 
     ${RESBOS_LIBRARIES}

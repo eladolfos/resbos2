@@ -201,6 +201,7 @@ bool HistogramCollection::AddHistogram(const size_t& nbins, const double& lower,
         case HistOut::Native:
             hist = new Histogram(nbins,lower,upper,name,path); 
             break;
+
         case HistOut::YODA:
 #ifdef HAVE_YODA
             hist = new YODAHistogram(nbins,lower,upper,name,path);
@@ -208,6 +209,7 @@ bool HistogramCollection::AddHistogram(const size_t& nbins, const double& lower,
 #else
             throw std::runtime_error("ResBos2 not compiled with YODA histogram support");
 #endif
+
         case HistOut::ROOT:
 #ifdef HAVE_ROOT
             hist = new ROOTHistogram(nbins,lower,upper,name,path);
@@ -215,6 +217,7 @@ bool HistogramCollection::AddHistogram(const size_t& nbins, const double& lower,
 #else
             throw std::runtime_error("ResBos2 not compiled with ROOT histogram support");
 #endif
+
         default:
             throw std::runtime_error("Invalid histogramming mode");
     }
@@ -229,6 +232,7 @@ bool HistogramCollection::AddHistogram(const std::vector<double>& bins,
         case HistOut::Native:
             hist = new Histogram(bins,name,path); 
             break;
+
         case HistOut::YODA:
 #ifdef HAVE_YODA
             hist = new YODAHistogram(bins,name,path);
@@ -236,6 +240,7 @@ bool HistogramCollection::AddHistogram(const std::vector<double>& bins,
 #else
             throw std::runtime_error("ResBos2 not compiled with YODA histogram support");
 #endif
+
         case HistOut::ROOT:
 #ifdef HAVE_ROOT
             hist = new ROOTHistogram(bins,name,path);
@@ -243,6 +248,7 @@ bool HistogramCollection::AddHistogram(const std::vector<double>& bins,
 #else
             throw std::runtime_error("ResBos2 not compiled with ROOT histogram support");
 #endif
+
         default:
             throw std::runtime_error("Invalid histogramming mode");
     }

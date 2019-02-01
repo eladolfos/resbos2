@@ -46,16 +46,26 @@ if(USE-ROOT)
         message(FATAL_ERROR "Failed to find ROOT environment"
             " (use -DUSE-ROOT=OFF if you didn't want to build with ROOT).")
     endif(NOT ROOT_FOUND)
-    add_definitions(-DHAVE_ROOT)
     include(${ROOT_USE_FILE})
     set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${ROOT_LIBRARIES})
     string(REPLACE "." ";" VERSION_LIST ${ROOT_VERSION})
     list(GET VERSION_LIST 0 ROOT_MAJOR_VERSION)
+    MESSAGE(STATUS "ROOT VERSION: ${ROOT_VERSION}")
     if(${ROOT_MAJOR_VERSION} EQUAL 6)
         add_definitions(-DROOT6)
     elseif(${ROOT_MAJOR_VERSION} EQUAL 5)
         add_definitions(-DROOT5)
     endif(${ROOT_MAJOR_VERSION} EQUAL 6)
+    if(${ROOT_CXX_FLAGS} MATCHES "[std=c++14]+")
+        MESSAGE(STATUS "ROOT Build with c++14")
+        MESSAGE(STATUS "Checking for c++14")
+        set(CMAKE_CXX_STANDARD 14)
+    elseif(${ROOT_CXX_FLAGS} MATCHES "[std=c++17]+")
+        MESSAGE(STATUS "ROOT Build with c++17")
+        MESSAGE(STATUS "Checking for c++17")
+        set(CMAKE_CXX_STANDARD 17)
+    endif()
+    add_definitions(-DHAVE_ROOT)
 else(USE-ROOT)
     MESSAGE(STATUS "Building ResBos without ROOT.")
 endif(USE-ROOT)
@@ -167,22 +177,7 @@ foreach(install_stamp_file ${RESBOS_INSTALL_STAMP_FILES})
     remove_file_before(TARGET RESBOS-build-install FILE ${install_stamp_file})
 endforeach()
 
-# Always full RPATH
-# use, i.e. don't skip the full RPATH for the build tree
-SET(CMAKE_SKIP_BUILD_RPATH FALSE)
-
-# when building, don't use the install RPATH already
-SET(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
-
-# add the automatically determined parts of the RPATH
-SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
-
-# the RPATH to be used when installing, but only if it's not a system directory
-LIST(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${CMAKE_INSTALL_PREFIX}/lib" isSystemDir)
-IF("${isSystemDir}" STREQUAL "-1")
-    SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
-ENDIF("${isSystemDir}" STREQUAL "-1")
 
 set(RESBOS_ENABLE_ALL_PACKAGES FALSE CACHE BOOL "" FORCE)
 
@@ -191,7 +186,6 @@ configure_file(${RESBOS_CONFIG_INPUT} ${RESBOS_CONFIG_OUTPUT} @ONLY)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include/Resbos)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include)
 link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
-MESSAGE(${RESBOS_BUILD_INSTALL_PREFIX})
 
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
