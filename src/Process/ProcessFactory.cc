@@ -20,7 +20,7 @@ bool ProcessFactory::Register(const std::string name,
     auto it = methods.find(name);
     if(it == methods.end()) {
         methods[name] = funcCreate;
-        LOG("Registered Process: " + name);
+//        LOG("Registered Process: " + name);
         return true;
     }
     return false;

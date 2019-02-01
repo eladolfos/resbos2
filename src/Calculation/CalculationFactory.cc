@@ -20,7 +20,7 @@ bool CalculationFactory::Register(const std::string name,
     auto it = methods.find(name);
     if(it == methods.end()) {
         methods.insert(std::make_pair(name,funcCreate));
-        LOG("Registered Calculation method: " + name);
+//        LOG("Registered Calculation method: " + name);
         return true;
     }
     return false;
