@@ -177,7 +177,8 @@ foreach(install_stamp_file ${RESBOS_INSTALL_STAMP_FILES})
     remove_file_before(TARGET RESBOS-build-install FILE ${install_stamp_file})
 endforeach()
 
-SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+SET(CMAKE_INSTALL_RPATH "$ORIGIN/../lib")
+SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 
 set(RESBOS_ENABLE_ALL_PACKAGES FALSE CACHE BOOL "" FORCE)
 
