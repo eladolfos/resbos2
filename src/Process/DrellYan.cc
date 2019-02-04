@@ -232,6 +232,12 @@ double DrellYan::H2(const int nf) const {
         
 double DrellYan::GetPert(double x1, double x2, double sh, double th, double uh, double mu,
         double Q, double qt, int mode) const {
+    // Calculation of the Perturbative piece:
+    // Mode 0 = L0
+    // Mode 1 = A1
+    // Mode 2 = A0 / A2
+    // Mode 3 = A3
+    // Mode 4 = A4
     double qqb = 0, qg = 0, gq = 0, qbg = 0, gqb = 0;
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);

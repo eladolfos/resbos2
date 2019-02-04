@@ -64,21 +64,21 @@ namespace ResBos {
                 Utility::Integrate x1Integrator(x1Int);
 
                 if(doX2) {
-                    x1Result[i] = x1Integrator.DEIntegrate(x1Low,1,1E-8,1E-6);
+                    x1Result[i] = x1Integrator.DEIntegrate(x1Low,1,1E-16,1E-8);
 
                     auto x2Int = std::function<double(double)>(
                             std::bind(&Perturbative::X2Integral,this,_1,S,T,U,Q,qt,i));
                     Utility::Integrate x2Integrator(x2Int);
-                    x2Result[i] = x2Integrator.DEIntegrate(x2Low,1,1E-8,1E-6);
+                    x2Result[i] = x2Integrator.DEIntegrate(x2Low,1,1E-16,1E-8);
                 } else {
-                    x1Result[i] = x1Integrator.DEIntegrate(x1Min,1,1E-8,1E-6);
+                    x1Result[i] = x1Integrator.DEIntegrate(x1Min,1,1E-16,1E-8);
                 }
             } else {
                 if(doX2) {
                     auto x2Int = std::function<double(double)>(
                             std::bind(&Perturbative::X2Integral,this,_1,S,T,U,Q,qt,i));
                     Utility::Integrate x2Integrator(x2Int);
-                    x2Result[i] = x2Integrator.DEIntegrate(x2Min,1,1E-8,1E-6);
+                    x2Result[i] = x2Integrator.DEIntegrate(x2Min,1,1E-16,1E-8);
                 } else {
                     throw std::runtime_error(std::string("Error in Perturbative calculation. x1Low, x2Low = " + std::to_string(x1Low) + " " + std::to_string(x2Low)));
                 }
