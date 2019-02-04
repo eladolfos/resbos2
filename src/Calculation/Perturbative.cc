@@ -104,6 +104,8 @@ namespace ResBos {
         double th = x1*(T-Q*Q)+Q*Q;
         double uh = x2*(U-Q*Q)+Q*Q;
 
+        if(x2 < 0 || x1 < 0) return 0;
+
         return resbos -> GetProcess() -> GetPert(x1,x2,sh,th,uh,GetMuR()*Q,Q,qt,mode)/T1;
     }
 
@@ -113,6 +115,8 @@ namespace ResBos {
         double sh = x1*x2*S;
         double th = x1*(T-Q*Q)+Q*Q;
         double uh = x2*(U-Q*Q)+Q*Q;
+
+        if(x2 < 0 || x1 < 0) return 0;
 
         return resbos -> GetProcess() -> GetPert(x1,x2,sh,th,uh,GetMuR()*Q,Q,qt,mode)/T2;
     }
