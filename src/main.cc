@@ -164,7 +164,7 @@ int main(int argc, char* argv[]) {
     delete pool;
 
     LOG("Beginning VEGAS integration");
-    Vegas v2(5, settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
+    Vegas v2(process->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
     std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
     v2.SetRange(low2,high2);
     v2.VEGAS(resbos->GetXSect());
@@ -175,10 +175,14 @@ int main(int argc, char* argv[]) {
     }
     v2.itmx = settings.GetSetting<int>("itmax2");
     v2.SetNCalls(settings.GetSetting<int>("ncall2"));
-    v2.VEGAS(resbos->GetXSect());
+    double xsec = v2.VEGAS(resbos->GetXSect());
+    double error = v2.GetError();
 
     resbos -> FinalizeHist();
     resbos -> SaveHists();
+    if(settings.GetSetting<bool>("WriteEvent")) {
+        resbos -> CloseLHEOut(xsec,error);
+    }
 
     // Clean-up
     LOG("Cleaning up");

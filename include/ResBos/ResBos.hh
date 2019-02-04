@@ -38,7 +38,9 @@ class ResBos {
         virtual std::function<double(double*, double)> GetXSect();
         virtual double XSect(double*, double);
         virtual void ToggleWrite() {writeHists_ = !writeHists_;}
+        virtual void ToggleWriteLHE() {writeEvent_ = !writeEvent_;}
         virtual bool SetupLHEOut();
+        virtual bool CloseLHEOut(const double&, const double&);
 
         // Process interface
         virtual void SetProcess(std::shared_ptr<Process> p) {process = p;}
@@ -87,7 +89,7 @@ class ResBos {
         std::shared_ptr<Calculation> calc;
         std::unique_ptr<Cuts> cuts;
         std::unique_ptr<HistogramCollection> hists;
-        std::unique_ptr<Event> event;
+        std::shared_ptr<Event> event;
         std::unique_ptr<LHEF3FromResBos> lhe;
 
         // Mutexes

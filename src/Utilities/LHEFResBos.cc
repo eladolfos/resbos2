@@ -4,7 +4,32 @@
 #include "ResBos/Event.hh"
 #include "ResBos/Particle.hh"
 
-bool LHEF3FromResBos::SetInit(const Event& event) {
+bool LHEF3FromResBos::OpenLHEF(std::string filename_) {
+    // Open file for writing. Reset it to be empty.
+    filename = filename_;
+    osLHEF.open(filename.c_str(), std::ios::out | std::ios::trunc);
+    if(!osLHEF)
+        throw std::runtime_error("Could not open file" + filename);
+    return true;
+}
+
+bool LHEF3FromResBos::CloseLHEF(bool updateInit) {
+    // Write an end to the file.
+    osLHEF << "</LesHouchesEvents>" << std::endl;
+    osLHEF.close();
+
+    // Optionally update the cross section information.
+    if(updateInit) {
+        osLHEF.open(filename.c_str(), std::ios::in | std::ios::out);
+
+        SetInit();
+        osLHEF.close();
+    }
+
+    return true;
+}
+
+bool LHEF3FromResBos::SetInit() {
 
     // Start wtih a clean writer
     writer.headerStream.str("");
@@ -17,7 +42,7 @@ bool LHEF3FromResBos::SetInit(const Event& event) {
     heprup.IDBMUP = std::make_pair(1,-1);
 
     // Energy of beam particles given in GeV
-    heprup.EBMUP = std::make_pair(event.BeamA(),event.BeamB());
+    heprup.EBMUP = std::make_pair(event->BeamA(),event->BeamB());
 
     // The author group for the PDF used for the beams according to the
     // PDFLib specification
@@ -35,12 +60,12 @@ bool LHEF3FromResBos::SetInit(const Event& event) {
     heprup.NPRUP = 1;
 
     // The cross sections for the different subprocesses in pb.
-    std::vector<double> XSECUP {event.XSec()};
+    std::vector<double> XSECUP {event->XSec()};
     heprup.XSECUP = XSECUP;
 
     // The statistical error in the cross sections for the different
     // subprocesses in pb
-    std::vector<double> XERRUP {event.XErr()};
+    std::vector<double> XERRUP {event->XErr()};
     heprup.XERRUP = XERRUP;
 
     // The maximum event weights (in HEPEIP::XWGTUP) for different subprocesses
@@ -62,12 +87,11 @@ bool LHEF3FromResBos::SetInit(const Event& event) {
     // Get init information.
     writer.version = 3;
 
-    // TODO!!!!!!
     // Print ResBos settings
-    //std::stringstream ss;
-    //settings.WriteFile(setout,true);
-    //while(getline(setout,line))
-    //    writer.headerBlock() << line << '\n';
+    std::string line;
+    std::ifstream input("resbos.config");
+    while(getline(input,line))
+        writer.headerBlock() << line << '\n';
 
     writer.heprup = heprup;
     writer.init();
@@ -81,9 +105,9 @@ bool LHEF3FromResBos::SetEvent(const Event& event) {
     hepeup.resize(0);
 
     // The number of particle entries in the current event
-    hepeup.NUP = 2;
+    hepeup.NUP = 0;
     for(auto particle : event.Particles()) {
-        if(particle.isFinal()) ++hepeup.NUP;
+        ++hepeup.NUP;
     }
 
     // The subprocess code for this event (as given in LPRUP)

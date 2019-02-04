@@ -24,7 +24,9 @@ FourVector::FourVector(const FourVector& other) {
 FourVector::~FourVector() {}
 
 double FourVector::M() const {
-    return sqrt(M2());
+    double m2 = M2();
+    if(std::abs(m2) < 1E-2) return 0;
+    return sqrt(m2);
 }
 
 double FourVector::Pt2() const {

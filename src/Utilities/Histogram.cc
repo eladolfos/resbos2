@@ -150,7 +150,8 @@ ROOTHistogram::ROOTHistogram(const std::vector<double>& binedges, const std::str
 }
 
 void ROOTHistogram::Fill(const double& x, const double& wgt) {
-    double bwidth = histogram -> GetBinWidth(histogram -> FindBin(x));
+    std::lock_guard<std::mutex> lock(fillHist);
+    double bwidth = histogram -> GetBinWidth(histogram -> FindFixBin(x));
     histogram -> Fill(x,wgt/bwidth);
 }
 

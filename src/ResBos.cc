@@ -17,6 +17,8 @@ ResBos::ResBos() {
     settings = nullptr;
     process = nullptr;
     calc = nullptr;
+    writeHists_ = false;
+    writeEvent_ = false;
 }
 
 ResBos::ResBos(IO::Settings* _settings, Process* _process, Calculation* _calc,
@@ -24,6 +26,8 @@ ResBos::ResBos(IO::Settings* _settings, Process* _process, Calculation* _calc,
     : settings(_settings), process(_process), calc(_calc), beams(_beams) {
         cuts = std::unique_ptr<Cuts>(new Cuts(settings));
         hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
+        writeHists_ = false;
+        writeEvent_ = false;
     }
 
 ResBos::~ResBos(){}
@@ -91,15 +95,25 @@ bool ResBos::WriteEvent() const {
 }
 
 bool ResBos::SetupLHEOut() {
-    event = std::unique_ptr<Event>(new Event());
+    event = std::shared_ptr<Event>(new Event());
     event -> SetBeams(GetECM(),GetECM());
     event -> SetXSec(1.0);
 
-    std::ofstream lhefile("resbos.lhe");
-    lhe = std::unique_ptr<LHEF3FromResBos>(new LHEF3FromResBos(lhefile));
-    lhe -> SetInit(*event);
+    std::fstream lhefile("resbos.lhe");
+    lhe = std::unique_ptr<LHEF3FromResBos>(new LHEF3FromResBos(event));
+    lhe -> OpenLHEF("resbos.lhe");
+    lhe -> SetInit();
 
     writeEvent_ = true;
+    return true;
+}
+
+bool ResBos::CloseLHEOut(const double& xsec, const double& error) {
+    event -> SetXSec(xsec);
+    event -> SetXSecErr(error);
+
+    lhe -> CloseLHEF(true);
+
     return true;
 }
 

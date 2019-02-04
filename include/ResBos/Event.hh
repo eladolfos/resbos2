@@ -32,6 +32,7 @@ class Event {
         void AddParticle(const int&, const FourVector&, const int&, const std::pair<int,int>&);
         void AddScales(const Scales&);
         void SetXSec(const double& xsec_) {xsec = xsec_; xsec_vars.push_back(xsec_);}
+        void SetXSecErr(const double& xerr_) {xerr = xerr_;}
         void AddXSecVar(const double& xsec_) {xsec_vars.push_back(xsec_);}
         void SetBeams(const double& beamA_, const double& beamB_) {
             beamA = beamA_;

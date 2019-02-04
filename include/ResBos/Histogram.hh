@@ -85,6 +85,7 @@ class ROOTHistogram : public Histogram {
         void Save(const std::string&) const;
     private:
         TH1D* histogram;
+        std::mutex fillHist;
 };
 #endif
 
