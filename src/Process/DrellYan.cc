@@ -301,7 +301,7 @@ double DrellYan::Amp2GQ(double sh, double th, double uh, double Q, double qt, in
     else if(mode % nAngular == 3)
         factor = Q/mt*(1.0 - 2.0*uh*(Q*Q-sh)/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
     else if(mode % nAngular == 4)
-        factor = 2*qt/mt*(1.0+(2.0*sh*(Q*Q-sh))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
+        factor = 2.0*qt/mt*(1.0+(2.0*sh*(Q*Q-sh))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
 
     return factor*result;
 }
