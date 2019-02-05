@@ -8,7 +8,6 @@ double Brent::CalcRoot(double a, double b) {
     double c = a;
     mflag = true;
     double s, d =0;
-    int i = 0;
     while(fb != 0 && std::abs(b-a) > tol) {
         fc = GetFunctionValue(c);
         if(fa != fc && fb != fc) {

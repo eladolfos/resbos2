@@ -74,7 +74,7 @@ namespace ResBos {
 
         delSig = CalcTerms(x1,x2,Q,qt);
         double coupl = resbos -> GetProcess() -> GetCoupling(Q);
-        for(int i = 0; i < delSig.size(); i++) {
+        for(size_t i = 0; i < delSig.size(); i++) {
             delSig[i] *= hbarc2/pow(ecm,2)*coupl;
             LOG_DEBUG("DelSig(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
                     + ", " + std::to_string(y) + ") = " + std::to_string(delSig[i]));
@@ -161,7 +161,7 @@ namespace ResBos {
     }
 
     // alpha_s Log^2 DeltaSigma function
-    double DeltaSigma::V12(int nf, ConvMap cmap1, ConvMap cmap2) const {
+    double DeltaSigma::V12(int, ConvMap cmap1, ConvMap cmap2) const {
         return -0.5*GetA1()*cmap1[BDF::PDF]*cmap2[BDF::PDF];
     }
 
@@ -172,13 +172,13 @@ namespace ResBos {
     }
 
     // alpha_s Log^0 DeltaSigma function
-    double DeltaSigma::V10(int nf, ConvMap cmap1, ConvMap cmap2) const {
+    double DeltaSigma::V10(int, ConvMap cmap1, ConvMap cmap2) const {
         return cmap1[BDF::C1]*cmap2[BDF::PDF]
             +cmap2[BDF::C1]*cmap1[BDF::PDF];
     }
 
     // alpha_s^2 Log^4 DeltaSigma function
-    double DeltaSigma::V24(int nf, ConvMap cmap1, ConvMap cmap2) const {
+    double DeltaSigma::V24(int, ConvMap cmap1, ConvMap cmap2) const {
         double A1 = GetA1();
 
         return 1.0/8.0*pow(A1,2)*cmap1[BDF::PDF]*cmap2[BDF::PDF];
@@ -208,7 +208,7 @@ namespace ResBos {
     // alpha_s^2 Log DeltaSigma function
     double DeltaSigma::V21(int nf, ConvMap cmap1, ConvMap cmap2) const {
         double A1 = GetA1();
-        double A2 = GetA2(nf);
+//        double A2 = GetA2(nf);
         double B1 = GetB1(nf);
         double B2 = GetB2(nf);
 
@@ -243,7 +243,7 @@ namespace ResBos {
 
     // Scale Dependent contributions
     // alpha_s^1 Log^0 DeltaSigma function
-    double DeltaSigma::V10log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
+    double DeltaSigma::V10log(int, ConvMap cmap1, ConvMap cmap2, double /*lnMuR*/, double lnMuF) const {
         return 0.5*lnMuF*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF]);
     }
 

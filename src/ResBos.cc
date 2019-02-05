@@ -44,14 +44,25 @@ std::function<double(double*, double)> ResBos::GetXSect() {
 }
 
 double ResBos::XSect(double *x, double wgt) {
+    auto time0 = std::chrono::system_clock::now();
     std::vector<double> Point(process -> GetNDim());
     std::vector<FourVector> momenta;
     double PSwt = process -> GetPhaseSpacePoint(x,Point,momenta);
+    auto time1 = std::chrono::system_clock::now();
     double Q = Point[0], qt = Point[1], y = Point[2];
     if(PSwt == 0) return 0;
     if(!cuts->MakeCuts(process->PIDs(),momenta)) return 0;
+    auto time2 = std::chrono::system_clock::now();
     std::vector<double> result = calc -> GetPoint(Q,qt,y);
+    auto time3 = std::chrono::system_clock::now();
     double MEwt = process -> ME(Point,result);
+    auto time4 = std::chrono::system_clock::now();
+
+    std::chrono::duration<double> elasped1 = time1-time0;
+    std::chrono::duration<double> elasped2 = time2-time1;
+    std::chrono::duration<double> elasped3 = time3-time2;
+    std::chrono::duration<double> elasped4 = time4-time3;
+//    std::cout << elasped1.count() << " " << elasped2.count() << " " << elasped3.count() << " " << elasped4.count() << std::endl;
 
     if(WriteHists()) {
         double histwgt = wgt*MEwt*PSwt/settings->GetSettingInt("itmax2");    
@@ -77,8 +88,8 @@ double ResBos::GetMatrixElement(double *x) const {
     return process -> ME(Point, result);
 }
 
-bool ResBos::SetupMCFMInterface(std::string filename) {
-    std::cout << "here" << std::endl;    
+bool ResBos::SetupMCFMInterface(std::string /*filename*/) {
+    return true;
 }
 
 void ResBos::InitElectroweak(double mZ, double mW, double GF) {
@@ -135,12 +146,18 @@ double ResBos::H(const int& order, const double& Q) const {
         case 2:
             value += process -> H2(Q);
             value *= GetAlpi(Q);
+            value += process -> H1();
+            value *= GetAlpi(Q);
+            break;
         case 1:
             value += process -> H1();
             value *= GetAlpi(Q);
+            break;
         case 0:
-            return value + 1;
+            break;
     }
+
+    return value + 1;
 }
 
 double ResBos::GetECM() const { 

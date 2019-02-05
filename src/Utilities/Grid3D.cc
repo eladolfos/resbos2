@@ -50,9 +50,6 @@ namespace Utility {
 
 
     double Grid3D::Interpolate(double x, double y, double z, int xOrder, int yOrder, int zOrder){
-        // Find location of point
-        unsigned location = FindPointLocation(x,y,z);
-
         // Obtain a vector of the nearest xOrder*yOrder*zOrder points and ensure it doesn't go over a boundary
         // Begin with the x direction
         // 1) Check if it is within xOrder/2 of an edge (if the order is odd, add additional point to the end)

@@ -31,7 +31,7 @@ void HC::InitializeHists() {
 bool HC::FillHists(const std::vector<int>& pids, const std::vector<FourVector>& momenta, const double& wgt) {
     // Load the momentum into four vectors associated with the name of the particle
     FourVector electron, positron, Zboson;
-    for(int i = 0; i < pids.size(); ++i) {
+    for(size_t i = 0; i < pids.size(); ++i) {
         if(pids[i] == 11) electron = momenta[i];
         else if(pids[i] == -11) positron = momenta[i];
         else if(pids[i] == 23) Zboson = momenta[i];

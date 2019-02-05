@@ -180,7 +180,7 @@ namespace ResBos {
         for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
 
         std::vector<double> test = GetCalc(qVals[0],qTVals[0],yVals[0]);
-        for(int i = 0; i < test.size(); i++) {
+        for(size_t i = 0; i < test.size(); i++) {
             Utility::Grid3D *g = new Utility::Grid3D(qVals,yVals,qTVals);
             grid[i] = g;
         }
@@ -192,7 +192,7 @@ namespace ResBos {
             for(auto y : yVals) {
                 for(auto qT : qTVals) {
                     std::vector<double> result = GetCalc(q,qT,y);
-                    for(int i = 0; i < result.size(); i++) {
+                    for(size_t i = 0; i < result.size(); i++) {
                         grid[i] -> AddPoint(q,y,qT,result[i]);
                     }
                 }
@@ -256,12 +256,12 @@ namespace ResBos {
 
     std::vector<double> Calculation::GetPoint(double Q, double qt, double y) {
         std::vector<double> result;
-        for(int i = 0; i < grid.size(); ++i) {
-            int QOrder = 4;
+        for(size_t i = 0; i < grid.size(); ++i) {
+            size_t QOrder = 4;
             if(grid[i] -> GetXDim() < QOrder) QOrder = grid[i] -> GetXDim();
-            int yOrder = 4;
+            size_t yOrder = 4;
             if(grid[i] -> GetYDim() < yOrder) yOrder = grid[i] -> GetYDim();
-            int qtOrder = 4;
+            size_t qtOrder = 4;
             if(grid[i] -> GetZDim() < qtOrder) qtOrder = grid[i] -> GetZDim();
             result.push_back(grid[i] -> Interpolate(Q,y,qt,QOrder,yOrder,qtOrder));
         }
@@ -652,7 +652,7 @@ namespace ResBos {
         }
 
         // Fill in the grid
-        for(int i = 0; i < QGrid.size(); ++i) {
+        for(size_t i = 0; i < QGrid.size(); ++i) {
             for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
                 grid[iChannel] -> AddPoint(QGrid[i], YGrid[i], QTGrid[i], values[iChannel][i]);
             }

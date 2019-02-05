@@ -18,7 +18,7 @@ namespace ResBos {
 
             // Functions that preform cuts
             bool operator()(const std::vector<int>& p, const std::vector<FourVector>& f) const {
-                MakeCuts(p,f);
+                return MakeCuts(p,f);
             }
             bool MakeCuts(const std::vector<int>&, const std::vector<FourVector>&) const;
             bool UserCuts(const std::vector<int>&, const std::vector<FourVector>&) const;

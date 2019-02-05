@@ -67,7 +67,7 @@ namespace ResBos {
         double alpi = resbos -> GetAlpi(GetMuR()*Q);
 
         asym = CalcTerms(x1,x2,Q,qt);
-        for(int i = 0; i < asym.size(); i++) {
+        for(size_t i = 0; i < asym.size(); i++) {
             asym[i] *= hbarc2*alpi/qt/pow(ecm,2)*coupl;
             LOG("Asym(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
                     + ", " + std::to_string(y) + ") = " + std::to_string(asym[i]));
@@ -135,6 +135,8 @@ namespace ResBos {
                                 +C31(nf,cMap21,cMap12)*dlnQ
                                 +C30(nf,Q,cMap21,cMap12))*pow(alpi,2)*ckm;
                         if(GetMuF() != 1 || GetMuR() != 1) {
+                            lnMuR = -2*log(GetMuR());
+                            lnMuF = -2*log(GetMuF());
                             q_qb += (C33log(nf,cMap11,cMap22,lnMuR,lnMuF)*pow(dlnQ,3) 
                                     +C32log(nf,cMap11,cMap22,lnMuR,lnMuF)*pow(dlnQ,2)
                                     +C31log(nf,cMap11,cMap22,lnMuR,lnMuF)*dlnQ
@@ -164,7 +166,7 @@ namespace ResBos {
             
     typedef Beam::BDF cv;
     // alpha_s Log Asymptotic function
-    double Asymptotic::C11(int nf, ConvMap cmap1, ConvMap cmap2) const {
+    double Asymptotic::C11(int, ConvMap cmap1, ConvMap cmap2) const {
         return 2*GetA1()*cmap1[cv::PDF]*cmap2[cv::PDF];
     }
 
@@ -175,7 +177,7 @@ namespace ResBos {
     }
 
     // alpha_s^2 Log^3 Asymptotic function
-    double Asymptotic::C23(int nf, ConvMap cmap1, ConvMap cmap2) const {
+    double Asymptotic::C23(int, ConvMap cmap1, ConvMap cmap2) const {
         return -pow(GetA1(),2)*cmap1[cv::PDF]*cmap2[cv::PDF];
     }
 
@@ -204,7 +206,7 @@ namespace ResBos {
     double Asymptotic::C20(int nf, ConvMap cmap1, ConvMap cmap2) const {
         double A1 = GetA1();
         double B1 = GetB1(nf);
-        double A2 = GetA2(nf);
+//        double A2 = GetA2(nf);
         double B2 = GetB2(nf);
 
         if(GetScheme() == Scheme::CFG) {
@@ -219,7 +221,7 @@ namespace ResBos {
     }
 
     // alpha_s^3 Log^5 Asymptotic function
-    double Asymptotic::C35(int nf, ConvMap cmap1, ConvMap cmap2) const {
+    double Asymptotic::C35(int, ConvMap cmap1, ConvMap cmap2) const {
         return 0.25*pow(GetA1(),3)*cmap1[cv::PDF]*cmap2[cv::PDF];
     }
 
@@ -313,14 +315,14 @@ namespace ResBos {
     double Asymptotic::C30(int nf, double Q, ConvMap cmap1, ConvMap cmap2) const {
         double A1 = GetA1();
         double A2 = GetA2(nf); 
-        double A3 = GetA3(nf); 
+//        double A3 = GetA3(nf); 
         double B1 = GetB1(nf); 
         double B2 = GetB2(nf); 
         double B3 = GetB3(nf); 
 
         if(GetScheme() == Scheme::CFG) {
             B2 = B2+beta0(nf)*resbos -> GetProcess() -> H1();
-            B3 = B3+beta1(nf)*resbos -> GetProcess() -> H1()+2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(resbos -> GetProcess() -> H1(),2));
+            B3 = B3+beta1(nf)*resbos -> GetProcess() -> H1()+2*beta0(nf)*(resbos -> GetProcess() -> H2(Q)-0.5*pow(resbos -> GetProcess() -> H1(),2));
         }
 
         double C30Result =
@@ -391,13 +393,13 @@ namespace ResBos {
     }
 
     // alpha_s^3 log Asymptotic muF and muR dependence
-    double Asymptotic::C31log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
-
+    double Asymptotic::C31log(int /*nf*/, ConvMap /*cmap1*/, ConvMap /*cmap2*/, double /*lnMuR*/, double /*lnMuF*/) const {
+        return 0;
     }
 
     // alpha_s^3 log^0 Asymptotic muF and muR dependence
-    double Asymptotic::C30log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
-
+    double Asymptotic::C30log(int /*nf*/, ConvMap /*cmap1*/, ConvMap /*cmap2*/, double /*lnMuR*/, double /*lnMuF*/) const {
+        return 0;
     }
 
 }

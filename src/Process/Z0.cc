@@ -75,7 +75,7 @@ double Z0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
     const double EW_ALFA = 1.0/137.0359895;
-    double Q_V = psPoint[0];
+//    double Q_V = psPoint[0];
 
     double AA_PROP = 1.0;
 
@@ -105,11 +105,11 @@ double Z0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
             ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
 }
 
-double Z0::GetCoupling(const double Q) const {
+double Z0::GetCoupling(const double) const {
     return M_PI*std::abs(GetEW() -> GetZCoupl())/3.0;
 }
 
-Partons Z0::GetPartons(int i) const {
+Partons Z0::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(2,-2));
     partons.push_back(std::make_pair(4,-4));

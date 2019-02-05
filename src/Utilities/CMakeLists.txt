@@ -16,7 +16,7 @@ target_sources(ResbosUtilities
     FourVector.cc
     Grid2D.cc
     Grid3D.cc
-    GridIO.cc
+    #    GridIO.cc
     Histogram.cc
     LHEF3.cc
     LHEFResBos.cc

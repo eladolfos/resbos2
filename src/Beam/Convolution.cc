@@ -56,7 +56,7 @@ namespace Beam {
                 //                C2qqpVals.push_back(C2qqp(xVec.back()));
             }
 
-            for(int j = 0; j < nQ; ++j) {
+            for(unsigned int j = 0; j < nQ; ++j) {
                 qVec.push_back(qBase*exp(exp(t0+j*dtt)));
             }
         }
@@ -99,12 +99,13 @@ namespace Beam {
                 if(gridGen) return C2P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C2Conv(pid, x, Q, 1)+schemeDep;
             case Conv::G1:
-                if(gridGen) G1f.at(pid) -> Interpolate(x,Q)/x;
+                if(gridGen) return G1f.at(pid) -> Interpolate(x,Q)/x;
                 return G1Conv(pid,x,Q);
             case Conv::G1P1:
-                if(gridGen) G1P1f.at(pid) -> Interpolate(x,Q)/x;
+                if(gridGen) return G1P1f.at(pid) -> Interpolate(x,Q)/x;
                 return G1Conv(pid,x,Q,1);
         }
+        return 0;
     }
 
     // Get the Convolution (conv) for a given pid, x and Q value
@@ -159,6 +160,8 @@ namespace Beam {
                 break;
             case Conv::C2P1:
                 C2P1f = CalcC2Grid(1);
+                break;
+            default:
                 break;
         }
     }
@@ -243,7 +246,6 @@ namespace Beam {
             B1c = resbos -> GetCalculation() -> GetB1(nf);
             alpi = pdf->Alpi(mu);
             if(C2*B0 != C1) {
-                int nf = pdf -> NF(mu);
                 conv += (-1.0/4.0*A1c*pow(logB0C2C1,2)
                         +0.5*B1c*logB0C2C1)*fpdf;
             }
@@ -285,6 +287,7 @@ namespace Beam {
             LOG_DEBUG("Scale Variation: result(alphas^2) = " + std::to_string(conv*pow(alpi,2)));
             return conv*pow(alpi,2);
         }
+        return 0;
     }
 
     // Convolution calculation for C1xF using FFTs
@@ -435,10 +438,7 @@ namespace Beam {
             const double Q = qVec[iQ];
             const int nf = pdf -> NF(Q);
             for(int pid = 0; pid <= 5; ++pid) {
-                auto t4 = std::chrono::high_resolution_clock::now();
-                double xCheck = 3E-1;
-                bool FFT = true;
-                for(int i = 0; i < N; ++i) {
+                for(unsigned int i = 0; i < N; ++i) {
                     double x = xVec[i];
                     if(pid <= nf) {
                         double test_quark = C1Conv(pid, x, Q, mode, mainThread);
@@ -514,8 +514,7 @@ namespace Beam {
             const double Q = qVec[iQ];
             const int nf = pdf -> NF(Q);
             for(int pid = 0; pid <= 5; ++pid) {
-                auto t4 = std::chrono::high_resolution_clock::now();
-                for(int i = 0; i < N; ++i) {
+                for(unsigned int i = 0; i < N; ++i) {
                     double x = xVec[i];
                     if(pid <= nf) {
                         double test_quark = C2Conv(pid, x, Q, mode, mainThread);
@@ -607,9 +606,9 @@ namespace Beam {
 
     // Function to calculate the terms needed for CSS
     double Convolution::SchemeDependence(int pid, double x, double mu, Conv conv) const {
-        double fpdf = 0, result;
+        double fpdf = 0, result = 0;
         std::map<int, double> hoppetOut;
-        int mode = -1, nf;
+        int mode = -1;
         double H1 = resbos -> GetProcess() -> H1();
         std::string name;
         switch(conv) {
@@ -648,6 +647,8 @@ namespace Beam {
                 result = 0.5*(resbos -> GetProcess() -> H2(mu) - 0.25*pow(H1,2))*fpdf;
                 mode = 1;
                 name = "C2P1";
+                break;
+            default:
                 break;
         }
 
@@ -972,7 +973,7 @@ namespace Beam {
     }
 
     // Convolution of G1 with the PDF
-    double Convolution::G1xF(int pid, double x, double mu, double z, int mode, std::thread::id id) const {
+    double Convolution::G1xF(int pid, double x, double mu, double z, int mode, std::thread::id) const {
         double fpdf, fpdfg;
         // Choose whether to convolute with PDF or with Splitting Function and PDF
         // This is done to only have to code up the convolution function once to reduce typos
@@ -1013,6 +1014,8 @@ namespace Beam {
                 return C2f;
             case Conv::C2P1:
                 return C2P1f;
+            default:
+                throw std::runtime_error("Convolution: Requested grid is not stored");
         }
     }
 
@@ -1045,6 +1048,8 @@ namespace Beam {
                 grid = C2P1f;
                 gridString = "C2P1";
                 break;
+            default:
+                throw std::runtime_error("Convolution: Requested grid is not to be saved");
         }
         
         // Get remaining needed metadata
@@ -1121,6 +1126,8 @@ namespace Beam {
             case Conv::C2P1:
                 gridString = "C2P1";
                 break;
+            default:
+                throw std::runtime_error("Convolution: Requested grid is not possible to load");
         }
 
         // Check if file exists
@@ -1226,6 +1233,8 @@ namespace Beam {
             case Conv::C2P1:
                 C2P1f = grid;
                 break;
+            default:
+                throw std::runtime_error("Convolution: Requested grid is not possible to load");
         }
 
         return true;

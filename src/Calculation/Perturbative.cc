@@ -57,7 +57,7 @@ namespace ResBos {
         if(x1Low > 1.0) doX1 = false;
         if(x2Low > 1.0) doX2 = false;
 
-        for(int i = 0; i < pert.size(); i++) {
+        for(size_t i = 0; i < pert.size(); i++) {
             if(doX1) {
                 auto x1Int = std::function<double(double)>(
                         std::bind(&Perturbative::X1Integral,this,_1,S,T,U,Q,qt,i));
@@ -88,7 +88,7 @@ namespace ResBos {
         double coupl = resbos -> GetProcess() -> GetCoupling(GetMuR()*Q);
         double alpi = resbos -> GetAlpi(GetMuR()*Q);
 
-        for(int i = 0; i < pert.size(); i++) {
+        for(size_t i = 0; i < pert.size(); i++) {
             pert[i] = hbarc2*alpi*coupl*M_PI*(x1Result[i]+x2Result[i])*2*qt;
             LOG("Pert(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
                     + ", " + std::to_string(y) + ") = " + std::to_string(pert[i]));

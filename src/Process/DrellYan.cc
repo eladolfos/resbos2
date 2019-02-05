@@ -322,7 +322,7 @@ void DrellYan::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
 
 REGISTER(ZU);
 
-Partons ZU::GetPartons(int i) const {
+Partons ZU::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(2,-2));
     partons.push_back(std::make_pair(4,-4));
@@ -345,7 +345,7 @@ double ZU::CxFCxF(double mu, double x1, double x2, int mode) const {
 
 REGISTER(ZD);
 
-Partons ZD::GetPartons(int i) const {
+Partons ZD::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(1,-1));
     partons.push_back(std::make_pair(3,-3));

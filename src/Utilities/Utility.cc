@@ -152,7 +152,6 @@ namespace Utility {
 
     // Newton Cotes integration (3 point rule with end points)
     double Integrate::NewtonCotesEPInt(double a, double b, double &err) {
-        double halfLength = (b-a)*0.5;
         double center = (a+b)*0.5;
         //double fCenter = GetFunctionValue(center);
 
@@ -195,7 +194,7 @@ namespace Utility {
     }
 
     // Double exponential transform quadurature
-    double Integrate::DEQuad(double a, double b, double &err) {
+    double Integrate::DEQuad(double a, double b, double&) {
         double h, ss, z, exz, hcos, hsin, s, dxdz, x1, x2, w;
 
         const int n = 1000;
@@ -359,7 +358,7 @@ namespace Utility {
 
         double absIntegral = std::abs(resultKronrod);
 
-        for(int j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
+        for(size_t j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
             int jj = 2*j-1;
             double abscissa = halfLength * absc[jj];
 
@@ -373,7 +372,7 @@ namespace Utility {
             absIntegral += KonrodWgts[jj] * (std::abs(f1) + std::abs(f2));
         }
 
-        for(int j = 0; j < GaussWgts.size(); j++) {
+        for(size_t j = 0; j < GaussWgts.size(); j++) {
             int jj = 2*j;
             double abscissa = halfLength * absc[jj];
 
@@ -388,7 +387,7 @@ namespace Utility {
 
         double resultMeanKronrod = resultKronrod * 0.5;
         double absDiffIntegral = KonrodWgts[KonrodWgts.size()-1]*(std::abs(fCenter - resultMeanKronrod));
-        for(int j = 0; j < KonrodWgts.size(); ++j) {
+        for(size_t j = 0; j < KonrodWgts.size(); ++j) {
             double abscissa = halfLength * absc[j];
             absDiffIntegral += std::abs(GetFunctionValue(center-abscissa)-resultMeanKronrod)*KonrodWgts[j];
             absDiffIntegral += std::abs(GetFunctionValue(center+abscissa)-resultMeanKronrod)*KonrodWgts[j];
@@ -417,10 +416,9 @@ namespace Utility {
         ers = 0;
         iacta = iactaIn;
         iactb = iactbIn;
-        double smll = 1E-20, sml = 1E-12;
-        double tmp, target;
+        double sml = 1E-12;
+        double target = 0;
         int numold;
-        double  errest;
         double ddx = b - a;
 
         fa = 0; fb = 0; ib = 0; ier = 0;
@@ -489,7 +487,6 @@ namespace Utility {
         //        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
         //    }
 
-        errest = ers;
         return res;
     }
 
@@ -522,7 +519,7 @@ namespace Utility {
             }
             double bb = t12/t3;
             double aa = (f1*f3 - f2*f2)/t3;
-            double tmp = dx*(aa+bb*pow(4,cc)/(cc+1));
+            tmp = dx*(aa+bb*pow(4,cc)/(cc+1));
             er = tem - tmp;
             tem = tmp;
         }
@@ -778,8 +775,7 @@ namespace Utility {
     }
 
     double xLi_naive_sum(long n, const double x) {
-        const double eps = std::pow(10.,-std::floor(std::numeric_limits<double>::digits10));
-        double sum, sum_old;
+        double sum = 0, sum_old;
         long k = 0;
 
         do{
@@ -931,8 +927,7 @@ namespace Utility {
     double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) {
         // Function to preform a polynomial interpolation of order n
         int ns=0;
-        double diff, dift, dif;
-        diff = fabs(x-x_[0]);
+        double dift, dif = std::abs(x-x_[0]);
         std::vector<double> c(n), d(n);
         for(int i = 0; i < n; i++) {
             if((dift=fabs(x-x_[i])) < dif) {

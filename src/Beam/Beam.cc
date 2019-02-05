@@ -23,7 +23,7 @@ Beam::Beam() : energy{0}, beamType{BeamType::p} {
     convolution = nullptr;
 }
 
-Beam::Beam(int beamNum, IO::Settings settings) {
+Beam::Beam(int, IO::Settings) {
     pdf = nullptr;
     hoppet = nullptr;
     convolution = nullptr;

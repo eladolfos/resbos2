@@ -169,7 +169,7 @@ double Wpm::Amp2GQ(double sh, double th, double uh, double Q, double qt, int mod
     return factor*result;
 }
 
-Partons WPlus::GetPartons(int i) const {
+Partons WPlus::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(2,-1));
     partons.push_back(std::make_pair(2,-3));
@@ -180,7 +180,7 @@ Partons WPlus::GetPartons(int i) const {
     return partons;
 }
 
-Partons WMinus::GetPartons(int i) const {
+Partons WMinus::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(1,-2));
     partons.push_back(std::make_pair(3,-2));

@@ -55,7 +55,6 @@ double A0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
     const double EW_ALFA = 1.0/137.0359895;
-    double Q_V = psPoint[0];
 
     double AA_PROP = 1.0;
 
@@ -89,7 +88,7 @@ double A0::GetCoupling(const double Q) const {
     return M_PI*pow(alpha(Q*Q),2)*4.0/9.0/Q/Q;
 }
 
-Partons A0::GetPartons(int i) const {
+Partons A0::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(2,-2));
     partons.push_back(std::make_pair(4,-4));
@@ -230,5 +229,10 @@ void A0::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
     event.AddParticle(lepton);
     event.AddParticle(alepton);
 }
+
+double A0::alpha(double Q) const {
+    return GetEW()->GetAlphaEM(Q*Q);
+}
+
 
 }

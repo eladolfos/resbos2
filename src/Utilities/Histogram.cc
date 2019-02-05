@@ -19,7 +19,7 @@ Histogram::Histogram(const size_t& nbins, const double& lower, const double& upp
 }
 
 Histogram::Histogram(const std::vector<double>& binedges_, const std::string& name_, const std::string& path_) : 
-                    name{name_}, binedges{binedges_}, path{path_} {
+                    name{name_}, path{path_}, binedges{binedges_} {
     binvals.resize(binedges.size()-1);
     for(size_t i = 0; i < binvals.size(); ++i) {
         if(binedges[i]>binedges[i+1]) throw std::runtime_error("Bin edges must be in increasing order!");
@@ -138,11 +138,11 @@ void YODAHistogram::Save(const std::string& filename) const {
 
 #ifdef HAVE_ROOT
 
-ROOTHistogram::ROOTHistogram(const size_t& nbins, const double& lower, const double& upper, const std::string& name, const std::string& path) {
+ROOTHistogram::ROOTHistogram(const size_t& nbins, const double& lower, const double& upper, const std::string& name, const std::string&) {
     histogram = new TH1D(name.c_str(),"",nbins,lower,upper);
 }
 
-ROOTHistogram::ROOTHistogram(const std::vector<double>& binedges, const std::string& name, const std::string& path) {
+ROOTHistogram::ROOTHistogram(const std::vector<double>& binedges, const std::string& name, const std::string&) {
     const size_t nbins = binedges.size()-1;
     double bins[nbins];
     for(size_t i = 0; i <= nbins; ++i) bins[i] = binedges[i];
@@ -174,7 +174,7 @@ double ROOTHistogram::Integral(const size_t& low, const size_t& high) const {
 void ROOTHistogram::Save() const {
 }
 
-void ROOTHistogram::Save(const std::string& filename) const {
+void ROOTHistogram::Save(const std::string&) const {
 }
 
 #endif

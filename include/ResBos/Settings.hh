@@ -49,7 +49,7 @@ namespace IO {
                 if(cfgProcess->KeyExists(key)) return true; 
                 else if(cfgCuts->KeyExists(key)) return true;
                 else if(cfgModel->KeyExists(key)) return true;
-                else false;
+                else return false;
             }
         private:
             std::vector<std::string> mandatorySettings;

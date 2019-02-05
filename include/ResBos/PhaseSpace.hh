@@ -43,10 +43,10 @@ class PhaseSpace {
         FourVector GetYVect(const double dQ, const FourVector Q, const FourVector X, const FourVector Z) const;
         void AdditionalDecays() {return;}
 
+        double S, qMin, qMax, qtMin, qtMax;
         int iMonte, iQt, nPrimaryPart, nSecondaryPart;
 //        std::vector<FourVector> p;
         std::vector<double> Mass;//, phaseSpace;
-        double S, qMin, qMax, qtMin, qtMax;
         bool phiDep;
         Random *rand;
 

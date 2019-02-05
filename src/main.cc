@@ -40,7 +40,7 @@ void PrintSplash() {
 }
 
 // Main function
-int main(int argc, char* argv[]) {
+int main(int /*argc*/, char* /*argv*/[]) {
     PrintSplash();
     // Parse the command line options
 //    cxxopts::Options options("ResBos2","ResBos2: A Monte Carlo Resummation code");
@@ -168,12 +168,12 @@ int main(int argc, char* argv[]) {
     std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
     v2.SetRange(low2,high2);
     v2.VEGAS(resbos->GetXSect());
-    v2.init = 1;
+    v2.SetInit(1);
     resbos -> ToggleWrite();
     if(settings.GetSetting<bool>("WriteEvent")) {
         resbos -> SetupLHEOut();
     }
-    v2.itmx = settings.GetSetting<int>("itmax2");
+    v2.SetItmx(settings.GetSetting<int>("itmax2"));
     v2.SetNCalls(settings.GetSetting<int>("ncall2"));
     double xsec = v2.VEGAS(resbos->GetXSect());
     double error = v2.GetError();

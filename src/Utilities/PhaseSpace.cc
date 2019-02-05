@@ -34,7 +34,7 @@ double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {
         for(int i = 1; i < 200; i++) {
             z[i] = z[i-1]+log((double)i);
         }
-        init==1;
+        init=1;
     }
 
     // Count Nonzero masses
@@ -164,7 +164,6 @@ double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<Fo
     double zTemp=1.0/((1.0/x1x2min-1.0)*x[5]+1.0);
     x1=pow(zTemp,x[6]);
     x2=zTemp/x1;
-    double s=x1*x2*S;
     double jacobian=-pow(zTemp,2)*log(zTemp)*(1.0/x1x2min-1.0);
 
     p[0].SetPxPyPzE(0,0,0.5*w*x1,0.5*w*x1);
@@ -182,7 +181,6 @@ double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<Fo
 
 // Fill in the momenta for the three-body decay
 double PhaseSpace::FillMomenta3(double *r, std::vector<FourVector> &p){
-    double wt=-1.0;
     FourVector pLab, pCM1,pCM2;
     pLab=p[0]+p[1];
     double sh = pLab[3]*pLab[3]-pLab[2]*pLab[2];
@@ -256,10 +254,10 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,FourVector &
 // Specialized phase space generator for Vector boson resummation
 double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace, std::vector<FourVector> &p){
     double YM = Mass[0];
-    double YM1 = Mass[1];
-    double YM2 = Mass[2];
+//    double YM1 = Mass[1];
+//    double YM2 = Mass[2];
 
-    double Q2, Q, WtQ2;
+    double Q2=0, Q, WtQ2=0;
     double yMinQ, yMaxQ, yVar, yNorm;
     if(qMax == qMin) {
         qMax += Yg;
@@ -290,7 +288,7 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
 
     double bQT2 = (5.9-1.2)/(qtMax*qtMax-0.1);
     double qtMax2 = qtMax*qtMax;
-    double temp0, temp, cQT, qt2, qt, WtQt2, alpha1=0.2,temp1;
+    double temp0, temp, cQT, qt2=0, qt, WtQt2=0, alpha1=0.2,temp1;
     double qtMin2 = qtMin*qtMin;
 
     switch(iQt){
@@ -326,10 +324,8 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
 
     double yMax = YMaximum(Q,qt);
 
-    double tau = Q*Q/S;
     double yb = yMax*(2.0*x[2]-1.0);
     double WtYb = 2.0*yMax;
-    double x1 = sqrt(tau)*exp(yb), x2 = tau/x1;
    
     double r[2];
     r[0] = x[3];
@@ -373,9 +369,6 @@ double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace,
     FourVector pL1CS(pCMl1*sThe*cPhi,pCMl1*sThe*sPhi,pCMl1*cThe,ECMl1);
     FourVector pQ(qt*cos(phiQ),qt*sin(phiQ),tmQ*sinh(yb),tmQ*cosh(yb));
     
-    double qPlus = r2inv*(pQ.E()+pQ.Pz());
-    double qMinus = r2inv*(pQ.E()-pQ.Pz());
-
     //X, Y, Z unit vectors in the CS frame, given in the lab frame
     FourVector pX(tmQ*cos(phiQ)/Q,tmQ*sin(phiQ)/Q,pQ.Pz()*qt/tmQ/Q,pQ.E()*qt/tmQ/Q);
     FourVector pZ(0,0,pQ.E()/tmQ,pQ.Pz()/tmQ);

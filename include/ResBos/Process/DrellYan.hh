@@ -156,7 +156,7 @@ class A0 : public Process {
         const InitialState initState = InitialState::qq;
 
         double C_E[2],C_O[2];
-        double alpha(double Q) const {return 1.0/137.0;}
+        double alpha(double) const; 
         const std::map<int,double> charge = {
             {1,1.0/9.0},
             {2,4.0/9.0},

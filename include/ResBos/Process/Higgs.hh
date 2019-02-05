@@ -27,7 +27,7 @@ class Higgs : public Process {
         virtual int GetNDim() const {return nDim;}
         virtual double H1() const;
         virtual double H2(const double Q) const;
-        virtual double H2(const int nf = 5) const {return 0;}
+        virtual double H2(const int) const {return 0;}
         virtual double ME(std::vector<double>,std::vector<double>) const;
         virtual double GetCoupling(const double) const;
         virtual double CxFCxF(double,double,double,int) const;

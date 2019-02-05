@@ -65,6 +65,8 @@ Electroweak::Electroweak(const IO::Settings *s){
             mZ = s->GetSettingDouble("Mz");
             gamZ = s->GetSettingDouble("gamZ");
             break;
+        default:
+            throw std::runtime_error("The current requested scheme is not implemented yet");
     }
 
     mT = s->GetSettingDouble("mT");

@@ -41,7 +41,7 @@ class Event {
         
         // Getters
         std::vector<Particle> Particles() const {return particles;}
-        int size() const {return particles.size();}
+        size_t size() const {return particles.size();}
         double XSec() const {return xsec;}
         double XErr() const {return xerr;}
         std::vector<double> XSecVars() const {return xsec_vars;}

@@ -97,7 +97,7 @@ namespace ResBos{
     std::vector<double> Total::GetCalcCrossing(double Q, double qT, double y) {
         std::vector<double> res = GetResummation(Q,qT,y);
         std::vector<double> asym = GetAsymptotic(Q,qT,y);
-        for(int i = 0; i < res.size(); i++) {
+        for(size_t i = 0; i < res.size(); i++) {
             res[i] -= asym[i];
         }
         return res;
@@ -107,7 +107,7 @@ namespace ResBos{
         CalcCrossing();
         std::vector<double> res = GetResummation(Q,qT,y);
         std::vector<double> asym = GetAsymptotic(Q,qT,y);
-        for(int i = 0; i < res.size(); i++) {
+        for(size_t i = 0; i < res.size(); i++) {
             res[i] -= asym[i];
         }
         return res;

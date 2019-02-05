@@ -85,8 +85,8 @@ class ResBos {
         bool writeHists_, writeEvent_;
         IO::Settings* settings; 
         std::shared_ptr<Process> process;
-        std::pair<Beam::Beam*,Beam::Beam*> beams;
         std::shared_ptr<Calculation> calc;
+        std::pair<Beam::Beam*,Beam::Beam*> beams;
         std::unique_ptr<Cuts> cuts;
         std::unique_ptr<HistogramCollection> hists;
         std::shared_ptr<Event> event;

@@ -4,8 +4,12 @@
 #include <cmath>
 #include <mutex>
 
+#pragma GCC diagnostic push 
+#pragma GCC diagnostic ignored "-Wunused-parameter"
 #include "LHAPDF/LHAPDF.h"
 #include "LHAPDF/AlphaS.h"
+#pragma GCC diagnostic pop
+
 
 namespace IO {
     class Settings;

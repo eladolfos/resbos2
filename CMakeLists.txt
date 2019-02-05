@@ -34,9 +34,12 @@ add_custom_target(Resbos-build-install)
 
 set(CMAKE_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_FLAGS "-Wall -Wextra")
+set(CMAKE_CXX_FLAGS_DEBUG "-g")
 if(CMAKE_CXX_COMPILER_ID MATCHES GNU) 
     set(CMAKE_CXX_FLAGS_DEBUG "-fprofile-arcs -ftest-coverage -g")
 endif()
+set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 
 if(USE-ROOT)
     MESSAGE(STATUS "Building with ROOT histograms")
