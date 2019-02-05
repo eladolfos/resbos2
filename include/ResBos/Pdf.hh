@@ -4,8 +4,11 @@
 #include <cmath>
 #include <mutex>
 
+// Prevent warnings from LHAPDF popping up, 
+// since we have no control over their code
 #pragma GCC diagnostic push 
 #pragma GCC diagnostic ignored "-Wunused-parameter"
+#pragma GCC diagnostic ignored "-Wignored-qualifiers"
 #include "LHAPDF/LHAPDF.h"
 #include "LHAPDF/AlphaS.h"
 #pragma GCC diagnostic pop
