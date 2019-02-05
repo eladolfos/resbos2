@@ -16,7 +16,7 @@ ThreadPool::~ThreadPool() {
 }
 
 void ThreadPool::GetIDs() {
-    for(int i = 0; i < workers.size(); i++) {
+    for(size_t i = 0; i < workers.size(); i++) {
         ids.push_back(workers[i].get_id());
     }
 }
