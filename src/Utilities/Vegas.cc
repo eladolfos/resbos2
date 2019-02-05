@@ -59,14 +59,14 @@ double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///M
     }
 
     if(init <= 2){ ///Entry point for adding more points to a previous call to this function
-        nd=ndmx;
+        nd=static_cast<int>(ndmx);
         ng=1;
         if(mds != 0){ ///Preform stratified sampling
             ng=int(pow(ncall/2.0+0.25,1.0/nDim));
             mds=1;
-            if(2*ng-ndmx >= 0){
+            if(2*ng-static_cast<int>(ndmx) >= 0){
                 mds=-1;
-                npg=ng/ndmx+1;
+                npg=ng/static_cast<int>(ndmx)+1;
                 nd=ng/npg;
                 ng=npg*nd;
             }
@@ -103,7 +103,7 @@ double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///M
         tsi=ti;
         for(size_t iDim = 0; iDim < nDim; iDim++){
             kg[iDim]=1;
-            for(int i = 0; i < ndmx; i++){
+            for(int i = 0; i < static_cast<int>(ndmx); i++){
                 D[iDim][i]=0.0;
                 Di[iDim][i]=0.0;
             }
@@ -117,7 +117,7 @@ double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///M
             sfun.Reset();
             sfun2.Reset();
             for(size_t i = 0; i < nDim; i++){
-                for(int j = 0; j < ndmx; j++){
+                for(int j = 0; j < static_cast<int>(ndmx); j++){
                     d[i][j].Reset(); 
                     d[i][j].Reset();
                 }
@@ -138,7 +138,7 @@ double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///M
             elapsedTime = end-start;
 
             for(size_t iDim = 0; iDim < nDim; iDim++){
-                for(int i = 0; i < ndmx; i++){
+                for(int i = 0; i < static_cast<int>(ndmx); i++){
                     D[iDim][i] = d[iDim][i].GetSum();
                     Di[iDim][i] = di[iDim][i].GetSum();
                 }
@@ -218,7 +218,7 @@ void Vegas::rebin(double ra, int j) noexcept{ ///Refine the grid to improve the 
     int i;
     int k=0;
     double dr = 0.0, xn = 0.0, xo = 0.0;
-    double xin[ndmx];
+    double xin[static_cast<int>(ndmx)];
 
     for(i=0; i < nd-1; i++){
         while(ra > dr) {
@@ -249,7 +249,7 @@ void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the p
         //Loop over the number of dimensions inside the integral
         for(size_t iDim = 0; iDim < nDim; iDim++){
             lxn = (kg[iDim]-xArr[iDim])*dxg+1.0;
-            lia[iDim] = std::max(std::min((int)lxn,ndmx),1);
+            lia[iDim] = std::max(std::min((int)lxn,static_cast<int>(ndmx)),1);
             if(lia[iDim] > 1) {
                 lxo = xi[iDim][lia[iDim]-1] - xi[iDim][lia[iDim]-2];
                 lrc = xi[iDim][lia[iDim]-2] + (lxn-lia[iDim])*lxo;
