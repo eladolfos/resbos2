@@ -430,7 +430,7 @@ FourVector PhaseSpace::GetYVect(const double dQ, const FourVector Q, const FourV
 
 // Calculate the maximum allowed rapidity for vector boson production
 double PhaseSpace::YMaximum(double q, double qT) {
-    double t1 = S;
+    double t1 = S+q*q;
     double t2 = sqrt(qT*qT+q*q);
     double t3 = 2*sqrt(S)*t2;
 
