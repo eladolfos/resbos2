@@ -48,12 +48,6 @@ namespace Beam {
             // Initialize the vectors for the grids in x and Q space
             for(int i = N; i >= 0; --i) {
                 xVec.push_back(exp(-uMin-i*uStep));
-                //                C2qqVals[3].push_back(C2qq(xVec.back(),3));
-                //                C2qqVals[4].push_back(C2qq(xVec.back(),4));
-                //                C2qqVals[5].push_back(C2qq(xVec.back(),5));
-                //                C2qgVals.push_back(C2qg(xVec.back()));
-                //                C2qqbVals.push_back(C2qqb(xVec.back()));
-                //                C2qqpVals.push_back(C2qqp(xVec.back()));
             }
 
             for(unsigned int j = 0; j < nQ; ++j) {
@@ -181,7 +175,7 @@ namespace Beam {
         }
 
         //Calculate the convolutions
-        for(unsigned int iX = 0; iX < N; iX++) {
+        for(unsigned int iX = 0; iX <= N; iX++) {
             const double x = Cf.at(1) -> GetX(iX);
             LOG("Evaluating for x = " + std::to_string(x));
             for(unsigned int iQ = 0; iQ < nQ; iQ++) {
@@ -189,8 +183,8 @@ namespace Beam {
                 const int nf = pdf -> NF(mu);
                 for(int pid = 0; pid < 6; pid++) {
                     if(pid > nf || x == 1) {
-                        Cf.at(pid) -> AddPoint(iX,iQ,0);
-                        Cf.at(-pid) -> AddPoint(iX,iQ,0);
+                        Cf.at(pid) -> AddPoint(x,mu,0);
+                        Cf.at(-pid) -> AddPoint(x,mu,0);
                         continue;
                     }
                     const double fpdf = pdf -> Apdf(pid,x,mu);
