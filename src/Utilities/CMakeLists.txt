@@ -20,7 +20,8 @@ target_sources(ResbosUtilities
     Histogram.cc
     LHEF3.cc
     LHEFResBos.cc
-    Log.cc
+    loguru.cpp
+    #    Log.cc
     Particle.cc
     PhaseSpace.cc
     Random.cc

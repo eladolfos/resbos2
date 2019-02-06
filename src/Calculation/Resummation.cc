@@ -6,11 +6,7 @@
 #include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
     using namespace std::placeholders;
@@ -43,13 +39,13 @@ namespace ResBos {
         else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
-        LOG_DEBUG("Resummation A Order: " + std::to_string(GetAOrder()));
-        LOG_DEBUG("Resummation B Order: " + std::to_string(GetBOrder()));
-        LOG_DEBUG("Resummation C Order: " + std::to_string(GetCOrder()));
+        DLOG_F(INFO,"Resummation A Order: %d", GetAOrder());
+        DLOG_F(INFO,"Resummation B Order: %d", GetBOrder());
+        DLOG_F(INFO,"Resummation C Order: %d", GetCOrder());
         if(GetScheme() == Scheme::CFG) {
-            LOG_DEBUG("Resummation H Order: " + std::to_string(GetHOrder()));
+            DLOG_F(INFO,"Resummation H Order: %d", GetHOrder());
         }
-        LOG_DEBUG("Resummation NonPert: " + nonPertStr);
+        DLOG_F(INFO,"Resummation NonPert: %s", nonPertStr);
     }
 
     // Driver function to get Resummation piece
@@ -115,8 +111,7 @@ namespace ResBos {
 
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
-            LOG("Resummed(" + std::to_string(resumMode) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
-                    + ", " + std::to_string(y) + ") = " + std::to_string(resum[resumMode]));
+            LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
         }
 
         return resum;

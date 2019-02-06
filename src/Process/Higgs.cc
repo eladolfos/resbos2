@@ -8,11 +8,7 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 

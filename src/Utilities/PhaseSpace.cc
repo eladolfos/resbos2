@@ -5,11 +5,7 @@
 #include "ResBos/ThreeVector.hh"
 #include "ResBos/Random.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 #define pi M_PI
 

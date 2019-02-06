@@ -8,11 +8,7 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 
@@ -35,7 +31,7 @@ void Wpm::Initialize(const IO::Settings &settings) {
     fL2 = std::abs(GetEW() -> GetWCoupl());
     coupling = M_PI*fL2*2.0/3.0;
 
-    LOG_DEBUG("W Coupling: " + std::to_string(sqrt(fL2)));
+    DLOG_F(INFO,"W Coupling: %f",sqrt(fL2));
 }
 
 double Wpm::ME(std::vector<double> psPoint, std::vector<double> wgt) const {

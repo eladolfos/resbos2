@@ -3,11 +3,7 @@
 #include <iomanip>
 #include <mutex>
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 typedef std::function<double(double,double,double&)> Integrator;
 
@@ -81,8 +77,8 @@ namespace Utility {
 
         double errorBound = std::max(aerr, rerr*std::abs(integral)); 
 
-        LOG_DEBUG("Iteration 1 (lower, upper, value, error): " + std::to_string(lowerList[0]) + ", " + std::to_string(upperList[0]) + ", " 
-                + std::to_string(integral) + ", " + std::to_string(error[0]));
+        DLOG_F(INFO,"Iteration 1 (lower, upper, value, error): %e, %e, %e, %e",
+                lowerList[0],upperList[0],integral,error[0]);
 
         if(err < errorBound) return integral;
 
@@ -105,10 +101,10 @@ namespace Utility {
             double area1 = Integrators[mode](lower1, upper1, error1);
             double area2 = Integrators[mode](lower2, upper2, error2);
 
-            LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower1, upper1, value1, error1): " + std::to_string(lower1) 
-                    + ", " + std::to_string(upper1) + ", " + std::to_string(area1) + ", " + std::to_string(error1));
-            LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower2, upper2, value2, error2): " + std::to_string(lower2) 
-                    + ", " + std::to_string(upper2) + ", " + std::to_string(area2) + ", " + std::to_string(error2));
+            DLOG_F(INFO,"Iteration %d (lower1, upper1, value1, error1): %e, %e, %e, %e",
+                    nSubintervals,lower1,upper1,area1,error1);
+            DLOG_F(INFO,"Iteration %d (lower2, upper2, value2, error2): %e, %e, %e, %e",
+                    nSubintervals,lower2,upper2,area2,error2);
 
             double area12 = area1 + area2;
             double error12 = error1 + error2;
@@ -313,7 +309,7 @@ namespace Utility {
                 err = pow(10.0, int(std::min(0.0,max)));
             }
 
-            LOG_DEBUG("Iteration " + std::to_string(k) + "(value, error): " + std::to_string(s1) + ", " + std::to_string(err));
+            DLOG_F(INFO,"Iteration %d (value, error): %e, %e",k,s1,err);
 
             if(k > 3 && err < eps1) {
                 delete ip;

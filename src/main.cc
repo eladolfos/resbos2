@@ -2,9 +2,7 @@
 #include "ResBos/Random.hh"
 #include "ResBos/Histogram.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
+#include "ResBos/loguru.hpp"
 
 #ifdef HAVE_ROOT
 #ifdef ROOT6
@@ -15,8 +13,6 @@
 #endif
 #endif
 
-#include "ResBos/Logger.hh"
-
 // Function to print out a splash to remind the user of the code and to let them know what to cite
 void PrintSplash() {
     std::cout << "****************************************************" << std::endl; 
@@ -26,8 +22,6 @@ void PrintSplash() {
     std::cout << "**    / __ \\___  _____/ __ )____  _____     |__ \\ **" << std::endl;
     std::cout << "**   / /_/ / _ \\/ ___/ __  / __ \\/ ___/_______/ / **" << std::endl;
     std::cout << "**  / _, _/  __(__  ) /_/ / /_/ (__  )_____/ __/  **" << std::endl;
-    std::cout << "** /_/ |_|\\___/____/_____/\\____/____/     /____/  **" << std::endl;
-    std::cout << "**                        /                       **" << std::endl;
     std::cout << "**   ---------->---------+---------<----------    **" << std::endl;
     std::cout << "**                      /|                        **" << std::endl;
     std::cout << "**                     / |                        **" << std::endl;
@@ -40,7 +34,10 @@ void PrintSplash() {
 }
 
 // Main function
-int main(int /*argc*/, char* /*argv*/[]) {
+int main(int argc, char* argv[]) {
+    loguru::init(argc,argv);
+    loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
+    loguru::add_file("resbos.log",loguru::Truncate,loguru::Verbosity_INFO);
     PrintSplash();
     // Parse the command line options
 //    cxxopts::Options options("ResBos2","ResBos2: A Monte Carlo Resummation code");
@@ -67,21 +64,21 @@ int main(int /*argc*/, char* /*argv*/[]) {
     std::string cutFile = "cuts.dat";
 
     // Setup the ResBos class to hold all the needed peices
-    LOG("Starting ResBos");
+    LOG_F(INFO,"Starting ResBos");
     ResBos::ResBos *resbos = new ResBos::ResBos();
 
-    LOG("Process File: " + processFile);
-    LOG("Model File: " + modelFile);
-    LOG("Cuts File: " + cutFile);
+    LOG_S(INFO) << "Process File: " << processFile;
+    LOG_S(INFO) << "Model File: " << modelFile;
+    LOG_S(INFO) << "Cuts File: " << cutFile;
 
     // Load the settings files
-    LOG("Loading the settings files");
+    LOG_F(INFO,"Loading the settings files");
     std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
     IO::Settings settings(cfgFiles);
     resbos -> SetSettings(&settings);
 
     // PDF Initialization
-    LOG("Initializing PDF");
+    LOG_F(INFO,"Initializing PDF");
     Utility::PDF* pdf = new Utility::PDF(&settings);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     int nThreads = 4;
@@ -96,7 +93,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
             settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"));
 
     // Setup the beams
-    LOG("Setting up the Beams");
+    LOG_F(INFO,"Setting up the Beams");
     std::pair<Beam::Beam*,Beam::Beam*> beams = Beam::Beam::MakeBeams(settings.GetSetting<std::string>("beam"),settings.GetSetting<double>("ecm"));
     beams.first -> SetPDF(pdf);
     beams.second -> SetPDF(pdf);
@@ -105,7 +102,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
     resbos -> SetBeams(beams);
 
     // Setup the process class
-    LOG("Setting up the Process");
+    LOG_F(INFO,"Setting up the Process");
     std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
             settings.GetSetting<std::string>("Process"),resbos,settings);
     if(process == nullptr) throw std::runtime_error("ResBos: Invalid Process type");
@@ -113,7 +110,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
     resbos -> SetProcess(process);
 
     // Setup the calculation class
-    LOG("Setting up the Calculation"); 
+    LOG_F(INFO,"Setting up the Calculation"); 
     std::shared_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Instance().Create(
             settings.GetSetting<std::string>("XSec"));
     if(calc == nullptr) throw std::runtime_error("ResBos: Invalid calculation mode");
@@ -125,7 +122,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
     if(!calc -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") { 
 
         // Setup the convolutions
-        LOG("Setting up the Convolutions");
+        LOG_F(INFO,"Setting up the Convolutions");
         bool gridGen;
         if(settings.GetSetting<std::string>("GridGen") == "true") gridGen = true;
         else gridGen = false;
@@ -155,7 +152,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
         beams.second -> SetConvolution(conv);
 
         // Setup the calculation grid
-        LOG("Setting up the Calculation grid");
+        LOG_F(INFO,"Setting up the Calculation grid");
         calc -> GridGen();
         calc -> SaveGrid();
 
@@ -163,7 +160,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
 
     delete pool;
 
-    LOG("Beginning VEGAS integration");
+    LOG_F(INFO,"Beginning VEGAS integration");
     Vegas v2(process->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
     std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
     v2.SetRange(low2,high2);
@@ -185,10 +182,10 @@ int main(int /*argc*/, char* /*argv*/[]) {
     }
 
     // Clean-up
-    LOG("Cleaning up");
+    LOG_F(INFO,"Cleaning up");
     delete resbos;
 
-    LOG("ResBos finished successfully");
+    LOG_F(INFO,"ResBos finished successfully");
     return 0;
 }
 
