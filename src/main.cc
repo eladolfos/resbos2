@@ -35,8 +35,8 @@ void PrintSplash() {
 
 // Main function
 int main(int argc, char* argv[]) {
-    loguru::init(argc,argv);
     loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
+    loguru::init(argc,argv);
     loguru::add_file("resbos.log",loguru::Truncate,loguru::Verbosity_INFO);
     PrintSplash();
     // Parse the command line options
