@@ -8,11 +8,7 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 
@@ -44,8 +40,8 @@ void A0::Initialize(const IO::Settings &settings) {
     C_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
     C_E[1] = ( QL_A2*QL_A2 + QR_A2*QR_A2 )*( EL_A*EL_A + ER_A*ER_A ); 
     C_O[1] = ( QL_A2*QL_A2 - QR_A2*QR_A2 )*( EL_A*EL_A - ER_A*ER_A );
-    LOG_DEBUG("Photon Coupling to up quarks and electrons: " + std::to_string(C_E[0]) + " , " + std::to_string(C_O[0]));
-    LOG_DEBUG("Photon Coupling to down quarks and electrons: " + std::to_string(C_E[1]) + " , " + std::to_string(C_O[1]));
+    DLOG_F(INFO,"Photon Coupling to up quarks and electrons: %f,%f",C_E[0],C_O[0]);
+    DLOG_F(INFO,"Photon Coupling to down quarks and electrons: %f,%f",C_E[1],C_O[1]);
 }
 
 double A0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {

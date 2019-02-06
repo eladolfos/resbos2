@@ -6,11 +6,7 @@
 #include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
     using namespace std::placeholders;
@@ -24,7 +20,7 @@ namespace ResBos {
         SetMuF(s -> GetSettingDouble("muF"));
         SetMuR(s -> GetSettingDouble("muR"));
         Calculation::Initialize(s,r);
-        LOG_DEBUG("Perturbative Order: " + std::to_string(GetAsymOrder()));
+        DLOG_F(INFO,"Perturbative Order: %d", GetPertOrder());
     }
 
     // Driver function to get Perturbative piece
@@ -90,8 +86,7 @@ namespace ResBos {
 
         for(size_t i = 0; i < pert.size(); i++) {
             pert[i] = hbarc2*alpi*coupl*M_PI*(x1Result[i]+x2Result[i])*2*qt;
-            LOG("Pert(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
-                    + ", " + std::to_string(y) + ") = " + std::to_string(pert[i]));
+            LOG_F(INFO,"Pert(%d,%f,%f,%f) = %f",i,Q,qt,y,pert[i]);
         }
             
         return pert;

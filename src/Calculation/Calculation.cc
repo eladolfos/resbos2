@@ -15,11 +15,7 @@
 
 #include "ResBos/PhaseSpace.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 #ifdef HAVE_GZIP
 #include "gzstream/gzstream.h"
@@ -116,16 +112,15 @@ namespace ResBos {
                         +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
             }
         }
-        LOG("Scheme: " + schemeStr);
-        LOG("A[1] = " + std::to_string(A1));
-        LOG("A[2](nf = 3,4,5) = " + std::to_string(A2[0]) + ", " + std::to_string(A2[1]) + ", " + std::to_string(A2[2]));
-        LOG("A[3](nf = 3,4,5) = " + std::to_string(A3[0]) + ", " + std::to_string(A3[1]) + ", " + std::to_string(A3[2]));
-        LOG("A[4](nf = 3,4,5) = " + std::to_string(A4[0]) + ", " + std::to_string(A4[1]) + ", " + std::to_string(A4[2]));
-        LOG("A[5](nf = 3,4,5) = " + std::to_string(A5[0]) + ", " + std::to_string(A5[1]) + ", " + std::to_string(A5[2]));
-        LOG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
-        LOG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
-        LOG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));
-
+        LOG_S(INFO) << "Scheme: " << schemeStr;
+        LOG_F(INFO,"A[1] = %f", A1);
+        LOG_F(INFO,"A[2](nf = 3,4,5) = %f, %f, %f",A2[0],A2[1],A2[2]);
+        LOG_F(INFO,"A[3](nf = 3,4,5) = %f, %f, %f",A3[0],A3[1],A3[2]);
+        LOG_F(INFO,"A[4](nf = 3,4,5) = %f, %f, %f",A4[0],A4[1],A4[2]);
+        LOG_F(INFO,"A[5](nf = 3,4,5) = %f, %f, %f",A5[0],A5[1],A5[2]);
+        LOG_F(INFO,"B[1](nf = 3,4,5) = %f, %f, %f",B1[0],B1[1],B1[2]);
+        LOG_F(INFO,"B[2](nf = 3,4,5) = %f, %f, %f",B2[0],B2[1],B2[2]);
+        LOG_F(INFO,"B[3](nf = 3,4,5) = %f, %f, %f",B3[0],B3[1],B3[2]);
     }
 
     void Calculation::SetScheme(Scheme s) {
@@ -144,14 +139,15 @@ namespace ResBos {
                         +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
             }
         }
-        LOG("A[1] = " + std::to_string(A1));
-        LOG("A[2](nf = 3,4,5) = " + std::to_string(A2[0]) + ", " + std::to_string(A2[1]) + ", " + std::to_string(A2[2]));
-        LOG("A[3](nf = 3,4,5) = " + std::to_string(A3[0]) + ", " + std::to_string(A3[1]) + ", " + std::to_string(A3[2]));
-        LOG("A[4](nf = 3,4,5) = " + std::to_string(A4[0]) + ", " + std::to_string(A4[1]) + ", " + std::to_string(A4[2]));
-        LOG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
-        LOG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
-        LOG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));
-
+        LOG_F(INFO, "Updating scheme parameters");
+        LOG_F(INFO,"A[1] = %f", A1);
+        LOG_F(INFO,"A[2](nf = 3,4,5) = %f, %f, %f",A2[0],A2[1],A2[2]);
+        LOG_F(INFO,"A[3](nf = 3,4,5) = %f, %f, %f",A3[0],A3[1],A3[2]);
+        LOG_F(INFO,"A[4](nf = 3,4,5) = %f, %f, %f",A4[0],A4[1],A4[2]);
+        LOG_F(INFO,"A[5](nf = 3,4,5) = %f, %f, %f",A5[0],A5[1],A5[2]);
+        LOG_F(INFO,"B[1](nf = 3,4,5) = %f, %f, %f",B1[0],B1[1],B1[2]);
+        LOG_F(INFO,"B[2](nf = 3,4,5) = %f, %f, %f",B2[0],B2[1],B2[2]);
+        LOG_F(INFO,"B[3](nf = 3,4,5) = %f, %f, %f",B3[0],B3[1],B3[2]);
     }
 
     void Calculation::GridSetup(const IO::Settings &s) {
@@ -186,7 +182,7 @@ namespace ResBos {
         }
 
         std::cout << "Generating the grid for the calculation: " << std::endl;
-        LOG("Begin generating calculation grid");
+        LOG_F(INFO,"Begin generating calculation grid");
         std::vector<std::shared_future<void>> futures;
         for(auto q : qVals) {
             for(auto y : yVals) {
@@ -198,7 +194,7 @@ namespace ResBos {
                 }
             }
         }
-        LOG("Finished generating calculation grid");
+        LOG_F(INFO,"Finished generating calculation grid");
     }
 
     // Returns maximum rapidity for qt=0
@@ -481,7 +477,7 @@ namespace ResBos {
             scale2 = muF;
             scale3 = 0;
         } else if(gType == GridType::Pert) {
-            gridtype = "pert" + std::to_string(AsymOrder);
+            gridtype = "Pert" + std::to_string(PertOrder);
             scale1 = muR;
             scale2 = muF;
             scale3 = 0;

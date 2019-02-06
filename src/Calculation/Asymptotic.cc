@@ -6,11 +6,7 @@
 #include "ResBos/Settings.hh"
 #include "ResBos/ThreadPool.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
     using namespace QCD;
@@ -23,7 +19,7 @@ namespace ResBos {
         SetMuF(s -> GetSettingDouble("muF"));
         SetMuR(s -> GetSettingDouble("muR"));
         Calculation::Initialize(s,r);
-        LOG_DEBUG("Asymptotic Order: " + std::to_string(GetAsymOrder()));
+        DLOG_F(INFO,"Asymptotic Order: %d", GetAsymOrder());
     }
 
     std::vector<Conv> Asymptotic::GetNeededConvs() const{
@@ -69,8 +65,7 @@ namespace ResBos {
         asym = CalcTerms(x1,x2,Q,qt);
         for(size_t i = 0; i < asym.size(); i++) {
             asym[i] *= hbarc2*alpi/qt/pow(ecm,2)*coupl;
-            LOG("Asym(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
-                    + ", " + std::to_string(y) + ") = " + std::to_string(asym[i]));
+            LOG_F(INFO,"Asym(%d,%f,%f,%f) = ",i,Q,qt,y,asym[i]);
         }
             
         return asym;

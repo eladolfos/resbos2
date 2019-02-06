@@ -1,16 +1,12 @@
 #include "ResBos/Settings.hh"
 #include "ResBos/Electroweak.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 Electroweak::Electroweak(const IO::Settings *s){ 
     // Setup how the vector boson masses are to be handled
     std::string schemeStr = s->GetSettingString("EWMassScheme");
-    LOG_DEBUG("Electroweak Scheme: " + schemeStr);
+    LOG_S(INFO) << "Electroweak Scheme: " << schemeStr;
     if(schemeStr.compare("OnShell") == 0) massScheme = EWMassScheme::OnShell;
     else if(schemeStr.compare("PoleScheme") == 0) massScheme = EWMassScheme::PoleScheme;
     else if(schemeStr.compare("ComplexMass") == 0) massScheme = EWMassScheme::ComplexMass;
@@ -81,22 +77,22 @@ Electroweak::Electroweak(const IO::Settings *s){
         mT.imag(gamT);
     }
 
-    LOG_DEBUG("Calculating Electroweak parameters");
+    LOG_F(INFO,"Calculating Electroweak parameters");
     CalculateParams();
-    LOG_DEBUG("W Mass = " + std::to_string(mW.real()) + "+" + std::to_string(mW.imag()) + "i");
-    LOG_DEBUG("W Width = " + std::to_string(gamW));
-    LOG_DEBUG("Z Mass = " + std::to_string(mZ.real()) + "+" + std::to_string(mZ.imag()) + "i");
-    LOG_DEBUG("Z Width = " + std::to_string(gamZ));
-    LOG_DEBUG("H Mass = " + std::to_string(mH.real()) + "+" + std::to_string(mH.imag()) + "i");
-    LOG_DEBUG("H Width = " + std::to_string(gamH));
-    LOG_DEBUG("top Mass = " + std::to_string(mT.real()) + "+" + std::to_string(mT.imag()) + "i");
-    LOG_DEBUG("top Width = " + std::to_string(gamT));
-    LOG_DEBUG("GF = " + std::to_string(GF));
-    LOG_DEBUG("alpha0 = " + std::to_string(alpha0.real()) + "+" + std::to_string(alpha0.imag()));
-    LOG_DEBUG("sin^2 \\theta_w = " + std::to_string((sw*sw).real()) + "+" + std::to_string((sw*sw).imag()));
-    LOG_DEBUG("Photon Coupling = " + std::to_string(acoupl.real()) + "+" + std::to_string(acoupl.imag()));
-    LOG_DEBUG("Z Coupling = " + std::to_string(zcoupl.real()) + "+" + std::to_string(zcoupl.imag()));
-    LOG_DEBUG("W Coupling = " + std::to_string(wcoupl.real()) + "+" + std::to_string(wcoupl.imag()));
+    LOG_F(INFO,"W Mass = %f + %f i",mW.real(),mW.imag());
+    LOG_F(INFO,"W Width = %f",gamW);
+    LOG_F(INFO,"Z Mass = %f + %f i",mZ.real(),mZ.imag());
+    LOG_F(INFO,"Z Width = %f",gamZ);
+    LOG_F(INFO,"H Mass = %f + %f i",mH.real(),mH.imag());
+    LOG_F(INFO,"H Width = %f",gamH);
+    LOG_F(INFO,"top Mass = %f + %f i",mT.real(),mT.imag());
+    LOG_F(INFO,"top Width = %f",gamT);
+    LOG_F(INFO,"GF = %f",GF);
+    LOG_F(INFO,"alpha0 = %f + %f i",alpha0.real(),alpha0.imag());
+    LOG_F(INFO,"sin^2 \\theta_w = %f + %f i",(sw*sw).real(),(sw*sw).imag());
+    LOG_F(INFO,"Photon Coupling = %f + %f i",acoupl.real(),acoupl.imag());
+    LOG_F(INFO,"Z Coupling = %f + %f i",zcoupl.real(),zcoupl.imag());
+    LOG_F(INFO,"W Coupling = %f +%f i",wcoupl.real(),wcoupl.imag());
 
     // Setup CKM Matrix
     const double km_l = 0.224;

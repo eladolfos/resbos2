@@ -8,11 +8,7 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 
@@ -77,12 +73,12 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 
-    LOG("Photon Coupling to up quarks and electrons: " + std::to_string(CAA_E[0]) + " , " + std::to_string(CAA_O[0]));
-    LOG("Photon Coupling to down quarks and electrons: " + std::to_string(CAA_E[1]) + " , " + std::to_string(CAA_O[1]));
-    LOG("Z Coupling to up quarks and electrons: " + std::to_string(CZZ_E[0]) + " , " + std::to_string(CZZ_O[0]));
-    LOG("Z Coupling to down quarks and electrons: " + std::to_string(CZZ_E[1]) + " , " + std::to_string(CZZ_O[1]));
-    LOG("Z-A Interference Coupling to up quarks and electrons: " + std::to_string(CZA_E[0]) + " , " + std::to_string(CZA_O[0]));
-    LOG("Z-A Interference Coupling to down quarks and electrons: " + std::to_string(CZA_E[1]) + " , " + std::to_string(CZA_O[1]));
+    LOG_F(INFO,"Photon Coupling to up quarks and electrons: %f, %f",CAA_E[0],CAA_O[0]);
+    LOG_F(INFO,"Photon Coupling to down quarks and electrons: %f, %f",CAA_E[1],CAA_O[1]);
+    LOG_F(INFO,"Z Coupling to up quarks and electrons: %f, %f",CZZ_E[0],CZZ_O[0]);
+    LOG_F(INFO,"Z Coupling to down quarks and electrons: %f, %f",CZZ_E[1],CZZ_O[1]);
+    LOG_F(INFO,"Z-A Interference Coupling to up quarks and electrons: %f, %f",CZA_E[0],CZA_O[0]);
+    LOG_F(INFO,"Z-A Interference Coupling to down quarks and electrons: %f, %f",CZA_E[1],CZA_O[1]);
 }
 
 // Process specific initialization for MCFM Interface
@@ -132,13 +128,6 @@ void DrellYan::InitializeMCFM() {
     CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
-
-    LOG("Photon Coupling to up quarks and electrons: " + std::to_string(CAA_E[0]) + " , " + std::to_string(CAA_O[0]));
-    LOG("Photon Coupling to down quarks and electrons: " + std::to_string(CAA_E[1]) + " , " + std::to_string(CAA_O[1]));
-    LOG("Z Coupling to up quarks and electrons: " + std::to_string(CZZ_E[0]) + " , " + std::to_string(CZZ_O[0]));
-    LOG("Z Coupling to down quarks and electrons: " + std::to_string(CZZ_E[1]) + " , " + std::to_string(CZZ_O[1]));
-    LOG("Z-A Interference Coupling to up quarks and electrons: " + std::to_string(CZA_E[0]) + " , " + std::to_string(CZA_O[0]));
-    LOG("Z-A Interference Coupling to down quarks and electrons: " + std::to_string(CZA_E[1]) + " , " + std::to_string(CZA_O[1]));
 }
 
 double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const {

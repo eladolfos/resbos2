@@ -39,7 +39,7 @@ set(CMAKE_CXX_FLAGS_DEBUG "-g")
 if(CMAKE_CXX_COMPILER_ID MATCHES GNU) 
     set(CMAKE_CXX_FLAGS_DEBUG "-fprofile-arcs -ftest-coverage -g")
 endif()
-set(CMAKE_CXX_FLAGS_RELEASE "-O3")
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
 
 if(USE-ROOT)
     MESSAGE(STATUS "Building with ROOT histograms")
@@ -104,6 +104,8 @@ find_package(Threads REQUIRED)
 find_package(LHAPDF REQUIRED)
 find_package(Hoppet REQUIRED)
 #find_package(FFTW REQUIRED)
+
+add_definitions(-DLOGURU_WITH_STREAMS=1)
 
 # Optionally search for OpenMP
 #find_package(OpenMP)
