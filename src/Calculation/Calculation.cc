@@ -73,18 +73,20 @@ namespace ResBos {
                 A4[i] = (20702 - 5171.9*nf + 195.5722*nf*nf + 3.272344*nf*nf*nf)/pow(4.0,4);
 
                 // From 1812.11818: A5,q = (1.7 +/- 0.5, 1.1 +/- 0.5, 0.7 +/- 0.5) * 10^5 (expansion is alphas/(4pi))
-                if(A5Err == A5Choice::Central) {
-                    if(nf == 3) A5[i] = 1.7e5/pow(4.0,4);
-                    else if(nf == 4) A5[i] = 1.1e5/pow(4.0,4);
-                    else if(nf == 5) A5[i] = 0.7e5/pow(4.0,4);
-                } else if(A5Err == A5Choice::Plus) {
-                    if(nf == 3) A5[i] = 2.2e5/pow(4.0,4);
-                    else if(nf == 4) A5[i] = 1.6e5/pow(4.0,4);
-                    else if(nf == 5) A5[i] = 1.2e5/pow(4.0,4);
-                } else if(A5Err == A5Choice::Minus) {
-                    if(nf == 3) A5[i] = 1.2e5/pow(4.0,4);
-                    else if(nf == 4) A5[i] = 0.6e5/pow(4.0,4);
-                    else if(nf == 5) A5[i] = 0.2e5/pow(4.0,4);
+                if(AOrder == 5) {
+                    if(A5Err == A5Choice::Central) {
+                        if(nf == 3) A5[i] = 1.7e5/pow(4.0,4);
+                        else if(nf == 4) A5[i] = 1.1e5/pow(4.0,4);
+                        else if(nf == 5) A5[i] = 0.7e5/pow(4.0,4);
+                    } else if(A5Err == A5Choice::Plus) {
+                        if(nf == 3) A5[i] = 2.2e5/pow(4.0,4);
+                        else if(nf == 4) A5[i] = 1.6e5/pow(4.0,4);
+                        else if(nf == 5) A5[i] = 1.2e5/pow(4.0,4);
+                    } else if(A5Err == A5Choice::Minus) {
+                        if(nf == 3) A5[i] = 1.2e5/pow(4.0,4);
+                        else if(nf == 4) A5[i] = 0.6e5/pow(4.0,4);
+                        else if(nf == 5) A5[i] = 0.2e5/pow(4.0,4);
+                    }
                 }
             } else if(initState == InitialState::gg) {
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;

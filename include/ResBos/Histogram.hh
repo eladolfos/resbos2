@@ -92,7 +92,14 @@ class ROOTHistogram : public Histogram {
 class HistogramCollection {
     public:
         HistogramCollection(IO::Settings*);
-        virtual ~HistogramCollection() {}
+        virtual ~HistogramCollection() {
+            for(auto hist : hists) {
+                delete hist.second;
+            }
+#ifdef HAVE_ROOT
+            delete f;
+#endif
+        }
 
         void InitializeHists();
 

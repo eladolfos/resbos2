@@ -21,8 +21,8 @@ ResBos::ResBos() {
     writeEvent_ = false;
 }
 
-ResBos::ResBos(IO::Settings* _settings, Process* _process, Calculation* _calc,
-       std::pair<Beam::Beam*,Beam::Beam*> _beams) 
+ResBos::ResBos(IO::Settings* _settings, std::shared_ptr<Process> _process, 
+        std::shared_ptr<Calculation> _calc, std::pair<Beam::Beam*,Beam::Beam*> _beams) 
     : settings(_settings), process(_process), calc(_calc), beams(_beams) {
         cuts = std::unique_ptr<Cuts>(new Cuts(settings));
         hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));

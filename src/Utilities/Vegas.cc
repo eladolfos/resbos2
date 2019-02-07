@@ -23,6 +23,7 @@ Vegas::Vegas(const size_t& dim, const int& iseed, const int& itmax, const int& c
     init = 0;
     mds = 1;
     nprn = 0;
+    alph = 1.5;
 }
 
 void Vegas::SetRange(std::vector<double> low, std::vector<double> high){ ///Set the range of the variables to integrate over
@@ -146,7 +147,7 @@ double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///M
 
             fb = sfun.GetSum();
             f2b = sqrt(sfun2.GetSum()*npg);
-            f2b=(f2b-fb)*(f2b+fb);
+            f2b = (f2b-fb)*(f2b+fb);
             if(f2b <= 0.0) f2b= TINY;
             ti += fb;
             tsi += f2b;

@@ -31,7 +31,8 @@ class ResBos {
     public:
         // ResBos constructors and destructors
         ResBos();
-        ResBos(IO::Settings*,Process*,Calculation*,std::pair<Beam::Beam*,Beam::Beam*>);
+        ResBos(IO::Settings*,std::shared_ptr<Process>,
+               std::shared_ptr<Calculation>,std::pair<Beam::Beam*,Beam::Beam*>);
         virtual ~ResBos();
 
         // ResBos functions
@@ -48,7 +49,7 @@ class ResBos {
         virtual double H(const int&, const double&) const;
 
         // Setting interface
-        virtual void SetSettings(IO::Settings* s);
+        virtual void SetSettings(IO::Settings*);
         virtual IO::Settings* GetSettings() const {return settings;}
 
         // Beam interface
