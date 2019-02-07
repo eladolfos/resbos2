@@ -162,17 +162,40 @@ namespace ResBos {
             yMin = s.GetSetting<double>("Ymin");
             yMax = s.GetSetting<double>("Ymax");
     }
+//CBY
+   void Calculation::GridSetup_inp(const IO::Settings &s) {
+
+            qGridFile = s.GetSetting<std::string>("QGrid");
+            qtGridFile = s.GetSetting<std::string>("QtGrid");
+            yGridFile = s.GetSetting<std::string>("YGrid");
+            Gridinp = s.GetSetting<std::string>("Gridinp");
+ 	    mT = s.GetSetting<double>("mT");
+            mH = s.GetSetting<double>("mH");
+            mW = s.GetSetting<double>("mW");
+            mZ = s.GetSetting<double>("mZ");
+}
 
     void Calculation::GridGen() {
         int nQ = (qMax-qMin)/10+1;
         if(qTMin == 0) qTMin += 1E-1;
         int nQT = 10*log(qTMax/qTMin)+3;
         int nY = (yMax-yMin)/0.1+1;
+//CBY
 
-        for(int i = 0; i < nQ; i++) qVals.push_back(qMin+i*10);
-        for(int i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
-        for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
-
+        if(Gridinp == "true") gridinp = true;
+        else gridinp = false;
+//         gridinp=true;
+        if(gridinp) {
+            qVals  = GetVect(qGridFile),
+            qTVals = GetVect(qtGridFile),
+            yVals  = GetVect(yGridFile);
+        }
+       else {
+      
+            for(int i = 0; i < nQ; i++) qVals.push_back(qMin+i*10);
+            for(int i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
+            for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
+        }
         std::vector<double> test = GetCalc(qVals[0],qTVals[0],yVals[0]);
         for(int i = 0; i < test.size(); i++) {
             Utility::Grid3D *g = new Utility::Grid3D(qVals,yVals,qTVals);
@@ -195,6 +218,22 @@ namespace ResBos {
         LOG("Finished generating calculation grid");
     }
 
+//CBY
+// Read in the grid points to generate the grid at
+std::vector<double> Calculation:: GetVect(std::string filename) {
+    std::ifstream input(filename);
+
+    std::vector<double> x_;
+    std::string dummy;
+
+    while(std::getline(input,dummy)) {
+        x_.push_back(atof(dummy.c_str()));
+    }
+
+    input.close();
+
+    return x_;
+}
     // Returns maximum rapidity for qt=0
     double Calculation::GetYMax(double Q) {
         return acosh(resbos->GetECM()/(2*Q)); 
@@ -310,7 +349,6 @@ namespace ResBos {
             gridKeys << std::setw(9) << "qTMin" << std::setw(9) << "qTMax";
             gridKeys << std::setw(9) << "yMin" << std::setw(9) << "yMax" << std::endl;
         }
-
         // Add information line to the gridlist file
         std::string gridtype;
         double scale1, scale2, scale3;
@@ -364,6 +402,38 @@ namespace ResBos {
         if(!gridOut.is_open())
             throw std::runtime_error("Unable to open grid file: " + filename);
 
+//CBY 
+//write header of the file
+      int nChannels = grid.size();
+      int iproc=0;
+      if(gType == GridType::Pert)
+      {
+         iproc=3;
+      }
+      if(gridinp){
+         gridOut << std::setprecision(5) << std::fixed << std::left;
+         gridOut << " ecm, ibeam, lto, iproc, iResScheme, fract_n, fCxFCxF, fCxF, fSud, i_pma" << std::endl;
+         gridOut << ecm << " 1 " << 0 << iproc <<"  0  0  0  0  1" << std::endl;
+         gridOut << "ISET, INONPERT, IFLAG_C3, C1, C2, C3, C4, KinCorr" << std::endl;
+         gridOut << "11900     6   1      1.12292  1\n 1.12292 1 1" << std::endl;
+         gridOut << "MT, MW, MZ, MH, MA" << std::endl;
+         gridOut << mT << "  " << mW<< "  " << mZ << std::endl;
+         gridOut << mH << "  0" << std::endl;
+         gridOut << "  TYPE_V:   " << processName << std::endl;
+         gridOut << "bmax,g1,g2,g3,Q0in: " << 1.5 << "  0.181  0.167  0.003  1.55" << std::endl;
+         gridOut << " Mass of V,h1,A1,A2,A3,B1,B2,Nf,norder,n_sud_a,n_sud_b,n_wil_c,i_fsr,R" << std::endl;
+         gridOut << mZ << "  1.12292 1.333333\n 2.30272 -2 1.90086" << std::endl;
+         gridOut << "5 " << AOrder << "  " << BOrder << "  " << COrder << " 0  0" << std::endl;
+	 if(iproc==0)
+         {
+             gridOut << "  Q,qT,y, CSS LO, CSS A3, ASY LO, ASY A3" << std::endl;
+         }
+         else
+         {
+             gridOut << "  Q,qT,y, pert  LO,  A1, A2, A3, A4" << std::endl;
+         }
+       }
+       else{
         // Write header of the file
         gridOut << std::setprecision(5) << std::fixed << std::left;
         gridOut << std::setw(20) << "Process: " << processName << std::endl;
@@ -406,8 +476,9 @@ namespace ResBos {
         gridOut << "----------------------------------" << std::endl;
         gridOut << std::scientific << std::setprecision(8); 
         gridOut << std::setw(17) << "Q" << std::setw(17) << "Qt" << std::setw(17) << "y";
+	
 
-        int nChannels = grid.size();
+//        int nChannels = grid.size();
         for(int i = 0; i < nChannels; ++i) {
             if(gType == GridType::Resum)
                 gridOut << std::setw(17) << "Resum" + std::to_string(i);
@@ -419,7 +490,7 @@ namespace ResBos {
                 gridOut << std::setw(17) << "Pert" + std::to_string(i);
         }
         gridOut << std::endl;
-
+}
         // Write out contents of the grid
         for(unsigned int iQ = 0; iQ < grid.at(0) -> GetXDim(); ++iQ) {
             for(unsigned int iY = 0; iY < grid.at(0) -> GetYDim(); ++iY) {
