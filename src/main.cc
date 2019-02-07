@@ -35,10 +35,12 @@ void PrintSplash() {
 
 // Main function
 int main(int argc, char* argv[]) {
+    // Startup logger
     loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
     loguru::init(argc,argv);
     loguru::add_file("resbos.log",loguru::Truncate,loguru::Verbosity_INFO);
     PrintSplash();
+
     // Parse the command line options
 //    cxxopts::Options options("ResBos2","ResBos2: A Monte Carlo Resummation code");
 //    options.add_options()
@@ -130,6 +132,7 @@ int main(int argc, char* argv[]) {
                 calc -> GetCOrder(), calc -> GetScheme(), calc -> GetC1(),
                 calc -> GetC2(), calc -> GetC3());
         conv -> SetPDFs(pdfs);
+        // TODO: Add in so only need ones are generated (improve speed for lower orders, especially not including C2P1)
         std::vector<Conv> convEnums = {
             Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1
         };
@@ -146,8 +149,10 @@ int main(int argc, char* argv[]) {
             }
         }
 
+        // Generate C grid if in Resummation mode
         if(settings.GetSetting<std::string>("XSec") == "Resummation") conv -> GenerateGrid(Conv::C);
 
+        // Add convolution results to the beam class
         beams.first -> SetConvolution(conv);
         beams.second -> SetConvolution(conv);
 
@@ -162,12 +167,13 @@ int main(int argc, char* argv[]) {
 
     LOG_F(INFO,"Beginning VEGAS integration");
     Vegas v2(process->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
-    std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
-    v2.SetRange(low2,high2);
+    std::vector<double> low(process->GetNDim(),0), high(process->GetNDim(),1);
+    v2.SetRange(low,high);
     v2.VEGAS(resbos->GetXSect());
     v2.SetInit(1);
     resbos -> ToggleWrite();
     if(settings.GetSetting<bool>("WriteEvent")) {
+        LOG_F(INFO,"Writing events to LHEF");
         resbos -> SetupLHEOut();
     }
     v2.SetItmx(settings.GetSetting<int>("itmax2"));
@@ -180,6 +186,21 @@ int main(int argc, char* argv[]) {
     if(settings.GetSetting<bool>("WriteEvent")) {
         resbos -> CloseLHEOut(xsec,error);
     }
+
+    // Print out information at the end for completeness and ease for the user
+    LOG_S(INFO) << "Total Cross-Section: " << xsec << " +/- " << error;
+    std::cout << std::endl;
+    std::cout.fill('=');
+    std::cout << std::setw(80) << "=" << std::endl;
+    std::cout.fill(' ');
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Process:" << std::setw(49) << process -> Name() << "|" << std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "ECM:" << std::setw(49) << std::to_string(resbos -> GetECM()) + " GeV" << "|" <<  std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Beams:" << std::setw(49) << settings.GetSetting<std::string>("beam") << "|" << std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Calculation:" << std::setw(49) << settings.GetSetting<std::string>("XSec") << "|" << std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Cross-Section:" << std::setw(49) << std::to_string(xsec) + " +/- " + std::to_string(error) + " pb" << "|" << std::endl;
+    std::cout.fill('=');
+    std::cout << std::setw(80) << "" << std::endl;
+    std::cout << std::endl;
 
     // Clean-up
     LOG_F(INFO,"Cleaning up");
