@@ -26,6 +26,9 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
+    // TODO add in phi dependence if including pert calculation
+    ps->SetPhiDep(false);
+    ps->SetNSecondaryPart(0);
 
     // Define couplings using EW class
     double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
@@ -147,30 +150,31 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     double ZA_PROP = Q_V*Q_V*(Q_V*Q_V-mz*mz)/Propagator;
 
     double ALFA_Q2 = GetEW() -> GetAlphaEM(Q_V*Q_V);
-    ZA_PROP = ZA_PROP*(ALFA_Q2/EW_ALFA);
-    AA_PROP = AA_PROP*pow(ALFA_Q2/EW_ALFA,2);
+    ZA_PROP *= ALFA_Q2/EW_ALFA;
+    AA_PROP *= pow(ALFA_Q2/EW_ALFA,2);
 
-    double SigS[2] = {wgt[0],wgt[2]};
-    double SigA[2] = {wgt[1],wgt[3]};
+    // Write the SigS and SigA so that it would work for DY, ZU, and ZD
+    std::vector<double> SigS, SigA;
+    for(size_t i = 0; i < wgt.size()/2; ++i) {
+        SigS.push_back(wgt[2*i]);
+        SigA.push_back(wgt[2*i+1]);
+    }
     double the_sta = psPoint[3];
 
-    double ANGFUNC_ODD[2], ANGFUNC_EVEN[2];
-    ANGFUNC_EVEN[0] = (1.0 + pow(cos(the_sta),2))*(SigS[0]);
-    ANGFUNC_ODD[0] = (2.0*cos(the_sta))*(SigA[0]);
-    ANGFUNC_EVEN[1] = (1.0 + pow(cos(the_sta),2))*(SigS[1]);
-    ANGFUNC_ODD[1] = (2.0*cos(the_sta))*(SigA[1]);
-
-    double COEFF_EVEN[2];
-    COEFF_EVEN[0] = AA_PROP*CAA_E[0] + 2.0*ZA_PROP*CZA_E[0] + ZZ_PROP*CZZ_E[0];
-    COEFF_EVEN[1] = AA_PROP*CAA_E[1] + 2.0*ZA_PROP*CZA_E[1] + ZZ_PROP*CZZ_E[1];
-    double COEFF_ODD[2];
-    COEFF_ODD[0] = AA_PROP*CAA_O[0] + 2.0*ZA_PROP*CZA_O[0] + ZZ_PROP*CZZ_O[0];
-    COEFF_ODD[1] = AA_PROP*CAA_O[1] + 2.0*ZA_PROP*CZA_O[1] + ZZ_PROP*CZZ_O[1];
+    // Write calculation of matrix element so it works for DY, ZU, and ZD
+    double angularOdd, angularEven, coeffEven, coeffOdd;
+    double total = 0;
+    for(size_t i = 0; i < SigS.size(); ++i) {
+        angularEven = (1.0+pow(cos(the_sta),2))*SigS[i];
+        angularOdd = 2.0*cos(the_sta)*SigA[i];
+        coeffEven = AA_PROP*CAA_E[i] + ZA_PROP*CZA_E[i] + ZZ_PROP*CZZ_E[i];
+        coeffOdd = AA_PROP*CAA_O[i] + ZA_PROP*CZA_O[i] + ZZ_PROP*CZZ_O[i];
+        total += coeffEven*angularEven + coeffOdd*angularOdd;
+    }
 
     double FACTOR=2.0*(M_PI/3.0)*(4.0*2.0);
 
-    return FACTOR*(( COEFF_EVEN[0]*ANGFUNC_EVEN[0] + COEFF_ODD[0]*ANGFUNC_ODD[0])+
-            ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
+    return FACTOR*total;
 }
 
 Partons DrellYan::GetPartons(int i) const {
