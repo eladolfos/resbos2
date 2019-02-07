@@ -22,5 +22,3 @@
     - etc
 - Add in other EW schemes (ZFitter interface?)
 - Fitting for Non-Pert function
-- Update GTests again for untested code
-- Use a better logger
