@@ -77,7 +77,7 @@ namespace Utility {
 
         double errorBound = std::max(aerr, rerr*std::abs(integral)); 
 
-        DLOG_F(INFO,"Iteration 1 (lower, upper, value, error): %e, %e, %e, %e",
+        DLOG_F(3,"Iteration 1 (lower, upper, value, error): %e, %e, %e, %e",
                 lowerList[0],upperList[0],integral,error[0]);
 
         if(err < errorBound) return integral;
@@ -101,9 +101,9 @@ namespace Utility {
             double area1 = Integrators[mode](lower1, upper1, error1);
             double area2 = Integrators[mode](lower2, upper2, error2);
 
-            DLOG_F(INFO,"Iteration %d (lower1, upper1, value1, error1): %e, %e, %e, %e",
+            DLOG_F(3,"Iteration %d (lower1, upper1, value1, error1): %e, %e, %e, %e",
                     nSubintervals,lower1,upper1,area1,error1);
-            DLOG_F(INFO,"Iteration %d (lower2, upper2, value2, error2): %e, %e, %e, %e",
+            DLOG_F(3,"Iteration %d (lower2, upper2, value2, error2): %e, %e, %e, %e",
                     nSubintervals,lower2,upper2,area2,error2);
 
             double area12 = area1 + area2;
@@ -309,7 +309,7 @@ namespace Utility {
                 err = pow(10.0, int(std::min(0.0,max)));
             }
 
-            DLOG_F(INFO,"Iteration %d (value, error): %e, %e",k,s1,err);
+            DLOG_F(3,"Iteration %d (value, error): %e, %e",k,s1,err);
 
             if(k > 3 && err < eps1) {
                 delete ip;

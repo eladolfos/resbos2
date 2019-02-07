@@ -211,6 +211,8 @@ int main(int argc, char* argv[]) {
         delete mpdf.second;
     }
     delete hoppet;
+    delete beams.first;
+    delete beams.second;
     delete resbos;
 
     LOG_F(INFO,"ResBos finished successfully");

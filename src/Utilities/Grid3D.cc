@@ -79,7 +79,7 @@ namespace Utility {
             tmp2[i] = Polint(yInterp,tmp,yOrder,y);
         }
         double result = Polint(xInterp,tmp2,xOrder,x);
-        DLOG_F(INFO,"Interpolation result: x = %f y = %f z = %f f(x,y,z) = %f",x,y,z,result);
+        DLOG_F(3,"Interpolation result: x = %f y = %f z = %f f(x,y,z) = %f",x,y,z,result);
         return result;
     }
 
