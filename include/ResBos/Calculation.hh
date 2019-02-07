@@ -102,11 +102,15 @@ namespace ResBos {
             // Grid Functions
             void GridSetup(const IO::Settings&);
             virtual void GridGen();
+//CBY
+            void GridSetup_inp(const IO::Settings&);
+            virtual std::vector<double> GetVect(std::string);
 
             // Grid I/O
             bool SaveGrid() const;
             bool LoadGrid();
 
+            bool gridinp;
         protected:
             //double H(const int, const double);
             std::vector<double> qVals, qTVals, yVals;
@@ -125,6 +129,10 @@ namespace ResBos {
             std::vector<double> A2, A3, A4, A5;
             std::vector<double> B1, B2, B3;
             double qMin, qMax, qTMin, qTMax, yMin, yMax;
+
+//CBY
+            std::string qGridFile, qtGridFile, yGridFile, Gridinp;
+	    double mT,mH,mW,mZ;
     };
 
     class CalculationFactory {
