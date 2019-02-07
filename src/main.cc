@@ -22,6 +22,8 @@ void PrintSplash() {
     std::cout << "**    / __ \\___  _____/ __ )____  _____     |__ \\ **" << std::endl;
     std::cout << "**   / /_/ / _ \\/ ___/ __  / __ \\/ ___/_______/ / **" << std::endl;
     std::cout << "**  / _, _/  __(__  ) /_/ / /_/ (__  )_____/ __/  **" << std::endl;
+    std::cout << "** /_/ |_|\\___/____/_____/\\____/____/     /____/  **" << std::endl;
+    std::cout << "**                        /                       **" << std::endl;
     std::cout << "**   ---------->---------+---------<----------    **" << std::endl;
     std::cout << "**                      /|                        **" << std::endl;
     std::cout << "**                     / |                        **" << std::endl;
@@ -161,6 +163,7 @@ int main(int argc, char* argv[]) {
         calc -> GridGen();
         calc -> SaveGrid();
 
+        delete conv;
     }
 
     delete pool;
@@ -204,6 +207,10 @@ int main(int argc, char* argv[]) {
 
     // Clean-up
     LOG_F(INFO,"Cleaning up");
+    for(auto mpdf : pdfs) {
+        delete mpdf.second;
+    }
+    delete hoppet;
     delete resbos;
 
     LOG_F(INFO,"ResBos finished successfully");
