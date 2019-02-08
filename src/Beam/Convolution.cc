@@ -242,9 +242,9 @@ namespace Beam {
                 std::map<int,double> hoppetOut = hoppet->GetConvolution(x,mu,1);
                 conv -= hoppetOut[pid]*log(C3/B0);
             }
-            DLOG_F(INFO,"Scale Variation: C1 = %f, C2 = %f, C3 = %f", C1, C2, C3);
-            DLOG_F(INFO,"Scale Variation: x = %f, pid = %d, mu = %f",x,pid,mu);
-            DLOG_F(INFO,"Scale Variation: result(alphas) = %f", conv*alpi);
+            DLOG_F(3,"Scale Variation: C1 = %f, C2 = %f, C3 = %f", C1, C2, C3);
+            DLOG_F(3,"Scale Variation: x = %f, pid = %d, mu = %f",x,pid,mu);
+            DLOG_F(3,"Scale Variation: result(alphas) = %e", conv*alpi);
             return conv*alpi;
         } else if(scaleOrder==2) {
             static double A2c, B2c, logC3B0, C1Val, H1;
@@ -271,9 +271,9 @@ namespace Beam {
                     + 1.0/8.0*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
                     + 1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
             }
-            DLOG_F(INFO,"Scale Variation: C1 = %f, C2 = %f, C3 = %f",C1,C2,C3);
-            DLOG_F(INFO,"Scale Variation: x = %f, pid = %d, mu = %f",x,pid,mu);
-            DLOG_F(INFO,"Scale Variation: result(alphas^2) = %f",conv*pow(alpi,2));
+            DLOG_F(3,"Scale Variation: C1 = %f, C2 = %f, C3 = %f",C1,C2,C3);
+            DLOG_F(3,"Scale Variation: x = %f, pid = %d, mu = %f",x,pid,mu);
+            DLOG_F(3,"Scale Variation: result(alphas^2) = %f",conv*pow(alpi,2));
             return conv*pow(alpi,2);
         }
         return 0;
@@ -603,22 +603,22 @@ namespace Beam {
         switch(conv) {
             case Conv::C1: 
                 fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
-                DLOG_F(INFO,"Scheme Dependence C1(%d,%f,%f) = %f",pid,x,mu,0.5*H1*fpdf);
+                DLOG_F(3,"Scheme Dependence C1(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1);
                 fpdf = hoppetOut[pid];
-                DLOG_F(INFO,"Scheme Dependence C1P1(%d,%f,%f) = %f",pid,x,mu,0.5*H1*fpdf);
+                DLOG_F(3,"Scheme Dependence C1P1(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C1P1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1,1);
                 fpdf = hoppetOut[pid];
-                DLOG_F(INFO,"Scheme Dependence C1P1P1(%d,%f,%f) = %f",pid,x,mu,0.5*H1*fpdf);
+                DLOG_F(3,"Scheme Dependence C1P1P1(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C1P2:
                 hoppetOut = hoppet -> GetConvolution(x,mu,2);
                 fpdf = hoppetOut[pid];
-                DLOG_F(INFO,"Scheme Dependence C1P2(%d,%f,%f) = %f",pid,x,mu,0.5*H1*fpdf);
+                DLOG_F(3,"Scheme Dependence C1P2(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C2:
                 fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
@@ -639,7 +639,7 @@ namespace Beam {
 
         auto fp = std::bind(&Convolution::HCxF, this, pid, x, mu, _1, mode);
         result += Convolve(x,fp);
-        DLOG_F(INFO,"Scheme Dependence %s(%d,%f,%f) = %f",name,pid,x,mu,result);
+        DLOG_F(3,"Scheme Dependence %s(%d,%e,%e) = %e",name,pid,x,mu,result);
         return result;
     }
 
@@ -788,7 +788,7 @@ namespace Beam {
                         +1.0/(216*z)*(1-z)*(136*z*z-143*z+172)-1.0/48.0*(8*z*z+3*z+3)*pow(log(z),2)
                         +1.0/36.0*(32*z*z-30*z+21)*log(z)+1.0/24.0*(1+z)*pow(log(z),3));
                 CQQMap[z] = CxFQQ;
-                DLOG_F(INFO,"CxFQQ(%f) = ",z,CxFQQ);
+                DLOG_F(3,"CxFQQ(%e) = %e",z,CxFQQ);
             } else {
                 CxFQQ = CQQMap[z];
             }
@@ -821,7 +821,7 @@ namespace Beam {
                         -(3-4*z)*z/16.0*log(1-z)-9.0/32.0);
                 CxFQG -= CF/4.0*(z*log(z)+0.5*(1-z*z)+(pi2-8)*z*(1-z));
                 CQGMap[z] = CxFQG;
-                DLOG_F(INFO,"CxFQG(%f) = ",z,CxFQG);
+                DLOG_F(3,"CxFQG(%e) = %e",z,CxFQG);
             } else {
                 CxFQG = CQGMap[z];
             }
@@ -838,7 +838,7 @@ namespace Beam {
                         +1.0/(432*z)*(1-z)*(136*z*z-143*z+172)-(8*z*z+3*z+3)/96.0*pow(log(z),2)
                         +(32*z*z-30*z+21)/72.0*log(z)+(1+z)/48.0*pow(log(z),3));
                 CQQBMap[z] = CxFQQB;
-                DLOG_F(INFO,"CxFQQB(%f) = ",z,CxFQQB);
+                DLOG_F(3,"CxFQQB(%e) = %e",z,CxFQQB);
             } else {
                 CxFQQB = CQQBMap[z];
             }
@@ -850,7 +850,7 @@ namespace Beam {
                         +(1-z)/(432*z)*(136*z*z-143*z+172)+(1+z)/48.0*pow(log(z),3)
                         -(8*z*z+3*z+3)/96.0*pow(log(z),2)+(32*z*z-30*z+21)/72.0*log(z));
                 CQQPMap[z] = CxFQQP;
-                DLOG_F(INFO,"CxFQQP(%f) = ",z,CxFQQP);
+                DLOG_F(3,"CxFQQP(%e) = %e",z,CxFQQP);
             } else {
                 CxFQQP = CQQPMap[z];
             }
@@ -893,7 +893,7 @@ namespace Beam {
                         +517.0/27.0-449.0/(27.0*z)-380*z/27.0+835*z*z/54.0);
                 CxFGG += CA*CA*((1+z)/z*log(z)+2*(1-z)/z);
                 CGGMap[z] = CxFGG;
-                DLOG_F(INFO,"CxFGG(%f) = ",z,CxFGG);
+                DLOG_F(3,"CxFGG(%e) = %e",z,CxFGG);
             }  else {
                 CxFGG = CGGMap[z];
             }
@@ -926,7 +926,7 @@ namespace Beam {
                             +z*(pi2/3.0+2*ZETA3-133.0/108.0)+z*z*(38.0/27.0-pi2/18.0)); 
                 CxFGQ += CF*CF*3.0/4.0*z+CF*CA/z*((1+z)*log(z)+2*(1-z)-(5+pi2)/4.0*z*z); 
                 CGQMap[z] = CxFGQ;
-                DLOG_F(INFO,"CxFGQ(%f) = ",z,CxFGQ);
+                DLOG_F(3,"CxFGQ(%e) = %e",z,CxFGQ);
             } else {
                 CxFGQ = CGQMap[z];
             }
@@ -1152,7 +1152,7 @@ namespace Beam {
             std::ifstream gridIn("ConvGrids/" + filename);
 
             if(!gridIn.is_open()) {
-                LOG_F(INFO,"Could not load file: %s",filename);
+                LOG_F(INFO,"Could not load file: %s",filename.c_str());
                 return false;
             }
 
@@ -1177,7 +1177,7 @@ namespace Beam {
         std::ifstream gridIn("ConvGrids/" + filename);
 
         if(!gridIn.is_open()) {
-            LOG_F(INFO,"Could not load file: %s", filename);
+            LOG_F(INFO,"Could not load file: %s", filename.c_str());
             return false;
         }
 
