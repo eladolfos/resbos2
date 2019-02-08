@@ -42,6 +42,7 @@ class Vegas{
         void threadIntegrate(int calls, int iThread) noexcept;
         std::function<double(double*,double)> func;
         std::vector<Random> rand;
+        Random random;
         int ndo, nd, ng, npg, kd[ndmx];
         const size_t nDim;
         int init, mds, itmx, ncall, nprn, refine;

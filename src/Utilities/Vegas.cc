@@ -18,8 +18,7 @@
 
 Vegas::Vegas(const size_t& dim, const int& iseed, const int& itmax, const int& calls, const int& nThreads_) noexcept :
         nDim{dim}, itmx{itmax}, ncall{calls}, nThreads{nThreads_} { ///Vegas initialization function
-    rand.push_back(Random(iseed));
-    for(int iThread = 1; iThread < nThreads; ++iThread) rand.push_back(Random(rand[iThread-1].Get()));
+    for(int iThread = 0; iThread < nThreads; ++iThread) rand.push_back(Random(iseed+iThread));
     init = 0;
     mds = 1;
     nprn = 0;
@@ -267,7 +266,7 @@ void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the p
 
         //Add the results for this function call to the variables containing the total results
         //Note: This has to be done in a thread safe way to ensure the correct results
-        GridRefine.lock();
+        std::lock_guard<std::mutex> GridLock(GridRefine);
         sfun.AddTerm(lf);
         sfun2.AddTerm(lf2);
         for(size_t iDim = 0; iDim < nDim; iDim++){
@@ -276,7 +275,6 @@ void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the p
                 d[iDim][lia[iDim]].AddTerm(lf2);
             }
         }
-        GridRefine.unlock();
     }
 }
 
