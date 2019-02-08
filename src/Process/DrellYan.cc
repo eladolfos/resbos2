@@ -26,8 +26,7 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
-    // TODO add in phi dependence if including pert calculation
-    ps->SetPhiDep(false);
+    ps->SetPhiDep(true);
     ps->SetNSecondaryPart(0);
 
     // Define couplings using EW class
