@@ -241,11 +241,13 @@ std::vector<double> Calculation:: GetVect(std::string filename) {
 
     // Returns maximum rapidity for given qt
     double Calculation::GetYMax(double Q, double qt) {
-        double t1 = pow(resbos->GetECM(),2);
+        double t1 = pow(resbos->GetECM(),2)+Q*Q;
         double t2 = sqrt(qt*qt+Q*Q);
         double t3 = 2*resbos->GetECM()*t2;
 
-        return acosh(t1/t3);
+        if(t1/t3 < 1) return -1;
+
+        return std::acosh(t1/t3);
     }
 
 //    double Calculation::H(const int order, const double Q) { 
