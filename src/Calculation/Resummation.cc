@@ -45,7 +45,7 @@ namespace ResBos {
         if(GetScheme() == Scheme::CFG) {
             DLOG_F(INFO,"Resummation H Order: %d", GetHOrder());
         }
-        DLOG_F(INFO,"Resummation NonPert: %s", nonPertStr);
+        DLOG_F(INFO,"Resummation NonPert: %s", nonPertStr.c_str());
     }
 
     // Driver function to get Resummation piece

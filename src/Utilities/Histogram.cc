@@ -35,6 +35,7 @@ int Histogram::FindBin(const double& x) const {
 }
 
 void Histogram::Fill(const double& x, const double& wgt) {
+    std::lock_guard<std::mutex> lock(fillHist);
     const int loc = FindBin(x);
     if(loc != -1) {
         binvals[loc-1] += wgt/(binedges[loc]-binedges[loc-1]);
@@ -105,6 +106,7 @@ YODAHistogram::YODAHistogram(const std::vector<double>& binedges, const std::str
 }
 
 void YODAHistogram::Fill(const double& x, const double& wgt) {
+    std::lock_guard<std::mutex> lock(fillHist);
     histogram.fill(x,wgt);
 }
 

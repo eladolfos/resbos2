@@ -2,9 +2,10 @@
 #define HISTOGRAM_HH
 
 #include <string>
-#include <vector>
 #include <map>
+#include <mutex>
 #include <stdexcept>
+#include <vector>
 
 #include "ResBos/Enums.hh"
 
@@ -51,6 +52,7 @@ class Histogram {
         std::vector<double> binedges;
         std::vector<double> binvals;
         int FindBin(const double&) const;
+        std::mutex fillHist;
 };
 
 #ifdef HAVE_YODA
@@ -85,7 +87,6 @@ class ROOTHistogram : public Histogram {
         void Save(const std::string&) const;
     private:
         TH1D* histogram;
-        std::mutex fillHist;
 };
 #endif
 

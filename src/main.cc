@@ -169,20 +169,20 @@ int main(int argc, char* argv[]) {
     delete pool;
 
     LOG_F(INFO,"Beginning VEGAS integration");
-    Vegas v2(process->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
+    Vegas vegas(process->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
     std::vector<double> low(process->GetNDim(),0), high(process->GetNDim(),1);
-    v2.SetRange(low,high);
-    v2.VEGAS(resbos->GetXSect());
-    v2.SetInit(1);
+    vegas.SetRange(low,high);
+    vegas.VEGAS(resbos->GetXSect());
+    vegas.SetInit(1);
     resbos -> ToggleWrite();
     if(settings.GetSetting<bool>("WriteEvent")) {
         LOG_F(INFO,"Writing events to LHEF");
         resbos -> SetupLHEOut();
     }
-    v2.SetItmx(settings.GetSetting<int>("itmax2"));
-    v2.SetNCalls(settings.GetSetting<int>("ncall2"));
-    double xsec = v2.VEGAS(resbos->GetXSect());
-    double error = v2.GetError();
+    vegas.SetItmx(settings.GetSetting<int>("itmax2"));
+    vegas.SetNCalls(settings.GetSetting<int>("ncall2"));
+    double xsec = vegas.VEGAS(resbos->GetXSect());
+    double error = vegas.GetError();
 
     resbos -> FinalizeHist();
     resbos -> SaveHists();
@@ -211,8 +211,6 @@ int main(int argc, char* argv[]) {
         delete mpdf.second;
     }
     delete hoppet;
-    delete beams.first;
-    delete beams.second;
     delete resbos;
 
     LOG_F(INFO,"ResBos finished successfully");
