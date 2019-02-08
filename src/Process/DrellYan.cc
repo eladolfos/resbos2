@@ -75,12 +75,12 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 
-    LOG_F(INFO,"Photon Coupling to up quarks and electrons: %f, %f",CAA_E[0],CAA_O[0]);
-    LOG_F(INFO,"Photon Coupling to down quarks and electrons: %f, %f",CAA_E[1],CAA_O[1]);
-    LOG_F(INFO,"Z Coupling to up quarks and electrons: %f, %f",CZZ_E[0],CZZ_O[0]);
-    LOG_F(INFO,"Z Coupling to down quarks and electrons: %f, %f",CZZ_E[1],CZZ_O[1]);
-    LOG_F(INFO,"Z-A Interference Coupling to up quarks and electrons: %f, %f",CZA_E[0],CZA_O[0]);
-    LOG_F(INFO,"Z-A Interference Coupling to down quarks and electrons: %f, %f",CZA_E[1],CZA_O[1]);
+    LOG_F(INFO,"Photon Coupling to up quarks and electrons: %e, %e",CAA_E[0],CAA_O[0]);
+    LOG_F(INFO,"Photon Coupling to down quarks and electrons: %e, %e",CAA_E[1],CAA_O[1]);
+    LOG_F(INFO,"Z Coupling to up quarks and electrons: %e, %e",CZZ_E[0],CZZ_O[0]);
+    LOG_F(INFO,"Z Coupling to down quarks and electrons: %e, %e",CZZ_E[1],CZZ_O[1]);
+    LOG_F(INFO,"Z-A Interference Coupling to up quarks and electrons: %e, %e",CZA_E[0],CZA_O[0]);
+    LOG_F(INFO,"Z-A Interference Coupling to down quarks and electrons: %e, %e",CZA_E[1],CZA_O[1]);
 }
 
 // Process specific initialization for MCFM Interface
@@ -138,19 +138,19 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     // psPoint[2] = y
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
-    const double EW_ALFA = 1.0/137.0359895;
-    double Q_V = psPoint[0];
+    const double alpha0 = 1.0/137.0359895;
+    double Q = psPoint[0];
     double mz = GetEW() -> GetMzReal();
     double gamZ = GetEW() -> GetGamZ();
-    double Propagator = pow(Q_V*Q_V-mz*mz,2)+pow(Q_V,4)*pow(gamZ/mz,2);
+    double Propagator = pow(Q*Q-mz*mz,2)+pow(Q,4)*pow(gamZ/mz,2);
 
-    double ZZ_PROP = pow(Q_V,4)/Propagator;
-    double AA_PROP = 1.0;
-    double ZA_PROP = Q_V*Q_V*(Q_V*Q_V-mz*mz)/Propagator;
+    double zzProp = pow(Q,4)/Propagator;
+    double aaProp = 1.0;
+    double zaProp = Q*Q*(Q*Q-mz*mz)/Propagator;
 
-    double ALFA_Q2 = GetEW() -> GetAlphaEM(Q_V*Q_V);
-    ZA_PROP *= ALFA_Q2/EW_ALFA;
-    AA_PROP *= pow(ALFA_Q2/EW_ALFA,2);
+    double alphaQ2 = GetEW() -> GetAlphaEM(Q*Q);
+    zaProp *= alphaQ2/alpha0;
+    aaProp *= pow(alphaQ2/alpha0,2);
 
     // Write the SigS and SigA so that it would work for DY, ZU, and ZD
     std::vector<double> SigS, SigA;
@@ -164,10 +164,12 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     double angularOdd, angularEven, coeffEven, coeffOdd;
     double total = 0;
     for(size_t i = 0; i < SigS.size(); ++i) {
+        int iMode = i;
+        if(name == "ZD") iMode += 1;
         angularEven = (1.0+pow(cos(the_sta),2))*SigS[i];
         angularOdd = 2.0*cos(the_sta)*SigA[i];
-        coeffEven = AA_PROP*CAA_E[i] + ZA_PROP*CZA_E[i] + ZZ_PROP*CZZ_E[i];
-        coeffOdd = AA_PROP*CAA_O[i] + ZA_PROP*CZA_O[i] + ZZ_PROP*CZZ_O[i];
+        coeffEven = aaProp*CAA_E[iMode] + zaProp*CZA_E[iMode] + zzProp*CZZ_E[iMode];
+        coeffOdd = aaProp*CAA_O[iMode] + zaProp*CZA_O[iMode] + zzProp*CZZ_O[iMode];
         total += coeffEven*angularEven + coeffOdd*angularOdd;
     }
 
