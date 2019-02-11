@@ -82,7 +82,7 @@ namespace ResBos {
         std::vector<double> ptl;
         for(size_t i = 0; i < leptons.size(); ++i) {
             if(leptons[i].Pt() < ptlMin || leptons[i].Pt() > ptlMax) return false;
-            if(std::abs(leptons[i].Rapidity()) < yMin || std::abs(leptons[i].Rapidity()) > yMax) 
+            if(std::abs(leptons[i].Rapidity()) < ylMin || std::abs(leptons[i].Rapidity()) > ylMax) 
                 return false;
             for(size_t j = i+1; j < leptons.size(); ++j) {
                 double drij = leptons[i].DeltaR(leptons[j]);

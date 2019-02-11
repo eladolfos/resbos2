@@ -167,9 +167,9 @@ namespace ResBos {
         int nY = (yMax-yMin)/0.1+1;
 
         double QVal = qMin;
-        while(QVal < qMax) { 
+        while(QVal <= qMax) { 
             qVals.push_back(QVal);
-            if(QVal < 100) QVal += 10;
+            if(QVal < 200) QVal += 10;
             else if(QVal < 500) QVal += 50;
             else if(QVal < 1000) QVal += 100;
             else QVal += 500;

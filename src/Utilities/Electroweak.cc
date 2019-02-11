@@ -144,7 +144,8 @@ void Electroweak::initAlpha(const IO::Settings *settings) {
 
     // Evolve from mZ to tau/charm
     alphaEMStep[4] = alphaEMMz / (1. + alphaEMMz * betaEM[4] * log(std::abs(mZ*mZ)/Q2Step[4]));
-    alphaEMStep[3] = alphaEMMz / (1. - alphaEMStep[4] * betaEM[3] * log(Q2Step[3]/Q2Step[4]));
+    alphaEMStep[3] = alphaEMStep[4] / (1. - alphaEMStep[4] * betaEM[3] 
+                   * log(Q2Step[3]/Q2Step[4]));
 
     // Evolve up from me to light-quark threshold
     alphaEMStep[0] = alphaEM0;
@@ -171,6 +172,26 @@ void Electroweak::MCFMInit(double mzIn, double mwIn, double GFin) {
     acoupl = 2.0*M_PI*alpha0;
     zcoupl = M_PI*alpha0/sws/cws;
     wcoupl = sqrt(2.0)*mW*mW*GF/2.0;
+
+    // Read in order and values at 0 and m_Z
+    alphaEMOrder = 1;
+    alphaEM0 = alpha0.real();
+    alphaEMMz = 0.0078125;
+
+    // Get alpha_EM at matching scales and matching beta values
+    if(alphaEMOrder <= 0) return;
+
+    // Evolve from mZ to tau/charm
+    alphaEMStep[4] = alphaEMMz / (1. + alphaEMMz * betaEM[4] * log(std::abs(mZ*mZ)/Q2Step[4]));
+    alphaEMStep[3] = alphaEMMz / (1. - alphaEMStep[4] * betaEM[3] * log(Q2Step[3]/Q2Step[4]));
+
+    // Evolve up from me to light-quark threshold
+    alphaEMStep[0] = alphaEM0;
+    alphaEMStep[1] = alphaEMStep[0]/(1. - alphaEMStep[0] * betaEM[0] * log(Q2Step[1]/Q2Step[0]));
+    alphaEMStep[2] = alphaEMStep[1]/(1. - alphaEMStep[1] * betaEM[1] * log(Q2Step[2]/Q2Step[1]));
+
+    // Interpolate beta between light-quark and tau/charm region
+    betaEM[2] = (1./alphaEMStep[3] - 1./alphaEMStep[2])/log(Q2Step[2]/Q2Step[3]);
 }
 
 double Electroweak::GetAlphaEM(double Q2) {

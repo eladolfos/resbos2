@@ -935,17 +935,17 @@ namespace Utility {
         }
         double y = y_[ns--];
         double ho,hp,w,den;
-        for(int m = 1; m < n; m++) {
-            for(int i = 0; i <= n-m-1; i++) {
+        for(int m = 0; m < n-1; m++) {
+            for(int i = 0; i <  n-m-1; i++) {
                 ho = x_[i]-x;
-                hp = x_[i+m]-x;
+                hp = x_[i+m+1]-x;
                 w = c[i+1]-d[i];
                 if((den=ho-hp) == 0) throw std::runtime_error("Polint: Error in interpolation routine");
                 den = w/den;
                 d[i] = hp*den;
                 c[i] = ho*den;
             }
-            y += (2*ns < (n-m) ? c[ns+1] : d[ns--]);
+            y += (2*ns+1 < (n-m-1) ? c[ns+1] : d[ns--]);
         }
         return y;
     }

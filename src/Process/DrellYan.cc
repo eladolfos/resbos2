@@ -81,6 +81,17 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     LOG_F(INFO,"Z Coupling to down quarks and electrons: %e, %e",CZZ_E[1],CZZ_O[1]);
     LOG_F(INFO,"Z-A Interference Coupling to up quarks and electrons: %e, %e",CZA_E[0],CZA_O[0]);
     LOG_F(INFO,"Z-A Interference Coupling to down quarks and electrons: %e, %e",CZA_E[1],CZA_O[1]);
+
+    CZZ_E[0] = 3.4082e-4;
+    CZZ_E[1] = 4.396293e-4;
+    CZZ_O[0] = 3.3481e-5;
+    CZZ_O[1] = 6.0503e-5;
+    CZA_E[0] = 1.488e-5;
+    CZA_E[1] = 1.344e-5;
+    CZA_O[0] = 5.255e-4;
+    CZA_O[1] = 2.6283e-4;
+    CAA_E[0] = 9.329e-4;
+    CAA_O[1] = 2.3357e-4;
 }
 
 // Process specific initialization for MCFM Interface
@@ -138,7 +149,7 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     // psPoint[2] = y
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
-    const double alpha0 = 1.0/137.0359895;
+    const double alpha0 = GetEW() -> GetAlphaEM(0);
     double Q = psPoint[0];
     double mz = GetEW() -> GetMzReal();
     double gamZ = GetEW() -> GetGamZ();
@@ -168,8 +179,8 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
         if(name == "ZD") iMode += 1;
         angularEven = (1.0+pow(cos(the_sta),2))*SigS[i];
         angularOdd = 2.0*cos(the_sta)*SigA[i];
-        coeffEven = aaProp*CAA_E[iMode] + zaProp*CZA_E[iMode] + zzProp*CZZ_E[iMode];
-        coeffOdd = aaProp*CAA_O[iMode] + zaProp*CZA_O[iMode] + zzProp*CZZ_O[iMode];
+        coeffEven = aaProp*CAA_E[iMode] + 2.0*zaProp*CZA_E[iMode] + zzProp*CZZ_E[iMode];
+        coeffOdd = aaProp*CAA_O[iMode] + 2.0*zaProp*CZA_O[iMode] + zzProp*CZZ_O[iMode];
         total += coeffEven*angularEven + coeffOdd*angularOdd;
     }
 
