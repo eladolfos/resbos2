@@ -8,6 +8,7 @@
 #include "ResBos/FourVector.hh"
 #include "ResBos/Grid3D.hh"
 #include "ResBos/Process.hh"
+#include "ResBos/ProgressBar.hh"
 #include "ResBos/QCDConst.hh"
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
@@ -177,6 +178,7 @@ namespace ResBos {
         for(int i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
         for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
 
+
         std::vector<double> test = GetCalc(qVals[0],qTVals[0],yVals[0]);
         for(size_t i = 0; i < test.size(); i++) {
             Utility::Grid3D *g = new Utility::Grid3D(qVals,yVals,qTVals);
@@ -185,10 +187,13 @@ namespace ResBos {
 
         std::cout << "Generating the grid for the calculation: " << std::endl;
         LOG_F(INFO,"Begin generating calculation grid");
-        std::vector<std::shared_future<void>> futures;
+//        std::vector<std::shared_future<void>> futures;
+        ProgressBar pb(qVals.size()*qTVals.size()*yVals.size());
         for(auto q : qVals) {
             for(auto y : yVals) {
                 for(auto qT : qTVals) {
+                    pb.Update(1);
+                    pb.Display();
                     std::vector<double> result = GetCalc(q,qT,y);
                     for(size_t i = 0; i < result.size(); i++) {
                         grid[i] -> AddPoint(q,y,qT,result[i]);
@@ -196,6 +201,7 @@ namespace ResBos {
                 }
             }
         }
+        pb.Done();
         LOG_F(INFO,"Finished generating calculation grid");
     }
 

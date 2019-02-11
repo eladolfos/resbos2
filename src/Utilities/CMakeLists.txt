@@ -24,6 +24,7 @@ target_sources(ResbosUtilities
     #    Log.cc
     Particle.cc
     PhaseSpace.cc
+    ProgressBar.cc
     Random.cc
     Settings.cc
     ThreadPool.cc
