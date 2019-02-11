@@ -6,6 +6,7 @@
     - Z0
     - etc.
 - Address scale variations in A, B, etc.
+- Progress bars
 - Allow user to define decay products (electron or muon)
 - Get the G Terms working correctly for gluon initiated states
 - Add in calculation of basic YTerm
