@@ -47,7 +47,7 @@ void ProgressBar::Display() {
         unit1 = " hr";
         time1 = static_cast<int>(timeLeft / 3600);
         unit2 = "min";
-        time2 = static_cast<int>((timeLeft - 60*time1) / 60);
+        time2 = static_cast<int>((timeLeft - 3600*time1) / 60);
     } else if(timeLeft > 60) {
         unit1 = "min";
         time1 = static_cast<int>(timeLeft / 60);
