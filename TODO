@@ -4,7 +4,7 @@
     - Z0
     - etc.
 - Address scale variations in A, B, etc.
-- Progress bars
+- Multithread Convolutions and grid generation
 - Allow user to define decay products (electron or muon)
 - Get the G Terms working correctly for gluon initiated states
 - Add in calculation of basic YTerm
@@ -21,3 +21,4 @@
     - etc
 - Add in other EW schemes (ZFitter interface?)
 - Fitting for Non-Pert function
+- MPI

@@ -10,6 +10,7 @@
 #include "ResBos/loguru.hpp"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
+#include "ResBos/ProgressBar.hh"
 #include "ResBos/ResBos.hh"
 #include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
@@ -161,13 +162,15 @@ namespace Beam {
     void Convolution::CalcCGrid() {
         using namespace QCD;
 
-        std::cout << "Initializing CxF..." << std::flush;
+        std::cout << "Initializing CxF..." << std::endl;
         LOG_F(INFO,"Begin initializing CxF");
 
         //Initialize the Grid2D objects
         for(int pid = -5; pid < 6; pid++) {
             Cf[pid] = new Utility::Grid2D(xVec,qVec);
         }
+
+        ProgressBar pb(N*nQ*6);
 
         //Calculate the convolutions
         for(unsigned int iX = 0; iX <= N; iX++) {
@@ -213,10 +216,13 @@ namespace Beam {
                     } else if(pid != 0) {
                         Cf.at(-pid) -> AddPoint(x,mu,conv);
                     }
+                    pb.Update(1);
+                    pb.Display();
                 }
             }
         }
-        std::cout << " done" << std::endl;
+        pb.Done();
+        std::cout << "Finished generating CxF grid" << std::endl;
         LOG_F(INFO,"Finished generating CxF grid");
     }
 
@@ -299,7 +305,7 @@ namespace Beam {
                 LOG_F(INFO,"Begin initializing C1xP1xP1xF");
                 break;
         }
-        std::cout << std::flush;
+        std::cout << std::endl;
 
         std::map<int,Utility::Grid2D*> PDFMap;
         for(int pid=-5; pid<=5; ++pid) {
@@ -422,6 +428,7 @@ namespace Beam {
 //            auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
 //            LOG("Total time for Q="+std::to_string(Q)+": "+std::to_string(duration)+ " ms");
 //        }
+        ProgressBar pb(N*nQ*6);
         for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
             auto t1 = std::chrono::high_resolution_clock::now();
             const double Q = qVec[iQ];
@@ -442,6 +449,8 @@ namespace Beam {
                         PDFMap[pid] -> AddPoint(i,iQ,0);
                         PDFMap[-pid] -> AddPoint(i,iQ,0);
                     }
+                    pb.Update(1);
+                    pb.Display();
                 }
             }
             auto t5 = std::chrono::high_resolution_clock::now();
@@ -464,6 +473,7 @@ namespace Beam {
                 break;
         }
 
+        pb.Done();
         std::cout << "done" << std::endl;
         return PDFMap;
     }
@@ -491,13 +501,14 @@ namespace Beam {
         } else {
             throw std::runtime_error("Invalid convolution for C2.");
         }
-        std::cout << std::flush;
+        std::cout << std::endl;
 
         std::map<int,Utility::Grid2D*> PDFMap;
         for(int pid=-5; pid<=5; ++pid) {
             PDFMap[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
+        ProgressBar pb(N*nQ*6);
         for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
             auto t1 = std::chrono::high_resolution_clock::now();
             const double Q = qVec[iQ];
@@ -518,6 +529,8 @@ namespace Beam {
                         PDFMap[pid] -> AddPoint(i,iQ,0);
                         PDFMap[-pid] -> AddPoint(i,iQ,0);
                     }
+                    pb.Update(1);
+                    pb.Display();
                 }
             }
             auto t5 = std::chrono::high_resolution_clock::now();
@@ -531,6 +544,7 @@ namespace Beam {
             LOG_F(INFO,"Finished initializing C2xP1xF");
         }
 
+        pb.Done();
         std::cout << "done" << std::endl;
         return PDFMap;
     }
