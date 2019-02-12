@@ -175,7 +175,7 @@ namespace Beam {
         //Calculate the convolutions
         for(unsigned int iX = 0; iX <= N; iX++) {
             const double x = Cf.at(1) -> GetX(iX);
-            LOG_F(INFO,"Evaluating for x = %f",x);
+            DLOG_F(INFO,"Evaluating for x = %f",x);
             for(unsigned int iQ = 0; iQ < nQ; iQ++) {
                 const double mu = Cf.at(1) -> GetY(iQ);
                 const int nf = pdf -> NF(mu);
