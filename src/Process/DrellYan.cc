@@ -81,17 +81,6 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     LOG_F(INFO,"Z Coupling to down quarks and electrons: %e, %e",CZZ_E[1],CZZ_O[1]);
     LOG_F(INFO,"Z-A Interference Coupling to up quarks and electrons: %e, %e",CZA_E[0],CZA_O[0]);
     LOG_F(INFO,"Z-A Interference Coupling to down quarks and electrons: %e, %e",CZA_E[1],CZA_O[1]);
-
-    CZZ_E[0] = 3.4082e-4;
-    CZZ_E[1] = 4.396293e-4;
-    CZZ_O[0] = 3.3481e-5;
-    CZZ_O[1] = 6.0503e-5;
-    CZA_E[0] = 1.488e-5;
-    CZA_E[1] = 1.344e-5;
-    CZA_O[0] = 5.255e-4;
-    CZA_O[1] = 2.6283e-4;
-    CAA_E[0] = 9.329e-4;
-    CAA_O[1] = 2.3357e-4;
 }
 
 // Process specific initialization for MCFM Interface
