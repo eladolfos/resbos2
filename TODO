@@ -3,14 +3,14 @@
     - A0
     - Z0
     - etc.
-- Address scale variations in A, B, etc.
-- Multithread Convolutions and grid generation
-- Allow user to define decay products (electron or muon)
-- Get the G Terms working correctly for gluon initiated states
 - Add in calculation of basic YTerm
 - Change total to WmA for the calculation
 - Add in a new total that includes the basic fixed order calculation for independent testing of the code
 - Update GTests for untested code
+- Get the G Terms working correctly for gluon initiated states
+- Address scale variations in A, B, etc.
+- Multithread Convolutions and grid generation
+- Allow user to define decay products (electron or muon)
 - Add in the different Higgs decay modes
 - Make all the options only in the resbos.config file
 - Finish up the other processes:
