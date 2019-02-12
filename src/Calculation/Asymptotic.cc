@@ -65,7 +65,7 @@ namespace ResBos {
         asym = CalcTerms(x1,x2,Q,qt);
         for(size_t i = 0; i < asym.size(); i++) {
             asym[i] *= hbarc2*alpi/qt/pow(ecm,2)*coupl;
-            LOG_F(INFO,"Asym(%d,%f,%f,%f) = ",i,Q,qt,y,asym[i]);
+            LOG_F(INFO,"Asym(%d,%f,%f,%f) = %e",i,Q,qt,y,asym[i]);
         }
             
         return asym;
