@@ -152,7 +152,9 @@ int main(int argc, char* argv[]) {
         }
 
         // Generate C grid if in Resummation mode
-        if(settings.GetSetting<std::string>("XSec") == "Resummation") conv -> GenerateGrid(Conv::C);
+        if(settings.GetSetting<std::string>("XSec") == "Resummation" ||
+           settings.GetSetting<std::string>("XSec") == "WmA") 
+            conv -> GenerateGrid(Conv::C);
 
         // Add convolution results to the beam class
         beams.first -> SetConvolution(conv);
@@ -165,6 +167,10 @@ int main(int argc, char* argv[]) {
 
         delete conv;
     }
+
+    // If WmA grid, need to combine Resummed and Asymptotic grid
+    if(settings.GetSetting<std::string>("XSec") == "WmA")
+        calc -> MergeGrid();
 
     delete pool;
 
@@ -207,11 +213,11 @@ int main(int argc, char* argv[]) {
 
     // Clean-up
     LOG_F(INFO,"Cleaning up");
-    for(auto mpdf : pdfs) {
-        delete mpdf.second;
-    }
-    delete hoppet;
-    delete resbos;
+//    for(auto mpdf : pdfs) {
+//        delete mpdf.second;
+//    }
+//    delete hoppet;
+//    delete resbos;
 
     LOG_F(INFO,"ResBos finished successfully");
     return 0;

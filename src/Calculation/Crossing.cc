@@ -2,14 +2,14 @@
 
 // Use the Brent algorithm to calculate the root of a given function, between x=a and x=b
 double Brent::CalcRoot(double a, double b) {
-    double fa = GetFunctionValue(a), fb = GetFunctionValue(b), fc;
+    double fa = func(a), fb = func(b), fc;
     if(fa*fb >= 0) throw std::runtime_error("No root in given range");
     swap(fa,fb,a,b);
     double c = a;
     mflag = true;
     double s, d =0;
     while(fb != 0 && std::abs(b-a) > tol) {
-        fc = GetFunctionValue(c);
+        fc = func(c);
         if(fa != fc && fb != fc) {
             s = (a*fb*fc)/((fa-fb)*(fa-fc))+(b*fa*fc)/((fb-fa)*(fb-fc))+(c*fa*fb)/((fc-fa)*(fc-fb));
         } else {
@@ -25,7 +25,7 @@ double Brent::CalcRoot(double a, double b) {
         } else {
             mflag = false;
         }
-        double fs = GetFunctionValue(s);
+        double fs = func(s);
         d = c;
         c = b;
         if(fa*fs < 0) {
@@ -39,10 +39,4 @@ double Brent::CalcRoot(double a, double b) {
     }
 
     return b;
-}
-
-// Function to speed up the calculation of the function for functions that take a while to calculate
-double Brent::GetFunctionValue(double a) {
-    std::vector<double> WmA = tot->GetCalcCrossing(Q,a,y);
-    return WmA[0];
 }

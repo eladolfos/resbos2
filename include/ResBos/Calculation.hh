@@ -95,6 +95,7 @@ namespace ResBos {
             // Other
             virtual double GetYMax(double,double);
             virtual double GetYMax(double);
+            virtual double GetQTMax(double,double);
             //virtual std::function<double(double*,double)> GetXSect();
             //virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
@@ -102,10 +103,11 @@ namespace ResBos {
             // Grid Functions
             void GridSetup(const IO::Settings&);
             virtual void GridGen();
+            virtual void MergeGrid() {};
 
             // Grid I/O
-            bool SaveGrid() const;
-            bool LoadGrid();
+            virtual bool SaveGrid();
+            virtual bool LoadGrid();
 
         protected:
             //double H(const int, const double);
@@ -114,6 +116,7 @@ namespace ResBos {
             MapGrid3D grid;
             ResBos *resbos;
             bool KinCorr;
+            double qMin, qMax, qTMin, qTMax, yMin, yMax;
 
         private:
             A5Choice A5Err;
@@ -124,7 +127,6 @@ namespace ResBos {
             double A1;
             std::vector<double> A2, A3, A4, A5;
             std::vector<double> B1, B2, B3;
-            double qMin, qMax, qTMin, qTMax, yMin, yMax;
     };
 
     class CalculationFactory {

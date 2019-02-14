@@ -207,7 +207,7 @@ namespace ResBos {
 
     // Returns maximum rapidity for qt=0
     double Calculation::GetYMax(double Q) {
-        return acosh(resbos->GetECM()/(2*Q)); 
+        return log(resbos->GetECM()/Q); 
     }
 
     // Returns maximum rapidity for given qt
@@ -219,6 +219,14 @@ namespace ResBos {
         if(t1/t3 < 1) return -1;
 
         return acosh(t1/t3);
+    }
+
+    // Return maximum qt for a given qt and Q
+    double Calculation::GetQTMax(double Q, double y) {
+        if(std::abs(y) >= GetYMax(Q)) return 0;
+        double ecm = resbos->GetECM();
+        double t1 = pow(ecm,4)+pow(Q,4)-2*pow(ecm*Q,2)*cosh(2*y);
+        return sqrt(t1)/(2*ecm*cosh(y));
     }
 
 //    double Calculation::H(const int order, const double Q) { 
@@ -274,7 +282,7 @@ namespace ResBos {
         return result;
     }
 
-    bool Calculation::SaveGrid() const {
+    bool Calculation::SaveGrid() {
         // Parameters of the grid generation
         std::string pdfName = resbos -> GetPDFName(); 
         int iset = resbos -> GetISet();
