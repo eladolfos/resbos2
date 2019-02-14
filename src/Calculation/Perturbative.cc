@@ -81,8 +81,8 @@ namespace ResBos {
             }
         }
 
-        double coupl = resbos -> GetProcess() -> GetCoupling(GetMuR()*Q);
-        double alpi = resbos -> GetAlpi(GetMuR()*Q);
+        double coupl = resbos -> GetProcess() -> GetCoupling(GetMuR()*sqrt(Q*Q+qt*qt));
+        double alpi = resbos -> GetAlpi(GetMuR()*sqrt(Q*Q+qt*qt));
 
         for(size_t i = 0; i < pert.size(); i++) {
             pert[i] = hbarc2*alpi*coupl*M_PI*(x1Result[i]+x2Result[i])*2*qt;
@@ -99,7 +99,7 @@ namespace ResBos {
         double th = x1*(T-Q*Q)+Q*Q;
         double uh = x2*(U-Q*Q)+Q*Q;
 
-        return resbos -> GetProcess() -> GetPert(x1,x2,sh,th,uh,GetMuR()*Q,Q,qt,mode)/T1;
+        return resbos -> GetProcess() -> GetPert(x1,x2,sh,th,uh,GetMuR()*sqrt(Q*Q+qt*qt),Q,qt,mode)/T1;
     }
 
     double Perturbative::X2Integral(double x2, double S, double T, double U, double Q, double qt, int mode) const {
@@ -109,7 +109,7 @@ namespace ResBos {
         double th = x1*(T-Q*Q)+Q*Q;
         double uh = x2*(U-Q*Q)+Q*Q;
 
-        return resbos -> GetProcess() -> GetPert(x1,x2,sh,th,uh,GetMuR()*Q,Q,qt,mode)/T2;
+        return resbos -> GetProcess() -> GetPert(x1,x2,sh,th,uh,GetMuR()*sqrt(Q*Q+qt*qt),Q,qt,mode)/T2;
     }
 
 }
