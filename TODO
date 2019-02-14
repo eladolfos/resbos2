@@ -19,5 +19,6 @@
     - Hj
     - etc
 - Add in other EW schemes (ZFitter interface?)
+- Allow user to set perturbative scale
 - Fitting for Non-Pert function
 - MPI
