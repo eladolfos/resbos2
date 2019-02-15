@@ -9,6 +9,7 @@
 #include <condition_variable>
 #include <vector>
 #include <queue>
+#include <functional>
 
 class ThreadPool {
     public:
@@ -71,7 +72,7 @@ auto ThreadPool::enqueue(T&& t, Args&&... args) -> std::future<typename std::res
 }
 
 extern ThreadPool *pool;
-extern std::thread::id mainThread;
+const std::thread::id mainThread = std::this_thread::get_id();
 
 void WaitAll(std::vector<std::shared_future<void>> futures);
 

@@ -4,6 +4,7 @@
 #include <vector>
 #include <cmath>
 
+#include "ResBos/Calculation.hh"
 #include "ResBos/Enums.hh"
 
 #ifdef FITTING
@@ -21,7 +22,7 @@ namespace ResBos {
 
     // Contain the first 59 zeroes of the Bessel funciton, plus a value close to 0 to start the integration at
     const int nBesselJ = 60;
-    const std::vector<double> besselZero = {1E-4,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
+    const std::vector<double> besselZero = {0,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
         21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,36.9170984,40.0584258,
         43.1997917,46.3411884,49.4826099,52.6240518,55.7655108,58.9069839,62.0484692,
         65.1899648,68.3314693,69.9022245,73.6145006,77.7560256,80.8975559,84.0390908,
@@ -31,12 +32,17 @@ namespace ResBos {
         153.153458,156.295034,159.436611,162.578189,165.719767,168.861345,172.002924,
         175.144504,178.286084,181.427665,184.569246,187.710827};
 
-    class Resummation : virtual public ResBos {
+    class Resummation : virtual public Calculation {
         public:
             // Initialize Resummation class
-            Resummation(const IO::Settings &s, Process *p);
-            static ResBos* Create(const IO::Settings &s, Process *p) {return new Resummation(s,p);}
+            static std::unique_ptr<Calculation> Create() {
+                return std::unique_ptr<Resummation>(new Resummation());
+            }
+            void Initialize(IO::Settings*, ResBos*);
+
+            static std::string GetName() {return "Resummation";}
             std::vector<Conv> GetNeededConvs() const;
+            bool IsRegistered() {return registered;}
 
             // public function to get the result of the resummation calculation at a fixed
             // value of Q, qt, and y
@@ -48,6 +54,11 @@ namespace ResBos {
             void SetNonPertCoefficients(std::vector<double> g_) {g = g_;}      
             void SetBMax(double bMax_) {bMax = bMax_;}
             void SetQ0(double Q0_) {Q0 = Q0_;}
+
+        protected:
+            Resummation() {};
+            static bool registered;
+
         private:
             // Private functions
             double FTransform(double,double,double,double,double,int);
@@ -63,18 +74,16 @@ namespace ResBos {
             double GetA(int,double,double) const;
             double GetB(int,double,double,double) const;
 
-            // Private variables
-            NonPertEnum iNonPert;
-            std::vector<double> g;
-            double bMax, Q0;
-
             // Static private variables
             static constexpr double p00=1.0,p02=-1.0/9.0/2.0/(8.0*8.0),p04=9.0*25.0*49.0/24.0/pow(8.0,4);
             static constexpr double q01=-1.0/8.0,q03=9.0*25.0/6.0/pow(8.0,3);
             static constexpr double sudErr=1E-4;
-            
-            // Factory variables
-            static Registrar registrar;
+
+        protected:
+            // Protected variables
+            NonPertEnum iNonPert;
+            std::vector<double> g;
+            double bMax, Q0;
 
         // Functions and variables for Non-pert fitting only
         #ifdef FITTING

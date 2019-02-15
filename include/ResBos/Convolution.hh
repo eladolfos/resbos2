@@ -2,98 +2,137 @@
 #define CONVOLUTION_HH
 
 #include <map>
-#include <cmath>
 #include <vector>
 #include <thread>
 #include <functional>
-#include <string>
 
 #include "ResBos/Enums.hh"
-#include "ResBos/Settings.hh"
 #include "ResBos/QCDConst.hh"
-//#include "sqlite3.h"
 
-namespace Utility  {
+//#include "fftwpp/Array.h"
+//#include "fftwpp/Complex.h"
+//#include "fftwpp/convolution.h"
+
+const extern std::thread::id mainThread;
+
+namespace Utility {
     class Grid2D;
     class PDF;
     class Hoppet;
 }
 
 namespace ResBos {
-
-    class Process;
     class ResBos;
-  
-    typedef std::map<int,Utility::Grid2D*> Grid2D;
-    // Class to preform the convolutions
+}
+
+namespace Beam {
+    typedef std::map<int,Utility::Grid2D*> ConvGrid;
+    typedef std::map<std::thread::id,Utility::PDF*> PDFThreads;
+
+    // Class to preform the convolutions and store grids
     class Convolution {
-        public: 
-            Convolution(int COrder, Scheme scheme, ResBos *r, const IO::Settings &s);
+        public:
+            // Constructors and Destructors
+            Convolution(ResBos::ResBos*, Utility::PDF*, 
+                    Utility::Hoppet*,
+                    const bool gridGen=true, const int COrder=2, const Scheme=Scheme::CFG, 
+                    const double C1=1, const double C2=1, const double C3=1);
             Convolution(const Convolution&);
-            void SetPDFs(std::map<std::thread::id,Utility::PDF*> pdfs) {this -> pdfs = pdfs;}
-            void GenerateGrid(Process *p, std::map<std::thread::id,Utility::PDF*> pdfs, Utility::Hoppet *hoppet, Conv); 
+            virtual ~Convolution();
+
+            // Setters
+            void SetPDFs(const PDFThreads pdfs_) {pdfs = pdfs_; pdf = pdfs[mainThread];}
+            void SetHoppet(Utility::Hoppet* hoppet_) {hoppet = hoppet_;}
+            void SetGridGen(const bool gridGen_) {gridGen = gridGen_;}
+            void SetOrder(const int COrder_) {COrder = COrder_;}
+            void SetScheme(const Scheme scheme_) {scheme = scheme_;}
+            void SetC1C2C3(const double C1_, const double C2_, const double C3_) {
+                C1 = C1_*QCD::B0; C2 = C2_; C3 = C3_*QCD::B0;
+            }
+
+            // Getters
+            virtual double GetConv(const int, const double, const double, const Conv);
+            virtual std::map<int,double> GetConv(const double, const double, const Conv);
+            virtual ConvGrid GetGrid(const Conv) const;
+
+            // Generate Grid
+            void GenerateGrid(PDFThreads,Utility::Hoppet*,Conv);
             void GenerateGrid(Conv conv);
-            double GetConv(int pid, double x, double Q, Conv conv);
-            std::map<int,double> GetConv(double x, double Q, Conv conv) const;
-            void SetHoppet(Utility::Hoppet *h) {hoppet = h;}
-            void SetGrid(Conv,Grid2D);
-            Grid2D GetGrid(Conv);
-            void SetC1C2C3(double C1, double C2, double C3) {this -> C1 = C1; this -> C2 = C2; this -> C3 = C3;}
+
+            // Search for grids
+            bool GetC1Grid();
+            bool GetC1P1Grid();
+            bool GetC1P1P1Grid();
+            bool GetC1P2Grid();
+            bool GetC2Grid();
+            bool GetC2P1Grid();
+
+            // Convolution I/O
+            bool SaveGrid(const Conv) const;
+            bool LoadGrid(const Conv);
+
         private:
-            std::map<int, Utility::Grid2D*> Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f;
-            std::vector<double> xVec, qVec;
-            ResBos *r;
-            Process *p;
-            Utility::Hoppet *hoppet;
-            std::map<std::thread::id,Utility::PDF*> pdfs;
-            double muF, muR;
-            int order;
-            const int nX = 161, nQ = 36;
-            Scheme scheme;
-            double C1, C2, C3;
+            // Calculate the grids
+            void CalcCGrid();
+            std::map<int,Utility::Grid2D*> CalcC1Grid(const int mode = 0);
+            std::map<int,Utility::Grid2D*> CalcC2Grid(const int mode = 0);
 
-            // Function to test each convolution to compare to old code
-            void TestConv(Utility::Grid2D* g) const;
-
-            // Driver functions to calculate convolutions
-            void CalcCf();
-            void CalcC1f();
-            void CalcC2f();
-            void CalcC1P1f();
-            void CalcC1P2f();
-            void CalcC1P1P1f();
-            void CalcC2P1f();
-
-            // Allow convolutions to be preformed in parallel
-            std::map<int,Utility::Grid2D*> Parallel(std::function<void(int,std::map<int,Utility::Grid2D*>,std::thread::id)>) const;
-            void ParallelC1(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, int mode);
-            void ParallelC2(int iQ, std::map<int,Utility::Grid2D*> g, std::thread::id id, int mode);
-
+            // Helper functions for the FFT calculation
+            double C1qq(const double&) const;
+            double C1qg(const double&) const;
+            double C1gq(const double&) const;
+    
             // Actual convolution calculations
-            void ConvolveWrapper(int, std::map<int,Utility::Grid2D*>, std::thread::id, std::function<double(int,double,double,std::thread::id)>);
-            double C1Conv(int pid, double x, double muF,std::thread::id, int mode);
-            double C2Conv(int pid, double x, double muF,std::thread::id, int mode);
-            double G1Conv(int pid, double x, double muF, int mode) const;
-            double Convolve(double x, std::function<double(double)>) const;
+            double CConv(int, double, double, std::thread::id id=mainThread);
+            double C1Conv(int, double, double, int mode=0, std::thread::id id=mainThread);
+            double C2Conv(int, double, double, int mode=0, std::thread::id id=mainThread);
+            double G1Conv(int, double, double, int mode=0, std::thread::id id=mainThread);
+            double Convolve(double, std::function<double(double)>) const;
 
-            // Functions for CSS scheme dependence, must be run each time since grids are stored in CFG format to make more universal
+            // Functions for CSS scheme dependence, must be run each time since grids will
+            // be stored in CFG format to make more universal
             double SchemeDependence(int,double,double,Conv) const;
             double HCxF(int,double,double,double,int) const;
 
             // Integrands and plus functions for convolution calculations
-            double C1xF(int pid, double x, double muF, double z, std::thread::id, int mode);
-            double C2xF(int pid, double x, double muF, double z, std::thread::id, int mode);
-            double SxF(int pid, double x, double muF, double z, std::thread::id, int mode);
-            double G1xF(int pid, double x, double muF, double z, int mode) const;
+            double C1xF(int,double,double,double,int,std::thread::id id=mainThread) const;
+            double C2xF(int,double,double,double,int,std::thread::id id=mainThread);
+            double SxF(int,double,double,double,int,std::thread::id id=mainThread) const;
+            double G1xF(int,double,double,double,int,std::thread::id id=mainThread) const;
 
             // Scale variation of the C functions
             double ScaleVariation(int,int,double,double);
 
-            // sqlite3 Database information for loading and storing the grids from run to run
-            //sqlite3 *db;
-    };
+            // Variables
+            bool gridGen;
+            int COrder;
+            ResBos::ResBos *resbos;
+            Utility::PDF *pdf;
+            ConvGrid Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f, G1f, G1P1f;
+            std::vector<double> xVec, qVec;
+            Utility::Hoppet *hoppet;
+            std::map<std::thread::id, Utility::PDF*> pdfs;
+            double muF, muR;
+            Scheme scheme;
+            double C1, C2, C3;
 
-    bool CheckGrid(IO::Settings*,Conv);
+            // FFT Convolution variables
+            static constexpr unsigned int nQ = 36;
+            static constexpr double xMin = 1E-8;
+            static constexpr double xMax = 1.0;
+            static constexpr double uMax = -log(xMin);
+            static constexpr double uMin = -log(xMax);
+            static constexpr unsigned int N = pow(2,8);
+            static constexpr double uStep = (uMax-uMin)/N;
+            static constexpr double dtt = 1.6/(double)nQ;
+            static constexpr double qBase = 0.1;
+            static constexpr double t0 = 1.0;
+            std::map<int,std::vector<double>> C2qqVals;
+            std::map<double,double> CQQMap, CQGMap, CQQBMap, CQQPMap;
+            std::map<double,double> CGGMap, CGQMap;
+            std::vector<double> C2qgVals, C2qqbVals, C2qqpVals;
+
+    };
 }
 
 #endif

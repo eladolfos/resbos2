@@ -5,15 +5,15 @@
 #include <map>
 #include <cmath>
 
-#include "ResBos/ResBos2.hh"
-#include "ResBos/Total.hh"
+#include "ResBos/WmA.hh"
 
+// Class to hold the needed information for preforming the Brent algorithm
 class Brent {
     public:
-        Brent(ResBos::Total* tot, double Q, double y, double tol=1E-3) : tot(tot), tol(tol), Q(Q), y(y) {};
+        Brent(std::function<double(double)> func_, double Q_, double y_, double tol_=1E-6) 
+            : func(func_), tol(tol_), Q(Q_), y(y_) {};
         double CalcRoot(double a, double b);
     private:
-        double GetFunctionValue(double a);
         inline void swap(double &fa, double &fb, double &a, double &b) {
             if(std::abs(fa) < std::abs(fb)) {
                 double tmp = a;
@@ -25,7 +25,7 @@ class Brent {
             }
             return;
         };
-        ResBos::Total* tot;
+        std::function<double(double)> func;
         double tol;
         bool mflag;
         double Q, y;

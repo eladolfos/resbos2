@@ -19,29 +19,31 @@ namespace Utility {
                     xSize = x.size(); ySize = y.size();
                 };
 
-            void AddPoint(unsigned int i, unsigned int j, double value);
-            void AddPoint(double x, double y, double value);
+            virtual ~Grid2D() {}
+
+            virtual void AddPoint(unsigned int i, unsigned int j, double value);
+            virtual void AddPoint(double x, double y, double value);
 
             // Find... Finds the nearest point to the value input
-            std::vector<double>::const_iterator FindX(double x) const; 
-            std::vector<double>::const_iterator FindY(double y) const; 
-            double FindPoint(unsigned int i, unsigned int j) const;
-            double FindPoint(double x, double y) const;
-            unsigned int FindPointLocation(double x, double y) const;
+            virtual std::vector<double>::const_iterator FindX(double x) const; 
+            virtual std::vector<double>::const_iterator FindY(double y) const; 
+            virtual double FindPoint(unsigned int i, unsigned int j) const;
+            virtual double FindPoint(double x, double y) const;
+            virtual unsigned int FindPointLocation(double x, double y) const;
 
             //Get returns point at a given grid point
-            double GetX(int i) const {return x_[i];}
-            double GetY(int i) const {return y_[i];}
-            unsigned int GetXDim() const {return x_.size();}
-            unsigned int GetYDim() const {return y_.size();}
+            virtual double GetX(int i) const {return x_[i];}
+            virtual double GetY(int i) const {return y_[i];}
+            virtual unsigned int GetXDim() const {return x_.size();}
+            virtual unsigned int GetYDim() const {return y_.size();}
 
-            // Preforms a 3D interpolation of the grid to find the result at the desired input point
-            double Interpolate(double x, double y, int xOrder=5, int yOrder=4);
+            // Preforms a 2D interpolation of the grid to find the result at the desired input point
+            virtual double Interpolate(double x, double y, int xOrder=5, int yOrder=4);
             //        double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) const;
 
             void PrintGrid();
         private:
-            std::vector<double> grid, x_, y_;
+            std::vector<double> x_, y_, grid;
             unsigned int xSize, ySize;
     };
 

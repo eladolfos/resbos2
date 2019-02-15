@@ -5,7 +5,8 @@
 #include <array>
 #include <iosfwd>
 
-class ThreeVector;
+template<class T, size_t N>
+constexpr size_t getsize(T(&)[N]) {return N;}
 
 class ThreeVector {
     public:
@@ -13,27 +14,26 @@ class ThreeVector {
         ThreeVector() = default;
         ThreeVector(const double&, const double&, const double&);
         ThreeVector(const std::vector<double>&);
-        ThreeVector(const double*);
-        ThreeVector(const std::array<double,3>& p_) : p{p_} {}
+        ThreeVector(const std::array<double,3>& p_) : p(p_) {}
         ThreeVector(const ThreeVector&);
         constexpr ThreeVector(ThreeVector&&) = default;
+        virtual ~ThreeVector() {};
 
         // Getters
-        double Px() const {return p[0];}
-        double Py() const {return p[1];}
-        double Pz() const {return p[2];}
+        virtual double Px() const {return p[0];}
+        virtual double Py() const {return p[1];}
+        virtual double Pz() const {return p[2];}
         
         // Setters
-        void SetPxPyPz(const double&, const double&, const double&);
-        void SetPxPyPz(const std::vector<double>&);
-        void SetPxPyPz(const double*);
-        void SetPxPyPz(const std::array<double,3>& p_) {p = p_;}
-        void SetPx(const double& px) {p[0] = px;}
-        void SetPy(const double& py) {p[1] = py;}
-        void SetPz(const double& pz) {p[2] = pz;}
+        virtual void SetPxPyPz(const double&, const double&, const double&);
+        virtual void SetPxPyPz(const std::vector<double>&);
+        virtual void SetPxPyPz(const std::array<double,3>& p_) {p = p_;}
+        virtual void SetPx(const double& px) {p[0] = px;}
+        virtual void SetPy(const double& py) {p[1] = py;}
+        virtual void SetPz(const double& pz) {p[2] = pz;}
 
         // Functions
-        double Dot(const ThreeVector&) const;
+        virtual double Dot(const ThreeVector&) const;
 
         // Operator Overloads
         ThreeVector& operator=(const ThreeVector&); 
@@ -67,5 +67,7 @@ class ThreeVector {
     private:
         std::array<double,3> p;
 };
+
+ThreeVector operator*(const double&, const ThreeVector&);
 
 #endif

@@ -4,31 +4,41 @@
 #include <vector>
 #include <map>
 
+#include "ResBos/Calculation.hh"
 #include "ResBos/Enums.hh"
 
 namespace IO {
     class Settings;
 }
 
-namespace ResBos {
+namespace Beam {
     enum class BDF;
-    typedef std::map<BDF,double> ConvMap;
+}
 
-    class Process;
+typedef std::map<Beam::BDF,double> ConvMap;
+namespace ResBos {
     class ResBos;
 
-    class DeltaSigma : public ResBos {
+    class DeltaSigma : public Calculation {
         public:
             // Initialize Asymptotic class
-            DeltaSigma(const IO::Settings &s, Process *p);
-            static ResBos* Create(const IO::Settings &s, Process *p) {return new DeltaSigma(s,p);}
+            static std::unique_ptr<Calculation> Create() {
+                return std::unique_ptr<DeltaSigma>(new DeltaSigma());
+            }
+            void Initialize(IO::Settings*,ResBos*);
+
+            static std::string GetName() {return "DeltaSigma";}
             std::vector<Conv> GetNeededConvs() const;
+            bool IsRegistered() {return registered;}
 
             // Calculate Asymptotic piece
             virtual std::vector<double> GetCalc(double,double,double);
 //            virtual Grid3D GridGen();
 
         private:
+            DeltaSigma() {};
+            static bool registered;
+
             virtual std::vector<double> CalcTerms(double,double,double,double) const; 
 
             // alpha_s DeltaSigma functions
@@ -60,9 +70,6 @@ namespace ResBos {
             double V22log(int,ConvMap,ConvMap,double,double) const;
             double V21log(int,ConvMap,ConvMap,double,double) const;
             double V20log(int,ConvMap,ConvMap,double,double) const;
-
-            // Factory variables
-            static Registrar registrar;
     };
 }
 

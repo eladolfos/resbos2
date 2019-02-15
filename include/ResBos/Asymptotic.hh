@@ -4,34 +4,42 @@
 #include <vector>
 #include <map>
 
+#include "ResBos/Calculation.hh"
 #include "ResBos/Enums.hh"
-#include "ResBos/ResBos2.hh"
 
 namespace IO {
     class Settings;
 }
 
+namespace Beam {
+enum class BDF;
+}
+
 namespace ResBos {
-    enum class BDF;
-    typedef std::map<BDF,double> ConvMap;
+    typedef std::map<Beam::BDF,double> ConvMap;
 
-    class Process;
-
-    class Asymptotic : virtual public ResBos {
+    class Asymptotic : virtual public Calculation {
         public:
             // Initialize Asymptotic class
-            Asymptotic(const IO::Settings &s, Process *p);
-            static ResBos* Create(const IO::Settings &s, Process *p) {return new Asymptotic(s,p);}
+            static std::unique_ptr<Calculation> Create() {
+                return std::unique_ptr<Asymptotic>(new Asymptotic());
+            }
+            void Initialize(IO::Settings*, ResBos*);
+
+            static std::string GetName() {return "Asymptotic";}
             std::vector<Conv> GetNeededConvs() const;
+            bool IsRegistered() {return registered;}
 
             // Calculate Asymptotic piece
             virtual std::vector<double> GetCalc(double,double,double);
-            virtual std::vector<double> GetAsymptoticAlphas3(double,double,double);
 //            virtual Grid3D GridGen();
+
+        protected:
+            Asymptotic() {};
+            static bool registered;
 
         private:
             virtual std::vector<double> CalcTerms(double,double,double,double) const; 
-            std::vector<double> CalcTermsAlphas3(double,double,double,double) const;
 
             // alpha_s Asymptotic functions
             double C11(int,ConvMap,ConvMap) const;
@@ -61,9 +69,6 @@ namespace ResBos {
             double C32log(int,ConvMap,ConvMap,double,double) const;
             double C31log(int,ConvMap,ConvMap,double,double) const;
             double C30log(int,ConvMap,ConvMap,double,double) const;
-
-            // Factory variables
-            static Registrar registrar;
     };
 }
 

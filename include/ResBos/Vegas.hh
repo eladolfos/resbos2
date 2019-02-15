@@ -9,9 +9,8 @@
 #include <cmath>
 #include <iostream>
 
-class Random;
+#include "ResBos/Random.hh"
 
-#define ndmx 100
 #define TINY 1.0E-30
 
 class KBNSummation{
@@ -26,24 +25,30 @@ class KBNSummation{
 
 class Vegas{
     public:
-        Vegas(const int&, const int&, const int&, const int&, const int&) noexcept;
+        Vegas(const size_t&, const int&, const int&, const int&, const int&) noexcept;
         void SetRange(std::vector<double>,std::vector<double>);
+        void SetInit(int init_) noexcept {init = init_;}
+        void SetItmx(int itmx_) noexcept {itmx = itmx_;}
         inline void SetNCalls(int nCalls) noexcept {ncall = nCalls;};
         double VEGAS(std::function<double(double*,double)> f) noexcept;
-        int init, mds, ncall, nprn, itmx, refine;
-        double alph, wgt, chi2a, avgi;
-        
+        double GetResult() {return result;}
+        double GetError() {return sd;}
+
     private:
         std::mutex GridRefine, RandomNumber;
         static const int nGrid = 10;
+        static const int ndmx = 100;
         void rebin(double ra, int j) noexcept;
         void threadIntegrate(int calls, int iThread) noexcept;
         std::function<double(double*,double)> func;
         std::vector<Random> rand;
+        Random random;
         int ndo, nd, ng, npg, kd[ndmx];
-        const int nDim;
+        const size_t nDim;
+        int init, mds, itmx, ncall, nprn, refine;
+        double alph, wgt, chi2a, avgi;
         double dxg, dv2g, xjac, dx[ndmx], xu[ndmx], xl[ndmx];
-        double ti, tsi, D[ndmx][nGrid], Di[ndmx][ndmx], fb, f2b, calls, ti2;
+        double ti, tsi, D[ndmx][ndmx], Di[ndmx][ndmx], fb, f2b, calls, ti2;
         double cd[ndmx][ndmx];
         double x[ndmx], xi[ndmx][ndmx], f, f2, sd, xo, xn, dt[ndmx], rc, r[ndmx];
         int ia[ndmx], it, ndm, xnd, kg[ndmx];
@@ -56,7 +61,7 @@ class Vegas{
         std::vector<std::vector<std::vector<double>>> DThreads;
         int totCalls;
 
-        KBNSummation sfun, sfun2, d[ndmx][nGrid], di[ndmx][nGrid];
+        KBNSummation sfun, sfun2, d[ndmx][ndmx], di[ndmx][ndmx];
         
 };
 

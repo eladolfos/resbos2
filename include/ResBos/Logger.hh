@@ -9,18 +9,16 @@
 static Logger<FileLogPolicy> LogInst("resbos.log");
 
 #define LOG LogInst.Print<severityType::info>
+#define LOG_ERR LogInst.Print<severityType::error>
+#define LOG_WARN LogInst.Print<severityType::warning>
 
 #ifdef LOGGING_LEVEL_1
 
 #define LOG_DEBUG LogInst.Print<severityType::debug>
-#define LOG_ERR LogInst.Print<severityType::error>
-#define LOG_WARN LogInst.Print<severityType::warning>
 
 #else
 
 #define LOG_DEBUG(...)
-#define LOG_ERR(...)
-#define LOG_WARN(...)
 
 #endif
 
