@@ -8,6 +8,11 @@
 
 #include "ResBos/loguru.hpp"
 
+#ifdef FITTING
+#include "ResBos/Convolution.hh"
+#endif
+
+
 namespace ResBos {
     using namespace std::placeholders;
     REGISTER_CALC(Resummation);
@@ -104,6 +109,16 @@ namespace ResBos {
             double resTot = FTransformInt.OscIntegrate(besselZero,1E-4)/(2*qt*qt);
 
             // Calculate the Hard factor if CFG scheme at the scale muR
+enum class BDF {
+    // Default PDF
+    PDF,
+    // Convolutions with C function and PDF
+    C,C1,C2,G1,
+    // Convolutions with C function and splitting functions
+    C1P1,C1P1P1,C1P2,C2P1,G1P1,
+    // Convolutions with the splitting functions
+    P1,P2,P3,P1P1,P1P1P1,P1P2,P2P1
+};
             double muR = GetC2()*Q;
             double HardPart = 1.0;
             if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),muR);
@@ -530,13 +545,13 @@ namespace ResBos {
             for(auto q : qVec) {
                 for(auto y : yVec) {
                     double sqrtSud = sqrt(Sudakov(b,q));
-                    double x1 = q/process->ECM()*exp(y);
-                    double x2 = q/process->ECM()*exp(-y);
+                    double x1 = q/resbos->GetECM()*exp(y);
+                    double x2 = q/resbos->GetECM()*exp(-y);
                     double bStar = GetBStar(b);
                     double mu = GetC3()/bStar;
                     for(int i = -5; i < 6; ++i) {
-                        sSudCxFGrid1[i]->AddPoint(b,q,y,sqrtSud*GetConvolution(1,i,x1,mu,Conv::C));
-                        sSudCxFGrid2[i]->AddPoint(b,q,y,sqrtSud*GetConvolution(2,i,x2,mu,Conv::C));
+                        sSudCxFGrid1[i]->AddPoint(b,q,y,sqrtSud*resbos->GetBeams().first->GetConvolution()->GetConv(i,x1,mu,Conv::C));
+                        sSudCxFGrid2[i]->AddPoint(b,q,y,sqrtSud*resbos->GetBeams().second->GetConvolution()->GetConv(i,x2,mu,Conv::C));
                     }
                 }
             }

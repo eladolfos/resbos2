@@ -59,6 +59,10 @@ install(TARGETS resbos
         LIBRARY DESTINATION lib
         RUNTIME DESTINATION bin)
 
+if(FITTING)
+    add_subdirectory(NonPertFit)
+endif(FITTING)
+
 #include_directories(${Resbos_SOURCE_DIR}/include)
 #add_library(resbosfitlib "")
 #set_target_properties(resbosfitlib PROPERTIES DEFINE_SYMBOL FITTING)

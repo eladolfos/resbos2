@@ -105,10 +105,6 @@ int main(int argc, char* argv[]) {
     beams.second -> SetHoppet(hoppet);
     resbos -> SetBeams(beams);
 
-    // Setup the beams
-    LOG("Setting up the beams");
-    std::pair<ResBos::Beam,ResBos::Beam> beams = ResBos::Beam::MakeBeams(settings);
-
     // Setup the process class
     LOG_F(INFO,"Setting up the Process");
     std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
