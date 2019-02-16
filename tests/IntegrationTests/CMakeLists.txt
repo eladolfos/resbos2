@@ -21,6 +21,7 @@ target_link_libraries(IntegrationTest LINK_PUBLIC
     ResbosCalculation 
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
+    ${Backtrace_LIBRARIES}
     gfortran 
     Threads::Threads
     dl
@@ -38,6 +39,7 @@ target_link_libraries(IntegrationTest LINK_PUBLIC
     ResbosCalculation 
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
+    ${Backtrace_LIBRARIES}
     gfortran 
     Threads::Threads
     dl)

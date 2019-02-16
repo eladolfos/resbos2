@@ -19,6 +19,7 @@ target_link_libraries(testBeam LINK_PUBLIC
     gfortran 
     Threads::Threads
     dl
+    ${Backtrace_LIBRARIES}
     gzstream)
 else(USE-GZIP)
 target_link_libraries(testBeam LINK_PUBLIC 
@@ -31,6 +32,7 @@ target_link_libraries(testBeam LINK_PUBLIC
     Resbos 
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
+    ${Backtrace_LIBRARIES}
     gfortran 
     Threads::Threads
     dl)

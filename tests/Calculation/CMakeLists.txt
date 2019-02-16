@@ -17,6 +17,7 @@ target_link_libraries(testCalculation LINK_PUBLIC
     ResbosUser
     ResbosCalculation 
     Threads::Threads
+    ${Backtrace_LIBRARIES}
     dl
     gzstream)
 else(USE-GZIP)
@@ -31,6 +32,7 @@ target_link_libraries(testCalculation LINK_PUBLIC
     ResbosUser
     ResbosCalculation 
     Threads::Threads
+    ${Backtrace_LIBRARIES}
     dl)
 endif(USE-GZIP)
 add_test(testCalculation testCalculation)

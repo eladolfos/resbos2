@@ -14,6 +14,7 @@ target_link_libraries(testProcess LINK_PUBLIC
     ResbosUser
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
+    ${Backtrace_LIBRARIES}
     gfortran 
     Threads::Threads
     dl)

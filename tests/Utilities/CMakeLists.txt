@@ -21,6 +21,7 @@ target_link_libraries(testUtilities LINK_PUBLIC
     ResbosUtilities 
     ResbosUser
     Threads::Threads 
+    ${Backtrace_LIBRARIES}
     dl
     )
 add_test(testUtilities testUtilities)
