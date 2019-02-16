@@ -6,7 +6,6 @@ add_executable(testUtilities
     Electroweak_test.cc 
     Grid2D_test.cc 
     Grid3D_test.cc
-    Logger_test.cc 
     PhaseSpace_test.cc 
     Random_test.cc 
     ThreadPool_test.cc 
