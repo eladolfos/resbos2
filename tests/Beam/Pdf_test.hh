@@ -12,12 +12,12 @@ class MockPDF : public Utility::PDF {
     public:
         double Alphas(double q) {return q;}
         double Alpi(double q) {return q;}
-        double Apdf(int pid, double x, double q) {
+        double Apdf(int pid, double x, double) {
             if(pid != 0) 
                 return x;
             return x;
         }
-        int NF(double q) {return 5;}
+        int NF(double) {return 5;}
 
 //        MOCK_CONST_METHOD1(Alphas,double(double));
 //        MOCK_CONST_METHOD1(Alpi,double(double));

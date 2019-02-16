@@ -195,6 +195,7 @@ link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
 
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
+    MESSAGE(STATUS "Enabling tests")
     enable_testing()
     add_subdirectory(tests)
 endif()

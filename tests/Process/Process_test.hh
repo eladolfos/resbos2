@@ -27,6 +27,8 @@ class MockProcess : public ResBos::Process {
         MOCK_CONST_METHOD0(GetChannels, int());
         MOCK_CONST_METHOD0(GetInitState, InitialState());
         MOCK_CONST_METHOD0(GetNAngular, int());
+        MOCK_CONST_METHOD0(PIDs, const std::vector<int>&());
+        MOCK_METHOD2(MakeEvent, void(Event&, const std::vector<FourVector>&));
 
         // Mock information pertaining to the hard part and matrix element
         MOCK_CONST_METHOD0(GetNDim, int());

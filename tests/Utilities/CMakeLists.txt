@@ -19,7 +19,9 @@ target_link_libraries(testUtilities LINK_PUBLIC
     gtest_maind 
     gmockd 
     ResbosUtilities 
-    -lpthread
+    ResbosUser
+    Threads::Threads 
+    dl
     )
 add_test(testUtilities testUtilities)
 
