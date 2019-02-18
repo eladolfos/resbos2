@@ -25,6 +25,8 @@ class DeltaSigmaTest : public ::testing::Test {
                 .WillOnce(Return(muF));
             EXPECT_CALL(*settingsCSS,GetSettingString("Scheme"))
                 .WillOnce(Return("CSS"));
+            EXPECT_CALL(*settingsCSS,GetSettingBool("KinematicCorrection"))
+                .WillOnce(Return(false));
 
             settingsCFG = new IO::MockSettings;
             EXPECT_CALL(*settingsCFG,GetSettingDouble("muF"))
@@ -33,6 +35,8 @@ class DeltaSigmaTest : public ::testing::Test {
                 .WillOnce(Return(muF));
             EXPECT_CALL(*settingsCFG,GetSettingString("Scheme"))
                 .WillOnce(Return("CFG"));
+            EXPECT_CALL(*settingsCFG,GetSettingBool("KinematicCorrection"))
+                .WillOnce(Return(false));
 
             process = std::shared_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*process,GetChannels())

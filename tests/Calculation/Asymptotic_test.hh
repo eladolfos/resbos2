@@ -25,6 +25,8 @@ class AsymptoticTest : public ::testing::Test {
                 .WillOnce(Return(muF));
             EXPECT_CALL(*settingsCSS,GetSettingString("Scheme"))
                 .WillOnce(Return("CSS"));
+            EXPECT_CALL(*settingsCSS,GetSettingBool("KinematicCorrection"))
+                .WillOnce(Return(false));
 
             settingsCFG = new IO::MockSettings;
             EXPECT_CALL(*settingsCFG,GetSettingDouble("muF"))
@@ -33,6 +35,8 @@ class AsymptoticTest : public ::testing::Test {
                 .WillOnce(Return(muF));
             EXPECT_CALL(*settingsCFG,GetSettingString("Scheme"))
                 .WillOnce(Return("CFG"));
+            EXPECT_CALL(*settingsCFG,GetSettingBool("KinematicCorrection"))
+                .WillOnce(Return(false));
 
             process = std::shared_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*process,GetChannels())
@@ -47,6 +51,8 @@ class AsymptoticTest : public ::testing::Test {
             EXPECT_CALL(*process,H1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
             EXPECT_CALL(*process,H2(An<int>()))
+                .WillRepeatedly(Return(19.98827381748085));
+            EXPECT_CALL(*process,H2(An<double>()))
                 .WillRepeatedly(Return(19.98827381748085));
 
             double x = Q/8000.0;
