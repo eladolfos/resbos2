@@ -62,37 +62,37 @@ namespace Beam {
         double schemeDep = 0;
         switch(conv) {
             case Conv::C:
-                if(gridGen) return Cf.at(pid) -> Interpolate(x,Q)/x;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return Cf.at(pid) -> Interpolate(x,Q)/x;
                 return CConv(pid, x, Q);
             case Conv::C1:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1);
-                if(gridGen) return C1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C1Conv(pid, x, Q)+schemeDep;
             case Conv::C2:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C2);
-                if(gridGen) return C2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C2Conv(pid, x, Q)+schemeDep;
             case Conv::C1P1:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1P1);
-                if(gridGen) return C1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C1Conv(pid, x, Q, 1)+schemeDep;
             case Conv::C1P1P1:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1P1P1);
-                if(gridGen) return C1P1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C1P1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C1Conv(pid, x, Q, 11)+schemeDep;
             case Conv::C1P2:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1P2);
-                if(gridGen) return C1P2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C1P2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C1Conv(pid, x, Q, 2)+schemeDep;
             case Conv::C2P1:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C2P1);
-                if(gridGen) return C2P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C2P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C2Conv(pid, x, Q, 1)+schemeDep;
             case Conv::G1:
-                if(gridGen) return G1f.at(pid) -> Interpolate(x,Q)/x;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return G1f.at(pid) -> Interpolate(x,Q)/x;
                 return G1Conv(pid,x,Q);
             case Conv::G1P1:
-                if(gridGen) return G1P1f.at(pid) -> Interpolate(x,Q)/x;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return G1P1f.at(pid) -> Interpolate(x,Q)/x;
                 return G1Conv(pid,x,Q,1);
         }
         return 0;
