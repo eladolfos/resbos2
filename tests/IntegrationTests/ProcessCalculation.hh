@@ -56,6 +56,15 @@ class ProcessCalculation : public ::testing::Test {
             EXPECT_CALL(*settings,GetSettingDouble("gamH"))
                 .Times(1)
                 .WillRepeatedly(Return(1.0));
+            EXPECT_CALL(*settings,GetSettingInt("AlphaEMOrder"))
+                .Times(1)
+                .WillRepeatedly(Return(1));
+            EXPECT_CALL(*settings,GetSettingDouble("AlphaEM0"))
+                .Times(1)
+                .WillRepeatedly(Return(1.0/137.0));
+            EXPECT_CALL(*settings,GetSettingDouble("AlphaEMMZ"))
+                .Times(1)
+                .WillRepeatedly(Return(1.0/127.0));
             EXPECT_CALL(*settings,GetSettingDouble("Qmin"))
                 .Times(1)
                 .WillRepeatedly(Return(66));
@@ -68,6 +77,8 @@ class ProcessCalculation : public ::testing::Test {
             EXPECT_CALL(*settings,GetSettingDouble("Qtmax"))
                 .Times(1)
                 .WillRepeatedly(Return(116));
+            EXPECT_CALL(*settings,GetSettingBool("KinematicCorrection"))
+                .WillOnce(Return(false));
 
             // Mock Beam
             double x = Q/8000.0;
