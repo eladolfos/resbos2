@@ -756,7 +756,7 @@ namespace Utility {
     double xLi_negative(long n, const double x) {
         if(is_close(x,1)) return inf;
 
-        double result;
+        double result = 0.0;
         for(long k = 0; k <= -n; ++k) {
             double sum = 0.0;
             for(long j = 0; j <= k; ++j) {
