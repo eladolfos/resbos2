@@ -196,6 +196,13 @@ link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
 # Find backtrace libraries
 find_package(Backtrace)
 
+# Create needed directories for storing ConvGrids and Grids
+file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/ConvGrids)
+file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/Grids)
+
+# Copy over default resbos.config file
+configure_file(resbos.config resbos.config COPYONLY)
+
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
     MESSAGE(STATUS "Enabling tests")
