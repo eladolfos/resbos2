@@ -336,9 +336,9 @@ namespace Utility {
         for(int i = 0; i < n; ++i) {
             c = b - c;
             if(i % 2 == 0)
-                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
+                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8);
             else 
-                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
+                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8);
             b = (i+n)*(i-n)*b/((i+0.5)*(i+1));
         }
         return s/d;
