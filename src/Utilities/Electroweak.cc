@@ -101,14 +101,14 @@ Electroweak::Electroweak(const IO::Settings *s){
     const double VUB = 35.7E-4;
     const double km_rho = sqrt(pow(VUB/km_a/pow(km_l,3),2)-pow(km_eta,2));
 
-    CKM[2] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0,2);                          // V_ud
-    CKM[6] = pow(km_l,2);                                                       // V_us
-    CKM[10] = pow(km_a*pow(km_l,4),2)*(pow(km_rho,2)+pow(km_eta,2));            // V_ub
+    CKM[2] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0,2);                          // |V_ud|^2 
+    CKM[6] = pow(km_l,2);                                                       // |V_us|^2
+    CKM[10] = pow(km_a*pow(km_l,3),2)*(pow(km_rho,2)+pow(km_eta,2));            // |V_ub|^2
 
     CKM[4] = pow(-km_l+0.5*pow(km_a,2)*pow(km_l,5)
-            *sqrt(pow(1.0-2.0*km_rho,2)+km_eta*km_eta),2);                      // V_cd
-    CKM[12] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0*(1.0+4*pow(km_a,2)),2);     // V_cs
-    CKM[20] = pow(km_a*km_l*km_l,2);
+            *sqrt(pow(1.0-2.0*km_rho,2)+km_eta*km_eta),2);                      // |V_cd|^2 
+    CKM[12] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0*(1.0+4*pow(km_a,2)),2);     // |V_cs|^2
+    CKM[20] = pow(km_a*km_l*km_l,2);                                            // |V_cb|^2
 
     // Initialize Alpha_EM
     initAlpha(s);
