@@ -131,7 +131,7 @@ namespace ResBos {
         scheme = s;
         for(int i = 0; i < 3; ++i) {
             int nf = i+3;
-            double H1 = resbos -> GetProcess() -> H2(nf);
+            double H1 = resbos -> GetProcess() -> H1();
             if(scheme == Scheme::CSS) {
                 B2[i] += beta0(nf)*H1;
                 B3[i] += beta1(nf)*H1

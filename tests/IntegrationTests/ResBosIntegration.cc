@@ -161,9 +161,9 @@ TEST_F(ResBosIntegration, DeltaSigma2) {
     }
 }
 
-TEST_F(ResBosIntegration, Resum1100) {
+TEST_F(ResBosIntegration, Resum2100) {
     EXPECT_CALL(*settings, GetSettingInt("AOrder"))
-        .WillOnce(Return(1));
+        .WillOnce(Return(2));
     EXPECT_CALL(*settings, GetSettingInt("BOrder"))
         .WillOnce(Return(1));
     EXPECT_CALL(*settings, GetSettingInt("COrder"))
@@ -198,8 +198,7 @@ TEST_F(ResBosIntegration, Resum1100) {
     std::vector<double> resultCFG = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
     for(size_t i = 0; i < resultCSS.size(); ++i) {
-        std::cout << resultCSS[i] << " " << resultCFG[i] << std::endl;
-        EXPECT_LT(fabs(resultCSS[i] - resultCFG[i]),1E-10);
+        EXPECT_NEAR(resultCSS[i],resultCFG[i],pow(0.118,1)*(resultCFG[i]+resultCSS[i])/2.0);
     }
 }
 
@@ -245,16 +244,13 @@ TEST_F(ResBosIntegration, Resum3211) {
     std::vector<double> resultCFG = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
     for(size_t i = 0; i < resultCSS.size(); ++i) {
-        std::cout << std::scientific << std::setprecision(16);
-        std::cout << resultCSS[i] << " " << resultCFG[i] << std::endl;
-        EXPECT_LT(fabs(resultCSS[i] - resultCFG[i]),1E-2*(resultCSS[i]+0.1));
+        EXPECT_NEAR(resultCSS[i],resultCFG[i],pow(0.118,2)*(resultCSS[i]+resultCFG[i])/2.0);
     }
 }
 
-/* Takes wayyyyy too long right now!
-TEST_F(ResBosIntegration, Resum3322) {
+TEST_F(ResBosIntegration, Resum4322) {
     EXPECT_CALL(*settings, GetSettingInt("AOrder"))
-        .WillOnce(Return(3));
+        .WillOnce(Return(4));
     EXPECT_CALL(*settings, GetSettingInt("BOrder"))
         .WillOnce(Return(3));
     EXPECT_CALL(*settings, GetSettingInt("COrder"))
@@ -282,14 +278,18 @@ TEST_F(ResBosIntegration, Resum3322) {
     resbos -> SetCalculation(Asym);
     resbos -> GetBeams().first -> GetConvolution() -> SetOrder(2);
     resbos -> GetBeams().second -> GetConvolution() -> SetOrder(2);
-    
+
+    resbos -> GetBeams().first -> GetConvolution() -> SetScheme(Scheme::CSS);
+    resbos -> GetBeams().second -> GetConvolution() -> SetScheme(Scheme::CSS);
+    resbos -> GetCalculation() -> SetScheme(Scheme::CSS);
     std::vector<double> resultCSS = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
+    resbos -> GetBeams().first -> GetConvolution() -> SetScheme(Scheme::CFG);
+    resbos -> GetBeams().second -> GetConvolution() -> SetScheme(Scheme::CFG);
     resbos -> GetCalculation() -> SetScheme(Scheme::CFG);
     std::vector<double> resultCFG = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
     for(size_t i = 0; i < resultCSS.size(); ++i) {
-        std::cout << resultCSS[i] << " " << resultCFG[i] << std::endl;
-        EXPECT_LT(fabs(resultCSS[i] - resultCFG[i]),1E-4);
+        EXPECT_NEAR(resultCSS[i],resultCFG[i],pow(0.118,3)*(resultCFG[i]+resultCSS[i])/2.0);
     }
-}*/
+}
