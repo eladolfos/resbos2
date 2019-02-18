@@ -245,6 +245,7 @@ namespace Beam {
                         +0.5*B1c*logB0C2C1)*fpdf;
             }
             if(C3 != B0) {
+        std::cout << "here " << C3 << " " << B0 << std::endl;
                 std::map<int,double> hoppetOut = hoppet->GetConvolution(x,mu,1);
                 conv -= hoppetOut[pid]*log(C3/B0);
             }
