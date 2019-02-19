@@ -67,7 +67,7 @@ TEST_F(PdfTest, ValenceCheck) {
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double dVal = 0, uVal = 0, sVal = 0, cVal = 0, bVal = 0;
 
-    for(int i = 0; i < xBins.size()-1; ++i) {
+    for(size_t i = 0; i < xBins.size()-1; ++i) {
         dVal += integral1.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
         uVal += integral2.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
         sVal += integral3.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
@@ -94,8 +94,8 @@ TEST_F(PdfTest, MomentumSum) {
     Utility::Integrate integral(func);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
-    double momSum;
-    for(int i = 0; i < xBins.size()-1; ++i) {
+    double momSum = 0;
+    for(size_t i = 0; i < xBins.size()-1; ++i) {
         momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
     }
 

@@ -28,6 +28,9 @@ class Wpm : public Process {
                                           std::vector<FourVector>&) const;
         virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
 
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
+
     protected:
         // Factory variables
         Wpm(ResBos*,const IO::Settings&);

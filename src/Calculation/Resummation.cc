@@ -6,11 +6,7 @@
 #include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
     using namespace std::placeholders;
@@ -43,11 +39,13 @@ namespace ResBos {
         else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
-        LOG_DEBUG("Resummation A Order: " + std::to_string(GetAOrder()));
-        LOG_DEBUG("Resummation B Order: " + std::to_string(GetBOrder()));
-        LOG_DEBUG("Resummation C Order: " + std::to_string(GetCOrder()));
-        if(GetScheme() == Scheme::CFG) LOG_DEBUG("Resummation H Order: " + std::to_string(GetHOrder()));
-        LOG_DEBUG("Resummation NonPert: " + nonPertStr);
+        DLOG_F(INFO,"Resummation A Order: %d", GetAOrder());
+        DLOG_F(INFO,"Resummation B Order: %d", GetBOrder());
+        DLOG_F(INFO,"Resummation C Order: %d", GetCOrder());
+        if(GetScheme() == Scheme::CFG) {
+            DLOG_F(INFO,"Resummation H Order: %d", GetHOrder());
+        }
+        DLOG_F(INFO,"Resummation NonPert: %s", nonPertStr.c_str());
     }
 
     // Driver function to get Resummation piece
@@ -72,7 +70,7 @@ namespace ResBos {
         if(x1 > 1 || x2 > 1) return resum;
 
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
-        for(int resumMode = 0; resumMode < resum.size(); resumMode++) {
+        for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
 //            double resTot = 0;
 //            // Preform integral over the zeros of the bessel function to improve numerical integration of an oscillating function
 //            int i;
@@ -113,8 +111,7 @@ namespace ResBos {
 
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
-            LOG("Resummed(" + std::to_string(resumMode) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
-                    + ", " + std::to_string(y) + ") = " + std::to_string(resum[resumMode]));
+            LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
         }
 
         return resum;
@@ -253,27 +250,27 @@ namespace ResBos {
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
 
-        if(GetC3()/GetBStar(b) > 3.9E4) return 0;
-//        if(GetC3()/GetBStar(b) < 1.3) return 0;
-        
         double sud = Sudakov(b,Q);
         double cfcf = resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
-      
+
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
     }
 
     // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh
     double Resummation::NonPert(double b, double Q, double x1, double x2) {
         double b2 = b*b;
+        double x0 = 0.01, lambda = 0.2;
         switch(iNonPert) {
             case NonPertEnum::Gaussian:
                 return exp(-b2*g[0]);
             case NonPertEnum::BLNY:
                 return exp(-b2*(g[0]+g[2]*log(100*x1*x2)+g[1]*log(Q/2.0/Q0)));
             case NonPertEnum::SIYY:
-                double x0 = 0.01, lambda = 0.2;
                 return exp(-(b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda)))+g[1]*log(b/GetBStar(b))*log(Q/Q0)));
+            default:
+                throw std::runtime_error("Resummation: Invalid NonPert Function");
         }
+        return 0;
     }
 
     // Calculation of the perturbative Sudakov factor
@@ -324,8 +321,8 @@ namespace ResBos {
 //        return GetA(nf,alpi,var -> GetC1())*dlQ+GetB(nf,alpi,var -> GetC1(), var -> GetC2());
 //    }
 
-    double Resummation::GetA(int nf, double alpi, double C1) const {
-        double logB0C1 = log(QCD::B0/C1);
+    double Resummation::GetA(int nf, double alpi, double /*C1*/) const {
+//        double logB0C1 = log(QCD::B0/C1);
         if(GetAOrder()==1) return alpi*GetA1();
         if(GetAOrder()==2) return alpi*(GetA1()+alpi*GetA2(nf));
         if(GetAOrder()==3) return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*GetA3(nf)));
@@ -333,13 +330,15 @@ namespace ResBos {
         if(GetAOrder()==5) 
             return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*(GetA3(nf)
                             +alpi*(GetA4(nf)+alpi*GetA5(nf)))));
+        return 0;
     }
 
-    double Resummation::GetB(int nf, double alpi, double C1, double C2) const {
-        double logB0C1 = log(QCD::B0/C1), logB0C2C1 = log(QCD::B0*C2/C1);
+    double Resummation::GetB(int nf, double alpi, double /*C1*/, double /*C2*/) const {
+//        double logB0C1 = log(QCD::B0/C1), logB0C2C1 = log(QCD::B0*C2/C1);
         if(GetBOrder()==1) return alpi*GetB1(nf);
         if(GetBOrder()==2) return alpi*(GetB1(nf)+alpi*GetB2(nf));
         if(GetBOrder()==3) return alpi*(GetB1(nf)+alpi*(GetB2(nf)+alpi*GetB3(nf)));
+        return 0;
     }
 
 //    // Calculation of the convolution with the pdfs
@@ -468,9 +467,9 @@ namespace ResBos {
         double fic1 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode)-FIC(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
         double fic2 = (FIC(b+dbe,x1,x2,s,qt,mode)-2.0*FIC(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
 
-        double fis0 = FIS(b,x1,x2,s,qt,mode);
+//        double fis0 = FIS(b,x1,x2,s,qt,mode);
         double fis1 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode)-FIS(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
-        double fis2 = (FIS(b+dbe,x1,x2,s,qt,mode)-2.0*FIS(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
+//        double fis2 = (FIS(b+dbe,x1,x2,s,qt,mode)-2.0*FIS(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
 
         double t1 = b*qt-M_PI/4.0;
         double t2 = cos(t1);

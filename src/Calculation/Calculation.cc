@@ -8,6 +8,7 @@
 #include "ResBos/FourVector.hh"
 #include "ResBos/Grid3D.hh"
 #include "ResBos/Process.hh"
+#include "ResBos/ProgressBar.hh"
 #include "ResBos/QCDConst.hh"
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
@@ -15,11 +16,7 @@
 
 #include "ResBos/PhaseSpace.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 #ifdef HAVE_GZIP
 #include "gzstream/gzstream.h"
@@ -77,18 +74,20 @@ namespace ResBos {
                 A4[i] = (20702 - 5171.9*nf + 195.5722*nf*nf + 3.272344*nf*nf*nf)/pow(4.0,4);
 
                 // From 1812.11818: A5,q = (1.7 +/- 0.5, 1.1 +/- 0.5, 0.7 +/- 0.5) * 10^5 (expansion is alphas/(4pi))
-                if(A5Err == A5Choice::Central) {
-                    if(nf == 3) A5[i] = 1.7e5/pow(4.0,4);
-                    else if(nf == 4) A5[i] = 1.1e5/pow(4.0,4);
-                    else if(nf == 5) A5[i] = 0.7e5/pow(4.0,4);
-                } else if(A5Err == A5Choice::Plus) {
-                    if(nf == 3) A5[i] = 2.2e5/pow(4.0,4);
-                    else if(nf == 4) A5[i] = 1.6e5/pow(4.0,4);
-                    else if(nf == 5) A5[i] = 1.2e5/pow(4.0,4);
-                } else if(A5Err == A5Choice::Minus) {
-                    if(nf == 3) A5[i] = 1.2e5/pow(4.0,4);
-                    else if(nf == 4) A5[i] = 0.6e5/pow(4.0,4);
-                    else if(nf == 5) A5[i] = 0.2e5/pow(4.0,4);
+                if(AOrder == 5) {
+                    if(A5Err == A5Choice::Central) {
+                        if(nf == 3) A5[i] = 1.7e5/pow(4.0,4);
+                        else if(nf == 4) A5[i] = 1.1e5/pow(4.0,4);
+                        else if(nf == 5) A5[i] = 0.7e5/pow(4.0,4);
+                    } else if(A5Err == A5Choice::Plus) {
+                        if(nf == 3) A5[i] = 2.2e5/pow(4.0,4);
+                        else if(nf == 4) A5[i] = 1.6e5/pow(4.0,4);
+                        else if(nf == 5) A5[i] = 1.2e5/pow(4.0,4);
+                    } else if(A5Err == A5Choice::Minus) {
+                        if(nf == 3) A5[i] = 1.2e5/pow(4.0,4);
+                        else if(nf == 4) A5[i] = 0.6e5/pow(4.0,4);
+                        else if(nf == 5) A5[i] = 0.2e5/pow(4.0,4);
+                    }
                 }
             } else if(initState == InitialState::gg) {
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
@@ -116,16 +115,15 @@ namespace ResBos {
                         +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
             }
         }
-        LOG("Scheme: " + schemeStr);
-        LOG("A[1] = " + std::to_string(A1));
-        LOG("A[2](nf = 3,4,5) = " + std::to_string(A2[0]) + ", " + std::to_string(A2[1]) + ", " + std::to_string(A2[2]));
-        LOG("A[3](nf = 3,4,5) = " + std::to_string(A3[0]) + ", " + std::to_string(A3[1]) + ", " + std::to_string(A3[2]));
-        LOG("A[4](nf = 3,4,5) = " + std::to_string(A4[0]) + ", " + std::to_string(A4[1]) + ", " + std::to_string(A4[2]));
-        LOG("A[5](nf = 3,4,5) = " + std::to_string(A5[0]) + ", " + std::to_string(A5[1]) + ", " + std::to_string(A5[2]));
-        LOG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
-        LOG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
-        LOG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));
-
+        LOG_S(INFO) << "Scheme: " << schemeStr;
+        LOG_F(INFO,"A[1] = %f", A1);
+        LOG_F(INFO,"A[2](nf = 3,4,5) = %f, %f, %f",A2[0],A2[1],A2[2]);
+        LOG_F(INFO,"A[3](nf = 3,4,5) = %f, %f, %f",A3[0],A3[1],A3[2]);
+        LOG_F(INFO,"A[4](nf = 3,4,5) = %f, %f, %f",A4[0],A4[1],A4[2]);
+        LOG_F(INFO,"A[5](nf = 3,4,5) = %f, %f, %f",A5[0],A5[1],A5[2]);
+        LOG_F(INFO,"B[1](nf = 3,4,5) = %f, %f, %f",B1[0],B1[1],B1[2]);
+        LOG_F(INFO,"B[2](nf = 3,4,5) = %f, %f, %f",B2[0],B2[1],B2[2]);
+        LOG_F(INFO,"B[3](nf = 3,4,5) = %f, %f, %f",B3[0],B3[1],B3[2]);
     }
 
     void Calculation::SetScheme(Scheme s) {
@@ -133,7 +131,7 @@ namespace ResBos {
         scheme = s;
         for(int i = 0; i < 3; ++i) {
             int nf = i+3;
-            double H1 = resbos -> GetProcess() -> H2(nf);
+            double H1 = resbos -> GetProcess() -> H1();
             if(scheme == Scheme::CSS) {
                 B2[i] += beta0(nf)*H1;
                 B3[i] += beta1(nf)*H1
@@ -144,14 +142,15 @@ namespace ResBos {
                         +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
             }
         }
-        LOG("A[1] = " + std::to_string(A1));
-        LOG("A[2](nf = 3,4,5) = " + std::to_string(A2[0]) + ", " + std::to_string(A2[1]) + ", " + std::to_string(A2[2]));
-        LOG("A[3](nf = 3,4,5) = " + std::to_string(A3[0]) + ", " + std::to_string(A3[1]) + ", " + std::to_string(A3[2]));
-        LOG("A[4](nf = 3,4,5) = " + std::to_string(A4[0]) + ", " + std::to_string(A4[1]) + ", " + std::to_string(A4[2]));
-        LOG("B[1](nf = 3,4,5) = " + std::to_string(B1[0]) + ", " + std::to_string(B1[1]) + ", " + std::to_string(B1[2]));
-        LOG("B[2](nf = 3,4,5) = " + std::to_string(B2[0]) + ", " + std::to_string(B2[1]) + ", " + std::to_string(B2[2]));
-        LOG("B[3](nf = 3,4,5) = " + std::to_string(B3[0]) + ", " + std::to_string(B3[1]) + ", " + std::to_string(B3[2]));
-
+        LOG_F(INFO, "Updating scheme parameters");
+        LOG_F(INFO,"A[1] = %f", A1);
+        LOG_F(INFO,"A[2](nf = 3,4,5) = %f, %f, %f",A2[0],A2[1],A2[2]);
+        LOG_F(INFO,"A[3](nf = 3,4,5) = %f, %f, %f",A3[0],A3[1],A3[2]);
+        LOG_F(INFO,"A[4](nf = 3,4,5) = %f, %f, %f",A4[0],A4[1],A4[2]);
+        LOG_F(INFO,"A[5](nf = 3,4,5) = %f, %f, %f",A5[0],A5[1],A5[2]);
+        LOG_F(INFO,"B[1](nf = 3,4,5) = %f, %f, %f",B1[0],B1[1],B1[2]);
+        LOG_F(INFO,"B[2](nf = 3,4,5) = %f, %f, %f",B2[0],B2[1],B2[2]);
+        LOG_F(INFO,"B[3](nf = 3,4,5) = %f, %f, %f",B3[0],B3[1],B3[2]);
     }
 
     void Calculation::GridSetup(const IO::Settings &s) {
@@ -164,49 +163,70 @@ namespace ResBos {
     }
 
     void Calculation::GridGen() {
-        int nQ = (qMax-qMin)/10+1;
         if(qTMin == 0) qTMin += 1E-1;
         int nQT = 10*log(qTMax/qTMin)+3;
         int nY = (yMax-yMin)/0.1+1;
 
-        for(int i = 0; i < nQ; i++) qVals.push_back(qMin+i*10);
+        double QVal = qMin;
+        while(QVal <= qMax) { 
+            qVals.push_back(QVal);
+            if(QVal < 200) QVal += 10;
+            else if(QVal < 500) QVal += 50;
+            else if(QVal < 1000) QVal += 100;
+            else QVal += 500;
+        } 
         for(int i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
         for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
 
+
         std::vector<double> test = GetCalc(qVals[0],qTVals[0],yVals[0]);
-        for(int i = 0; i < test.size(); i++) {
+        for(size_t i = 0; i < test.size(); i++) {
             Utility::Grid3D *g = new Utility::Grid3D(qVals,yVals,qTVals);
             grid[i] = g;
         }
 
         std::cout << "Generating the grid for the calculation: " << std::endl;
-        LOG("Begin generating calculation grid");
-        std::vector<std::shared_future<void>> futures;
+        LOG_F(INFO,"Begin generating calculation grid");
+//        std::vector<std::shared_future<void>> futures;
+        ProgressBar pb(qVals.size()*qTVals.size()*yVals.size());
         for(auto q : qVals) {
             for(auto y : yVals) {
                 for(auto qT : qTVals) {
+                    pb.Update(1);
+                    pb.Display();
                     std::vector<double> result = GetCalc(q,qT,y);
-                    for(int i = 0; i < result.size(); i++) {
+                    for(size_t i = 0; i < result.size(); i++) {
                         grid[i] -> AddPoint(q,y,qT,result[i]);
                     }
                 }
             }
         }
-        LOG("Finished generating calculation grid");
+        pb.Done();
+        LOG_F(INFO,"Finished generating calculation grid");
     }
 
     // Returns maximum rapidity for qt=0
     double Calculation::GetYMax(double Q) {
-        return acosh(resbos->GetECM()/(2*Q)); 
+        return log(resbos->GetECM()/Q); 
     }
 
     // Returns maximum rapidity for given qt
     double Calculation::GetYMax(double Q, double qt) {
-        double t1 = pow(resbos->GetECM(),2);
+        double t1 = pow(resbos->GetECM(),2)+Q*Q;
         double t2 = sqrt(qt*qt+Q*Q);
         double t3 = 2*resbos->GetECM()*t2;
 
+        if(t1/t3 < 1) return -1;
+
         return acosh(t1/t3);
+    }
+
+    // Return maximum qt for a given qt and Q
+    double Calculation::GetQTMax(double Q, double y) {
+        if(std::abs(y) >= GetYMax(Q)) return 0;
+        double ecm = resbos->GetECM();
+        double t1 = pow(ecm,4)+pow(Q,4)-2*pow(ecm*Q,2)*cosh(2*y);
+        return sqrt(t1)/(2*ecm*cosh(y));
     }
 
 //    double Calculation::H(const int order, const double Q) { 
@@ -250,19 +270,19 @@ namespace ResBos {
 
     std::vector<double> Calculation::GetPoint(double Q, double qt, double y) {
         std::vector<double> result;
-        for(int i = 0; i < grid.size(); ++i) {
-            int QOrder = 4;
+        for(size_t i = 0; i < grid.size(); ++i) {
+            size_t QOrder = 4;
             if(grid[i] -> GetXDim() < QOrder) QOrder = grid[i] -> GetXDim();
-            int yOrder = 4;
+            size_t yOrder = 4;
             if(grid[i] -> GetYDim() < yOrder) yOrder = grid[i] -> GetYDim();
-            int qtOrder = 4;
+            size_t qtOrder = 4;
             if(grid[i] -> GetZDim() < qtOrder) qtOrder = grid[i] -> GetZDim();
             result.push_back(grid[i] -> Interpolate(Q,y,qt,QOrder,yOrder,qtOrder));
         }
         return result;
     }
 
-    bool Calculation::SaveGrid() const {
+    bool Calculation::SaveGrid() {
         // Parameters of the grid generation
         std::string pdfName = resbos -> GetPDFName(); 
         int iset = resbos -> GetISet();
@@ -475,7 +495,7 @@ namespace ResBos {
             scale2 = muF;
             scale3 = 0;
         } else if(gType == GridType::Pert) {
-            gridtype = "pert" + std::to_string(AsymOrder);
+            gridtype = "Pert" + std::to_string(PertOrder);
             scale1 = muR;
             scale2 = muF;
             scale3 = 0;
@@ -646,7 +666,7 @@ namespace ResBos {
         }
 
         // Fill in the grid
-        for(int i = 0; i < QGrid.size(); ++i) {
+        for(size_t i = 0; i < QGrid.size(); ++i) {
             for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
                 grid[iChannel] -> AddPoint(QGrid[i], YGrid[i], QTGrid[i], values[iChannel][i]);
             }

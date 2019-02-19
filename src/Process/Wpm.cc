@@ -8,11 +8,7 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 
@@ -35,7 +31,7 @@ void Wpm::Initialize(const IO::Settings &settings) {
     fL2 = std::abs(GetEW() -> GetWCoupl());
     coupling = M_PI*fL2*2.0/3.0;
 
-    LOG_DEBUG("W Coupling: " + std::to_string(sqrt(fL2)));
+    DLOG_F(INFO,"W Coupling: %f",sqrt(fL2));
 }
 
 double Wpm::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
@@ -169,7 +165,7 @@ double Wpm::Amp2GQ(double sh, double th, double uh, double Q, double qt, int mod
     return factor*result;
 }
 
-Partons WPlus::GetPartons(int i) const {
+Partons WPlus::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(2,-1));
     partons.push_back(std::make_pair(2,-3));
@@ -180,7 +176,7 @@ Partons WPlus::GetPartons(int i) const {
     return partons;
 }
 
-Partons WMinus::GetPartons(int i) const {
+Partons WMinus::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(1,-2));
     partons.push_back(std::make_pair(3,-2));
@@ -189,6 +185,20 @@ Partons WMinus::GetPartons(int i) const {
     partons.push_back(std::make_pair(3,-4));
     partons.push_back(std::make_pair(5,-4));
     return partons;
+}
+
+void Wpm::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
+    Particle WBoson(pids[0],momenta[0],2), 
+             lepton(pids[1],momenta[1],1),
+             neutrino(pids[2],momenta[2],1);
+
+    WBoson.SetDaughters(2,3);
+    lepton.SetMothers(1,0);
+    neutrino.SetMothers(1,0);
+
+    event.AddParticle(WBoson);
+    event.AddParticle(lepton);
+    event.AddParticle(neutrino);
 }
 
 

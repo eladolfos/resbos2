@@ -58,7 +58,7 @@ double C2CFGInt_g(double x) {
         + ((-101.0/27.0+7.0/2.0*ZETA3)*CA*CA+14.0/27.0*CA*5)*PlusFunc(x);
 }
 
-std::map<int,double> MakeMap(double x, double y, int i, int j, int k) {
+std::map<int,double> MakeMap(double x, double, int, int, int) {
     std::map<int,double> map({
             {-5,x},
             {-4,x},
@@ -128,4 +128,4 @@ TEST_P(ConvolutionTest, GetConvG1) {
     EXPECT_LT(fabs(conv.GetConv(0,x,91.18,Conv::G1)-G1Int(x)),1E-6);
 }
 
-INSTANTIATE_TEST_CASE_P(ConvolutionTestXCheck,ConvolutionTest,::testing::Range(-7.0,0.0,0.5));
+INSTANTIATE_TEST_SUITE_P(ConvolutionTestXCheck,ConvolutionTest,::testing::Range(-7.0,0.0,0.5));

@@ -3,11 +3,7 @@
 #include <iomanip>
 #include <mutex>
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 typedef std::function<double(double,double,double&)> Integrator;
 
@@ -81,8 +77,8 @@ namespace Utility {
 
         double errorBound = std::max(aerr, rerr*std::abs(integral)); 
 
-        LOG_DEBUG("Iteration 1 (lower, upper, value, error): " + std::to_string(lowerList[0]) + ", " + std::to_string(upperList[0]) + ", " 
-                + std::to_string(integral) + ", " + std::to_string(error[0]));
+        DLOG_F(3,"Iteration 1 (lower, upper, value, error): %e, %e, %e, %e",
+                lowerList[0],upperList[0],integral,error[0]);
 
         if(err < errorBound) return integral;
 
@@ -105,10 +101,10 @@ namespace Utility {
             double area1 = Integrators[mode](lower1, upper1, error1);
             double area2 = Integrators[mode](lower2, upper2, error2);
 
-            LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower1, upper1, value1, error1): " + std::to_string(lower1) 
-                    + ", " + std::to_string(upper1) + ", " + std::to_string(area1) + ", " + std::to_string(error1));
-            LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower2, upper2, value2, error2): " + std::to_string(lower2) 
-                    + ", " + std::to_string(upper2) + ", " + std::to_string(area2) + ", " + std::to_string(error2));
+            DLOG_F(3,"Iteration %d (lower1, upper1, value1, error1): %e, %e, %e, %e",
+                    nSubintervals,lower1,upper1,area1,error1);
+            DLOG_F(3,"Iteration %d (lower2, upper2, value2, error2): %e, %e, %e, %e",
+                    nSubintervals,lower2,upper2,area2,error2);
 
             double area12 = area1 + area2;
             double error12 = error1 + error2;
@@ -152,7 +148,6 @@ namespace Utility {
 
     // Newton Cotes integration (3 point rule with end points)
     double Integrate::NewtonCotesEPInt(double a, double b, double &err) {
-        double halfLength = (b-a)*0.5;
         double center = (a+b)*0.5;
         //double fCenter = GetFunctionValue(center);
 
@@ -195,7 +190,7 @@ namespace Utility {
     }
 
     // Double exponential transform quadurature
-    double Integrate::DEQuad(double a, double b, double &err) {
+    double Integrate::DEQuad(double a, double b, double&) {
         double h, ss, z, exz, hcos, hsin, s, dxdz, x1, x2, w;
 
         const int n = 1000;
@@ -314,7 +309,7 @@ namespace Utility {
                 err = pow(10.0, int(std::min(0.0,max)));
             }
 
-            LOG_DEBUG("Iteration " + std::to_string(k) + "(value, error): " + std::to_string(s1) + ", " + std::to_string(err));
+            DLOG_F(3,"Iteration %d (value, error): %e, %e",k,s1,err);
 
             if(k > 3 && err < eps1) {
                 delete ip;
@@ -341,9 +336,9 @@ namespace Utility {
         for(int i = 0; i < n; ++i) {
             c = b - c;
             if(i % 2 == 0)
-                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
+                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8);
             else 
-                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
+                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8);
             b = (i+n)*(i-n)*b/((i+0.5)*(i+1));
         }
         return s/d;
@@ -359,7 +354,7 @@ namespace Utility {
 
         double absIntegral = std::abs(resultKronrod);
 
-        for(int j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
+        for(size_t j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
             int jj = 2*j-1;
             double abscissa = halfLength * absc[jj];
 
@@ -373,7 +368,7 @@ namespace Utility {
             absIntegral += KonrodWgts[jj] * (std::abs(f1) + std::abs(f2));
         }
 
-        for(int j = 0; j < GaussWgts.size(); j++) {
+        for(size_t j = 0; j < GaussWgts.size(); j++) {
             int jj = 2*j;
             double abscissa = halfLength * absc[jj];
 
@@ -388,7 +383,7 @@ namespace Utility {
 
         double resultMeanKronrod = resultKronrod * 0.5;
         double absDiffIntegral = KonrodWgts[KonrodWgts.size()-1]*(std::abs(fCenter - resultMeanKronrod));
-        for(int j = 0; j < KonrodWgts.size(); ++j) {
+        for(size_t j = 0; j < KonrodWgts.size(); ++j) {
             double abscissa = halfLength * absc[j];
             absDiffIntegral += std::abs(GetFunctionValue(center-abscissa)-resultMeanKronrod)*KonrodWgts[j];
             absDiffIntegral += std::abs(GetFunctionValue(center+abscissa)-resultMeanKronrod)*KonrodWgts[j];
@@ -417,10 +412,9 @@ namespace Utility {
         ers = 0;
         iacta = iactaIn;
         iactb = iactbIn;
-        double smll = 1E-20, sml = 1E-12;
-        double tmp, target;
+        double sml = 1E-12;
+        double target = 0;
         int numold;
-        double  errest;
         double ddx = b - a;
 
         fa = 0; fb = 0; ib = 0; ier = 0;
@@ -489,7 +483,6 @@ namespace Utility {
         //        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
         //    }
 
-        errest = ers;
         return res;
     }
 
@@ -522,7 +515,7 @@ namespace Utility {
             }
             double bb = t12/t3;
             double aa = (f1*f3 - f2*f2)/t3;
-            double tmp = dx*(aa+bb*pow(4,cc)/(cc+1));
+            tmp = dx*(aa+bb*pow(4,cc)/(cc+1));
             er = tem - tmp;
             tem = tmp;
         }
@@ -763,7 +756,7 @@ namespace Utility {
     double xLi_negative(long n, const double x) {
         if(is_close(x,1)) return inf;
 
-        double result;
+        double result = 0.0;
         for(long k = 0; k <= -n; ++k) {
             double sum = 0.0;
             for(long j = 0; j <= k; ++j) {
@@ -778,8 +771,7 @@ namespace Utility {
     }
 
     double xLi_naive_sum(long n, const double x) {
-        const double eps = std::pow(10.,-std::floor(std::numeric_limits<double>::digits10));
-        double sum, sum_old;
+        double sum = 0, sum_old;
         long k = 0;
 
         do{
@@ -931,8 +923,7 @@ namespace Utility {
     double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) {
         // Function to preform a polynomial interpolation of order n
         int ns=0;
-        double diff, dift, dif;
-        diff = fabs(x-x_[0]);
+        double dift, dif = std::abs(x-x_[0]);
         std::vector<double> c(n), d(n);
         for(int i = 0; i < n; i++) {
             if((dift=fabs(x-x_[i])) < dif) {
@@ -944,17 +935,17 @@ namespace Utility {
         }
         double y = y_[ns--];
         double ho,hp,w,den;
-        for(int m = 1; m < n; m++) {
-            for(int i = 0; i <= n-m-1; i++) {
+        for(int m = 0; m < n-1; m++) {
+            for(int i = 0; i <  n-m-1; i++) {
                 ho = x_[i]-x;
-                hp = x_[i+m]-x;
+                hp = x_[i+m+1]-x;
                 w = c[i+1]-d[i];
                 if((den=ho-hp) == 0) throw std::runtime_error("Polint: Error in interpolation routine");
                 den = w/den;
                 d[i] = hp*den;
                 c[i] = ho*den;
             }
-            y += (2*ns < (n-m) ? c[ns+1] : d[ns--]);
+            y += (2*ns+1 < (n-m-1) ? c[ns+1] : d[ns--]);
         }
         return y;
     }

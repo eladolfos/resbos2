@@ -35,7 +35,7 @@ TEST_P(PhaseSpaceTest, PhaseGenMassless) {
         randNum[3*(i-1)+6] = rand->Get();
     }
 
-    double weight = ps.PhaseGen(randNum.data(), particles);
+    ps.PhaseGen(randNum.data(), particles);
     double px = 0, py = 0, pz = 0, E = 0;
     for(auto particle : particles) {
         px += particle.Px();
@@ -80,7 +80,7 @@ TEST_P(PhaseSpaceTest, PhaseGenMassive) {
         randNum[3*(i-1)+6] = rand->Get();
     }
 
-    double weight = ps.PhaseGen(randNum.data(), particles);
+    ps.PhaseGen(randNum.data(), particles);
     double px = 0, py = 0, pz = 0, E = 0;
     for(auto particle : particles) {
         px += particle.Px();
@@ -123,7 +123,7 @@ TEST_F(PhaseSpaceTest, PhaseSpace3) {
 
     double x1, x2;
 
-    double weight = ps.PhaseSpace3(randNum.data(), x1, x2, particles);
+    ps.PhaseSpace3(randNum.data(), x1, x2, particles);
     double px = 0, py = 0, pz = 0, E = 0;
     for(int i = 0; i < nParticles; ++i) {
         px += particles[i].Px();
@@ -168,7 +168,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte0IQt0) {
    
     std::vector<double> phaseSpacePt;
     double Yg = 2.51;
-    double weight = ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
+    ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
     for(int i = 1; i < nParticles; ++i) {
@@ -214,7 +214,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte1IQt1) {
     
     std::vector<double> phaseSpacePt;
     double Yg = 2.51;
-    double weight = ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
+    ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
     for(int i = 1; i < nParticles; ++i) {
@@ -260,7 +260,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte2IQt2) {
     
     std::vector<double> phaseSpacePt;
     double Yg = 2.51;
-    double weight = ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
+    ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
     for(int i = 1; i < nParticles; ++i) {
@@ -306,7 +306,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte3IQt3) {
     
     std::vector<double> phaseSpacePt;
     double Yg = 2.51;
-    double weight = ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
+    ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
     for(int i = 1; i < nParticles; ++i) {
@@ -353,7 +353,7 @@ TEST_F(PhaseSpaceTest, WresphPhiDep) {
     
     std::vector<double> phaseSpacePt;
     double Yg = 2.51;
-    double weight = ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
+    ps.Wresph(randNum.data(), Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
     for(int i = 1; i < nParticles; ++i) {
@@ -369,4 +369,4 @@ TEST_F(PhaseSpaceTest, WresphPhiDep) {
     EXPECT_LT(E,1E-12);
 }
 
-INSTANTIATE_TEST_CASE_P(NParticlePhaseGen,PhaseSpaceTest,::testing::Range(2,15));
+INSTANTIATE_TEST_SUITE_P(NParticlePhaseGen,PhaseSpaceTest,::testing::Range(2,15));

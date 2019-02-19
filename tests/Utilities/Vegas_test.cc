@@ -2,7 +2,7 @@
 #include "gtest/gtest.h"
 
 TEST_F(VegasTest, TestAll) {
-    std::function<double(double*,double)> func = [](double* x, double wgt) {
+    std::function<double(double*,double)> func = [](double* x, double) {
         return x[0]*x[1]*x[2]*x[3];
     };
 

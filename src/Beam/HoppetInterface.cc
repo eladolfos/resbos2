@@ -13,7 +13,7 @@ namespace Utility {
     void LHAsub(const double& x, const double& Q, double *res) {
         std::vector<double> xfxVec;
         Instance -> xfxQ(x,Q,xfxVec);
-        for(int i = 0; i < xfxVec.size(); i++) {
+        for(size_t i = 0; i < xfxVec.size(); i++) {
             res[i] = xfxVec[i];
         }
     }

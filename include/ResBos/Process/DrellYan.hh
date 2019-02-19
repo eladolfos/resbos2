@@ -35,6 +35,9 @@ class DrellYan : public Process {
                                           std::vector<FourVector>&) const;
         virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
 
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
+
     protected:
         // Factory variables
         DrellYan(ResBos*,const IO::Settings&);
@@ -136,6 +139,9 @@ class A0 : public Process {
                                           std::vector<FourVector>&) const;
         virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
 
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
+
     private:
         // Factory variables
         A0(ResBos* resbos_, const IO::Settings& settings);
@@ -150,7 +156,7 @@ class A0 : public Process {
         const InitialState initState = InitialState::qq;
 
         double C_E[2],C_O[2];
-        double alpha(double Q) const {return 1.0/137.0;}
+        double alpha(double) const; 
         const std::map<int,double> charge = {
             {1,1.0/9.0},
             {2,4.0/9.0},
@@ -192,6 +198,9 @@ class Z0 : public Process {
         virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
         virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
+
+        // Function to generate an event to be passed to LHE
+        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
 
     private:
         // Factory variables

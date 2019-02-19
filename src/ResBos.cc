@@ -3,10 +3,13 @@
 #include "ResBos/Calculation.hh"
 #include "ResBos/Cuts.hh"
 #include "ResBos/Electroweak.hh"
+#include "ResBos/Event.hh"
 #include "ResBos/Histogram.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/Settings.hh"
+
+#include "LHEF/LHEFResBos.h"
 
 namespace ResBos {
 
@@ -14,13 +17,17 @@ ResBos::ResBos() {
     settings = nullptr;
     process = nullptr;
     calc = nullptr;
+    writeHists_ = false;
+    writeEvent_ = false;
 }
 
-ResBos::ResBos(IO::Settings* _settings, Process* _process, Calculation* _calc,
-       std::pair<Beam::Beam*,Beam::Beam*> _beams) 
+ResBos::ResBos(IO::Settings* _settings, std::shared_ptr<Process> _process, 
+        std::shared_ptr<Calculation> _calc, std::pair<Beam::Beam*,Beam::Beam*> _beams) 
     : settings(_settings), process(_process), calc(_calc), beams(_beams) {
         cuts = std::unique_ptr<Cuts>(new Cuts(settings));
         hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
+        writeHists_ = false;
+        writeEvent_ = false;
     }
 
 ResBos::~ResBos(){}
@@ -31,12 +38,12 @@ void ResBos::SetSettings(IO::Settings *s) {
     hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
 }
 
-std::function<double(double*, double)> ResBos::GetXSect() const {
+std::function<double(double*, double)> ResBos::GetXSect() {
     auto func = [this](double *x, double wgt) {return XSect(x,wgt);};
     return func;
 }
 
-double ResBos::XSect(double *x, double wgt) const {
+double ResBos::XSect(double *x, double wgt) {
     std::vector<double> Point(process -> GetNDim());
     std::vector<FourVector> momenta;
     double PSwt = process -> GetPhaseSpacePoint(x,Point,momenta);
@@ -51,6 +58,15 @@ double ResBos::XSect(double *x, double wgt) const {
         hists->FillHists(process->PIDs(),momenta,histwgt);
     }
 
+    if(WriteEvent()) {
+        std::lock_guard<std::mutex> LHEWriteLock(LHEWriteMutex);
+        double eventwgt = wgt*MEwt*PSwt/settings->GetSettingInt("itmax2");    
+        event -> Clear();
+        process -> MakeEvent(*event, momenta);
+        event -> SetXSec(eventwgt);
+        lhe -> SetEvent(*event);
+    }
+
     return MEwt*PSwt;
 }
 
@@ -61,8 +77,8 @@ double ResBos::GetMatrixElement(double *x) const {
     return process -> ME(Point, result);
 }
 
-bool ResBos::SetupMCFMInterface(std::string filename) {
-    std::cout << "here" << std::endl;    
+bool ResBos::SetupMCFMInterface(std::string /*filename*/) {
+    return true;
 }
 
 void ResBos::InitElectroweak(double mZ, double mW, double GF) {
@@ -72,6 +88,33 @@ void ResBos::InitElectroweak(double mZ, double mW, double GF) {
 
 bool ResBos::WriteHists() const {
     return writeHists_;
+}
+
+bool ResBos::WriteEvent() const {
+    return writeEvent_;
+}
+
+bool ResBos::SetupLHEOut() {
+    event = std::shared_ptr<Event>(new Event());
+    event -> SetBeams(GetECM(),GetECM());
+    event -> SetXSec(1.0);
+
+    std::fstream lhefile("resbos.lhe");
+    lhe = std::unique_ptr<LHEF3FromResBos>(new LHEF3FromResBos(event));
+    lhe -> OpenLHEF("resbos.lhe");
+    lhe -> SetInit();
+
+    writeEvent_ = true;
+    return true;
+}
+
+bool ResBos::CloseLHEOut(const double& xsec, const double& error) {
+    event -> SetXSec(xsec);
+    event -> SetXSecErr(error);
+
+    lhe -> CloseLHEF(true);
+
+    return true;
 }
 
 bool ResBos::FinalizeHist() {
@@ -92,12 +135,18 @@ double ResBos::H(const int& order, const double& Q) const {
         case 2:
             value += process -> H2(Q);
             value *= GetAlpi(Q);
+            value += process -> H1();
+            value *= GetAlpi(Q);
+            break;
         case 1:
             value += process -> H1();
             value *= GetAlpi(Q);
+            break;
         case 0:
-            return value + 1;
+            break;
     }
+
+    return value + 1;
 }
 
 double ResBos::GetECM() const { 

@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "ResBos/Enums.hh"
+#include "ResBos/Event.hh"
 #include "ResBos/FourVector.hh"
 
 class Electroweak;
@@ -56,6 +57,9 @@ namespace ResBos {
             virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                               std::vector<FourVector>&) const = 0;
             virtual double GetPert(double,double,double,double,double,double,double,double,int) const = 0;
+
+            // Function to generate an event to be passed to LHE
+            virtual void MakeEvent(Event&, const std::vector<FourVector>&) = 0;
 
         protected:
             ResBos *resbos;

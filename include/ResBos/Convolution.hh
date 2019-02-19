@@ -36,7 +36,7 @@ namespace Beam {
             Convolution(ResBos::ResBos*, Utility::PDF*, 
                     Utility::Hoppet*,
                     const bool gridGen=true, const int COrder=2, const Scheme=Scheme::CFG, 
-                    const double C1=1, const double C2=1, const double C3=1);
+                    const double C1=QCD::B0, const double C2=1, const double C3=QCD::B0);
             Convolution(const Convolution&);
             virtual ~Convolution();
 
@@ -104,6 +104,8 @@ namespace Beam {
             double ScaleVariation(int,int,double,double);
 
             // Variables
+            bool gridGen;
+            int COrder;
             ResBos::ResBos *resbos;
             Utility::PDF *pdf;
             ConvGrid Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f, G1f, G1P1f;
@@ -111,10 +113,8 @@ namespace Beam {
             Utility::Hoppet *hoppet;
             std::map<std::thread::id, Utility::PDF*> pdfs;
             double muF, muR;
-            int COrder;
             Scheme scheme;
             double C1, C2, C3;
-            bool gridGen;
 
             // FFT Convolution variables
             static constexpr unsigned int nQ = 36;

@@ -8,11 +8,7 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 
@@ -54,13 +50,14 @@ void Higgs::InitializeMCFM() {
 
 }
 
-double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
+double Higgs::ME(std::vector<double>, std::vector<double>) const {
     // psPoint[0] = Q
     // psPoint[1] = q_T
     // psPoint[2] = y
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
-
+    
+    return 0;
 }
         
 double Higgs::GetCoupling(const double Q) const {
@@ -70,13 +67,13 @@ double Higgs::GetCoupling(const double Q) const {
     return result;
 }
 
-Partons Higgs::GetPartons(int i) const {
+Partons Higgs::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(0,0));
     return partons;
 }
 
-double Higgs::CxFCxF(double mu, double x1, double x2, int mode) const {
+double Higgs::CxFCxF(double mu, double x1, double x2, int) const {
     return resbos -> GetBeams().first -> PDF(Beam::BDF::C,0,x1,mu)
          * resbos -> GetBeams().second -> PDF(Beam::BDF::C,0,x2,mu);
 }
@@ -103,7 +100,7 @@ double Higgs::H2(const double Q) const {
 }
 
 double Higgs::GetPert(double x1, double x2, double sh, double th, double uh, double mu,
-        double Q, double qt, int mode) const {
+        double Q, double, int) const {
     double qg = 0, gq = 0, qqb = 0, qbq = 0;
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
@@ -141,6 +138,11 @@ double Higgs::Amp2QQ(double sh, double th, double uh, double Q) const {
     double result = (th*th+uh*uh)/sh;
     return result*16.0/9.0/M_PI/Q/Q;
 }
+
+void Higgs::MakeEvent(Event &, const std::vector<FourVector>&) {
+    //TODO: Figure out how to do this for all the different decay modes
+}
+
 
 //REGISTER(HiggsJet);
 

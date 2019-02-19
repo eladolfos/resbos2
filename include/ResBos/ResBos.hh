@@ -4,9 +4,13 @@
 #include <functional>
 #include <vector>
 #include <memory>
+#include <mutex>
 
 #include "ResBos/Enums.hh"
 #include "ResBos/FourVector.hh"
+
+class Event;
+class LHEF3FromResBos;
 
 namespace Beam {
     class Beam;
@@ -27,13 +31,17 @@ class ResBos {
     public:
         // ResBos constructors and destructors
         ResBos();
-        ResBos(IO::Settings*,Process*,Calculation*,std::pair<Beam::Beam*,Beam::Beam*>);
+        ResBos(IO::Settings*,std::shared_ptr<Process>,
+               std::shared_ptr<Calculation>,std::pair<Beam::Beam*,Beam::Beam*>);
         virtual ~ResBos();
 
         // ResBos functions
-        virtual std::function<double(double*, double)> GetXSect() const;
-        virtual double XSect(double*, double) const;
+        virtual std::function<double(double*, double)> GetXSect();
+        virtual double XSect(double*, double);
         virtual void ToggleWrite() {writeHists_ = !writeHists_;}
+        virtual void ToggleWriteLHE() {writeEvent_ = !writeEvent_;}
+        virtual bool SetupLHEOut();
+        virtual bool CloseLHEOut(const double&, const double&);
 
         // Process interface
         virtual void SetProcess(std::shared_ptr<Process> p) {process = p;}
@@ -41,7 +49,7 @@ class ResBos {
         virtual double H(const int&, const double&) const;
 
         // Setting interface
-        virtual void SetSettings(IO::Settings* s);
+        virtual void SetSettings(IO::Settings*);
         virtual IO::Settings* GetSettings() const {return settings;}
 
         // Beam interface
@@ -71,16 +79,22 @@ class ResBos {
         // Helper functions for event generation
 //        bool Cuts(const std::vector<FourVector>&) const;
         bool WriteHists() const;
+        bool WriteEvent() const;
 //        bool FillHists(const std::vector<FourVector>&,const double&) const;
 
         // Variables
-        bool writeHists_;
+        bool writeHists_, writeEvent_;
         IO::Settings* settings; 
         std::shared_ptr<Process> process;
-        std::pair<Beam::Beam*,Beam::Beam*> beams;
         std::shared_ptr<Calculation> calc;
+        std::pair<Beam::Beam*,Beam::Beam*> beams;
         std::unique_ptr<Cuts> cuts;
         std::unique_ptr<HistogramCollection> hists;
+        std::shared_ptr<Event> event;
+        std::unique_ptr<LHEF3FromResBos> lhe;
+
+        // Mutexes
+        std::mutex LHEWriteMutex;
 };
 
 }

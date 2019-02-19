@@ -54,7 +54,7 @@ namespace ResBos {
         std::vector<FourVector> bosons, leptons, neutrinos;
 
         // Find all the different types of particles
-        for(int i = 0; i < pids.size(); ++i) {
+        for(size_t i = 0; i < pids.size(); ++i) {
             if(pids[i] > 21 && pids[i] < 38) { // Find bosons
                 bosons.push_back(momenta[i]);
             } else if(std::abs(pids[i]) == 11 || std::abs(pids[i]) == 13) { // Find leptons
@@ -80,11 +80,11 @@ namespace ResBos {
 
         // Cuts on leptons
         std::vector<double> ptl;
-        for(int i = 0; i < leptons.size(); ++i) {
+        for(size_t i = 0; i < leptons.size(); ++i) {
             if(leptons[i].Pt() < ptlMin || leptons[i].Pt() > ptlMax) return false;
-            if(std::abs(leptons[i].Rapidity()) < yMin || std::abs(leptons[i].Rapidity()) > yMax) 
+            if(std::abs(leptons[i].Rapidity()) < ylMin || std::abs(leptons[i].Rapidity()) > ylMax) 
                 return false;
-            for(int j = i+1; j < leptons.size(); ++j) {
+            for(size_t j = i+1; j < leptons.size(); ++j) {
                 double drij = leptons[i].DeltaR(leptons[j]);
                 if(drij < drllMin || drij > drllMax) return false;
             }

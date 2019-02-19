@@ -1,16 +1,12 @@
 #include "ResBos/Settings.hh"
 #include "ResBos/Electroweak.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 Electroweak::Electroweak(const IO::Settings *s){ 
     // Setup how the vector boson masses are to be handled
     std::string schemeStr = s->GetSettingString("EWMassScheme");
-    LOG_DEBUG("Electroweak Scheme: " + schemeStr);
+    LOG_S(INFO) << "Electroweak Scheme: " << schemeStr;
     if(schemeStr.compare("OnShell") == 0) massScheme = EWMassScheme::OnShell;
     else if(schemeStr.compare("PoleScheme") == 0) massScheme = EWMassScheme::PoleScheme;
     else if(schemeStr.compare("ComplexMass") == 0) massScheme = EWMassScheme::ComplexMass;
@@ -65,6 +61,8 @@ Electroweak::Electroweak(const IO::Settings *s){
             mZ = s->GetSettingDouble("Mz");
             gamZ = s->GetSettingDouble("gamZ");
             break;
+        default:
+            throw std::runtime_error("The current requested scheme is not implemented yet");
     }
 
     mT = s->GetSettingDouble("mT");
@@ -79,22 +77,22 @@ Electroweak::Electroweak(const IO::Settings *s){
         mT.imag(gamT);
     }
 
-    LOG_DEBUG("Calculating Electroweak parameters");
+    LOG_F(INFO,"Calculating Electroweak parameters");
     CalculateParams();
-    LOG_DEBUG("W Mass = " + std::to_string(mW.real()) + "+" + std::to_string(mW.imag()) + "i");
-    LOG_DEBUG("W Width = " + std::to_string(gamW));
-    LOG_DEBUG("Z Mass = " + std::to_string(mZ.real()) + "+" + std::to_string(mZ.imag()) + "i");
-    LOG_DEBUG("Z Width = " + std::to_string(gamZ));
-    LOG_DEBUG("H Mass = " + std::to_string(mH.real()) + "+" + std::to_string(mH.imag()) + "i");
-    LOG_DEBUG("H Width = " + std::to_string(gamH));
-    LOG_DEBUG("top Mass = " + std::to_string(mT.real()) + "+" + std::to_string(mT.imag()) + "i");
-    LOG_DEBUG("top Width = " + std::to_string(gamT));
-    LOG_DEBUG("GF = " + std::to_string(GF));
-    LOG_DEBUG("alpha0 = " + std::to_string(alpha0.real()) + "+" + std::to_string(alpha0.imag()));
-    LOG_DEBUG("sin^2 \\theta_w = " + std::to_string((sw*sw).real()) + "+" + std::to_string((sw*sw).imag()));
-    LOG_DEBUG("Photon Coupling = " + std::to_string(acoupl.real()) + "+" + std::to_string(acoupl.imag()));
-    LOG_DEBUG("Z Coupling = " + std::to_string(zcoupl.real()) + "+" + std::to_string(zcoupl.imag()));
-    LOG_DEBUG("W Coupling = " + std::to_string(wcoupl.real()) + "+" + std::to_string(wcoupl.imag()));
+    LOG_F(INFO,"W Mass = %f + %f i",mW.real(),mW.imag());
+    LOG_F(INFO,"W Width = %f",gamW);
+    LOG_F(INFO,"Z Mass = %f + %f i",mZ.real(),mZ.imag());
+    LOG_F(INFO,"Z Width = %f",gamZ);
+    LOG_F(INFO,"H Mass = %f + %f i",mH.real(),mH.imag());
+    LOG_F(INFO,"H Width = %f",gamH);
+    LOG_F(INFO,"top Mass = %f + %f i",mT.real(),mT.imag());
+    LOG_F(INFO,"top Width = %f",gamT);
+    LOG_F(INFO,"GF = %f",GF);
+    LOG_F(INFO,"alpha0 = %f + %f i",alpha0.real(),alpha0.imag());
+    LOG_F(INFO,"sin^2 \\theta_w = %f + %f i",(sw*sw).real(),(sw*sw).imag());
+    LOG_F(INFO,"Photon Coupling = %f + %f i",acoupl.real(),acoupl.imag());
+    LOG_F(INFO,"Z Coupling = %f + %f i",zcoupl.real(),zcoupl.imag());
+    LOG_F(INFO,"W Coupling = %f +%f i",wcoupl.real(),wcoupl.imag());
 
     // Setup CKM Matrix
     const double km_l = 0.224;
@@ -103,14 +101,14 @@ Electroweak::Electroweak(const IO::Settings *s){
     const double VUB = 35.7E-4;
     const double km_rho = sqrt(pow(VUB/km_a/pow(km_l,3),2)-pow(km_eta,2));
 
-    CKM[2] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0,2);                          // V_ud
-    CKM[6] = pow(km_l,2);                                                       // V_us
-    CKM[10] = pow(km_a*pow(km_l,4),2)*(pow(km_rho,2)+pow(km_eta,2));            // V_ub
+    CKM[2] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0,2);                          // |V_ud|^2 
+    CKM[6] = pow(km_l,2);                                                       // |V_us|^2
+    CKM[10] = pow(km_a*pow(km_l,3),2)*(pow(km_rho,2)+pow(km_eta,2));            // |V_ub|^2
 
     CKM[4] = pow(-km_l+0.5*pow(km_a,2)*pow(km_l,5)
-            *sqrt(pow(1.0-2.0*km_rho,2)+km_eta*km_eta),2);                      // V_cd
-    CKM[12] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0*(1.0+4*pow(km_a,2)),2);     // V_cs
-    CKM[20] = pow(km_a*km_l*km_l,2);
+            *sqrt(pow(1.0-2.0*km_rho,2)+km_eta*km_eta),2);                      // |V_cd|^2 
+    CKM[12] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0*(1.0+4*pow(km_a,2)),2);     // |V_cs|^2
+    CKM[20] = pow(km_a*km_l*km_l,2);                                            // |V_cb|^2
 
     // Initialize Alpha_EM
     initAlpha(s);
@@ -146,7 +144,8 @@ void Electroweak::initAlpha(const IO::Settings *settings) {
 
     // Evolve from mZ to tau/charm
     alphaEMStep[4] = alphaEMMz / (1. + alphaEMMz * betaEM[4] * log(std::abs(mZ*mZ)/Q2Step[4]));
-    alphaEMStep[3] = alphaEMMz / (1. - alphaEMStep[4] * betaEM[3] * log(Q2Step[3]/Q2Step[4]));
+    alphaEMStep[3] = alphaEMStep[4] / (1. - alphaEMStep[4] * betaEM[3] 
+                   * log(Q2Step[3]/Q2Step[4]));
 
     // Evolve up from me to light-quark threshold
     alphaEMStep[0] = alphaEM0;
@@ -173,6 +172,26 @@ void Electroweak::MCFMInit(double mzIn, double mwIn, double GFin) {
     acoupl = 2.0*M_PI*alpha0;
     zcoupl = M_PI*alpha0/sws/cws;
     wcoupl = sqrt(2.0)*mW*mW*GF/2.0;
+
+    // Read in order and values at 0 and m_Z
+    alphaEMOrder = 1;
+    alphaEM0 = alpha0.real();
+    alphaEMMz = 0.0078125;
+
+    // Get alpha_EM at matching scales and matching beta values
+    if(alphaEMOrder <= 0) return;
+
+    // Evolve from mZ to tau/charm
+    alphaEMStep[4] = alphaEMMz / (1. + alphaEMMz * betaEM[4] * log(std::abs(mZ*mZ)/Q2Step[4]));
+    alphaEMStep[3] = alphaEMMz / (1. - alphaEMStep[4] * betaEM[3] * log(Q2Step[3]/Q2Step[4]));
+
+    // Evolve up from me to light-quark threshold
+    alphaEMStep[0] = alphaEM0;
+    alphaEMStep[1] = alphaEMStep[0]/(1. - alphaEMStep[0] * betaEM[0] * log(Q2Step[1]/Q2Step[0]));
+    alphaEMStep[2] = alphaEMStep[1]/(1. - alphaEMStep[1] * betaEM[1] * log(Q2Step[2]/Q2Step[1]));
+
+    // Interpolate beta between light-quark and tau/charm region
+    betaEM[2] = (1./alphaEMStep[3] - 1./alphaEMStep[2])/log(Q2Step[2]/Q2Step[3]);
 }
 
 double Electroweak::GetAlphaEM(double Q2) {

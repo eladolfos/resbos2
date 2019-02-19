@@ -1,11 +1,7 @@
 #include "ResBos/Grid2D.hh"
 #include "ResBos/Utility.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 template class std::vector<double>;
 
@@ -72,7 +68,7 @@ namespace Utility {
             tmp2[i] = Polint(yInterp,tmp,yOrder,y);
         }
         double result = Polint(xInterp,tmp2,xOrder,x);
-        LOG_DEBUG("Interpolation result: x = " + std::to_string(x) + " y = " + std::to_string(y) + " f(x,y) = " + std::to_string(result));
+        DLOG_F(3,"Interpolation result: x = %f y = %f f(x,y) = %f",x,y,result);
         return result;
     }
 

@@ -5,6 +5,7 @@
 
 bool Event::Check() {
     if(scales.size() != xsec_vars.size()) return false;
+    return true;
 }
 
 void Event::Clear() {
