@@ -29,7 +29,7 @@ TEST_F(ResummationTest, W210) {
     std::vector<double> resultsCFG = ResumCFG -> GetCalc(Q,qt,y);
 
     for(unsigned int i = 0; i < resultsCSS.size(); ++i) {
-        EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-8);
+        EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-7);
     }
 }
 

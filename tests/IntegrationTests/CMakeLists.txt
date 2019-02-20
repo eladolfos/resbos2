@@ -14,15 +14,17 @@ target_link_libraries(IntegrationTest LINK_PUBLIC
     gtest_maind 
     gmockd 
     Resbos 
+    ResbosUser
     ResbosUtilities 
     ResbosBeam 
     ResbosProcess 
     ResbosCalculation 
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
+    ${Backtrace_LIBRARIES}
     gfortran 
-    #    fftw3_omp
-    -lpthread
+    Threads::Threads
+    dl
     gzstream)
 else(USE-GZIP)
 target_link_libraries(IntegrationTest LINK_PUBLIC 
@@ -30,15 +32,17 @@ target_link_libraries(IntegrationTest LINK_PUBLIC
     gtest_maind 
     gmockd 
     Resbos 
+    ResbosUser
     ResbosUtilities 
     ResbosBeam 
     ResbosProcess 
     ResbosCalculation 
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
+    ${Backtrace_LIBRARIES}
     gfortran 
-    #    fftw3_omp
-    -lpthread)
+    Threads::Threads
+    dl)
 endif(USE-GZIP)
 add_test(IntegrationTest IntegrationTest)
 

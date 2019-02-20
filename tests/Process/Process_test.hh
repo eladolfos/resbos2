@@ -27,6 +27,8 @@ class MockProcess : public ResBos::Process {
         MOCK_CONST_METHOD0(GetChannels, int());
         MOCK_CONST_METHOD0(GetInitState, InitialState());
         MOCK_CONST_METHOD0(GetNAngular, int());
+        MOCK_CONST_METHOD0(PIDs, const std::vector<int>&());
+        MOCK_METHOD2(MakeEvent, void(Event&, const std::vector<FourVector>&));
 
         // Mock information pertaining to the hard part and matrix element
         MOCK_CONST_METHOD0(GetNDim, int());
@@ -77,12 +79,22 @@ class ProcessTest : public ::testing::Test {
             EXPECT_CALL(settings,GetSettingDouble("gamH"))
                 .Times(processes.size())
                 .WillRepeatedly(Return(1.0));
+            EXPECT_CALL(settings,GetSettingInt("AlphaEMOrder"))
+                .Times(processes.size())
+                .WillRepeatedly(Return(1));
+            EXPECT_CALL(settings,GetSettingDouble("AlphaEM0"))
+                .Times(processes.size())
+                .WillRepeatedly(Return(1.0/137.0));
+            EXPECT_CALL(settings,GetSettingDouble("AlphaEMMZ"))
+                .Times(processes.size())
+                .WillRepeatedly(Return(1.0/127.0));
+
         }
 
         // Clean-up work for each test
         virtual void TearDown() {}
 
-        const std::vector<std::string> processes = {"DrellYan", "A0", "ZU", "ZD"};
+        const std::vector<std::string> processes = {"DrellYan", "A0", "ZU", "ZD","WPlus","WMinus","Higgs"};
         IO::MockSettings settings;
         MockResBos *resbos;
 };
@@ -130,6 +142,15 @@ class DrellYanTest : public ::testing::Test {
             EXPECT_CALL(settings,GetSettingDouble("gamH"))
                 .Times(3)
                 .WillRepeatedly(Return(1.0));
+            EXPECT_CALL(settings,GetSettingInt("AlphaEMOrder"))
+                .Times(3)
+                .WillRepeatedly(Return(1));
+            EXPECT_CALL(settings,GetSettingDouble("AlphaEM0"))
+                .Times(3)
+                .WillRepeatedly(Return(1.0/137.0));
+            EXPECT_CALL(settings,GetSettingDouble("AlphaEMMZ"))
+                .Times(3)
+                .WillRepeatedly(Return(1.0/127.0));
 
             EXPECT_CALL(settings,GetSettingDouble("Qmin"))
                 .Times(3)
@@ -204,6 +225,15 @@ class A0Test : public ::testing::Test {
             EXPECT_CALL(settings,GetSettingDouble("gamH"))
                 .Times(1)
                 .WillRepeatedly(Return(1.0));
+            EXPECT_CALL(settings,GetSettingInt("AlphaEMOrder"))
+                .Times(1)
+                .WillRepeatedly(Return(1));
+            EXPECT_CALL(settings,GetSettingDouble("AlphaEM0"))
+                .Times(1)
+                .WillRepeatedly(Return(1.0/137.0));
+            EXPECT_CALL(settings,GetSettingDouble("AlphaEMMZ"))
+                .Times(1)
+                .WillRepeatedly(Return(1.0/127.0));
 
             EXPECT_CALL(settings,GetSettingDouble("Qmin"))
                 .WillOnce(Return(66));

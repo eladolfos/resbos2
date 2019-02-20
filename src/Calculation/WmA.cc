@@ -101,7 +101,7 @@ namespace ResBos{
             qti = 2.0*i;
             if(qti > qTMax) break;
             current = func(qti);
-            if(current*past < 0) {
+            if(current*past < 0 && current < 0) {
                 ranges.push_back(std::make_pair(qt0,qti));
             }
             past = current;
@@ -111,14 +111,16 @@ namespace ResBos{
         LOG_IF_F(INFO, ranges.size() == 0,
                 "No crossing found for Q=%f, y=%f, in range qt=[%f,%f] for mode: %d",
                 Q,y,2.0,qTMax,mode);
+        double result = qTMax;
         for(auto range : ranges) {
             double min = range.first;
             double max = range.second;
-            double result = crossing.CalcRoot(min,max);
+            result = crossing.CalcRoot(min,max);
             double resum = gridResum[mode] -> Interpolate(Q,y,result);
             double asym = gridAsym[mode] -> Interpolate(Q,y,result);
-            LOG_F(INFO,"Crossing(%d,%f,%f)=%f, difference = %e",mode,Q,y,result,resum-asym);
+            LOG_F(INFO,"Crossing(%d,%f,%f)=%f, difference = %e, qtMax = %e",mode,Q,y,result,resum-asym,GetQTMax(Q,y));
         }
+        return result;
     }
 
     std::vector<Conv> WmA::GetNeededConvs() const{
@@ -236,7 +238,7 @@ namespace ResBos{
     std::vector<double> WmA::GetPoint(double Q, double qt, double y) {
         std::vector<double> result(gridResum.size());
         for(size_t i = 0; i < gridResum.size(); ++i) {
-            if(qt < 2.0) result[i] = gridResum[i] -> Interpolate(Q,y,qt);
+            if(qt < 2) result[i] = gridResum[i] -> Interpolate(Q,y,qt);
             else if(qt  < gridCrossing[i] -> Interpolate(Q,y)) {
                 result[i] = gridResum[i] -> Interpolate(Q,y,qt);
                 result[i] -= gridAsym[i] -> Interpolate(Q,y,qt);

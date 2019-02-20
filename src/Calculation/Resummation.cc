@@ -265,12 +265,9 @@ enum class BDF {
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
 
-        if(GetC3()/GetBStar(b) > 3.9E4) return 0;
-//        if(GetC3()/GetBStar(b) < 1.3) return 0;
-        
         double sud = Sudakov(b,Q);
         double cfcf = resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
-      
+
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
     }
 

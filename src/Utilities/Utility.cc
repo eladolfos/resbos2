@@ -336,9 +336,9 @@ namespace Utility {
         for(int i = 0; i < n; ++i) {
             c = b - c;
             if(i % 2 == 0)
-                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
+                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8);
             else 
-                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
+                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8);
             b = (i+n)*(i-n)*b/((i+0.5)*(i+1));
         }
         return s/d;
@@ -756,7 +756,7 @@ namespace Utility {
     double xLi_negative(long n, const double x) {
         if(is_close(x,1)) return inf;
 
-        double result;
+        double result = 0.0;
         for(long k = 0; k <= -n; ++k) {
             double sum = 0.0;
             for(long j = 0; j <= k; ++j) {

@@ -40,9 +40,9 @@ add_custom_target(Resbos-build-install)
 set(CMAKE_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_FLAGS "-Wall -Wextra")
-set(CMAKE_CXX_FLAGS_DEBUG "-g -pg -O3")
+set(CMAKE_CXX_FLAGS_DEBUG "-g -O3")
 if(CMAKE_CXX_COMPILER_ID MATCHES GNU) 
-    set(CMAKE_CXX_FLAGS_DEBUG "-fprofile-arcs -ftest-coverage -g -pg -O3")
+    set(CMAKE_CXX_FLAGS_DEBUG "-fprofile-arcs -ftest-coverage -g -O3")
 endif()
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
 
@@ -209,8 +209,19 @@ include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include/Resbos)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include)
 link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
 
+# Find backtrace libraries
+find_package(Backtrace)
+
+# Create needed directories for storing ConvGrids and Grids
+file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/ConvGrids)
+file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/Grids)
+
+# Copy over default resbos.config file
+configure_file(resbos.config resbos.config COPYONLY)
+
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
+    MESSAGE(STATUS "Enabling tests")
     enable_testing()
     add_subdirectory(tests)
 endif()

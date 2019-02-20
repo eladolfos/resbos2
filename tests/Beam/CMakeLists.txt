@@ -12,13 +12,14 @@ target_link_libraries(testBeam LINK_PUBLIC
     gmockd 
     ResbosUtilities 
     ResbosBeam 
-    FFTWPP
+    ResbosUser
     Resbos 
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
     gfortran 
-    #    -lfftw3_omp
-    -lpthread
+    Threads::Threads
+    dl
+    ${Backtrace_LIBRARIES}
     gzstream)
 else(USE-GZIP)
 target_link_libraries(testBeam LINK_PUBLIC 
@@ -27,12 +28,13 @@ target_link_libraries(testBeam LINK_PUBLIC
     gmockd 
     ResbosUtilities 
     ResbosBeam 
-    FFTWPP
+    ResbosUser
     Resbos 
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
+    ${Backtrace_LIBRARIES}
     gfortran 
-    #    -lfftw3_omp
-    -lpthread)
+    Threads::Threads
+    dl)
 endif(USE-GZIP)
 add_test(testBeam testBeam)

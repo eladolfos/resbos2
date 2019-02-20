@@ -36,7 +36,7 @@ namespace Beam {
             Convolution(ResBos::ResBos*, Utility::PDF*, 
                     Utility::Hoppet*,
                     const bool gridGen=true, const int COrder=2, const Scheme=Scheme::CFG, 
-                    const double C1=1, const double C2=1, const double C3=1);
+                    const double C1=QCD::B0, const double C2=1, const double C3=QCD::B0);
             Convolution(const Convolution&);
             virtual ~Convolution();
 

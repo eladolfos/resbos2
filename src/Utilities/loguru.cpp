@@ -14,6 +14,7 @@
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 #pragma GCC diagnostic ignored "-Wunknown-pragmas"
 #pragma GCC diagnostic ignored "-Wunused-macros"
+#pragma GCC diagnostic ignored "-Wunused-variables"
 #pragma GCC diagnostic ignored "-Wzero-as-null-pointer-constant"
 
 #include "ResBos/loguru.hpp"

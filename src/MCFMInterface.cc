@@ -2,12 +2,16 @@
 #include "ResBos/Calculation.hh"
 #include "ResBos/Convolution.hh"
 #include "ResBos/HoppetInterface.hh"
+#include "ResBos/loguru.hpp"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
 RESBOS* CreateResbos(char* fname, size_t len) {
+    // Prevent Logging
+    loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
+
     std::string filename(fname, 0, len+1);
 
     RESBOS* resbos = new RESBOS(); 
@@ -74,7 +78,10 @@ RESBOS* CreateResbos(char* fname, size_t len) {
             }
         }
 
-        if(settings.GetSetting<std::string>("XSec") == "Resummation") conv -> GenerateGrid(Conv::C);
+        // Generate C grid if in Resummation mode
+        if(settings.GetSetting<std::string>("XSec") == "Resummation" ||
+           settings.GetSetting<std::string>("XSec") == "WmA") 
+            conv -> GenerateGrid(Conv::C);
 
         beams.first -> SetConvolution(conv);
         beams.second -> SetConvolution(conv);
@@ -84,6 +91,10 @@ RESBOS* CreateResbos(char* fname, size_t len) {
         calc -> SaveGrid();
 
     }
+
+    // If WmA grid, need to combine Resummed and Asymptotic grid
+    if(settings.GetSetting<std::string>("XSec") == "WmA")
+        calc -> MergeGrid();
 
     return resbos;
 }
