@@ -255,7 +255,7 @@ namespace ResBos{
     }
 
     std::vector<double> WmA::GetCalc(double Q, double qt, double y) {
-        if(qt > 2.0) return GetResummation(Q,qt,y);
+        if(qt < 2.0) return GetResummation(Q,qt,y);
         else {
             std::vector<double> resum = GetResummation(Q,qt,y);
             std::vector<double> asym = GetAsymptotic(Q,qt,y);

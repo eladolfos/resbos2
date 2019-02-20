@@ -80,7 +80,7 @@ namespace ResBos{
         }
 
         // Change grid type back, and return false if one grid is needed
-        gType = GridType::WmA;
+        gType = GridType::Total;
         return !(needResum || needAsym || needPert); 
     }
 
@@ -100,8 +100,8 @@ namespace ResBos{
         grid = gridPert;
         bool pertSave = Calculation::SaveGrid();
 
-        // Change back to WmA grid type
-        gType = GridType::WmA;
+        // Change back to Total grid type
+        gType = GridType::Total;
         return resumSave && asymSave && pertSave;
     }
 
@@ -293,7 +293,7 @@ namespace ResBos{
     }
 
     std::vector<double> Total::GetCalc(double Q, double qt, double y) {
-        if(qt > 1.0) return GetResummation(Q,qt,y);
+        if(qt < 1.0) return GetResummation(Q,qt,y);
         else {
             std::vector<double> resum = GetResummation(Q,qt,y);
             std::vector<double> asym = GetAsymptotic(Q,qt,y);
