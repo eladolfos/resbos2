@@ -539,6 +539,7 @@ namespace ResBos {
 
         // Initialize variables for readin
         int nChannels = 2*resbos -> GetProcess() -> GetChannels();
+        if(gType == GridType::Pert) nChannels = resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetNAngular();
         std::vector<double> QGrid, QTGrid, YGrid;
         std::map<int,std::vector<double>> values;
         std::string token;

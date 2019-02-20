@@ -12,6 +12,7 @@ target_sources(ResbosCalculation
     DeltaSigma.cc
     Perturbative.cc
     Resummation.cc
+    Total.cc
     WmA.cc
     )
 

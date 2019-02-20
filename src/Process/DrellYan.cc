@@ -230,11 +230,12 @@ double DrellYan::GetPert(double x1, double x2, double sh, double th, double uh, 
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
     int signQQB = 1, signG1 = 1, signG2 = 1, signG3 = 1, signG4 = 1;
-    if(mode % nAngular == 1) {
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) {
         signQQB = -1;
         signG2 = -1;
         signG4 = -1;
-    } else if(mode % nAngular == 3) {
+    } else if(mode % nAngular == 1) {
         signQQB = -1;
         signG1 = -1;
         signG4 = -1;
@@ -271,11 +272,12 @@ double DrellYan::Amp2QQ(double sh, double th, double uh, double Q, double qt, in
     double mt = sqrt(Q*Q + qt*qt);
 
     double factor = 1.0;
-    if(mode % nAngular == 1) 
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) 
         factor = qt*Q/mt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
     else if(mode % nAngular == 2)
         factor = qt*qt/mt/mt;
-    else if(mode % nAngular == 3)
+    else if(mode % nAngular == 1)
         factor = Q/mt;
     else if(mode % nAngular == 4)
         factor = 2*qt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
@@ -288,11 +290,12 @@ double DrellYan::Amp2GQ(double sh, double th, double uh, double Q, double qt, in
     double mt = sqrt(Q*Q + qt*qt);
 
     double factor = 1.0;
-    if(mode % nAngular == 1) 
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) 
         factor = qt*Q/mt/mt*(2.0*pow(sh+th,2)-pow(sh+uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
     else if(mode % nAngular == 2)
         factor = qt*qt/mt/mt*(pow(Q*Q+sh,2)+pow(Q*Q-uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
-    else if(mode % nAngular == 3)
+    else if(mode % nAngular == 1)
         factor = Q/mt*(1.0 - 2.0*uh*(Q*Q-sh)/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
     else if(mode % nAngular == 4)
         factor = 2.0*qt/mt*(1.0+(2.0*sh*(Q*Q-sh))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
