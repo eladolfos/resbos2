@@ -2,10 +2,8 @@
     - A0
     - Z0
     - etc.
-- Add in calculation of basic YTerm
-- Change total to WmA for the calculation
-- Add in a new total that includes the basic fixed order calculation for independent testing of the code
 - Update GTests for untested code
+- Figure out better way for Pert pieces in matrix element calculation
 - Get the G Terms working correctly for gluon initiated states
 - Address scale variations in A, B, etc.
 - Multithread Convolutions and grid generation
