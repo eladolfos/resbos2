@@ -91,6 +91,7 @@ namespace ResBos {
                 SetResumScales(C1,C2,C3); SetMuR(muR); SetMuF(muF);
             }
             virtual void SetScheme(Scheme s);
+            virtual void SetNonPertCoefficients(std::vector<double>) {}      
 
             // Other
             virtual double GetYMax(double,double);

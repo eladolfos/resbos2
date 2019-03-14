@@ -238,7 +238,7 @@ namespace ResBos{
     std::vector<double> WmA::GetPoint(double Q, double qt, double y) {
         std::vector<double> result(gridResum.size());
         for(size_t i = 0; i < gridResum.size(); ++i) {
-            if(qt < 2) result[i] = gridResum[i] -> Interpolate(Q,y,qt);
+            if(qt < 2.0) result[i] = gridResum[i] -> Interpolate(Q,y,qt);
             else if(qt  < gridCrossing[i] -> Interpolate(Q,y)) {
                 result[i] = gridResum[i] -> Interpolate(Q,y,qt);
                 result[i] -= gridAsym[i] -> Interpolate(Q,y,qt);

@@ -7,6 +7,7 @@ target_sources(NonPertFit
     ../ResBos.cc
     NonPertFit.cc
     FitNonPert.cc
+    Experiment.cc
     )
 
 target_include_directories(NonPertFit PUBLIC ${RESBOS_SOURCE_DIR}/include)

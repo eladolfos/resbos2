@@ -17,6 +17,10 @@ namespace ResBos {
     using namespace std::placeholders;
     REGISTER_CALC(Resummation);
 
+    // Give initial values to bMax and Q0
+    double Resummation::bMax = 1.5;
+    double Resummation::Q0 = 1.6;
+
     // Initialize the Resummation class
     void Resummation::Initialize(IO::Settings *s, ResBos *r) {
         gType = GridType::Resum;
@@ -76,31 +80,6 @@ namespace ResBos {
 
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
-//            double resTot = 0;
-//            // Preform integral over the zeros of the bessel function to improve numerical integration of an oscillating function
-//            int i;
-//            for(i = 0; i < nBesselJ; i++) {
-//                double dnlim = besselZero[i];
-//                double uplim = besselZero[i+1];
-//                #ifndef FITTING
-//                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
-//                #else
-//                auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransformFit,this,_1,Q,qt,x1,x2,resumMode));
-//                #endif
-//                Utility::Integrate FTransformInt(FTransformFunc);
-//                double res = FTransformInt.DEIntegrate(dnlim,uplim,1E-16,1E-4);
-//
-//                resTot += res;
-//
-//                // Once the contribution is small compared to the total break out of loop and approximate the rest with an asymptotic form
-//                if(std::abs(res/resTot) < sudErr && i > 0) break;
-//            }
-//
-//            // Calculate the remaining contribution for b->Infinity with an asymptotic form
-//            double bE = besselZero[i]/qt;
-//            double res = FTAsym(bE,x1,x2,Q*Q,qt,resumMode);
-//            resTot /= (2*qt*qt);
-//            resTot += res;
 
             // Preform integral over the zeros of the bessel function using an accelerated series approach
             // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-8 precision
@@ -109,16 +88,6 @@ namespace ResBos {
             double resTot = FTransformInt.OscIntegrate(besselZero,1E-4)/(2*qt*qt);
 
             // Calculate the Hard factor if CFG scheme at the scale muR
-enum class BDF {
-    // Default PDF
-    PDF,
-    // Convolutions with C function and PDF
-    C,C1,C2,G1,
-    // Convolutions with C function and splitting functions
-    C1P1,C1P1P1,C1P2,C2P1,G1P1,
-    // Convolutions with the splitting functions
-    P1,P2,P3,P1P1,P1P1P1,P1P2,P2P1
-};
             double muR = GetC2()*Q;
             double HardPart = 1.0;
             if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),muR);
@@ -265,10 +234,29 @@ enum class BDF {
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
 
+        double mu = GetC3()/GetBStar(b);
+        if(mu < resbos -> GetBeams().first -> GetQMin()) {
+            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
+        }
+
+#ifndef FITTING
         double sud = Sudakov(b,Q);
-        double cfcf = resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
+        double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
 
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
+#else //FITTING
+        if(mode != 0) return 0;
+        std::vector<double> Point{b,Q,x1,x2};
+        auto it = PertTerms.find(Point);
+        if(it == PertTerms.end()) {
+            double sud = Sudakov(b,Q);
+            double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
+            PertTerms[Point] = sud*cfcf;
+            return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
+        } else {
+            return eta*it->second*nonPert*Utility::BesJ0(eta);
+        }
+#endif //FITTING
     }
 
     // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh

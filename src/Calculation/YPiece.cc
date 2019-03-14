@@ -147,10 +147,10 @@ namespace ResBos{
         const size_t nAsym = gridAsym.size()/nChannels;
         for(size_t i = 0; i < nChannels; ++i) {
             for(size_t j = 0; j < nAsym; ++j) {
-                if(qt > 0.1) result[i*nAngular + j] = -gridAsym[i*nAsym + j] -> Interpolate(Q,y,qt);
+                if(qt > 1) result[i*nAngular + j] = -gridAsym[i*nAsym + j] -> Interpolate(Q,y,qt);
             }
             for(size_t j = 0; j < nAngular; ++j) {
-                if(qt > 0.1) result[i*nAngular+j] += gridPert[i*nAngular+j] -> Interpolate(Q,y,qt);
+                if(qt > 1) result[i*nAngular+j] += gridPert[i*nAngular+j] -> Interpolate(Q,y,qt);
             }
         }
 
@@ -158,7 +158,7 @@ namespace ResBos{
     }
 
     std::vector<double> YPiece::GetCalc(double Q, double qt, double y) {
-        if(qt > 1.0) {
+        if(qt > 1) {
             std::vector<double> asym = GetAsymptotic(Q,qt,y);
             std::vector<double> pert = GetPerturbative(Q,qt,y);
             std::vector<double> result(pert.size());

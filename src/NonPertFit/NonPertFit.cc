@@ -6,7 +6,7 @@
 
 #include <BAT/BCGaussianPrior.h>
 #include <BAT/BCMath.h>
-#include "NonPertFit.hh"
+#include "NonPertFit/NonPertFit.hh"
 #include "ResBos/Calculation.hh"
 #include "ResBos/Convolution.hh"
 #include "ResBos/Grid3D.hh"
@@ -17,7 +17,6 @@
 #include "ResBos/PhaseSpace.hh"
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
-#include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
 
 #include <iostream>
@@ -75,10 +74,10 @@ NonPertFit::NonPertFit(const std::string& name)
 //    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N2err));
 //    AddParameter("N3",0,5,"ATLAS 8TeV(shape) Norm","");
 //    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N3err));
-    AddParameter("N4",0,5,"CDF1 Norm","");
+    AddParameter("N4",0.5,1.5,"CDF1 Norm","");
     GetParameters().Back().SetPrior(new BCGaussianPrior(1,N4err));
-//    AddParameter("N5",0,5,"CDF2 Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N5err));
+    AddParameter("N5",0.5,1.5,"CDF2 Norm","");
+    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N5err));
 //    AddParameter("N6",0,5,"CMS 7TeV Norm","");
 //    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N6err));
 //    AddParameter("N7",0,5,"CMS 7TeV(shape) Norm","");
@@ -87,20 +86,20 @@ NonPertFit::NonPertFit(const std::string& name)
 //    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N8err));
 //    AddParameter("N9",0,5,"CMS 8TeV(shape) Norm","");
 //    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N9err));
-//    AddParameter("N10",0,5,"D01 Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N10err));
-//    AddParameter("N11",0,5,"D02 Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N11err));
-//    AddParameter("N12",0,5,"E288200 Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N12err));
-//    AddParameter("N13",0,5,"E288300 Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N13err));
-//    AddParameter("N14",0,5,"E288400 Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N14err));
-//    AddParameter("N16",0,5,"E605 Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N16err));
-//    AddParameter("N17",0,5,"R209 Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N17err));
+    AddParameter("N10",0.5,1.5,"D01 Norm","");
+    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N10err));
+    AddParameter("N11",0.5,1.5,"D02 Norm","");
+    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N11err));
+    AddParameter("N12",0,3,"E288200 Norm","");
+    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N12err));
+    AddParameter("N13",0,3,"E288300 Norm","");
+    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N13err));
+    AddParameter("N14",0,3,"E288400 Norm","");
+    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N14err));
+    AddParameter("N15",0,3,"E605 Norm","");
+    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N15err));
+    AddParameter("N16",0,3,"R209 Norm","");
+    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N16err));
 
     InitResBos();
 
@@ -120,6 +119,8 @@ NonPertFit::~NonPertFit()
 double NonPertFit::LogLikelihood(const std::vector<double>& pars)
 {
 
+    static bool first;
+
     // return the log of the conditional probability p(data|pars).
     // This is where you define your model.
     // BCMath contains many functions you will find helpful.
@@ -129,26 +130,28 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
 //    double N1 = 1.0+N1err*pars[5];
 //    double N2 = 1.0+N2err*pars[6];
 //    double N3 = 1.0+N3err*pars[7];
-    double N4 = 1.0+N4err*pars[3];
-//    double N5 = 1.0+N5err*pars[9];
+    double N4 = pars[3];
+    double N5 = pars[4];
 //    double N6 = 1.0+N6err*pars[10];
 //    double N7 = 1.0+N7err*pars[11];
 //    double N8 = 1.0+N8err*pars[12];
 //    double N9 = 1.0+N9err*pars[13];
-//    double N10 = 1.0+N10err*pars[14];
-//    double N11 = 1.0+N11err*pars[15];
-//    double N12 = 1.0+N12err*pars[3];
-//    double N13 = 1.0+N13err*pars[17];
-//    double N14 = 1.0+N14err*pars[18];
-//    double N16 = 1.0+N16err*pars[19];
-//    double N17 = 1.0+N17err*pars[20];
+    double N10 = pars[5];
+    double N11 = pars[6];
+    double N12 = pars[7];
+    double N13 = pars[8];
+    double N14 = pars[9];
+    double N15 = pars[10];
+    double N16 = pars[11];
 
-//    std::vector<double> Norms{N0,N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11,N12,N13,N14,N16,N17};
+//    std::vector<double> Norms{N4,N5,N10,N11,N12,N13,N14,N16,N17};
 
 //    resbos -> SetNonPertCoefficients(g);
 
     double logl = 0;
     double prediction = 0;
+    for(auto experiment : experiments) experiment -> SetGees(g);
+//#pragma omp parallel for
     for(size_t i = 0; i < GetNDataPoints(); ++i) {
         // get data point
         std::vector<double>& x = GetDataSet()->GetDataPoint(i).GetValues();
@@ -158,18 +161,39 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
         double Qmax = x[2];
         double pT = x[3];
 
-        if(type != 4) continue;
-
-//        if(type < 12) prediction = GetValueDSigmaDPT(type,Qmin,pT);
-        prediction = GetValueDSigmaDPT(type,Qmin,Qmax,pT);
-//        else GetValueR209(type,Qmin,QMax,pT);
-        logl += BCMath::LogGaus(prediction*N4,x[4],x[5]);
+        if(type == 4) {
+            prediction = experiments[0] -> GetPrediction(Qmin,Qmax,pT,N4);
+        } else if(type == 5) {
+            prediction = experiments[1] -> GetPrediction(Qmin,Qmax,pT,N5);
+        } else if(type == 10) {
+            prediction = experiments[2] -> GetPrediction(Qmin,Qmax,pT,N10);
+        } else if(type == 11) {
+            prediction = experiments[3] -> GetPrediction(Qmin,Qmax,pT,N11);
+        } else if(type == 12) {
+            prediction = experiments[4] -> GetPrediction(Qmin,Qmax,pT,N12);
+        } else if(type == 13) {
+            prediction = experiments[5] -> GetPrediction(Qmin,Qmax,pT,N13);
+        } else if(type == 14) {
+            prediction = experiments[6] -> GetPrediction(Qmin,Qmax,pT,N14);
+        } else if(type == 15) {
+            prediction = experiments[7] -> GetPrediction(Qmin,Qmax,pT,N15);
+        } else if(type == 16) {
+            prediction = experiments[8] -> GetPrediction(Qmin,Qmax,pT,N16);
+        } else continue;
+//#pragma omp critical
+        logl += BCMath::LogGaus(prediction,x[4],x[5]);
+        if(!first) {
+//#pragma omp critical
+            std::cout << type << " " << prediction << " " << x[4] << " " << x[5] << std::endl;
+        }
     }
 
-    count++;
-    if(count == 20) exit(-1);
+    if(!first) first = true;
 
-    std::cout << count << "\t" << logl << std::endl;
+    count++;
+    if(count < 20) {
+        std::cout << count << "\t" << logl << "\t" << g[0] << ", " << g[1] << ", " << g[2] << "\t" << N4 << "\t" << N5 << "\t" << N10 << "\t" << N11 << std::endl;
+    }
 
     return logl;
 }
@@ -242,26 +266,26 @@ double NonPertFit::GetValueDSigmaE288(const int& type, const double& Qmin, const
 //            y = 0.1;
 //            break;
 //    }
-
-    double DelQQ = Qmax*Qmax - Qmin*Qmin;
-    double dQQ = DelQQ/(NQQ-1);
-    std::vector<double> dsig;
-    for(int i = 0; i < NQQ; ++i) {
-        double Q = sqrt(Qmin*Qmin+i*dQQ);
-        if(type==16) {
-            double energy = sqrt(pT*pT+Q*Q+y*y);
-            y = 0.5*log((energy+y)/(energy-y));
-        }
-        std::vector<double> result = resbos->GetCalculation()->GetPoint(Q,pT,y);
-        double tmp = result[0]*4.0/9.0+result[2]*1.0/9.0;
-        tmp *= 4*M_PI*M_PI*pow(pyalem(Q*Q),2)/(3.0*3.0*M_PI*Q*Q);
-        dsig.push_back(tmp);
-    }
-
-    double err = 0;
-    double dsigAve = Simpson(NQQ,dQQ,dsig,err)/DelQQ;
-    
-    return dsigAve*DelQQ/2.0/M_PI/pT;
+//
+//    double DelQQ = Qmax*Qmax - Qmin*Qmin;
+//    double dQQ = DelQQ/(NQQ-1);
+//    std::vector<double> dsig;
+//    for(int i = 0; i < NQQ; ++i) {
+//        double Q = sqrt(Qmin*Qmin+i*dQQ);
+//        if(type==16) {
+//            double energy = sqrt(pT*pT+Q*Q+y*y);
+//            y = 0.5*log((energy+y)/(energy-y));
+//        }
+//        std::vector<double> result = resbos->GetCalculation()->GetPoint(Q,pT,y);
+//        double tmp = result[0]*4.0/9.0+result[2]*1.0/9.0;
+//        tmp *= 4*M_PI*M_PI*pow(pyalem(Q*Q),2)/(3.0*3.0*M_PI*Q*Q);
+//        dsig.push_back(tmp);
+//    }
+//
+//    double err = 0;
+//    double dsigAve = Simpson(NQQ,dQQ,dsig,err)/DelQQ;
+//    
+//    return dsigAve*DelQQ/2.0/M_PI/pT;
 }
 
 double NonPertFit::GetValueDSigmaDPT(const int& type, const double& Qmin, const double& Qmax, const double& pT) {
@@ -270,73 +294,24 @@ double NonPertFit::GetValueDSigmaDPT(const int& type, const double& Qmin, const 
 
 // ---------------------------------------------------------
 void NonPertFit::InitResBos() {
-    // Default config file to be used
-    std::string processFile = "resbos.config";
-    std::string modelFile = "standard.dat";
-    std::string cutFile = "cuts.dat";
-
-    // Setup the ResBos class to hold all the needed peices
-    ResBos::ResBos *resbos = new ResBos::ResBos();
-
-    // Load the settings files
-    std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
-    IO::Settings settings(cfgFiles);
-    resbos -> SetSettings(&settings);
-
-    // PDF Initialization
-    Utility::PDF* pdf = new Utility::PDF(&settings);
-    std::map<std::thread::id,Utility::PDF*> pdfs;
-    int nThreads = 4;
-    pool = new ThreadPool(nThreads);
-    pool -> GetIDs();
-    std::vector<std::thread::id> ids(nThreads);
-    for(int i = 0; i < nThreads; i++) {
-        pdfs[pool->GetID(i)] = new Utility::PDF(&settings);
-    }
-    pdfs[std::this_thread::get_id()] = pdf;
-    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"),
-            settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"));
-
-    // Setup the beams
-    std::pair<Beam::Beam*,Beam::Beam*> beams = Beam::Beam::MakeBeams(settings.GetSetting<std::string>("beam"),settings.GetSetting<double>("ecm"));
-    beams.first -> SetPDF(pdf);
-    beams.second -> SetPDF(pdf);
-    beams.first -> SetHoppet(hoppet);
-    beams.second -> SetHoppet(hoppet);
-    resbos -> SetBeams(beams);
-
-    // Setup the process class
-    std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
-            settings.GetSetting<std::string>("Process"),resbos,settings);
-    if(process == nullptr) throw std::runtime_error("ResBos: Invalid Process type");
-    process -> Initialize(settings);
-    resbos -> SetProcess(process);
-
-    // Setup the calculation class
-    std::shared_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Instance().Create(
-            settings.GetSetting<std::string>("XSec"));
-    if(calc == nullptr) throw std::runtime_error("ResBos: Invalid calculation mode");
-    resbos -> SetCalculation(calc);
-    calc -> Initialize(&settings,resbos);
-    calc -> GridSetup(settings);
-
-    // Setup the b-space grid for faster calculations
-    const size_t numB = 400, numQ = 10, numY = 1;
-    const double bMin = 1E-4, bMax = 187.710827; 
-    const double qMin = 4, qMax = 8;
-    std::vector<double> b, Q, y;
-    for(size_t i = 0; i < numB; ++i) {
-        b.push_back(-log(1-(double)i/numB)*bMax/6+bMin);
-    }
-    const double DelQQ = qMax*qMax-qMin*qMin;
-    const double dQQ = DelQQ/(numQ-1);
-    for(size_t i = 0; i < numQ; ++i) {
-        Q.push_back(sqrt(qMin*qMin+i*dQQ)); 
-    }
-    y.push_back(0.4);
-//    resbos -> GenerateBGrid(b,Q,y);
-
-    delete pool;
+    Experiment *CDF1 = new Experiment(ExpType::Collider,"ppb",1800,{0.181,0.167,0.003});
+    experiments.push_back(CDF1);
+    Experiment *CDF2 = new Experiment(ExpType::Collider,"ppb",1960,{0.181,0.167,0.003});
+    experiments.push_back(CDF2);
+    Experiment *D01 = new Experiment(ExpType::Collider,"ppb",1800,{0.181,0.167,0.003});
+    experiments.push_back(D01);
+    Experiment *D02 = new Experiment(ExpType::Collider,"ppb",1960,{0.181,0.167,0.003});
+    experiments.push_back(D02);
+    Experiment *E288200 = new Experiment(ExpType::Fixed1,"pCu",19.4,{0.181,0.167,0.003},0,0.4);
+    experiments.push_back(E288200);
+    Experiment *E288300 = new Experiment(ExpType::Fixed1,"pCu",23.8,{0.181,0.167,0.003},0,0.21);
+    experiments.push_back(E288300);
+    Experiment *E288400 = new Experiment(ExpType::Fixed1,"pCu",27.4,{0.181,0.167,0.003},0,0.03);
+    experiments.push_back(E288400);
+    Experiment *E605 = new Experiment(ExpType::Fixed1,"pCu",38.8,{0.181,0.167,0.003},2,0.1);
+    experiments.push_back(E605);
+    Experiment *R209 = new Experiment(ExpType::Fixed2,"pp",62,{0.181,0.167,0.003});
+    experiments.push_back(R209);
 }
 
 // ---------------------------------------------------------

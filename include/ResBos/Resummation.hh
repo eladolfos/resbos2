@@ -70,7 +70,7 @@ namespace ResBos {
             std::vector<double> FICIS(double,double,double,double,double,int);
             double FIC(double,double,double,double,double,int);
             double FIS(double,double,double,double,double,int);
-            inline double GetBStar(double b) {return b/sqrt(1+pow(b/bMax,2));}
+            inline double GetBStar(double b, double mui=bMax) {return b/sqrt(1+pow(b/mui,2));}
             double GetA(int,double,double) const;
             double GetB(int,double,double,double) const;
 
@@ -83,7 +83,7 @@ namespace ResBos {
             // Protected variables
             NonPertEnum iNonPert;
             std::vector<double> g;
-            double bMax, Q0;
+            static double bMax, Q0;
 
         // Functions and variables for Non-pert fitting only
         #ifdef FITTING
@@ -94,8 +94,10 @@ namespace ResBos {
             double SudCxFCxFInterp(double,double,double,int);
             std::map<int,Utility::Grid3D*> sSudCxFGrid1;
             std::map<int,Utility::Grid3D*> sSudCxFGrid2;
+            std::map<std::vector<double>,double> PertTerms;
         #endif
     };
+
 }
 
 #endif

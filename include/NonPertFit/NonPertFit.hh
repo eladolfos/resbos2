@@ -15,6 +15,8 @@
 
 #include <TH1D.h>
 
+#include "NonPertFit/Experiment.hh"
+
 // Include stuff needed for calculation
 namespace ResBos {
     class ResBos;
@@ -51,8 +53,11 @@ public:
     double Simpson(const int& nx, const double& dx, const std::vector<double>& f, double& err);
     double GetValueDSigmaE288(const int&, const double&, const double&, const double&);
     double GetValueDSigmaDPT(const int&, const double&, const double&, const double&);
+
+    // Vector to hold experiments
+    std::vector<Experiment*> experiments;
+
 private:
-    std::unique_ptr<ResBos::ResBos> resbos;
     const double N0err = 0.003;
     const double N1err = 0.03;
     const double N2err = 0.03;
@@ -68,8 +73,8 @@ private:
     const double N12err = 0.25;
     const double N13err = 0.25;
     const double N14err = 0.25;
-    const double N16err = 0.15;
-    const double N17err = 0.10;
+    const double N15err = 0.15;
+    const double N16err = 0.10;
     int count;
 };
 // ---------------------------------------------------------

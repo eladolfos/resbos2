@@ -20,11 +20,13 @@ A0::A0(ResBos* resbos_, const IO::Settings &settings) : Process(resbos_,settings
 
 // Process specific initialization
 void A0::Initialize(const IO::Settings &settings) {
+#ifndef FITTING
     ps = new PhaseSpace(pow(resbos -> GetECM(),2));
     std::vector<double> Mass = {0,0,0};
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
+#endif // FITTING
 
     double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
 

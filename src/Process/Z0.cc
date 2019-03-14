@@ -20,11 +20,13 @@ Z0::Z0(ResBos* resbos_, const IO::Settings &settings) : Process(resbos_,settings
 
 // Process specific initialization
 void Z0::Initialize(const IO::Settings &settings) {
+#ifndef FITTING
     ps = new PhaseSpace(pow(resbos -> GetECM(),2));
     std::vector<double> Mass = {0,0,0};
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
+#endif
 
     double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
 
@@ -56,7 +58,7 @@ void Z0::Initialize(const IO::Settings &settings) {
     ZFFV[5] = -0.5 + 2.0/3.0 * std::abs(GetEW() -> GetSW2());
 }
 
-double Z0::charge(int pid, int mode) const {
+double Z0::Charge(int pid, int mode) const {
     if(mode % 2 == 0) {
         return pow(ZFFV.at(pid),2) + pow(ZFFA.at(pid),2);
     } else {
@@ -119,10 +121,10 @@ double Z0::CxFCxF(double mu, double x1, double x2, int mode) const {
     double total1 = 0, total2 = 0;
     Partons partons = GetPartons(mode/2);
     for(auto parton : partons) {
-        total1 += charge(parton.first,mode)
+        total1 += Charge(parton.first,mode)
                * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
                * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
-        total2 += charge(parton.first,mode)
+        total2 += Charge(parton.first,mode)
                * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
                * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
     }
@@ -158,10 +160,11 @@ double Z0::GetPert(double x1, double x2, double sh, double th, double uh, double
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
     int signQQB = 1, signG1 = 1, signG2 = 1, signG3 = 1, signG4 = 1;
-    if(mode % nAngular == 1) {
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) {
         signG2 = -1;
         signG4 = -1;
-    } else if(mode % nAngular == 3) {
+    } else if(mode % nAngular == 1) {
         signQQB = -1;
         signG1 = -1;
         signG4 = -1;
@@ -172,24 +175,24 @@ double Z0::GetPert(double x1, double x2, double sh, double th, double uh, double
     Partons partons = GetPartons(mode/nAngular);
     for(auto parton : partons) {
         qqb +=  1.0/sh*(
-                charge(parton.first,mode) *
+                Charge(parton.first,mode) *
                 resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu)*
                 resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu)*
                 Amp2QQ(sh,th,uh,Q,qt,mode) + signQQB*
-                charge(parton.first,mode) *
+                Charge(parton.first,mode) *
                 resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.second,x1,mu)*
                 resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.first,x2,mu)*
                 Amp2QQ(sh,uh,th,Q,qt,mode));
 
         gqb += gPDF1*resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu)
-             * charge(parton.first,mode);
+             * Charge(parton.first,mode);
         gq  += gPDF1*resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.first,x2,mu)
-             * charge(parton.first,mode);
+             * Charge(parton.first,mode);
 
         qg  += gPDF2*resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu)
-             * charge(parton.first,mode);
+             * Charge(parton.first,mode);
         qbg += gPDF2*resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.second,x1,mu)
-             * charge(parton.first,mode);
+             * Charge(parton.first,mode);
     }
 
     double gContrib = 1.0/sh * (
@@ -204,11 +207,12 @@ double Z0::Amp2QQ(double sh, double th, double uh, double Q, double qt, int mode
     double mt = sqrt(Q*Q + qt*qt);
 
     double factor = 1.0;
-    if(mode % nAngular == 1) 
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) 
         factor = qt*Q/mt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
     else if(mode % nAngular == 2)
         factor = qt*qt/mt/mt;
-    else if(mode % nAngular == 3)
+    else if(mode % nAngular == 1)
         factor = Q/mt;
     else if(mode % nAngular == 4)
         factor = 2*qt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
@@ -221,11 +225,12 @@ double Z0::Amp2GQ(double sh, double th, double uh, double Q, double qt, int mode
     double mt = sqrt(Q*Q + qt*qt);
 
     double factor = 1.0;
-    if(mode % nAngular == 1) 
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) 
         factor = qt*Q/mt/mt*(2.0*pow(sh+th,2)-pow(sh+uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
     else if(mode % nAngular == 2)
         factor = qt*qt/mt/mt*(pow(Q*Q+sh,2)+pow(Q*Q-uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
-    else if(mode % nAngular == 3)
+    else if(mode % nAngular == 1)
         factor = Q/mt*(1.0 - 2.0*uh*(Q*Q-sh)/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
     else if(mode % nAngular == 4)
         factor = 2*qt/mt*(1.0+(2.0*sh*(Q*Q-sh))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
