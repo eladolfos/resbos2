@@ -9,7 +9,6 @@
 #include "ResBos/Grid3D.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/ProgressBar.hh"
-#include "ResBos/QCDConst.hh"
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 #include "ResBos/ThreadPool.hh"

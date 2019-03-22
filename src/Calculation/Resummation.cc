@@ -321,23 +321,21 @@ namespace ResBos {
 //        return GetA(nf,alpi,var -> GetC1())*dlQ+GetB(nf,alpi,var -> GetC1(), var -> GetC2());
 //    }
 
-    double Resummation::GetA(int nf, double alpi, double /*C1*/) const {
-//        double logB0C1 = log(QCD::B0/C1);
+    double Resummation::GetA(int nf, double alpi, double C1) const {
         if(GetAOrder()==1) return alpi*GetA1();
-        if(GetAOrder()==2) return alpi*(GetA1()+alpi*GetA2(nf));
-        if(GetAOrder()==3) return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*GetA3(nf)));
-        if(GetAOrder()==4) return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*(GetA3(nf)+alpi*GetA4(nf))));
+        if(GetAOrder()==2) return alpi*(GetA1()+alpi*GetA2(nf,C1));
+        if(GetAOrder()==3) return alpi*(GetA1()+alpi*(GetA2(nf,C1)+alpi*GetA3(nf,C1)));
+        if(GetAOrder()==4) return alpi*(GetA1()+alpi*(GetA2(nf,C1)+alpi*(GetA3(nf,C1)+alpi*GetA4(nf,C1))));
         if(GetAOrder()==5) 
-            return alpi*(GetA1()+alpi*(GetA2(nf)+alpi*(GetA3(nf)
-                            +alpi*(GetA4(nf)+alpi*GetA5(nf)))));
+            return alpi*(GetA1()+alpi*(GetA2(nf,C1)+alpi*(GetA3(nf,C1)
+                            +alpi*(GetA4(nf,C1)+alpi*GetA5(nf,C1)))));
         return 0;
     }
 
-    double Resummation::GetB(int nf, double alpi, double /*C1*/, double /*C2*/) const {
-//        double logB0C1 = log(QCD::B0/C1), logB0C2C1 = log(QCD::B0*C2/C1);
-        if(GetBOrder()==1) return alpi*GetB1(nf);
-        if(GetBOrder()==2) return alpi*(GetB1(nf)+alpi*GetB2(nf));
-        if(GetBOrder()==3) return alpi*(GetB1(nf)+alpi*(GetB2(nf)+alpi*GetB3(nf)));
+    double Resummation::GetB(int nf, double alpi, double C1, double C2) const {
+        if(GetBOrder()==1) return alpi*GetB1(nf,C1,C2);
+        if(GetBOrder()==2) return alpi*(GetB1(nf,C1,C2)+alpi*GetB2(nf,C1,C2));
+        if(GetBOrder()==3) return alpi*(GetB1(nf,C1,C2)+alpi*(GetB2(nf,C1,C2)+alpi*GetB3(nf,C1,C2)));
         return 0;
     }
 

@@ -11,6 +11,7 @@
 
 #include "ResBos/Beam.hh"
 #include "ResBos/Enums.hh"
+#include "ResBos/QCDConst.hh"
 
 namespace IO {
     class Settings;
@@ -50,14 +51,24 @@ namespace ResBos {
             virtual inline int GetHOrder() const {return HOrder;}
 
             virtual inline double GetA1() const {return A1;}
-            virtual inline double GetA2(int nf) const {return A2[nf-3];}
-            virtual inline double GetA3(int nf) const {return A3[nf-3];}
-            virtual inline double GetA4(int nf) const {return A4[nf-3];}
-            virtual inline double GetA5(int nf) const {return A5[nf-3];}
+            virtual inline double GetA2(int nf, double C1_ = 1.0/QCD::B0) const {return A2[nf-3]-2*QCD::beta0(nf)*A1*log(QCD::B0/C1_);}
+            virtual inline double GetA3(int nf, double C1_ = 1.0/QCD::B0) const {
+                return A3[nf-3]+pow(2*QCD::beta0(nf)*log(QCD::B0/C1_),2)*A1-2*log(QCD::B0/C1_)*(QCD::beta1(nf)*A1+2*QCD::beta0(nf)*A2[nf-3]);
+            }
+            virtual inline double GetA4(int nf, double /*C1_ = 1.0/QCD::B0*/) const {return A4[nf-3];}
+            virtual inline double GetA5(int nf, double /*C1_ = 1.0/QCD::B0*/) const {return A5[nf-3];}
 
-            virtual inline double GetB1(int nf) const {return B1[nf-3];}
-            virtual inline double GetB2(int nf) const {return B2[nf-3];}
-            virtual inline double GetB3(int nf) const {return B3[nf-3];}
+            virtual inline double GetB1(int nf, double C1_ = 1.0/QCD::B0, double C2_ = 1) const {
+                return B1[nf-3]-2*A1*log(QCD::B0*C2_/C1_);
+            }
+            virtual inline double GetB2(int nf, double C1_ = 1.0/QCD::B0, double C2_ = 1) const {
+                return B2[nf-3]-2*A2[nf-3]*log(QCD::B0*C2_/C1_)+QCD::beta0(nf)*(2*A1*pow(log(QCD::B0/C1_),2)-2*A1*pow(log(C2_),2)+2*B1[nf-3]*log(C2_));
+            }
+            virtual inline double GetB3(int nf, double C1_ = 1.0/QCD::B0, double C2_ = 1) const {
+                return B3[nf-3]-2*A3[nf-3]*log(QCD::B0*C2_/C1_)+2*QCD::beta1(nf)*(A1*pow(log(QCD::B0/C1_),2)+log(C2_)*(B1[nf-3]-A1*log(C2_)))
+                    -4.0/3.0*pow(QCD::beta0(nf),2)*(2*A1*pow(log(QCD::B0/C1_),3)+pow(log(C2_),2)*(2*A1*log(C2_)-3*B1[nf-3]))
+                    +4.0*QCD::beta0(nf)*(A2[nf-3]*pow(log(QCD::B0/C1_),2)+log(C2_)*(B2[nf-3]-A2[nf-3]*log(C2_)));
+            }
 
             virtual inline double GetC1() const {return C1;}
             virtual inline double GetC2() const {return C2;}
