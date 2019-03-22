@@ -52,7 +52,8 @@ Experiment::Experiment() {
     resbos = new ResBos::ResBos();
 }
 
-Experiment::Experiment(ExpType experiment_, std::string beam, double ecm, std::vector<double> g, int id_, double yPz_) : experiment(experiment_), id(id_), yPz(yPz_) {
+Experiment::Experiment(ExpType experiment_, std::string beam, double ecm, std::vector<double> g, std::vector<double> qVec, std::vector<double> yVec, int id_, double yPz_) 
+    : experiment(experiment_), id(id_), yPz(yPz_) {
     // Setup Settings
     resbos = new ResBos::ResBos();
     IO::Settings settings;
@@ -65,10 +66,10 @@ Experiment::Experiment(ExpType experiment_, std::string beam, double ecm, std::v
     settings.AddSetting("gamZ","2.421322");
     settings.AddSetting("gamT","0");
     settings.AddSetting("gamH","0.004");
-    settings.AddSetting("AOrder","3");
-    settings.AddSetting("BOrder","2");
-    settings.AddSetting("COrder","1");
-    settings.AddSetting("HOrder","1");
+    settings.AddSetting("AOrder","4");
+    settings.AddSetting("BOrder","3");
+    settings.AddSetting("COrder","2");
+    settings.AddSetting("HOrder","2");
     settings.AddSetting("C1","1");
     settings.AddSetting("C2","1");
     settings.AddSetting("C3","1");
@@ -128,6 +129,7 @@ Experiment::Experiment(ExpType experiment_, std::string beam, double ecm, std::v
     // Setup the convolutions only for the first experiment since the rest can reuse
     static Beam::Convolution *conv;
     if(!conv) {
+        std::cout << resum -> GetCOrder() << std::endl;
         conv = new Beam::Convolution(resbos, pdf, hoppet, true,
                 resum -> GetCOrder(), resum -> GetScheme(), resum -> GetC1(),
                 resum -> GetC2(), resum -> GetC3());
@@ -149,6 +151,9 @@ Experiment::Experiment(ExpType experiment_, std::string beam, double ecm, std::v
     // Add convolution results to the beam class
     beams.first -> SetConvolution(conv);
     beams.second -> SetConvolution(conv);
+
+    // Generate b-space grid
+    resum -> SetupBGrid(qVec, yVec);
 }
 
 double Experiment::GetPrediction(double QMin, double QMax, double pT, double Norm) {

@@ -100,6 +100,7 @@ namespace ResBos {
             //virtual std::function<double(double*,double)> GetXSect();
             //virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
+            virtual void SetupBGrid(std::vector<double>, std::vector<double>) {return;}
 
             // Grid Functions
             void GridSetup(const IO::Settings&);

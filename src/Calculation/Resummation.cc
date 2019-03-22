@@ -10,6 +10,7 @@
 
 #ifdef FITTING
 #include "ResBos/Convolution.hh"
+#include "ResBos/ProgressBar.hh"
 #endif
 
 
@@ -78,6 +79,7 @@ namespace ResBos {
         // Ensure that the partonic fractions are in a physically allowed region
         if(x1 > 1 || x2 > 1) return resum;
 
+#ifndef FITTING
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
 
@@ -97,6 +99,26 @@ namespace ResBos {
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
             LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
         }
+#else //FITTING
+        // Preform integral over the zeros of the bessel function using an accelerated series approach
+        // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-8 precision
+        //auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,0));
+        auto FTransformFunc = [this,Q,qt,x1,x2](double b){return Resummation::FTransform(b,Q,qt,x1,x2,0);};
+        Utility::Integrate FTransformInt(FTransformFunc);
+        double resTot = FTransformInt.OscIntegrate(besselZero,1E-2)/(2*qt*qt);
+
+        // Calculate the Hard factor if CFG scheme at the scale muR
+        double muR = GetC2()*Q;
+        double HardPart = 1.0;
+        if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),muR);
+        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+
+        // Obtain the result in terms of pb instead of 1/GeV^2
+        resum[0] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
+        LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", 0,Q,qt,y,resum[0]);
+
+
+#endif //FITTING
 
         return resum;
     }
@@ -249,10 +271,11 @@ namespace ResBos {
         std::vector<double> Point{b,Q,x1,x2};
         auto it = PertTerms.find(Point);
         if(it == PertTerms.end()) {
-            double sud = Sudakov(b,Q);
-            double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
-            PertTerms[Point] = sud*cfcf;
-            return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
+//            double sud = Sudakov(b,Q);
+//            double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
+            double sudcfcf = SudCxFCxFInterp(b,Q,0.5*log(x1/x2));
+            PertTerms[Point] = sudcfcf;
+            return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
         } else {
             return eta*it->second*nonPert*Utility::BesJ0(eta);
         }
@@ -496,7 +519,7 @@ namespace ResBos {
         results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
         #else
         double y = 0.5*log(x1/x2);
-        results[2] = NonPert(b,sqrt(s),x1,x2)*SudCxFCxFInterp(b,sqrt(s),y,mode);
+        results[2] = NonPert(b,sqrt(s),x1,x2)*SudCxFCxFInterp(b,sqrt(s),y);
         #endif
         
         return results;
@@ -518,45 +541,68 @@ namespace ResBos {
 
     // Fitting functions
     #ifdef FITTING
+    void Resummation::SetupBGrid(std::vector<double> qVec, std::vector<double> yVec) {
+        std::vector<double> bVec = Utility::Logspace(-5,2.2,100);
+        GenerateBGrid(bVec, qVec, yVec); 
+    }
+
     void Resummation::GenerateBGrid(std::vector<double> bVec, std::vector<double> qVec, std::vector<double> yVec) {
         std::cout << "Generating b-space grid..." << std::endl;
-        for(int i = -5; i < 6; ++i) {
-            Utility::Grid3D* temp1 = new Utility::Grid3D(bVec,qVec,yVec);
-            Utility::Grid3D* temp2 = new Utility::Grid3D(bVec,qVec,yVec);
-            sSudCxFGrid1[i] = temp1;
-            sSudCxFGrid2[i] = temp2;
-        }
+        sudCxFCxFGrid = new Utility::Grid3D(bVec,qVec,yVec);
+
+        ProgressBar pb(bVec.size()*qVec.size()*yVec.size());
+
         for(auto b : bVec) {
             for(auto q : qVec) {
                 for(auto y : yVec) {
-                    double sqrtSud = sqrt(Sudakov(b,q));
+                    double sud = Sudakov(b,q);
                     double x1 = q/resbos->GetECM()*exp(y);
                     double x2 = q/resbos->GetECM()*exp(-y);
                     double bStar = GetBStar(b);
                     double mu = GetC3()/bStar;
-                    for(int i = -5; i < 6; ++i) {
-                        sSudCxFGrid1[i]->AddPoint(b,q,y,sqrtSud*resbos->GetBeams().first->GetConvolution()->GetConv(i,x1,mu,Conv::C));
-                        sSudCxFGrid2[i]->AddPoint(b,q,y,sqrtSud*resbos->GetBeams().second->GetConvolution()->GetConv(i,x2,mu,Conv::C));
+                    if(mu < resbos -> GetBeams().first -> GetQMin()) {
+                        mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
                     }
+                    sudCxFCxFGrid->AddPoint(b,q,y,sud*resbos -> GetProcess() -> CxFCxF(mu,x1,x2,0));
+                    pb.Update(1);
+                    pb.Display();
                 }
             }
         }
+        pb.Done();
         std::cout << "Finished generating b-space grid." << std::endl;
     }
 
-    double Resummation::FTransformFit(double eta, double Q, double qt, double x1, double x2, int mode) {
+    double Resummation::FTransformFit(double eta, double Q, double qt, double x1, double x2) {
         double b = eta/qt;
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
 
-        double y = 0.5*log(x1/x2); 
-        double sudcfcf = SudCxFCxFInterp(b,Q,y,mode);
-
-        return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
+        std::vector<double> Point{b,Q,x1,x2};
+        auto it = PertTerms.find(Point);
+        if(it == PertTerms.end()) {
+            double y = 0.5*log(x1/x2); 
+            double sudcfcf = SudCxFCxFInterp(b,Q,y);
+            PertTerms[Point] = sudcfcf;
+            return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
+        } else {
+            return eta*it->second*nonPert*Utility::BesJ0(eta);
+        }
     }
 
-    double Resummation::SudCxFCxFInterp(double b, double Q, double y, int mode) {
-        return 0;
+    double Resummation::SudCxFCxFInterp(double b, double Q, double y) {
+        double sudcfcf = sudCxFCxFGrid -> Interpolate(b,Q,y);
+        if(sudcfcf != sudcfcf || b < 1E-5) {
+            double ecm = resbos -> GetECM();
+            double x1 = Q/ecm*exp(y);
+            double x2 = Q/ecm*exp(-y);
+            double mu = GetC3()/GetBStar(b);
+            if(mu < resbos -> GetBeams().first -> GetQMin()) {
+                mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
+            }
+            sudcfcf = Sudakov(b,Q)*resbos->GetProcess()->CxFCxF(mu,x1,x2,0);
+        }
+        return sudcfcf;
     }
 
 

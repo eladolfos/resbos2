@@ -23,7 +23,7 @@ int main()
     NonPertFit m("SIYY-g");
 
     // set precision
-    m.SetPrecision(BCEngineMCMC::kQuick);
+    m.SetPrecision(BCEngineMCMC::kMedium);
 
     BCLog::OutSummary("Test model created");
 
@@ -44,8 +44,29 @@ int main()
     // Assign data to the model
     m.SetDataSet(&data);
 
+    // Testing
+//    double prediction2;
+//    auto t0 = std::chrono::system_clock::now();
+//    for(size_t i = 0; i < m.GetNDataPoints(); ++i) {
+//        // get data point
+//        std::vector<double>& x = m.GetDataSet()->GetDataPoint(i).GetValues();
+//
+//        int type = x[0];
+//        double Qmin = x[1];
+//        double Qmax = x[2];
+//        double pT = x[3];
+//        
+//        if(type == 4) {
+//            std::cout << pT << " " << m.experiments[0] -> GetPrediction(Qmin,Qmax,pT,1.0) << " " << x[4] << std::endl;
+//        }
+//    }
+//    auto t1 = std::chrono::system_clock::now();
+//    std::chrono::duration<double> elapsed = t1 - t0;
+//    std::cout << elapsed.count() << std::endl;
+//    throw;
+
     // Change the maximum number of prerun steps from 10,000 to 20,000
-    // m.SetNIterationsPreRunMax(500);
+    // m.SetNIterationsPreRunMax(10);
 
     //////////////////////////////
     // perform your analysis here
@@ -60,6 +81,7 @@ int main()
     m.MarginalizeAll(BCIntegrate::kMargMetropolis);
 
     // run mode finding; by default using Minuit
+    m.SetOptimizationMethod(BCIntegrate::kOptMinuit);
     m.FindMode(m.GetBestFitParameters());
 
     // draw all marginalized distributions into a PDF file
@@ -96,7 +118,7 @@ int main()
         double Qmin = x[1];
         double Qmax = x[2];
         double pT = x[3];
-
+        
         if(type == 4) {
             prediction = m.experiments[0] -> GetPrediction(Qmin,Qmax,pT,N4);
         } else if(type == 5) {
@@ -111,9 +133,9 @@ int main()
             prediction = m.experiments[5] -> GetPrediction(Qmin,Qmax,pT,N13);
         } else if(type == 14) {
             prediction = m.experiments[6] -> GetPrediction(Qmin,Qmax,pT,N14);
-        } else if(type == 15) {
-            prediction = m.experiments[7] -> GetPrediction(Qmin,Qmax,pT,N15);
         } else if(type == 16) {
+            prediction = m.experiments[7] -> GetPrediction(Qmin,Qmax,pT,N15);
+        } else if(type == 17) {
             prediction = m.experiments[8] -> GetPrediction(Qmin,Qmax,pT,N16);
         } else continue;
         std::cout << type << " " << prediction << " " << x[4] << " " << x[5] << std::endl;

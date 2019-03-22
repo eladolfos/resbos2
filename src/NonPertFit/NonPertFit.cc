@@ -58,11 +58,11 @@ NonPertFit::NonPertFit(const std::string& name)
     // Define parameters here in the constructor.
     // Also define their priors, if using built-in priors.
     // For example:
-    AddParameter("g1", 0, 2, "g_{1}", "");
+    AddParameter("g1", 0, 1, "g_{1}", "");
     GetParameters().Back().SetPriorConstant();
-    AddParameter("g2", 0, 2, "g_{2}", "");
+    AddParameter("g2", 0, 1, "g_{2}", "");
     GetParameters().Back().SetPriorConstant();
-    AddParameter("g3", 0, 2, "g_{3}", "");
+    AddParameter("g3", 0, 1, "g_{3}", "");
     GetParameters().Back().SetPriorConstant();
     
     // Add in nuisance parameters for the normalization of each experiment
@@ -151,7 +151,7 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
     double logl = 0;
     double prediction = 0;
     for(auto experiment : experiments) experiment -> SetGees(g);
-//#pragma omp parallel for
+#pragma omp parallel for
     for(size_t i = 0; i < GetNDataPoints(); ++i) {
         // get data point
         std::vector<double>& x = GetDataSet()->GetDataPoint(i).GetValues();
@@ -175,15 +175,15 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
             prediction = experiments[5] -> GetPrediction(Qmin,Qmax,pT,N13);
         } else if(type == 14) {
             prediction = experiments[6] -> GetPrediction(Qmin,Qmax,pT,N14);
-        } else if(type == 15) {
-            prediction = experiments[7] -> GetPrediction(Qmin,Qmax,pT,N15);
         } else if(type == 16) {
+            prediction = experiments[7] -> GetPrediction(Qmin,Qmax,pT,N15);
+        } else if(type == 17) {
             prediction = experiments[8] -> GetPrediction(Qmin,Qmax,pT,N16);
         } else continue;
-//#pragma omp critical
+#pragma omp critical
         logl += BCMath::LogGaus(prediction,x[4],x[5]);
         if(!first) {
-//#pragma omp critical
+#pragma omp critical
             std::cout << type << " " << prediction << " " << x[4] << " " << x[5] << std::endl;
         }
     }
@@ -294,23 +294,23 @@ double NonPertFit::GetValueDSigmaDPT(const int& type, const double& Qmin, const 
 
 // ---------------------------------------------------------
 void NonPertFit::InitResBos() {
-    Experiment *CDF1 = new Experiment(ExpType::Collider,"ppb",1800,{0.181,0.167,0.003});
+    Experiment *CDF1 = new Experiment(ExpType::Collider,"ppb",1800,{0.181,0.167,0.003},{90,91.187,92},Utility::Linspace(0,4,10));
     experiments.push_back(CDF1);
-    Experiment *CDF2 = new Experiment(ExpType::Collider,"ppb",1960,{0.181,0.167,0.003});
+    Experiment *CDF2 = new Experiment(ExpType::Collider,"ppb",1960,{0.181,0.167,0.003},{90,91.187,92},Utility::Linspace(0,4,10));
     experiments.push_back(CDF2);
-    Experiment *D01 = new Experiment(ExpType::Collider,"ppb",1800,{0.181,0.167,0.003});
+    Experiment *D01 = new Experiment(ExpType::Collider,"ppb",1800,{0.181,0.167,0.003},{90,91.187,92},Utility::Linspace(0,4,10));
     experiments.push_back(D01);
-    Experiment *D02 = new Experiment(ExpType::Collider,"ppb",1960,{0.181,0.167,0.003});
+    Experiment *D02 = new Experiment(ExpType::Collider,"ppb",1960,{0.181,0.167,0.003},{90,91.187,92},Utility::Linspace(0,4,10));
     experiments.push_back(D02);
-    Experiment *E288200 = new Experiment(ExpType::Fixed1,"pCu",19.4,{0.181,0.167,0.003},0,0.4);
+    Experiment *E288200 = new Experiment(ExpType::Fixed1,"pCu",19.4,{0.181,0.167,0.003},Utility::Linspace(4,8,10),{0.39,0.4,0.41},0,0.4);
     experiments.push_back(E288200);
-    Experiment *E288300 = new Experiment(ExpType::Fixed1,"pCu",23.8,{0.181,0.167,0.003},0,0.21);
+    Experiment *E288300 = new Experiment(ExpType::Fixed1,"pCu",23.8,{0.181,0.167,0.003},Utility::Linspace(4,12,20),{0.20,0.21,0.22},0,0.21);
     experiments.push_back(E288300);
-    Experiment *E288400 = new Experiment(ExpType::Fixed1,"pCu",27.4,{0.181,0.167,0.003},0,0.03);
+    Experiment *E288400 = new Experiment(ExpType::Fixed1,"pCu",27.4,{0.181,0.167,0.003},Utility::Linspace(5,14,20),{0.02,0.03,0.04},0,0.03);
     experiments.push_back(E288400);
-    Experiment *E605 = new Experiment(ExpType::Fixed1,"pCu",38.8,{0.181,0.167,0.003},2,0.1);
+    Experiment *E605 = new Experiment(ExpType::Fixed1,"pCu",38.8,{0.181,0.167,0.003},Utility::Linspace(7,18,20),{0.09,0.1,0.11},2,0.1);
     experiments.push_back(E605);
-    Experiment *R209 = new Experiment(ExpType::Fixed2,"pp",62,{0.181,0.167,0.003});
+    Experiment *R209 = new Experiment(ExpType::Fixed2,"pp",62,{0.181,0.167,0.003},Utility::Linspace(5,11,10),Utility::Linspace(0,2.5,10));
     experiments.push_back(R209);
 }
 

@@ -27,7 +27,7 @@ namespace ResBos {
 class Experiment {
     public:
         Experiment();
-        Experiment(ExpType,std::string,double,std::vector<double>, int id_ = 0, double yPz = 0);
+        Experiment(ExpType,std::string,double,std::vector<double>, std::vector<double>, std::vector<double>, int id_ = 0, double yPz = 0);
         virtual ~Experiment() {
             delete resbos; 
         };
