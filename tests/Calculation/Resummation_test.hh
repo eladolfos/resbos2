@@ -77,6 +77,11 @@ class ResummationTest : public ::testing::Test {
             EXPECT_CALL(*process,H2(An<double>()))
                 .WillRepeatedly(Return(19.98827381748085));
 
+            beam = new MockBeam;
+            EXPECT_CALL(*beam,GetQMin())
+                .Times(AtLeast(2))
+                .WillRepeatedly(Return(0));
+
             resbos = new MockResBos;
             EXPECT_CALL(*resbos,GetProcess())
                 .Times(AtLeast(4))
@@ -95,6 +100,9 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)));
             EXPECT_CALL(*resbos,H(2,_))
                 .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)+pow(0.118/M_PI,2)*18.5227));
+            EXPECT_CALL(*beam,GetBeams())
+                .WillRepeatedly(Return(std::make_pair(beam,beam)));
+
         }
 
         // Clean-up work for each test
@@ -110,6 +118,7 @@ class ResummationTest : public ::testing::Test {
         IO::MockSettings *settingsCFG;
         MockResBos *resbos;
         std::shared_ptr<MockProcess> process;
+        std::shared_prt<MockBeam> beam;
 };
 
 #endif
