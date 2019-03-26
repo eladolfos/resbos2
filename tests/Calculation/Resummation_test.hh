@@ -110,6 +110,7 @@ class ResummationTest : public ::testing::Test {
             delete settingsCSS;
             delete settingsCFG;
             delete resbos;
+            delete beam;
         }
 
         const double Q = 91.18, qt = 4.3035, y = 0; 
