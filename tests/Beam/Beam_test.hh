@@ -12,6 +12,7 @@ class MockBeam : public Beam::Beam {
         // Mock Getters
         MOCK_CONST_METHOD0(GetBeamType,::Beam::BeamType());
         MOCK_CONST_METHOD0(Energy,double());
+        MOCK_CONST_METHOD0(GetQMin,double());
 
         // Mock Setters
         MOCK_METHOD1(SetBeamEnergy,void(const double&));

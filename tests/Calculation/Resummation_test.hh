@@ -100,7 +100,7 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)));
             EXPECT_CALL(*resbos,H(2,_))
                 .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)+pow(0.118/M_PI,2)*18.5227));
-            EXPECT_CALL(*beam,GetBeams())
+            EXPECT_CALL(*resbos,GetBeams())
                 .WillRepeatedly(Return(std::make_pair(beam,beam)));
 
         }
@@ -118,7 +118,7 @@ class ResummationTest : public ::testing::Test {
         IO::MockSettings *settingsCFG;
         MockResBos *resbos;
         std::shared_ptr<MockProcess> process;
-        std::shared_prt<MockBeam> beam;
+        MockBeam* beam;
 };
 
 #endif
