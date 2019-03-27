@@ -25,6 +25,11 @@ set(RESBOS_DOWNLOAD_DIR ${RESBOS_SOURCE_DIR}/Downloads CACHE PATH
 option(USE-ROOT "Enable histogramming with ROOT" OFF)
 option(USE-YODA "Enable histogramming with YODA" OFF)
 option(USE-GZIP "Enable the use of gzip for reading and writing gzip files" OFF)
+option(FITTING "Enable Nonpert fittings" OFF)
+if(FITTING AND NOT USE-ROOT) 
+    MESSAGE(FATAL_ERROR  "Non-perturbative fitting requires ROOT libraries")
+endif(FITTING AND NOT USE-ROOT)
+
 
 include(${RESBOS_CMAKE_DIR}/Utils.cmake)
 include(FindPkgConfig)
@@ -99,6 +104,17 @@ else(USE-GIP)
     MESSAGE(STATUS "Building without GZIP support")
 endif(USE-GZIP)
 
+if(FITTING)
+    MESSAGE(STATUS "Looking for BAT Libraries")
+    find_package(BAT)
+    if(NOT BAT_FOUND)
+        message(FATAL_ERROR "Failed to find BAT environment"
+            " (use -DFITTING=OFF if you didn't want to build with Fitting functionality.")
+    endif(NOT BAT_FOUND)
+    add_definitions(-DFITTING)
+    set(RESBOS_BAT_LIBRARIES ${RESBOS_BAT_LIBRARIES} ${BAT_LIBRARY} ${ROOT_LIBRARIES})
+endif(FITTING)
+
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_package(LHAPDF REQUIRED)
@@ -108,7 +124,7 @@ find_package(Hoppet REQUIRED)
 add_definitions(-DLOGURU_WITH_STREAMS=1)
 
 # Optionally search for OpenMP
-#find_package(OpenMP)
+find_package(OpenMP)
 #if(OPENMP_FOUND)
 #    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
 #    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")

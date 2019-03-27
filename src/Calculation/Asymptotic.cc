@@ -78,9 +78,10 @@ namespace ResBos {
         std::vector<double> Asym;
         double alpi = resbos -> GetAlpi(GetMuR()*Q);
         std::pair<Beam::Beam*,Beam::Beam*> beams = resbos -> GetBeams();
+        double symmetric = 0, asymmetric = 0;
         for(int i = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
-            double q_qb=0, qb_q=0;
             for(auto parton : resbos -> GetProcess() -> GetPartons(i)) {
+                double q_qb=0, qb_q=0;
                 double ckm = 1.0;
                 if(resbos -> GetProcess() -> Name() == "WPlus"
                 || resbos -> GetProcess() -> Name() == "WMinus") {
@@ -149,11 +150,14 @@ namespace ResBos {
                     qb_q /= 2.0;
                 }
 
+                symmetric += resbos->GetProcess()->Charge(parton.first,0)*(q_qb+qb_q);
+                asymmetric += resbos->GetProcess()->Charge(parton.first,1)*(q_qb-qb_q);
+
             }
 
             // Calculate the symmetric and antisymmetric pieces of the asymptotic piece
-            Asym.push_back(q_qb+qb_q);
-            Asym.push_back(q_qb-qb_q);
+            Asym.push_back(symmetric);
+            Asym.push_back(asymmetric);
         }
 
         return Asym;

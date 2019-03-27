@@ -12,7 +12,9 @@ target_sources(ResbosCalculation
     DeltaSigma.cc
     Perturbative.cc
     Resummation.cc
+    Total.cc
     WmA.cc
+    YPiece.cc
     )
 
 target_include_directories(ResbosCalculation PUBLIC ${RESBOS_SOURCE_DIR}/include)

@@ -153,21 +153,47 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     aaProp *= pow(alphaQ2/alpha0,2);
 
     // Write the SigS and SigA so that it would work for DY, ZU, and ZD
-    std::vector<double> SigS, SigA;
-    for(size_t i = 0; i < wgt.size()/2; ++i) {
-        SigS.push_back(wgt[2*i]);
-        SigA.push_back(wgt[2*i+1]);
+    std::vector<double> SigL0(nChannels,0), SigA0(nChannels,0), SigA1(nChannels,0), SigA2(nChannels,0), SigA3(nChannels,0), SigA4(nChannels,0);
+    for(int i = 0; i < nChannels; ++i) {
+        for(size_t j = 0; j < wgt.size()/nChannels; ++j) {
+            switch(j) {
+                case 0:
+                    SigL0[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+                case 1:
+                    SigA4[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+                case 2:
+                    SigA1[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+                case 3:
+                    SigA0[i] = wgt[i*wgt.size()/nChannels+j];
+                    SigA2[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+                case 4:
+                    SigA3[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+            }
+        }
     }
     double the_sta = psPoint[3];
+    double phi_sta = psPoint[4];
 
     // Write calculation of matrix element so it works for DY, ZU, and ZD
     double angularOdd, angularEven, coeffEven, coeffOdd;
     double total = 0;
-    for(size_t i = 0; i < SigS.size(); ++i) {
+    for(int i = 0; i < nChannels; ++i) {
         int iMode = i;
         if(name == "ZD") iMode += 1;
-        angularEven = (1.0+pow(cos(the_sta),2))*SigS[i];
-        angularOdd = 2.0*cos(the_sta)*SigA[i];
+
+        angularEven = (1.0+pow(cos(the_sta),2))*SigL0[i]                 // L0
+                    + (1.0-3.0*pow(cos(the_sta),2))/2.0*SigA0[i]         // A0
+                    + sin(2*the_sta)*cos(phi_sta)*SigA1[i]               // A1
+                    + pow(sin(the_sta),2)*cos(2.0*phi_sta)/2.0*SigA2[i]; // A2
+
+        angularOdd = sin(the_sta)*cos(phi_sta)*SigA3[i]                  // A3
+                   + 2.0*cos(the_sta)*SigA4[i];                          // A4
+
         coeffEven = aaProp*CAA_E[iMode] + 2.0*zaProp*CZA_E[iMode] + zzProp*CZZ_E[iMode];
         coeffOdd = aaProp*CAA_O[iMode] + 2.0*zaProp*CZA_O[iMode] + zzProp*CZZ_O[iMode];
         total += coeffEven*angularEven + coeffOdd*angularOdd;
@@ -230,11 +256,12 @@ double DrellYan::GetPert(double x1, double x2, double sh, double th, double uh, 
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
     int signQQB = 1, signG1 = 1, signG2 = 1, signG3 = 1, signG4 = 1;
-    if(mode % nAngular == 1) {
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) {
         signQQB = -1;
         signG2 = -1;
         signG4 = -1;
-    } else if(mode % nAngular == 3) {
+    } else if(mode % nAngular == 1) {
         signQQB = -1;
         signG1 = -1;
         signG4 = -1;
@@ -271,11 +298,12 @@ double DrellYan::Amp2QQ(double sh, double th, double uh, double Q, double qt, in
     double mt = sqrt(Q*Q + qt*qt);
 
     double factor = 1.0;
-    if(mode % nAngular == 1) 
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) 
         factor = qt*Q/mt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
     else if(mode % nAngular == 2)
         factor = qt*qt/mt/mt;
-    else if(mode % nAngular == 3)
+    else if(mode % nAngular == 1)
         factor = Q/mt;
     else if(mode % nAngular == 4)
         factor = 2*qt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
@@ -288,11 +316,12 @@ double DrellYan::Amp2GQ(double sh, double th, double uh, double Q, double qt, in
     double mt = sqrt(Q*Q + qt*qt);
 
     double factor = 1.0;
-    if(mode % nAngular == 1) 
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) 
         factor = qt*Q/mt/mt*(2.0*pow(sh+th,2)-pow(sh+uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
     else if(mode % nAngular == 2)
         factor = qt*qt/mt/mt*(pow(Q*Q+sh,2)+pow(Q*Q-uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
-    else if(mode % nAngular == 3)
+    else if(mode % nAngular == 1)
         factor = Q/mt*(1.0 - 2.0*uh*(Q*Q-sh)/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
     else if(mode % nAngular == 4)
         factor = 2.0*qt/mt*(1.0+(2.0*sh*(Q*Q-sh))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));

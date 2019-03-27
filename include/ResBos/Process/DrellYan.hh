@@ -186,6 +186,7 @@ class Z0 : public Process {
         int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const {return initState;}
         virtual const std::vector<int>& PIDs() const {return pids;}
+        double Charge(int,int) const;
 
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
@@ -216,7 +217,6 @@ class Z0 : public Process {
         const InitialState initState = InitialState::qq;
 
         double C_E[2],C_O[2];
-        double charge(int,int) const;
         std::map<int,double> ZFFA, ZFFV;
 
         // Particles produced

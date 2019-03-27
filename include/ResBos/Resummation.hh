@@ -17,9 +17,10 @@ namespace IO {
 
 namespace ResBos {
     typedef std::vector<std::pair<int,int>> Partons;
+    class Process;
     class ResBos;
 
-    // Contain the first 59 zeroes of the Bessel funciton, plus a value close to 0 to start the integration at
+    // Contain the first 59 zeroes of the Bessel funciton, plus the origin
     const int nBesselJ = 60;
     const std::vector<double> besselZero = {0,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
         21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,36.9170984,40.0584258,
@@ -69,7 +70,7 @@ namespace ResBos {
             std::vector<double> FICIS(double,double,double,double,double,int);
             double FIC(double,double,double,double,double,int);
             double FIS(double,double,double,double,double,int);
-            inline double GetBStar(double b) {return b/sqrt(1+pow(b/bMax,2));}
+            inline double GetBStar(double b, double mui=bMax) {return b/sqrt(1+pow(b/mui,2));}
             double GetA(int,double,double) const;
             double GetB(int,double,double,double) const;
 
@@ -82,19 +83,23 @@ namespace ResBos {
             // Protected variables
             NonPertEnum iNonPert;
             std::vector<double> g;
-            double bMax, Q0;
+            static double bMax, Q0;
 
         // Functions and variables for Non-pert fitting only
         #ifdef FITTING
         public:
             void GenerateBGrid(std::vector<double>,std::vector<double>,std::vector<double>);    
+            Utility::Grid3D* GetBGrid() const {return sudCxFCxFGrid;}
+            void SetBGrid(Utility::Grid3D* grid) {sudCxFCxFGrid = grid;}
+            void SetupBGrid(std::vector<double>,std::vector<double>);
         private:
-            double FTransformFit(double,double,double,double,double,int);
-            double SudCxFCxFInterp(double,double,double,int);
-            std::map<int,Utility::Grid3D*> sSudCxFGrid1;
-            std::map<int,Utility::Grid3D*> sSudCxFGrid2;
+            double FTransformFit(double,double,double,double,double);
+            double SudCxFCxFInterp(double,double,double);
+            Utility::Grid3D* sudCxFCxFGrid;
+            std::map<std::vector<double>,double> PertTerms;
         #endif
     };
+
 }
 
 #endif

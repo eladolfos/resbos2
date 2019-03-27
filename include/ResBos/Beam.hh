@@ -98,6 +98,7 @@ class Beam {
         inline Utility::Hoppet* GetHoppet() const {return hoppet;}
         inline Convolution* GetConvolution() {return convolution;}
         virtual BDFMap BeamMap(const int, const int, const double, const double) const;
+        virtual double GetQMin() const;
 
         // Set information about the beam
         virtual void SetBeamEnergy(const double& energy_) {energy = energy_;}

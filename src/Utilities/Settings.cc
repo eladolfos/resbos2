@@ -29,19 +29,27 @@ namespace IO {
     }
 
     void Settings::SetDefaults() {
-        //Default Settings (only need those that should not be defaulted to 0)
-        defaultSettings.insert(std::make_pair<std::string, double>("beam",1)); 
-        defaultSettings.insert(std::make_pair<std::string, double>("ECM",13000)); 
-        defaultSettings.insert(std::make_pair<std::string, double>("bMax",1.5)); 
-        defaultSettings.insert(std::make_pair<std::string, double>("Q0",1.5)); 
-        defaultSettings.insert(std::make_pair<std::string, double>("CFlags",1));
-        defaultSettings.insert(std::make_pair<std::string, double>("ngag",1));
-        defaultSettings.insert(std::make_pair<std::string, double>("mz",91.18));
-        defaultSettings.insert(std::make_pair<std::string, double>("mw",80.48));
-        defaultSettings.insert(std::make_pair<std::string, double>("mh",125));
-        defaultSettings.insert(std::make_pair<std::string, double>("mt",172));
-        defaultSettings.insert(std::make_pair<std::string, double>("mb",4.75));
-        defaultSettings.insert(std::make_pair<std::string, double>("mc",1.3));
+        //Default Settings
+        defaultSettings["EWMassScheme"] = "OnShell";
+        defaultSettings["beam"] = "pp"; 
+        defaultSettings["ECM"] = "13000"; 
+        defaultSettings["bMax"] = "1.5"; 
+        defaultSettings["Q0"] = "1.5"; 
+        defaultSettings["CFlags"] = "1";
+        defaultSettings["ngag"] = "1";
+        defaultSettings["mz"] = "91.18";
+        defaultSettings["mw"] = "80.48";
+        defaultSettings["mh"] = "125";
+        defaultSettings["mt"] = "172";
+        defaultSettings["mb"] = "4.75";
+        defaultSettings["mc"] = "1.3";
+        defaultSettings["ms"] = "0";
+        defaultSettings["md"] = "0";
+        defaultSettings["mu"] = "0";
+    }
+
+    void Settings::AddSetting(std::string name, std::string value) {
+        defaultSettings[name] = value;
     }
 
     template<> 
@@ -49,8 +57,8 @@ namespace IO {
         if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<std::string>(key); 
         else if(cfgCuts->KeyExists(key)) return cfgCuts->GetValueOfKey<std::string>(key);
         else if(cfgModel->KeyExists(key)) return cfgModel->GetValueOfKey<std::string>(key);
-        else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) != mandatorySettings.end()) 
-            return Convert::TtoString(defaultSettings.find(key)->second);
+        else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) == mandatorySettings.end()) 
+            return defaultSettings.find(key)->second;
         else throw std::runtime_error("Settings: Option for " + key + " does not exist. Please check your configuration files!");
     }
 

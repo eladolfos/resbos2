@@ -102,6 +102,7 @@ namespace ResBos {
                 SetResumScales(C1,C2,C3); SetMuR(muR); SetMuF(muF);
             }
             virtual void SetScheme(Scheme s);
+            virtual void SetNonPertCoefficients(std::vector<double>) {}      
 
             // Other
             virtual double GetYMax(double,double);
@@ -110,6 +111,7 @@ namespace ResBos {
             //virtual std::function<double(double*,double)> GetXSect();
             //virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
+            virtual void SetupBGrid(std::vector<double>, std::vector<double>) {return;}
 
             // Grid Functions
             void GridSetup(const IO::Settings&);

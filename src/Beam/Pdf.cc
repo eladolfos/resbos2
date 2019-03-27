@@ -66,7 +66,7 @@ namespace Utility {
     // Return the pdf value, ensuring that it is accesssed only on one thread
     double PDF::Apdf(int pid, double x, double Q) {
         if(x > 1) return 0;
-        if(!pdf->inRangeQ2(Q*Q)) return 0;
+//        if(!pdf->inRangeQ2(Q*Q)) return 0;
         std::lock_guard<std::mutex> lock(pdfMutex);
         return pdf->xfxQ2(pid,x,Q*Q)/x;
     }

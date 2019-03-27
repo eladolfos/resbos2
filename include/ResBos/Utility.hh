@@ -109,8 +109,10 @@ namespace Utility {
         public:
             Integrate();
             Integrate(std::function<double(double)>);
+            Integrate(std::vector<std::function<double(double)>>);
             //            virtual double Integral(double a, double b, double t);
             virtual void SetFunction(std::function<double(double)> func) {f = func;}
+            virtual void SetFunctionVec(std::vector<std::function<double(double)>> funcVec) {fVec = funcVec;}
             virtual double AdaptiveIntegrate(double a, double b, double aerr, double rerr,int mode);
             virtual double GaussKronrodInt(double a, double b, double &err);
             virtual double NewtonCotesEPInt(double a, double b, double &err);
@@ -120,6 +122,8 @@ namespace Utility {
             virtual double Adzint(const double, const double, const double, const double, int, int);
             virtual double DEIntegrate(const double, const double, const double, const double);
             virtual double OscIntegrate(std::vector<double>, const double);
+            virtual std::vector<double> DEIntegrateVec(const double, const double, const double, const double);
+            virtual std::vector<double> OscIntegrateVec(std::vector<double>, const double);
             void ScaleFunc(int n);
 
         private:
@@ -138,6 +142,11 @@ namespace Utility {
             int ib, iacta, iactb, ier, scaleFac;
             int numint;
             double res, ers;
+
+            // Variables for vector integrators
+            size_t size; 
+            std::vector<std::function<double(double)>> fVec;
+            std::vector<double> GetFunctionValueVec(double x);
 
             // Variables to determine which adaptive routine to use
             std::vector<std::function<double(double,double,double&)>> Integrators;
@@ -177,6 +186,55 @@ namespace Utility {
         std::cout.width(3);
         std::cout << percent << "%    " << std::flush;
     }
+
+    template<typename T>
+    class LogspaceGen {
+    private:
+        T curValue, base;
+    
+    public:
+        LogspaceGen(T first, T base) : curValue(first), base(base) {}
+    
+        T operator()() {
+            T retval = curValue;
+            curValue *= base;
+            return retval;
+        }
+    };
+
+    inline std::vector<double> Logspace(double start, double stop, int num = 50, double base = 10) {
+        double realStart = pow(base, start);
+        double realBase = pow(base, (stop-start)/(num-1));
+
+        std::vector<double> retval;
+        retval.reserve(num);
+        std::generate_n(std::back_inserter(retval), num, Utility::LogspaceGen<double>(realStart,realBase));
+        return retval;
+    } 
+
+    template<typename T>
+    class LinspaceGen {
+    private:
+        T curValue, base;
+    
+    public:
+        LinspaceGen(T first, T base) : curValue(first), base(base) {}
+    
+        T operator()() {
+            T retval = curValue;
+            curValue += base;
+            return retval;
+        }
+    };
+
+    inline std::vector<double> Linspace(double start, double stop, int num = 50) {
+        double step = (stop-start)/(num-1);
+
+        std::vector<double> retval;
+        retval.reserve(num);
+        std::generate_n(std::back_inserter(retval), num, Utility::LinspaceGen<double>(start,step));
+        return retval;
+    } 
 
 
 }

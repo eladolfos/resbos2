@@ -58,6 +58,8 @@ std::pair<Beam*,Beam*> Beam::MakeBeams(const std::string beamStr, const double e
     return std::make_pair(b1,b2);
 }
 
+double Beam::GetQMin() const {return pdf -> qMin();}
+
 BDFMap Beam::BeamMap(const int order, const int pid, const double x, const double Q) const {
     BDFMap result;
     // Needed at alpha_s for Asymptotic and leading for DeltaSigma
