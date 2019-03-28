@@ -24,7 +24,7 @@ namespace Utility {
         const double ymax = log(1E8);
         const double dy = 0.1;
         const double Qmin = 1.2;
-        const double Qmax = 1E9;
+        const double Qmax = 2E10;
         const double dlnlnQ = dy/4;
         const int nloop = 3;
         const int order = -6;

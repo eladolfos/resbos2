@@ -118,14 +118,14 @@ namespace Beam {
             double C1, C2, C3;
 
             // FFT Convolution variables
-            static constexpr unsigned int nQ = 72;
+            static constexpr unsigned int nQ = 108;
             static constexpr double xMin = 1E-8;
             static constexpr double xMax = 1.0;
             static constexpr double uMax = -log(xMin);
             static constexpr double uMin = -log(xMax);
             static constexpr unsigned int N = pow(2,8);
             static constexpr double uStep = (uMax-uMin)/N;
-            static constexpr double dtt = 1.8/(double)nQ;
+            static constexpr double dtt = 2.3/(double)nQ;
             static constexpr double qBase = 0.1;
             static constexpr double t0 = 1.0;
             std::map<int,std::vector<double>> C2qqVals;

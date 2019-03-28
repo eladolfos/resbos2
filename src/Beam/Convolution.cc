@@ -46,10 +46,11 @@ namespace Beam {
                 xVec.push_back(exp(-uMin-i*uStep));
             }
 
-            qVec.push_back(1.3);
+            qVec.push_back(pdf -> qMin());
             for(unsigned int j = 0; j < nQ-1; ++j) {
                 qVec.push_back(qBase*exp(exp(t0+j*dtt)));
             }
+            std::cout << qVec.back() << std::endl;
         }
 
     // Destructor
