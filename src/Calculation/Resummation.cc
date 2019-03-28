@@ -87,7 +87,7 @@ namespace ResBos {
             // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-8 precision
             auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
             Utility::Integrate FTransformInt(FTransformFunc);
-            double resTot = FTransformInt.OscIntegrate(besselZero,1E-4)/(2*qt*qt);
+            double resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;

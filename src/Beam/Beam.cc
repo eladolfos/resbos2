@@ -49,9 +49,13 @@ std::pair<Beam*,Beam*> Beam::MakeBeams(const std::string beamStr, const double e
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
         b2 = new Beam(BeamType::p, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else if(beamStr.compare("pCu") == 0) {
-        DLOG_F(INFO,"Making ppCU beams with center of mass energy = %f",ecm);
+        DLOG_F(INFO,"Making pCU beams with center of mass energy = %f",ecm);
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
         b2 = new Beam(BeamType::Cu, FourVector(0,0,-ecm/2.0,ecm/2.0));
+    } else if(beamStr.compare("pn") == 0) {
+        DLOG_F(INFO,"Making pn beams with center of mass energy = %f",ecm);
+        b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
+        b2 = new Beam(BeamType::n, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else 
         throw std::runtime_error("Invalid beam choice. Check manual for valid options.");
 

@@ -477,9 +477,9 @@ namespace Utility {
             c = b - c;
 #ifndef FITTING
             if(i % 2 == 0)
-                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8);
+                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-8,1E-8);
             else 
-                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-16,1E-8);
+                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-8,1E-8);
 #else //FITTING
             double err;
             if(i % 2 == 0)

@@ -46,7 +46,8 @@ namespace Beam {
                 xVec.push_back(exp(-uMin-i*uStep));
             }
 
-            for(unsigned int j = 0; j < nQ; ++j) {
+            qVec.push_back(1.3);
+            for(unsigned int j = 0; j < nQ-1; ++j) {
                 qVec.push_back(qBase*exp(exp(t0+j*dtt)));
             }
         }

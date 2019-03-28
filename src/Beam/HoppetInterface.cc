@@ -23,8 +23,8 @@ namespace Utility {
     Hoppet::Hoppet(LHAPDF::PDF *p, const double& mc, const double& mb, const double& mt) {
         const double ymax = log(1E8);
         const double dy = 0.1;
-        const double Qmin = 1.3;
-        const double Qmax = 40000;
+        const double Qmin = 1.2;
+        const double Qmax = 1E9;
         const double dlnlnQ = dy/4;
         const int nloop = 3;
         const int order = -6;
