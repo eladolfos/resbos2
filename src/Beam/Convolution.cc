@@ -50,7 +50,6 @@ namespace Beam {
             for(unsigned int j = 0; j < nQ-1; ++j) {
                 qVec.push_back(qBase*exp(exp(t0+j*dtt)));
             }
-            std::cout << qVec.back() << std::endl;
         }
 
     // Destructor

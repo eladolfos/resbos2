@@ -123,7 +123,7 @@ int main(int argc, char* argv[]) {
     calc -> GridSetup(settings);
 
     // Check if calculation grid exists already and not in fitting mode
-    if(!calc -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") { 
+    if((!calc -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") || settings.GetSetting<std::string>("Mode")=="bSpace") { 
 
         // Setup the convolutions
         LOG_F(INFO,"Setting up the Convolutions");
@@ -161,10 +161,17 @@ int main(int argc, char* argv[]) {
         beams.first -> SetConvolution(conv);
         beams.second -> SetConvolution(conv);
 
-        // Setup the calculation grid
-        LOG_F(INFO,"Setting up the Calculation grid");
-        calc -> GridGen();
-        calc -> SaveGrid();
+        // Don't generate grid if we are only looking at bspace
+        if(settings.GetSetting<std::string>("Mode")!="bSpace") {
+            // Setup the calculation grid
+            LOG_F(INFO,"Setting up the Calculation grid");
+            calc -> GridGen();
+            calc -> SaveGrid();
+        } else {
+            calc -> BSpacePlot(91.18,0);
+            return 0;
+        }
+
 
         delete conv;
     }
@@ -175,6 +182,7 @@ int main(int argc, char* argv[]) {
         calc -> MergeGrid();
 
     delete pool;
+
 
     LOG_F(INFO,"Beginning VEGAS integration");
     Vegas vegas(process->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));

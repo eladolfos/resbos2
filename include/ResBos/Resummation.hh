@@ -48,6 +48,7 @@ namespace ResBos {
             // value of Q, qt, and y
             virtual std::vector<double> GetCalc(double,double,double);
 //            virtual Grid3D GridGen();
+            virtual void BSpacePlot(double,double);
 
             // Setters
             void SetNonPert(NonPertEnum iNonPert_) {iNonPert = iNonPert_;}

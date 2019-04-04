@@ -112,6 +112,7 @@ namespace ResBos {
             //virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
             virtual void SetupBGrid(std::vector<double>, std::vector<double>) {return;}
+            virtual void BSpacePlot(double,double) {throw std::runtime_error("Calculation: This is only valid for the resummed piece");}
 
             // Grid Functions
             void GridSetup(const IO::Settings&);
@@ -123,6 +124,7 @@ namespace ResBos {
             virtual bool LoadGrid();
 
         protected:
+            CentralScale scale;
             //double H(const int, const double);
             std::vector<double> qVals, qTVals, yVals;
             GridType gType; 

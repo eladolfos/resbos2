@@ -23,6 +23,16 @@ void HC::InitializeHists() {
     };
     AddHistogram(qtBins,"qt");
     AddHistogram(qtBins,"qtNorm");
+
+    std::vector<double> qtBins2 = {
+        0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.,
+        11.,12.,13.,14.,15.,16.,17.,18.,19.,20.,21.,
+        22.,23.,24.,25.,26.,27.,28.,29.,30.,31.,32.,
+        33.,34.,35.,36.,37.,38.,39.,40.,41.,42.,43.,
+        44.,45.,50.,55.,60.,65.,70.,75.,80.,85.,90.,
+        95.,100
+    };
+    AddHistogram(qtBins2,"qt2");
 }
 
 // Here all the histograms are filled. They can be accessed through the hists 
@@ -41,6 +51,7 @@ bool HC::FillHists(const std::vector<int>& pids, const std::vector<FourVector>& 
     hists["pt_e"] -> Fill(electron.Pt(), wgt); 
     hists["pt_p"] -> Fill(positron.Pt(), wgt); 
     hists["qt"] -> Fill(Zboson.Pt(), wgt);
+    hists["qt2"] -> Fill(Zboson.Pt(), wgt);
 
     // Transverse momentum can also be calculated from the electron and positron
     hists["qtNorm"] -> Fill((electron+positron).Pt(), wgt);

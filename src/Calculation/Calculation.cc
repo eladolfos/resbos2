@@ -344,17 +344,20 @@ namespace ResBos {
             gridtype = "delsig" + std::to_string(DeltaSigmaOrder);
             scale1 = muR;
             scale2 = muF;
-            scale3 = 0;
+            if(scale == CentralScale::Q) scale3 = 0;
+            else if(scale == CentralScale::MT) scale3 = 1;
         } else if(gType == GridType::Asym) {
             gridtype = "asym" + std::to_string(AsymOrder);
             scale1 = muR;
             scale2 = muF;
-            scale3 = 0;
+            if(scale == CentralScale::Q) scale3 = 0;
+            else if(scale == CentralScale::MT) scale3 = 1;
         } else if(gType == GridType::Pert) {
             gridtype = "Pert" + std::to_string(PertOrder);
             scale1 = muR;
             scale2 = muF;
-            scale3 = 0;
+            if(scale == CentralScale::Q) scale3 = 0;
+            else if(scale == CentralScale::MT) scale3 = 1;
         } else {
             throw std::runtime_error("Invalid grid type");
         }
@@ -404,18 +407,24 @@ namespace ResBos {
         } else if(gType == GridType::DelSig) {
             gridOut << std::setw(20) << "GridType:" << "Delta Sigma" << std::endl;
             gridOut << std::setw(20) << "Delta Sigma Order: " << DeltaSigmaOrder << std::endl;
-            gridOut << std::setw(20) << "muR, muF: " 
-                << muR << ", " << muF << std::endl;
+            gridOut << std::setw(20) << "Central, muR, muF: ";
+            if(scale == CentralScale::Q) gridOut << "Q, ";
+            else if(scale == CentralScale::MT) gridOut << "MT, ";
+            gridOut << muR << ", " << muF << std::endl;
         } else if(gType == GridType::Asym) {
             gridOut << std::setw(20) << "GridType:" << "Asymptotic" << std::endl;
             gridOut << std::setw(20) << "Asymptotic Order: " << AsymOrder << std::endl;
-            gridOut << std::setw(20) << "muR, muF: " 
-                << muR << ", " << muF << std::endl;
+            gridOut << std::setw(20) << "Central, muR, muF: ";
+            if(scale == CentralScale::Q) gridOut << "Q, ";
+            else if(scale == CentralScale::MT) gridOut << "MT, ";
+            gridOut << muR << ", " << muF << std::endl;
         } else if(gType == GridType::Pert) {
             gridOut << std::setw(20) << "GridType:" << "Perturbative" << std::endl;
             gridOut << std::setw(20) << "Perturbative Order: " << PertOrder << std::endl;
-            gridOut << std::setw(20) << "muR, muF: " 
-                << muR << ", " << muF << std::endl;
+            gridOut << std::setw(20) << "Central, muR, muF: ";
+            if(scale == CentralScale::Q) gridOut << "Q, ";
+            else if(scale == CentralScale::MT) gridOut << "MT, ";
+            gridOut << muR << ", " << muF << std::endl;
         } else {
             throw std::runtime_error("Invalid grid type");
         }
@@ -487,17 +496,20 @@ namespace ResBos {
             gridtype = "delsig" + std::to_string(DeltaSigmaOrder);
             scale1 = muR;
             scale2 = muF;
-            scale3 = 0;
+            if(scale == CentralScale::Q) scale3 = 0;
+            else if(scale == CentralScale::MT) scale3 = 1;
         } else if(gType == GridType::Asym) {
             gridtype = "asym" + std::to_string(AsymOrder);
             scale1 = muR;
             scale2 = muF;
-            scale3 = 0;
+            if(scale == CentralScale::Q) scale3 = 0;
+            else if(scale == CentralScale::MT) scale3 = 1;
         } else if(gType == GridType::Pert) {
             gridtype = "Pert" + std::to_string(PertOrder);
             scale1 = muR;
             scale2 = muF;
-            scale3 = 0;
+            if(scale == CentralScale::Q) scale3 = 0;
+            else if(scale == CentralScale::MT) scale3 = 1;
         } else {
             throw std::runtime_error("Invalid grid mode");
         }

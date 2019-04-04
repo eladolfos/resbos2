@@ -27,7 +27,7 @@ class MockBeam : public Beam::Beam {
         MOCK_CONST_METHOD4(BeamMap,::Beam::BDFMap(const int, const int, const double, const double));
 };
 
-class BeamTest : public ::testing::Test {
+class BeamTest : public ::testing::TestWithParam<Beam::BeamType> {
     protected:
         // Set-up work for each test
         virtual void SetUp() {}

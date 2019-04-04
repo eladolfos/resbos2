@@ -8,12 +8,12 @@
 #include "Pdf_test.hh"
 #include "HoppetInterface_test.hh"
 
-//class MockConvolution : public Beam::Convolution {
-//    public:
-//        MOCK_METHOD4(GetConv,double(int,double,double,Conv));
+class MockConvolution : public Beam::Convolution {
+    public:
+        MOCK_METHOD4(GetConv,double(int,double,double,Conv));
 //        MOCK_CONST_METHOD3(GetConv,std::map<int,double>(double,double,Conv));
 //        MOCK_METHOD1(GetGrid,Grid2D(Conv));
-//};
+};
 
 using ::testing::TestWithParam;
 

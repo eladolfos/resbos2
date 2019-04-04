@@ -1,3 +1,4 @@
+#include "ResBos/Electroweak.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/QCDConst.hh"
 #include "ResBos/ResBos.hh"
@@ -58,6 +59,52 @@ namespace ResBos {
         DLOG_F(INFO,"Resummation NonPert: %s", nonPertStr.c_str());
     }
 
+    // Test function for obtaining b-space
+    void Resummation::BSpacePlot(double Q, double y) {
+        double ecm = resbos -> GetECM();
+
+        double x1, x2;
+        x1 = Q/ecm*exp(y);
+        x2 = Q/ecm*exp(-y);
+
+        // Ensure that the partonic fractions are in a physically allowed region
+        if(x1 > 1 || x2 > 1) return;
+
+        // Fill bins according to benchmarking study
+        std::vector<double> binEdges;
+        for(size_t i = 0; i <= 40; ++i) binEdges.push_back(i);
+        for(size_t i = 0; i < 12; ++i) binEdges.push_back(45+i*5);
+
+        // Define couplings using EW class
+        double gvu=2*(0.5)-4*2.0/3.0*abs(resbos->GetProcess()->GetEW()->GetSW2());
+        double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(resbos->GetProcess()->GetEW()->GetSW2());
+        double gau=-1;
+        double gad=1.0;
+        gvu=gvu/2.0; 
+        gvd=gvd/2.0;
+        gau=gau/2.0;
+        gad=gad/2.0;
+
+        double FAC = sqrt(abs(resbos->GetProcess()->GetEW()->GetZCoupl()));
+
+        double QL_Z1 = (gvu-gau)*FAC/2.0; 
+        double QR_Z1 = (gvu+gau)*FAC/2.0;
+        double QL_Z2 = (gvd-gad)*FAC/2.0;
+        double QR_Z2 = (gvd+gad)*FAC/2.0;
+
+        for(size_t i = 0; i < binEdges.size()-1; ++i) {
+            double binCenter = binEdges[i] + (binEdges[i+1]-binEdges[i])/2.0;
+            double eta = QCD::B0/binCenter;
+            double bspaceZU = FTransform(eta, Q, 1.0, x1, x2, 0)/Utility::BesJ0(eta)/eta;
+            double bspaceZD = FTransform(eta, Q, 1.0, x1, x2, 2)/Utility::BesJ0(eta)/eta;
+
+            double bspace = bspaceZU*(QL_Z1*QL_Z1+QR_Z1*QR_Z1)
+                          + bspaceZD*(QL_Z2*QL_Z2+QR_Z2*QR_Z2);
+
+            std::cout << binCenter << " " << QCD::B0/binCenter << " " << bspace << std::endl;
+        }
+    }
+
     // Driver function to get Resummation piece
     std::vector<double> Resummation::GetCalc(double Q, double qt, double y) {
         std::vector<double> resum(resbos -> GetProcess() -> GetChannels()*2);
@@ -84,7 +131,7 @@ namespace ResBos {
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
 
             // Preform integral over the zeros of the bessel function using an accelerated series approach
-            // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-8 precision
+            // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-6 precision
             auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
             Utility::Integrate FTransformInt(FTransformFunc);
             double resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);

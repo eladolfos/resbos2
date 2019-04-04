@@ -3,9 +3,9 @@
     - Z0
     - etc.
 - Update GTests for untested code
+- Command line parser
 - Figure out better way for Pert pieces in matrix element calculation
 - Get the G Terms working correctly for gluon initiated states
-- Address scale variations in A, B, etc.
 - Multithread Convolutions and grid generation
 - Allow user to define decay products (electron or muon)
 - Add in the different Higgs decay modes

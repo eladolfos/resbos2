@@ -74,7 +74,7 @@ namespace ResBos {
         }
 
         // Cuts on the intermediate boson
-        if(q.M() < qMin || q.M() > qMax) return false;
+        if((q.M() < qMin || q.M() > qMax) && qMin != qMax) return false;
         if(q.Pt() < qtMin || q.Pt() > qtMax) return false;
         if(std::abs(q.Rapidity()) < yMin || std::abs(q.Rapidity()) > yMax) return false;
 

@@ -19,7 +19,11 @@ namespace ResBos {
         SetMuF(s -> GetSettingDouble("muF"));
         SetMuR(s -> GetSettingDouble("muR"));
         Calculation::Initialize(s,r);
+        if(s -> GetSettingString("scale") == "Q") scale = CentralScale::Q;
+        else if(s -> GetSettingString("scale") == "MT") scale = CentralScale::MT;
+        else throw std::runtime_error("Asymptotic: Invalid scale choice: " + s -> GetSettingString("scale"));
         DLOG_F(INFO,"Asymptotic Order: %d", GetAsymOrder());
+        DLOG_F(INFO,"Asymptotic Scale: %s", s -> GetSettingString("scale"));
     }
 
     std::vector<Conv> Asymptotic::GetNeededConvs() const{
@@ -59,8 +63,11 @@ namespace ResBos {
             return asym;
         }
 
-        double coupl = resbos -> GetProcess() -> GetCoupling(GetMuR()*Q);
-        double alpi = resbos -> GetAlpi(GetMuR()*Q);
+        double mu = Q;
+        if(scale == CentralScale::MT) mu = sqrt(Q*Q+qt*qt);
+
+        double coupl = resbos -> GetProcess() -> GetCoupling(GetMuR()*mu);
+        double alpi = resbos -> GetAlpi(GetMuR()*mu);
 
         asym = CalcTerms(x1,x2,Q,qt);
         for(size_t i = 0; i < asym.size(); i++) {
@@ -73,10 +80,13 @@ namespace ResBos {
 
     std::vector<double> Asymptotic::CalcTerms(double x1, double x2, double Q, double qt) const {
         double dlnQ = 2*log(Q/qt);
-        int nf = resbos -> GetNF(GetMuR()*Q); 
+        double mu = Q;
+        if(scale == CentralScale::MT) mu = sqrt(Q*Q+qt*qt);
+        int nf = resbos -> GetNF(GetMuR()*mu); 
         double lnMuR, lnMuF;
+
         std::vector<double> Asym;
-        double alpi = resbos -> GetAlpi(GetMuR()*Q);
+        double alpi = resbos -> GetAlpi(GetMuR()*mu);
         std::pair<Beam::Beam*,Beam::Beam*> beams = resbos -> GetBeams();
         double symmetric = 0, asymmetric = 0;
         for(int i = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
@@ -87,10 +97,10 @@ namespace ResBos {
                 || resbos -> GetProcess() -> Name() == "WMinus") {
                     ckm = resbos -> GetProcess() -> GetEW() -> GetCKM(parton.first, parton.second);
                 }
-                ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder()-1,parton.first, x1,GetMuF()*Q),
-                        cMap12=beams.first -> BeamMap(GetAsymOrder()-1,parton.second,x1,GetMuF()*Q),
-                        cMap21=beams.second -> BeamMap(GetAsymOrder()-1,parton.first, x2,GetMuF()*Q),
-                        cMap22=beams.second -> BeamMap(GetAsymOrder()-1,parton.second,x2,GetMuF()*Q);
+                ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder()-1,parton.first, x1,GetMuF()*mu),
+                        cMap12=beams.first -> BeamMap(GetAsymOrder()-1,parton.second,x1,GetMuF()*mu),
+                        cMap21=beams.second -> BeamMap(GetAsymOrder()-1,parton.first, x2,GetMuF()*mu),
+                        cMap22=beams.second -> BeamMap(GetAsymOrder()-1,parton.second,x2,GetMuF()*mu);
 
                 // Alpha_s contribution to asymptotic piece
                 q_qb += ckm*(C11(nf,cMap11,cMap22)*dlnQ+C10(nf,cMap11,cMap22));
@@ -107,9 +117,9 @@ namespace ResBos {
                             +C21(nf,cMap12,cMap21)*dlnQ
                             +C20(nf,cMap12,cMap21))*alpi*ckm;
 
-                    if(GetMuF() != 1 || GetMuR() != 1) {
-                        lnMuR = -2*log(GetMuR());
-                        lnMuF = -2*log(GetMuF());
+                    if(GetMuF() != 1 || GetMuR() != 1 || scale == CentralScale::MT) {
+                        lnMuR = -2*log(GetMuR()*mu/Q);
+                        lnMuF = -2*log(GetMuF()*mu/Q);
                         q_qb += (C21log(nf,cMap11,cMap22,lnMuR,lnMuF)*dlnQ
                                 +C20log(nf,cMap11,cMap22,lnMuR,lnMuF))*alpi*ckm;
                         qb_q += (C21log(nf,cMap21,cMap12,lnMuR,lnMuF)*dlnQ
@@ -130,9 +140,9 @@ namespace ResBos {
                                 +C32(nf,cMap21,cMap12)*pow(dlnQ,2)
                                 +C31(nf,cMap21,cMap12)*dlnQ
                                 +C30(nf,Q,cMap21,cMap12))*pow(alpi,2)*ckm;
-                        if(GetMuF() != 1 || GetMuR() != 1) {
-                            lnMuR = -2*log(GetMuR());
-                            lnMuF = -2*log(GetMuF());
+                        if(GetMuF() != 1 || GetMuR() != 1 || scale == CentralScale::MT) {
+                            lnMuR = -2*log(GetMuR()*mu/Q);
+                            lnMuF = -2*log(GetMuF()*mu/Q);
                             q_qb += (C33log(nf,cMap11,cMap22,lnMuR,lnMuF)*pow(dlnQ,3) 
                                     +C32log(nf,cMap11,cMap22,lnMuR,lnMuF)*pow(dlnQ,2)
                                     +C31log(nf,cMap11,cMap22,lnMuR,lnMuF)*dlnQ
