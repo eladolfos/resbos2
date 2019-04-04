@@ -374,7 +374,7 @@ namespace ResBos {
         double B1 = GetB1(nf);
 
         return lnMuR*(-2*B1*beta0(nf)*cmap1[cv::PDF]*cmap2[cv::PDF]
-                -beta0(nf)*(cmap1[cv::P1]*cmap1[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]))
+                -beta0(nf)*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]))
              + lnMuF*(B1*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF])
                      +cmap1[cv::P1]*cmap2[cv::P1]
                      +0.5*(cmap1[cv::P1P1]*cmap2[cv::PDF]+cmap2[cv::P1P1]*cmap1[cv::PDF]));
