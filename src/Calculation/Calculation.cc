@@ -484,7 +484,7 @@ namespace ResBos {
         double ecm = resbos -> GetECM();
 
         std::string gridtype;
-        double scale1, scale2, scale3;
+        double scale1, scale2, scale3 = 0;
         if(gType == GridType::Resum) {
             gridtype = "w" + std::to_string(AOrder) + std::to_string(BOrder)
                 + std::to_string(COrder);

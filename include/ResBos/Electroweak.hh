@@ -13,6 +13,7 @@ namespace IO {
 class Electroweak {
     public:
         // Constructors and Destructors
+        Electroweak() {};
         Electroweak(const IO::Settings *s);
         virtual ~Electroweak() {};
 

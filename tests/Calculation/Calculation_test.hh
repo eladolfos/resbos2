@@ -3,9 +3,16 @@
 
 #include "gmock/gmock.h"
 #include "ResBos/Calculation.hh"
+#include "../ResBos_test.hh"
+#include "../Utilities/Settings_test.hh"
+#include "../Beam/Beam_test.hh"
+#include "../Process/Process_test.hh"
 
 using ::testing::Return;
+using ::testing::ReturnPointee;
 using ::testing::_;
+using ::testing::AtLeast;
+using ::testing::An;
 
 class MockCalc : public ResBos::Calculation {
     public:

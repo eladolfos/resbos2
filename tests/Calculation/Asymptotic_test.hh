@@ -46,8 +46,6 @@ class AsymptoticTest : public ::testing::Test {
                 .WillRepeatedly(Return(0.5));
             EXPECT_CALL(*process,GetPartons(0))
                 .WillRepeatedly(Return(::ResBos::Partons({{1,-1},{3,-3},{5,-5}})));
-            EXPECT_CALL(*process,GetInitState())
-                .WillRepeatedly(Return(InitialState::qq));
             EXPECT_CALL(*process,H1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
             EXPECT_CALL(*process,H2(An<int>()))

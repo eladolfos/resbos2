@@ -27,7 +27,20 @@ namespace ResBos {
             void Initialize(IO::Settings*, ResBos*);
 
             static std::string GetName() {return "Asymptotic";}
-            std::vector<Conv> GetNeededConvs() const;
+            inline std::vector<Conv> GetNeededConvs() const {
+                std::vector<Conv> neededGrids;
+                if(GetAsymOrder()>1) {
+                    neededGrids.push_back(Conv::C1);
+                    neededGrids.push_back(Conv::C1P1);
+                    if(GetAsymOrder()>2) {
+                        neededGrids.push_back(Conv::C2);
+                        neededGrids.push_back(Conv::C1P1P1);
+                        neededGrids.push_back(Conv::C1P2);
+                        neededGrids.push_back(Conv::C2P1);
+                    }
+                }
+                return neededGrids;
+            }
             bool IsRegistered() {return registered;}
 
             // Calculate Asymptotic piece
