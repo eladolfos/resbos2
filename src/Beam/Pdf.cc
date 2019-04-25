@@ -28,6 +28,7 @@ namespace Utility {
         as.setQuarkMass(4, s->GetSettingDouble("mc"));
         as.setQuarkMass(5, s->GetSettingDouble("mb"));
         as.setQuarkMass(6, s->GetSettingDouble("mt"));
+        as.setFlavorScheme(LHAPDF::AlphaS::VARIABLE,5);
     }
 
     // Initialize the PDF for the calculation for a given set and set index
@@ -46,6 +47,7 @@ namespace Utility {
         as.setQuarkMass(4, s->GetSettingDouble("mc"));
         as.setQuarkMass(5, s->GetSettingDouble("mb"));
         as.setQuarkMass(6, s->GetSettingDouble("mt"));
+        as.setFlavorScheme(LHAPDF::AlphaS::VARIABLE,5);
     }
 
     PDF::PDF(const PDF& other) {

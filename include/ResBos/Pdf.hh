@@ -31,6 +31,7 @@ namespace Utility {
 
             virtual double Alphas(double Q);
             virtual double Alpi(double Q) {return Alphas(Q)/M_PI;}
+            virtual double Alpi2(double Q) {return as.alphasQ(Q)/M_PI;}
             virtual double Apdf(int pid, double x, double Q);
             virtual int NF(double Q);
             LHAPDF::PDF* GetPDF() const {return pdf;}
