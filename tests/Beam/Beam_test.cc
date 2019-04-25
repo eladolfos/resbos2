@@ -61,10 +61,10 @@ TEST_P(BeamTest, BeamHoppet) {
 }
 
 TEST_P(BeamTest, BeamConv) {
-     std::vector<Beam::BDF> pdfs = {
-         BDF::C,BDF::C1,BDF::C2,BDF::C1P1,BDF::C1P1P1,BDF::C1P2,BDF::C2P1,
-         BDF::G1,BDF::G1P1
-     };
+    std::vector<Beam::BDF> pdfs = {
+        BDF::C,BDF::C1,BDF::C2,BDF::C1P1,BDF::C1P1P1,BDF::C1P2,BDF::C2P1,
+        BDF::G1,BDF::G1P1
+    };
     Beam::Beam beam(GetParam(),FourVector(0,0,6500,6500));
 
     MockConvolution *conv = new MockConvolution();
@@ -80,11 +80,43 @@ TEST_P(BeamTest, BeamConv) {
 
     beam.SetConvolution(conv);
     for(auto pdf : pdfs) EXPECT_EQ(beam.PDF(pdf,2,0.2,10),conv->GetConv(2,0.2,10,BDF2Conv.at(pdf)));
-        
+
 }
 
 TEST_P(BeamTest, BeamMap) {
+    std::vector<Beam::BDF> pdfs = {
+        BDF::PDF,BDF::P1,BDF::P2,BDF::P3,BDF::P1P1,BDF::P1P1P1,BDF::P1P2,BDF::P2P1,
+        BDF::C1,BDF::C2,BDF::C1P1,BDF::C1P1P1,BDF::C1P2,BDF::C2P1
+    };
     Beam::Beam beam(GetParam(),FourVector(0,0,6500,6500));
+
+    Utility::PDF *pdf = new MockPDF();
+    MockHoppet *hoppet = new MockHoppet();
+    MockConvolution *conv = new MockConvolution();
+
+    if(GetParam() != BeamType::Cu) {
+        EXPECT_CALL(*hoppet,GetConvolution(_,_,_,_))
+            .Times(14)
+            .WillRepeatedly(Return(0.2));
+        EXPECT_CALL(*conv,GetConv(_,_,_,_))
+            .Times(12)
+            .WillRepeatedly(Return(0.2));
+    } else {
+        EXPECT_CALL(*hoppet,GetConvolution(_,_,_,_))
+            .Times(28)
+            .WillRepeatedly(Return(0.2));
+        EXPECT_CALL(*conv,GetConv(_,_,_,_))
+            .Times(24)
+            .WillRepeatedly(Return(0.2));
+    }
+
+    beam.SetPDF(pdf);
+    beam.SetHoppet(hoppet);
+    beam.SetConvolution(conv);
+
+    auto beamMap = beam.BeamMap(2,1,0.2,10);
+
+    for(auto pdf : pdfs) EXPECT_EQ(beamMap[pdf], beam.PDF(pdf,1,0.2,10));
 }
 
 INSTANTIATE_TEST_SUITE_P(AllBeams,BeamTest,::testing::ValuesIn(beams));
