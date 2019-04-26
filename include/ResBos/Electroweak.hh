@@ -61,8 +61,8 @@ class Electroweak {
         double GF, gamW, gamZ, gamH, gamT;
         double alphaEM0, alphaEMMz;
         int alphaEMOrder;
-        const std::array<double,5> Q2Step{0.26e-6, 0.011, 0.25, 3.5, 90.};
-        std::array<double,5> betaEM{0.1061, 0.2122, 0.460, 0.700, 0.725};
+        const std::array<double,5> Q2Step{{0.26e-6, 0.011, 0.25, 3.5, 90.}};
+        std::array<double,5> betaEM{{0.1061, 0.2122, 0.460, 0.700, 0.725}};
         std::array<double,5> alphaEMStep;
         std::map<int,double> CKM;
 };

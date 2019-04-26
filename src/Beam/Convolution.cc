@@ -152,8 +152,14 @@ namespace Beam {
             case Conv::C2P1:
                 C2P1f = CalcC2Grid(1);
                 break;
-            default:
+            case Conv::G1:
+                G1f = CalcG1Grid();
                 break;
+            case Conv::G1P1:
+                G1P1f = CalcG1Grid(1);
+                break;
+            default:
+                throw std::runtime_error("Conv: Invalid convolution requested");
         }
     }
 
@@ -551,6 +557,53 @@ namespace Beam {
         return PDFMap;
     }
 
+    // Convolution calculation for G1xF using FFTs
+    std::map<int, Utility::Grid2D*> Convolution::CalcG1Grid(int mode) {
+        if(mode == 0) {
+            std::cout << "Initializing G1xF...";
+            LOG_F(INFO,"Begin initializing G1xF");
+        } else if(mode == 1) {
+            std::cout << "Initializing G1xP1xF...";
+            LOG_F(INFO,"Begin initializing G1xP1xF");
+        } else {
+            throw std::runtime_error("Invalid convolution for G1.");
+        }
+        std::cout << std::endl;
+
+        std::map<int,Utility::Grid2D*> PDFMap;
+        for(int pid=-5; pid<=5; ++pid) {
+            PDFMap[pid] = new Utility::Grid2D(xVec,qVec);
+        }
+
+        ProgressBar pb(N*nQ);
+        for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
+            auto t1 = std::chrono::high_resolution_clock::now();
+            const double Q = qVec[iQ];
+            const int nf = pdf -> NF(Q);
+            const int pid = 0;
+            for(unsigned int i = 0; i < N; ++i) {
+                double x = xVec[i];
+                double test_quark = G1Conv(pid, x, Q, mode, mainThread);
+                PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
+                pb.Update(1);
+                pb.Display();
+            }
+            auto t5 = std::chrono::high_resolution_clock::now();
+            auto pidTime = t5-t1;
+            auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
+            LOG_F(INFO,"Total time for Q=%f: %f ms",Q,duration);
+        }
+        if(mode == 0) {
+            LOG_F(INFO,"Finished initializing C2xF");
+        } else if(mode == 1) {
+            LOG_F(INFO,"Finished initializing C2xP1xF");
+        }
+
+        pb.Done();
+        std::cout << "done" << std::endl;
+        return PDFMap;
+    }
+
     // Function to preform the convolution integral
     double Convolution::Convolve(double x, std::function<double(double)> func) const {
         Utility::Integrate IntFp(func);
@@ -655,7 +708,7 @@ namespace Beam {
 
         auto fp = std::bind(&Convolution::HCxF, this, pid, x, mu, _1, mode);
         result += Convolve(x,fp);
-        DLOG_F(3,"Scheme Dependence %s(%d,%e,%e) = %e",name,pid,x,mu,result);
+        DLOG_F(3,"Scheme Dependence %s(%d,%e,%e) = %e",name.c_str(),pid,x,mu,result);
         return result;
     }
 
@@ -1014,6 +1067,10 @@ namespace Beam {
                 return C2f;
             case Conv::C2P1:
                 return C2P1f;
+            case Conv::G1:
+                return G1f;
+            case Conv::G1P1:
+                return G1P1f;
             default:
                 throw std::runtime_error("Convolution: Requested grid is not stored");
         }
@@ -1047,6 +1104,14 @@ namespace Beam {
             case Conv::C2P1:
                 grid = C2P1f;
                 gridString = "C2P1";
+                break;
+            case Conv::G1:
+                grid = G1f;
+                gridString = "G1";
+                break;
+            case Conv::G1P1:
+                grid = G1P1f;
+                gridString = "G1P1";
                 break;
             default:
                 throw std::runtime_error("Convolution: Requested grid is not to be saved");
@@ -1125,6 +1190,12 @@ namespace Beam {
                 break;
             case Conv::C2P1:
                 gridString = "C2P1";
+                break;
+            case Conv::G1:
+                gridString = "G1";
+                break;
+            case Conv::G1P1:
+                gridString = "G1P1";
                 break;
             default:
                 throw std::runtime_error("Convolution: Requested grid is not possible to load");
@@ -1232,6 +1303,12 @@ namespace Beam {
                 break;
             case Conv::C2P1:
                 C2P1f = grid;
+                break;
+            case Conv::G1:
+                G1f = grid;
+                break;
+            case Conv::G1P1:
+                G1P1f = grid;
                 break;
             default:
                 throw std::runtime_error("Convolution: Requested grid is not possible to load");
