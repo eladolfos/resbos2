@@ -67,6 +67,8 @@ namespace Beam {
             bool GetC1P2Grid();
             bool GetC2Grid();
             bool GetC2P1Grid();
+            bool GetG1Grid();
+            bool GetG1P1Grid();
 
             // Convolution I/O
             bool SaveGrid(const Conv) const;
@@ -77,6 +79,7 @@ namespace Beam {
             void CalcCGrid();
             std::map<int,Utility::Grid2D*> CalcC1Grid(const int mode = 0);
             std::map<int,Utility::Grid2D*> CalcC2Grid(const int mode = 0);
+            std::map<int,Utility::Grid2D*> CalcG1Grid(const int mode = 0);
 
             // Helper functions for the FFT calculation
             double C1qq(const double&) const;

@@ -1,6 +1,7 @@
 #include <cmath>
 
 #include "ResBos/Beam.hh"
+#include "ResBos/Calculation.hh"
 #include "ResBos/Electroweak.hh"
 #include "ResBos/PhaseSpace.hh"
 #include "ResBos/Process/Higgs.hh"
@@ -74,8 +75,14 @@ Partons Higgs::GetPartons(int) const {
 }
 
 double Higgs::CxFCxF(double mu, double x1, double x2, int) const {
-    return resbos -> GetBeams().first -> PDF(Beam::BDF::C,0,x1,mu)
-         * resbos -> GetBeams().second -> PDF(Beam::BDF::C,0,x2,mu);
+    double result = resbos -> GetBeams().first -> PDF(Beam::BDF::C,0,x1,mu)
+                  * resbos -> GetBeams().second -> PDF(Beam::BDF::C,0,x2,mu);
+    if(resbos -> GetCalculation() -> GetCOrder() > 1) {
+        result += (resbos -> GetBeams().first -> PDF(Beam::BDF::G1,0,x1,mu)
+         * resbos -> GetBeams().second -> PDF(Beam::BDF::G1,0,x2,mu))
+         * pow(resbos->GetAlpi(mu),2);
+    }
+    return result;
 }
 
 double Higgs::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {

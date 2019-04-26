@@ -136,7 +136,7 @@ int main(int argc, char* argv[]) {
         conv -> SetPDFs(pdfs);
         // TODO: Add in so only need ones are generated (improve speed for lower orders, especially not including C2P1)
         std::vector<Conv> convEnums = {
-            Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1
+            Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1, Conv::G1, Conv::G1P1
         };
         
         // If using Convolution interpolation grids, then try to load.
