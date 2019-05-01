@@ -25,6 +25,7 @@ class DrellYan : public Process {
 
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
+        virtual int GetAlphasCoupling() const {return 0;}
         virtual double H1() const;
         virtual double H2(const double Q) const;
         virtual double H2(const int nf = 5) const;
@@ -121,6 +122,7 @@ class A0 : public Process {
         void InitializeMCFM() {return;};
 
         // Information about the calculation
+        virtual int GetAlphasCoupling() const {return 0;}
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}
@@ -181,6 +183,7 @@ class Z0 : public Process {
         void InitializeMCFM() {return;};
 
         // Information about the calculation
+        virtual int GetAlphasCoupling() const {return 0;}
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}

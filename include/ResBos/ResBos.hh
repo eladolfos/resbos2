@@ -46,7 +46,7 @@ class ResBos {
         // Process interface
         virtual void SetProcess(std::shared_ptr<Process> p) {process = p;}
         virtual std::shared_ptr<Process> GetProcess() const {return process;} 
-        virtual double H(const int&, const double&) const;
+        virtual double H(const int&, const double&, const double&) const;
 
         // Setting interface
         virtual void SetSettings(IO::Settings*);

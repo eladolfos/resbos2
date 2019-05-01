@@ -18,6 +18,7 @@ class Wpm : public Process {
 
         // Information pertaining to the hard part and matrix element
         virtual int GetNDim() const {return nDim;}
+        virtual int GetAlphasCoupling() const {return 0;}
         virtual double H1() const;
         virtual double H2(const double Q) const;
         virtual double H2(const int nf = 5) const;

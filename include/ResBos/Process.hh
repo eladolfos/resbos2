@@ -46,6 +46,7 @@ namespace ResBos {
             virtual const std::vector<int>& PIDs() const = 0;
             std::string Name() const {return name;}
             virtual double Charge(int,int) const {return 1;}
+            virtual int GetAlphasCoupling() const = 0;
 
             // Information pertaining to the hard part and matrix element
             virtual int GetNDim() const = 0;

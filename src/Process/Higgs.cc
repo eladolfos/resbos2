@@ -97,7 +97,7 @@ double Higgs::H1() const {
 double Higgs::H2(const double Q) const {
     // This is the value in the limit mt->infinity
     using namespace QCD;
-    const double LQ = log(Q*Q/(pow(GetEW()->GetMtReal(),2)));
+    const double LQ = 2.0*log(Q/GetEW()->GetMtReal());
     const int nf = resbos -> GetNF(Q);
     return CA*CA*(3187.0/288.0+7.0/8.0*LQ+157.0/72.0*pi2+13.0/144.0*pi2*pi2-55.0/18.0*ZETA3)
          + CA*CF*(-145.0/24.0-11.0/8.0*LQ-3.0/4.0*pi2)
