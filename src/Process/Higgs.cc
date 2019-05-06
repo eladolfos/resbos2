@@ -52,11 +52,16 @@ void Higgs::InitializeMCFM() {
 }
 
 double Higgs::ME(std::vector<double>, std::vector<double>) const {
+    if(nDim == 5) {
     // psPoint[0] = Q
     // psPoint[1] = q_T
     // psPoint[2] = y
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
+        double mH = GetEW() -> GetMhReal();
+        double gH = GetEW() -> GetGamH();
+        double propagator = pow(Q*Q-mH*mH,2)+pow(Q,4)*pow(gH/mH,2);
+    }
     
     return 0;
 }

@@ -311,14 +311,7 @@ namespace ResBos {
 #ifndef FITTING
         double sud = Sudakov(b,Q);
         if(sud < 1E-8) return 0;
-
-        x1 = 1.0312884472064850e-2;
-        x2 = 1.2596185538767197e-2;
-        mu = 21.783067651448842;
-
         double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
-
-        std::cout << cfcf << std::endl;
 
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
 #else //FITTING
