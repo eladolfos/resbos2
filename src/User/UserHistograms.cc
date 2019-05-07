@@ -1,3 +1,5 @@
+#include <cmath>
+
 #include "ResBos/FourVector.hh"
 #include "ResBos/ThreeVector.hh"
 #include "ResBos/Histogram.hh"
@@ -33,6 +35,19 @@ void HC::InitializeHists() {
         95.,100
     };
     AddHistogram(qtBins2,"qt2");
+    AddHistogram(qtBins2,"qt2y0");
+    AddHistogram(qtBins2,"qt2y12");
+    AddHistogram(qtBins2,"qt2y24");
+
+    std::vector<double> qtLogBins = {
+        -1,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.2,-0.1,0.0,
+        0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,
+        1.4,1.5,1.6,1.7,1.8,1.9,2
+    };
+    AddHistogram(qtLogBins,"qtLog");
+    AddHistogram(qtLogBins,"qtLogy0");
+    AddHistogram(qtLogBins,"qtLogy12");
+    AddHistogram(qtLogBins,"qtLogy24");
 }
 
 // Here all the histograms are filled. They can be accessed through the hists 
@@ -52,6 +67,17 @@ bool HC::FillHists(const std::vector<int>& pids, const std::vector<FourVector>& 
     hists["pt_p"] -> Fill(positron.Pt(), wgt); 
     hists["qt"] -> Fill(Zboson.Pt(), wgt);
     hists["qt2"] -> Fill(Zboson.Pt(), wgt);
+    hists["qtLog"] -> Fill(log10(Zboson.Pt()), wgt);
+    if(std::abs(Zboson.Rapidity()) < 0.05) {
+        hists["qt2y0"] -> Fill(Zboson.Pt(), wgt);
+        hists["qtLogy0"] -> Fill(log10(Zboson.Pt()), wgt);
+    } else if(std::abs(Zboson.Rapidity()) < 1.25 and std::abs(Zboson.Rapidity()) > 1.15) {
+        hists["qt2y12"] -> Fill(Zboson.Pt(), wgt);
+        hists["qtLogy12"] -> Fill(log10(Zboson.Pt()), wgt);
+    } else if(std::abs(Zboson.Rapidity()) > 2.2) {
+        hists["qt2y24"] -> Fill(Zboson.Pt(), wgt);
+        hists["qtLogy24"] -> Fill(log10(Zboson.Pt()), wgt);
+    }
 
     // Transverse momentum can also be calculated from the electron and positron
     hists["qtNorm"] -> Fill((electron+positron).Pt(), wgt);

@@ -48,6 +48,7 @@ namespace ResBos {
         if(nonPertStr.compare("Gaussian") == 0) iNonPert = NonPertEnum::Gaussian;
         else if(nonPertStr.compare("BLNY") == 0) iNonPert = NonPertEnum::BLNY;
         else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
+        else if(nonPertStr.compare("Benchmarking") == 0) iNonPert = NonPertEnum::Benchmark;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
         DLOG_F(INFO,"Resummation A Order: %d", GetAOrder());
@@ -341,6 +342,8 @@ namespace ResBos {
                 return exp(-b2*(g[0]+g[2]*log(100*x1*x2)+g[1]*log(Q/2.0/Q0)));
             case NonPertEnum::SIYY:
                 return exp(-(b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda)))+g[1]*log(b/GetBStar(b))*log(Q/Q0)));
+            case NonPertEnum::Benchmark:
+                return 0;
             default:
                 throw std::runtime_error("Resummation: Invalid NonPert Function");
         }

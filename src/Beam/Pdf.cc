@@ -79,6 +79,9 @@ namespace Utility {
 
     // Return the nf value, ensuring that it is accesssed only on one thread
     int PDF::NF(double Q) {
+        // Benchmarking
+        return 5;
+
         std::lock_guard<std::mutex> lock(nfMutex);
         int nf = as.numFlavorsQ(Q);
         if(nf > 5) nf = 5;

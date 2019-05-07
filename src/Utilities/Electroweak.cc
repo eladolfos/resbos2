@@ -77,6 +77,12 @@ Electroweak::Electroweak(const IO::Settings *s){
         mT.imag(gamT);
     }
 
+    // Benchmarking masses
+    mZ = mZ/sqrt(1.0+pow(gamZ/mZ,2));
+    gamZ = (gamZ/sqrt(1.0+pow(gamZ/mZ,2))).real();
+    mW = mW/sqrt(1.0+pow(gamW/mW,2));
+    gamW = (gamW/sqrt(1.0+pow(gamW/mW,2))).real();
+
     LOG_F(INFO,"Calculating Electroweak parameters");
     CalculateParams();
     LOG_F(INFO,"W Mass = %f + %f i",mW.real(),mW.imag());
@@ -109,6 +115,15 @@ Electroweak::Electroweak(const IO::Settings *s){
             *sqrt(pow(1.0-2.0*km_rho,2)+km_eta*km_eta),2);                      // |V_cd|^2 
     CKM[12] = pow(1.0-km_l*km_l/2.0-pow(km_l,4)/8.0*(1.0+4*pow(km_a,2)),2);     // |V_cs|^2
     CKM[20] = pow(km_a*km_l*km_l,2);                                            // |V_cb|^2
+
+    // Benchmarking CKM
+    CKM[2] = pow(0.97446,2);   // |V_ud|^2
+    CKM[6] = pow(0.22452,2);   // |V_us|^2
+    CKM[10] = pow(0.00365,2);  // |V_ub|^2
+
+    CKM[4] = pow(0.22438,2);   // |V_cd|^2
+    CKM[12] = pow(0.97359,2);  // |V_cs|^2
+    CKM[20] = pow(0.04214,2);  // |V_cb|^2
 
     // Initialize Alpha_EM
     initAlpha(s);
