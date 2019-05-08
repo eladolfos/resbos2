@@ -17,20 +17,18 @@ namespace IO {
             // Constructors and Destructors
             Settings() {
                 cfgProcess = new ConfigParser();
-                cfgCuts = new ConfigParser();
-                cfgModel = new ConfigParser();
                 SetMandatory();
                 SetDefaults();
             }
-            Settings(std::vector<std::string> fNames);
+            Settings(std::string fName);
             virtual ~Settings();
 
             // Get Settings
             template<typename SettingsType> 
             SettingsType GetSetting(const std::string& key) const {
-                if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<SettingsType>(key); 
-                else if(cfgCuts->KeyExists(key)) return cfgCuts->GetValueOfKey<SettingsType>(key);
-                else if(cfgModel->KeyExists(key)) return cfgModel->GetValueOfKey<SettingsType>(key);
+                if(cmdSettings.find(key) != cmdSettings.end()) 
+                    return Convert::StringtoT<SettingsType>(cmdSettings.find(key) -> second);
+                else if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<SettingsType>(key); 
                 else if(defaultSettings.find(key) != defaultSettings.end())
                     return Convert::StringtoT<SettingsType>(defaultSettings.find(key)->second);
                 else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) == mandatorySettings.end())
@@ -54,23 +52,21 @@ namespace IO {
             virtual bool GetSettingBool(const std::string& key) const;
 
             virtual void AddSetting(std::string,std::string);
+            virtual void AddSettingCmdLine(std::string,std::string);
 
             // Ensure the setting exists
             bool KeyExists(const std::string &key) const {
                 if(cfgProcess->KeyExists(key)) return true; 
-                else if(cfgCuts->KeyExists(key)) return true;
-                else if(cfgModel->KeyExists(key)) return true;
                 else return false;
             }
         private:
             std::vector<std::string> mandatorySettings;
             std::map<std::string, std::string, ciLess> defaultSettings; 
+            std::map<std::string, std::string, ciLess> cmdSettings; 
             void SetDefaults();
             void SetMandatory();
             std::string fName;
             ConfigParser *cfgProcess;
-            ConfigParser *cfgCuts;
-            ConfigParser *cfgModel;
     };
 
     template<> 

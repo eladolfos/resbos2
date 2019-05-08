@@ -17,8 +17,7 @@ RESBOS* CreateResbos(char* fname, size_t len) {
     RESBOS* resbos = new RESBOS(); 
 
     // Load Settings
-    std::vector<std::string> cfgFiles = {fname, "standard.dat", "cuts.dat"}; 
-    IO::Settings settings(cfgFiles);
+    IO::Settings settings(fname);
     resbos -> SetSettings(&settings);
 
     // Setup beams

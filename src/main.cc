@@ -3,6 +3,7 @@
 #include "ResBos/Histogram.hh"
 
 #include "ResBos/loguru.hpp"
+#include "CLI/CLI.hpp"
 
 #ifdef HAVE_ROOT
 #ifdef ROOT6
@@ -43,14 +44,30 @@ int main(int argc, char* argv[]) {
     loguru::add_file("resbos.log",loguru::Truncate,loguru::Verbosity_INFO);
     PrintSplash();
 
+    // Default config file to be used and output files to be stored
+    std::string cfgFile = "resbos.config";
+    std::string outputFolder = ".";
+
+    // Command line options
+    int seed, nthreads, itmax1, itmax2, ncall1, ncall2;
+    bool writeEvents, gridGen;
+
     // Parse the command line options
-//    cxxopts::Options options("ResBos2","ResBos2: A Monte Carlo Resummation code");
-//    options.add_options()
-//        ("p,process","Change the input process file. Default is resbos.config",cxxopts::value<std::string>())
-//        ("m,params","Change the input parameter file. Default is standard.dat",cxxopts::value<std::string>())
-//        ("c,cuts","Change the input cuts file. Default is cuts.dat",cxxopts::value<std::string>());
-//
-//    options.parse(argc, argv);
+    CLI::App app{"ResBos2: A Monte Carlo Resummation code"};
+
+    app.add_option("-i,--input",cfgFile,"Input file name to be used for the ResBos run parameters"); 
+    app.add_option("-o,--output",outputFolder,"Output folder to store the output histograms and files from the code");
+    app.add_option("-s,--seed",seed,"Seed for the random number generator. Default is read from input file.");
+    app.add_option("-n,--nthreads",nthreads,"Number of threads to run the ResBos code using");
+    app.add_option("--itmax1",itmax1,"Number of iterations for warm-up run of VEGAS");
+    app.add_option("--itmax2",itmax2,"Number of iterations for final run of VEGAS");
+    app.add_option("--ncall1",ncall1,"Number of event calls per iteration for warm-up run of VEGAS");
+    app.add_option("--ncall2",ncall2,"Number of event calls per iteration for final run of VEGAS");
+    app.add_flag("-w,--write",writeEvents,"Output the events generated in LHE format");
+    app.add_flag("-g,--gridGen",gridGen,"If true, generate grids for interpolation to speed up calculation.");
+    app.add_option("-v","Change verbosity of logging. Takes an integer or options found in manual.");
+
+    CLI11_PARSE(app, argc, argv);
 
 // Ensure that if ROOT is used that it is thread safe
 #ifdef HAVE_ROOT
@@ -62,23 +79,16 @@ int main(int argc, char* argv[]) {
 #endif
 #endif
 
-    // Default config file to be used
-    std::string processFile = "resbos.config";
-    std::string modelFile = "standard.dat";
-    std::string cutFile = "cuts.dat";
 
     // Setup the ResBos class to hold all the needed peices
     LOG_F(INFO,"Starting ResBos");
     ResBos::ResBos *resbos = new ResBos::ResBos();
 
-    LOG_S(INFO) << "Process File: " << processFile;
-    LOG_S(INFO) << "Model File: " << modelFile;
-    LOG_S(INFO) << "Cuts File: " << cutFile;
+    LOG_S(INFO) << "Configuration File: " << cfgFile;
 
     // Load the settings files
     LOG_F(INFO,"Loading the settings files");
-    std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
-    IO::Settings settings(cfgFiles);
+    IO::Settings settings(cfgFile);
     resbos -> SetSettings(&settings);
 
     // PDF Initialization

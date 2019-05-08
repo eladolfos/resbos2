@@ -2,19 +2,14 @@
 
 namespace IO {
 
-    Settings::Settings(std::vector<std::string> fNames){
-        if(fNames.size() != 3) throw std::runtime_error("Settings: Invalid number of config files");
-        cfgProcess = new ConfigParser(fNames[0]);     
-        cfgCuts = new ConfigParser(fNames[1]);     
-        cfgModel = new ConfigParser(fNames[2]);     
+    Settings::Settings(std::string fName){
+        cfgProcess = new ConfigParser(fName);     
         SetMandatory();
         SetDefaults();
     }
 
     Settings::~Settings() {
         delete cfgProcess;
-        delete cfgCuts;
-        delete cfgModel;
     }
 
     //TODO: adjust this and update this function
@@ -52,11 +47,15 @@ namespace IO {
         defaultSettings[name] = value;
     }
 
+    void Settings::AddSettingCmdLine(std::string name, std::string value) {
+        cmdSettings[name] = value;
+    }
+
     template<> 
     std::string Settings::GetSetting(const std::string& key) const {
-        if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<std::string>(key); 
-        else if(cfgCuts->KeyExists(key)) return cfgCuts->GetValueOfKey<std::string>(key);
-        else if(cfgModel->KeyExists(key)) return cfgModel->GetValueOfKey<std::string>(key);
+        if(cmdSettings.find(key) != cmdSettings.end()) 
+            return cmdSettings.find(key) -> second;
+        else if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<std::string>(key); 
         else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) == mandatorySettings.end()) 
             return defaultSettings.find(key)->second;
         else throw std::runtime_error("Settings: Option for " + key + " does not exist. Please check your configuration files!");
