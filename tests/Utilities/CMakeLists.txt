@@ -1,6 +1,7 @@
 # Build tests for Utilities
 add_executable(testUtilities 
     test.cc 
+    Settings_test.cc
     FourVector_test.cc 
     ThreeVector_test.cc 
     Electroweak_test.cc 
@@ -11,7 +12,8 @@ add_executable(testUtilities
     ThreadPool_test.cc 
     Utility_test.cc
     Vegas_test.cc 
-    LHEF_test.cc)
+    LHEF_test.cc
+    )
 add_dependencies(testUtilities GTest)
 include_directories(${FFTW_INCLUDE_DIR})
 target_link_libraries(testUtilities LINK_PUBLIC 

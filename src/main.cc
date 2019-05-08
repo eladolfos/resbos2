@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
     std::string outputFolder = ".";
 
     // Command line options
-    int seed, nthreads, itmax1, itmax2, ncall1, ncall2;
+    std::string seed, nthreads, itmax1, itmax2, ncall1, ncall2;
     bool writeEvents, gridGen;
 
     // Parse the command line options
@@ -89,6 +89,21 @@ int main(int argc, char* argv[]) {
     // Load the settings files
     LOG_F(INFO,"Loading the settings files");
     IO::Settings settings(cfgFile);
+
+    // Add command line settings to the settings loaded from files
+    if(app.count("--nthreads") == 1) 
+        settings.AddSettingCmdLine("nThreads",nthreads); 
+    if(app.count("--seed") == 1) 
+        settings.AddSettingCmdLine("iSeed",seed); 
+    if(app.count("--itmax1") == 1) 
+        settings.AddSettingCmdLine("itmax1",itmax1); 
+    if(app.count("--itmax2") == 1) 
+        settings.AddSettingCmdLine("itmax2",itmax2); 
+    if(app.count("--ncall1") == 1) 
+        settings.AddSettingCmdLine("ncall1",ncall1); 
+    if(app.count("--ncall2") == 1) 
+        settings.AddSettingCmdLine("ncall2",ncall2); 
+
     resbos -> SetSettings(&settings);
 
     // PDF Initialization

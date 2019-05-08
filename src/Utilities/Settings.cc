@@ -12,15 +12,21 @@ namespace IO {
         delete cfgProcess;
     }
 
-    //TODO: adjust this and update this function
     void Settings::SetMandatory() {
-        mandatorySettings.push_back("AOrder");
-        mandatorySettings.push_back("BOrder");
-        mandatorySettings.push_back("COrder");
-        mandatorySettings.push_back("HOrder");
-        mandatorySettings.push_back("Process");
-        mandatorySettings.push_back("PDF");
-        mandatorySettings.push_back("iNonPert");
+        mandatorySettings = {
+            "AOrder",
+            "BOrder",
+            "COrder",
+            "HOrder",
+            "Process",
+            "PDF",
+            "NonPert",
+            "mode",
+            "XSec",
+            "PertOrder",
+            "AsymOrder",
+            "scheme"
+        };
     }
 
     void Settings::SetDefaults() {

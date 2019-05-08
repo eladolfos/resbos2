@@ -31,7 +31,7 @@ namespace IO {
                 else if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<SettingsType>(key); 
                 else if(defaultSettings.find(key) != defaultSettings.end())
                     return Convert::StringtoT<SettingsType>(defaultSettings.find(key)->second);
-                else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) == mandatorySettings.end())
+                else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) != mandatorySettings.end())
                     throw std::runtime_error("Settings: Mandatory option for " + key + " does not exist. Please check your configuration files!");
                 else {
                     LOG_F(WARNING,"Setting: %s not found. This may effect results. Setting to 0.", key.c_str());
