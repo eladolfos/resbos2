@@ -1,6 +1,7 @@
 - Ensure that the cross-section comes out right
     - A0
     - Z0
+    - Higgs
     - etc.
 - Update GTests for untested code
 - Figure out better way for Pert pieces in matrix element calculation
@@ -8,7 +9,6 @@
 - Multithread Convolutions and grid generation
 - Allow user to define decay products (electron or muon)
 - Add in the different Higgs decay modes
-- Make all the options only in the resbos.config file
 - Finish up the other processes:
     - WW
     - ZZ
