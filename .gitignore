@@ -34,3 +34,4 @@ Grids/
 *.tar.gz
 _*
 build*
+include/ResBos/HiggsBranching.hh
