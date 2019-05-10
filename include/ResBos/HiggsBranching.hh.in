@@ -11,8 +11,8 @@
 // M_H      GG     GAM GAM     Z GAM       WW     ZZ      WIDTH
 
 std::map<HiggsDecay,Utility::Grid1D> MakeGrid() {
-    std::string file1 = "@BASE_DIR@/data/br.sm1";
-    std::string file2 = "@BASE_DIR@/data/br.sm2";
+    std::string file1 = "@RESBOS_SOURCE_DIR@/data/br.sm1";
+    std::string file2 = "@RESBOS_SOURCE_DIR@/data/br.sm2";
 
     std::vector<double> mh, brBB, brTauTau, brMuMu, brSS, brCC, brTT;
     std::vector<double> brGG, brAA, brZA, brWW, brZZ, width;

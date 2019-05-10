@@ -144,6 +144,12 @@ configure_file(
     ${RESBOS_BUILD_DIR}/ResbosConfig-version.cmake
     @ONLY IMMEDIATE)
 
+# Add in location of data files to HiggsBranching.hh
+configure_file(
+    ${RESBOS_SOURCE_DIR}/include/ResBos/HiggsBranching.hh.in
+    ${RESBOS_SOURCE_DIR}/include/ResBos/HiggsBranching.hh
+    @ONLY IMMEDIATE)
+
 # External projects are responsible for updating, so that RESBOS can find dependent projects
 set(RESBOS_CONFIG_INPUT ${RESBOS_BINARY_DIR}/ResbosConfig.cmake.in)
 set(RESBOS_BUILD_PREFIX ${CMAKE_CURRENT_BINARY_DIR}/build)
