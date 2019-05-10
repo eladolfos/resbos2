@@ -1,8 +1,10 @@
 #include <cmath>
+#include <complex>
 
 #include "ResBos/Beam.hh"
 #include "ResBos/Calculation.hh"
 #include "ResBos/Electroweak.hh"
+#include "ResBos/HiggsBranching.hh"
 #include "ResBos/PhaseSpace.hh"
 #include "ResBos/Process/Higgs.hh"
 #include "ResBos/QCDConst.hh"
@@ -21,6 +23,11 @@ Higgs::Higgs(ResBos *resbos_, const IO::Settings &settings) : Process(resbos_, s
 
 // Process specific initialization
 void Higgs::Initialize(const IO::Settings &settings) {
+    // Load branching ratio results from HDECAY calculation
+    std::vector<double> mhIn, BrAA;    
+    LOG_F(INFO,"Loading branching ratio for Higgs to diphoton");
+    BrHGrid = MakeGrid(); 
+
     // Construct phase space object for the given process
     ps = new PhaseSpace(pow(resbos -> GetECM(),2));
     double mass1 = 0, mass2 = 0;
@@ -28,16 +35,22 @@ void Higgs::Initialize(const IO::Settings &settings) {
         mass1 = GetEW() -> GetMwReal();
         mass2 = GetEW() -> GetMwReal();
         nDim = 11;
+        decay = HiggsDecay::WW;
+        LOG_F(INFO,"Higgs decay mode set to WW");
     } else if(settings.GetSettingString("HiggsDecay") == "ZZ") {
         mass1 = GetEW() -> GetMzReal();
         mass2 = GetEW() -> GetMzReal();
         nDim = 11;
+        decay = HiggsDecay::ZZ;
+        LOG_F(INFO,"Higgs decay mode set to ZZ");
     } else if(settings.GetSettingString("HiggsDecay") == "AA") {
         mass1 = 0;
         mass2 = 0;
         nDim = 5;
+        decay = HiggsDecay::AA;
+        LOG_F(INFO,"Higgs decay mode set to AA");
     } else {
-        throw std::runtime_error("Invalid Higgs Decay. Options are WW, ZZ, AA");
+        throw std::runtime_error("Higgs: Invalid Decay. Currently, options are WW, ZZ, AA");
     }
 
     std::vector<double> Mass = {GetEW() -> GetMhReal(), mass1, mass2};
@@ -51,17 +64,24 @@ void Higgs::InitializeMCFM() {
 
 }
 
-double Higgs::ME(std::vector<double>, std::vector<double>) const {
-    if(nDim == 5) {
-    // psPoint[0] = Q
-    // psPoint[1] = q_T
-    // psPoint[2] = y
-    // psPoint[3] = theta_star
-    // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
+double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
+    if(decay == HiggsDecay::AA) {
+        // Input array for HiggsDecay::AA
+        // psPoint[0] = Q
+        // psPoint[1] = q_T
+        // psPoint[2] = y
+        // psPoint[3] = theta_star
+        // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
+        double Q = psPoint[0];
         double mH = GetEW() -> GetMhReal();
         double gH = GetEW() -> GetGamH();
         double propagator = pow(Q*Q-mH*mH,2)+pow(Q,4)*pow(gH/mH,2);
-    }
+
+        double wt = MassCorrections(Q)*wgt[0]/Propagator*32.0*M_PI*pow(Q,3)*gH;
+        return wt*BrH2AA(Q);
+    } else if(decay == HiggsDecay::WW || decay == HiggsDecay::ZZ) {
+
+    } else throw std::runtime_error("Higgs: Decay mode not implemented");
     
     return 0;
 }
@@ -149,6 +169,26 @@ double Higgs::Amp2GQ(double sh, double th, double uh, double Q) const {
 double Higgs::Amp2QQ(double sh, double th, double uh, double Q) const {
     double result = (th*th+uh*uh)/sh;
     return result*16.0/9.0/M_PI/Q/Q;
+}
+
+double Higgs::MassCorrections(double Q) const {
+    const std::complex<double> i(0,1);
+    std::complex<double> A(0,0);
+    std::vector<double> masses = {resbos -> GetSetting<double>("mc"),
+                                  resbos -> GetSetting<double>("mb"),
+                                  resbos -> GetSetting<double>("mt")};
+   
+    for(auto mass : masses) {
+        double t = Q*Q/mass*mass/4.0;
+        std::complex<double> f = t <= 1 ? pow(sin(sqrt(t)),2) : -pow(log((1+sqrt(1-t))/(1-sqrt(1-t)))-i*M_PI,2);
+        A += 2.0*(t + (t-1) * f)/t/t;
+    }
+
+    return std::norm(3.0/4.0*A);
+}
+
+double Higgs:BrH2AA(double Q) const {
+
 }
 
 void Higgs::MakeEvent(Event &, const std::vector<FourVector>&) {

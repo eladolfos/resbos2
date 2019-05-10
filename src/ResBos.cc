@@ -7,7 +7,6 @@
 #include "ResBos/Histogram.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
-#include "ResBos/Settings.hh"
 
 #include "LHEF/LHEFResBos.h"
 

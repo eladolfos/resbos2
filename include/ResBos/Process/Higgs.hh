@@ -1,9 +1,12 @@
 #ifndef PROCESS_HIGGS_HH
 #define PROCESS_HIGGS_HH
 
+#include "ResBos/Grid1D.hh"
 #include "ResBos/Process.hh"
 
 namespace ResBos {
+
+enum class HiggsDecay {WW, ZZ, AA, ZA, GG, BB, TauTau, MuMu, SS, CC, TT, Width};
 
 class Higgs : public Process {
     public:
@@ -49,9 +52,15 @@ class Higgs : public Process {
         double Amp2GQ(double,double,double,double) const;
         double Amp2QQ(double,double,double,double) const;
 
+        // Process detail variables
         const int nChannels = 1, nAngular = 1;
         int nDim;
         const InitialState initState = InitialState::gg;
+        HiggsDecay decay;        
+        double MassCorrections(double) const;
+        double BrH2AA(double) const;
+
+        std::map<HiggsDecay,Utility::Grid1D> BrHGrid;
 
         // Particles produced
         std::vector<int> pids;

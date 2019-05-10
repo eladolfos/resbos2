@@ -8,6 +8,7 @@
 
 #include "ResBos/Enums.hh"
 #include "ResBos/FourVector.hh"
+#include "ResBos/Settings.hh"
 
 class Event;
 class LHEF3FromResBos;
@@ -51,6 +52,10 @@ class ResBos {
         // Setting interface
         virtual void SetSettings(IO::Settings*);
         virtual IO::Settings* GetSettings() const {return settings;}
+        template<typename SettingsType>
+        SettingsType GetSetting(const std::string& key) const {
+            return settings -> GetSetting<SettingsType>(key);
+        }
 
         // Beam interface
         virtual double GetECM() const;
