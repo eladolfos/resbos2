@@ -28,16 +28,16 @@ namespace Utility {
         return grid[FindPointLocation(x)];
     }
 
-    unsigned int Grid1D::FindPointLocation(double x, double y) const {
+    unsigned int Grid1D::FindPointLocation(double x) const {
         return std::distance(x_.begin(),FindX(x));
     }
 
 
-    double Grid1D::Interpolate(double x, int xOrder){
+    double Grid1D::Interpolate(double x, int xOrder) const{
         // Obtain a vector of the nearest xOrder points and ensure it doesn't go over a boundary
         // 1) Check if it is within xOrder/2 of an edge (if the order is odd, add additional point to the end)
         // 2) Fill with the surrounding xOrder elements
-        std::vector<double>::iterator itX = std::lower_bound(x_.begin(), x_.end(), x);
+        auto itX = std::lower_bound(x_.begin(), x_.end(), x);
         while(std::distance(x_.begin(),itX) < xOrder/2) itX++;
         while(std::distance(itX,x_.end()) < xOrder/2+xOrder%2) itX--;
         std::vector<double> xInterp(itX-xOrder/2,itX+xOrder/2+xOrder%2); 
@@ -45,16 +45,16 @@ namespace Utility {
         std::vector<double> tmp(xOrder);
 
         for(int i = 0; i < xOrder; i++) {
-                tmp[j] = grid[FindPointLocation(xInterp[i])];
+                tmp[i] = grid.at(FindPointLocation(xInterp[i]));
         }
         double result = Polint(xInterp,tmp,xOrder,x);
         DLOG_F(3,"Interpolation result: x = %f y = %f f(x,y) = %f",x,y,result);
         return result;
     }
 
-    void Grid1D::PrintGrid() {
+    void Grid1D::PrintGrid() const {
         for(unsigned int i = 0; i < xSize; i++) {
-            std::cout << x_[i] << "\t" << << grid[i] << std::endl;
+            std::cout << x_[i] << "\t" << grid[i] << std::endl;
         }
     }
 

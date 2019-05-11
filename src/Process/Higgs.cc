@@ -77,7 +77,7 @@ double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
         double gH = GetEW() -> GetGamH();
         double propagator = pow(Q*Q-mH*mH,2)+pow(Q,4)*pow(gH/mH,2);
 
-        double wt = MassCorrections(Q)*wgt[0]/Propagator*32.0*M_PI*pow(Q,3)*gH;
+        double wt = MassCorrections(Q)*wgt[0]/propagator*32.0*M_PI*pow(Q,3)*gH;
         return wt*BrH2AA(Q);
     } else if(decay == HiggsDecay::WW || decay == HiggsDecay::ZZ) {
 
@@ -187,8 +187,8 @@ double Higgs::MassCorrections(double Q) const {
     return std::norm(3.0/4.0*A);
 }
 
-double Higgs:BrH2AA(double Q) const {
-
+double Higgs::BrH2AA(double Q) const {
+    return BrHGrid.at(HiggsDecay::AA).Interpolate(Q);
 }
 
 void Higgs::MakeEvent(Event &, const std::vector<FourVector>&) {

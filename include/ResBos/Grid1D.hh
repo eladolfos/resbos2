@@ -8,6 +8,7 @@ namespace Utility {
 
     class Grid1D {
         public:
+            Grid1D() {}
             Grid1D(std::vector<double> x) :
                 x_{x} {
                     xSize = x.size(); 
@@ -35,9 +36,9 @@ namespace Utility {
             virtual unsigned int GetXDim() const {return x_.size();}
 
             // Preforms a 1D interpolation of the grid to find the result at the desired input point
-            virtual double Interpolate(double x, int xOrder=4);
+            virtual double Interpolate(double x, int xOrder=4) const;
 
-            void PrintGrid();
+            void PrintGrid() const;
         private:
             std::vector<double> x_, grid;
             unsigned int xSize;
