@@ -48,7 +48,7 @@ namespace Utility {
                 tmp[i] = grid.at(FindPointLocation(xInterp[i]));
         }
         double result = Polint(xInterp,tmp,xOrder,x);
-        DLOG_F(3,"Interpolation result: x = %f y = %f f(x,y) = %f",x,y,result);
+        DLOG_F(3,"Interpolation result: x = %f f(x) = %f",x,result);
         return result;
     }
 
