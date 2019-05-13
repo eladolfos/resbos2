@@ -22,6 +22,7 @@ class Higgs : public Process {
         // Information about the calculation
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
+        virtual int GetResumAngular() const {return nResumAngular;}
         int GetNAngular() const {return nAngular;}
         virtual InitialState GetInitState() const {return initState;}
         virtual const std::vector<int>& PIDs() const {return pids;}
@@ -53,7 +54,7 @@ class Higgs : public Process {
         double Amp2QQ(double,double,double,double) const;
 
         // Process detail variables
-        const int nChannels = 1, nAngular = 1;
+        const int nChannels = 1, nAngular = 1, nResumAngular = 1;
         int nDim;
         const InitialState initState = InitialState::gg;
         HiggsDecay decay;        

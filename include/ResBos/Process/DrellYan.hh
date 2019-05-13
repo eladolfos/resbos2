@@ -20,6 +20,7 @@ class DrellYan : public Process {
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}
+        int GetResumAngular() const {return nResumAngular;}
         virtual InitialState GetInitState() const {return initState;}
         virtual const std::vector<int>& PIDs() const {return pids;}
 
@@ -48,7 +49,7 @@ class DrellYan : public Process {
         double Amp2QQ(double,double,double,double,double,int) const;
         double Amp2GQ(double,double,double,double,double,int) const;
 
-        const int nChannels = 2, nDim = 5, nAngular = 5;
+        const int nChannels = 2, nDim = 5, nAngular = 5, nResumAngular = 2;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 
@@ -126,6 +127,7 @@ class A0 : public Process {
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}
+        int GetResumAngular() const {return nResumAngular;}
         virtual InitialState GetInitState() const {return initState;}
         virtual const std::vector<int>& PIDs() const {return pids;}
 
@@ -153,7 +155,7 @@ class A0 : public Process {
         double Amp2QQ(double,double,double,double,double,int) const;
         double Amp2GQ(double,double,double,double,double,int) const;
 
-        const int nChannels = 1, nDim = 5, nAngular = 5;
+        const int nChannels = 1, nDim = 5, nAngular = 5, nResumAngular = 2;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 
@@ -187,6 +189,7 @@ class Z0 : public Process {
         virtual Partons GetPartons(int i = 0) const;
         virtual int GetChannels() const {return nChannels;}
         int GetNAngular() const {return nAngular;}
+        int GetResumAngular() const {return nResumAngular;}
         virtual InitialState GetInitState() const {return initState;}
         virtual const std::vector<int>& PIDs() const {return pids;}
         double Charge(int,int) const;
@@ -215,7 +218,7 @@ class Z0 : public Process {
         double Amp2QQ(double,double,double,double,double,int) const;
         double Amp2GQ(double,double,double,double,double,int) const;
 
-        const int nChannels = 1, nDim = 5, nAngular = 5;
+        const int nChannels = 1, nDim = 5, nAngular = 5, nResumAngular = 2;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 

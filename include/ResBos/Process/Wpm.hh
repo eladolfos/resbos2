@@ -14,6 +14,7 @@ class Wpm : public Process {
         virtual int GetChannels() const {return nChannels;}
         virtual InitialState GetInitState() const {return initState;}
         int GetNAngular() const {return nAngular;}
+        int GetResumAngular() const {return nResumAngular;}
         virtual const std::vector<int>& PIDs() const {return pids;}
 
         // Information pertaining to the hard part and matrix element
@@ -40,7 +41,7 @@ class Wpm : public Process {
         double Amp2QQ(double,double,double,double,double,int) const;
         double Amp2GQ(double,double,double,double,double,int) const;
 
-        const int nChannels = 1, nDim = 5, nAngular = 5;
+        const int nChannels = 1, nDim = 5, nAngular = 5, nResumAngular = 2;
         double coupling;
         const InitialState initState = InitialState::qq;
 

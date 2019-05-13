@@ -20,9 +20,9 @@ namespace ResBos {
     class Process;
     class ResBos;
 
-    // Contain the first 59 zeroes of the Bessel funciton, plus the origin
-    const int nBesselJ = 60;
-    const std::vector<double> besselZero = {0,2.4048256,5.5200781,8.6537279,11.7915344,14.9309177,18.0710640,
+    // Contain the first n zeroes of the Bessel funciton, plus the origin
+    const std::vector<double> besselZero = {
+                 0, 2.4048256, 5.5200781, 8.6537279,11.7915344,14.9309177,18.0710640,
         21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,36.9170984,40.0584258,
         43.1997917,46.3411884,49.4826099,52.6240518,55.7655108,58.9069839,62.0484692,
         65.1899648,68.3314693,69.9022245,73.6145006,77.7560256,80.8975559,84.0390908,
@@ -31,6 +31,7 @@ namespace ResBos {
         131.162446,134.304017,137.445588,140.587160,143.728734,146.870308,150.011883,
         153.153458,156.295034,159.436611,162.578189,165.719767,168.861345,172.002924,
         175.144504,178.286084,181.427665,184.569246,187.710827};
+    const int nBesselJ = besselZero.size();
 
     class Resummation : virtual public Calculation {
         public:
@@ -48,13 +49,13 @@ namespace ResBos {
             // value of Q, qt, and y
             virtual std::vector<double> GetCalc(double,double,double);
 //            virtual Grid3D GridGen();
-            virtual void BSpacePlot(double,double);
+            virtual void BSpacePlot(double,double) const;
 
             // Setters
-            void SetNonPert(NonPertEnum iNonPert_) {iNonPert = iNonPert_;}
-            void SetNonPertCoefficients(std::vector<double> g_) {g = g_;}      
-            void SetBMax(double bMax_) {bMax = bMax_;}
-            void SetQ0(double Q0_) {Q0 = Q0_;}
+            void SetNonPert(const NonPertEnum iNonPert_) {iNonPert = iNonPert_;}
+            void SetNonPertCoefficients(const std::vector<double> g_) {g = g_;}      
+            void SetBMax(const double bMax_) {bMax = bMax_;}
+            void SetQ0(const double Q0_) {Q0 = Q0_;}
 
         protected:
             Resummation() {};
@@ -62,18 +63,20 @@ namespace ResBos {
 
         private:
             // Private functions
-            double FTransform(double,double,double,double,double,int);
-            double Sudakov(double,double);
-            double SudInt(double,double);
-            double CxFCxF(double,double,double,int);
-            double NonPert(double,double,double,double);
-            double FTAsym(double,double,double,double,double,int);
-            std::vector<double> FICIS(double,double,double,double,double,int);
-            double FIC(double,double,double,double,double,int);
-            double FIS(double,double,double,double,double,int);
-            inline double GetBStar(double b, double mui=bMax) {return b/sqrt(1+pow(b/mui,2));}
-            double GetA(int,double,double) const;
-            double GetB(int,double,double,double) const;
+            double FTransform(const double,const double,const double,
+                    const double,const double,const int) const;
+            double Sudakov(const double,const double) const;
+            double SudInt(const double,const double) const;
+            double CxFCxF(const double,const double,const double,const int) const;
+            double NonPert(const double,const double,const double,const double) const;
+            double FTAsym(double,double,double,double,double,int) const;
+            std::vector<double> FICIS(double,double,double,double,double,int) const;
+            double FIC(double,double,double,double,double,int) const;
+            double FIS(double,double,double,double,double,int) const;
+            inline double GetBStar(const double b, const double mui=bMax) const 
+                {return b/sqrt(1+pow(b/mui,2));}
+            double GetA(const int,const double,const double) const;
+            double GetB(const int,const double,const double,const double) const;
 
             // Static private variables
             static constexpr double p00=1.0,p02=-1.0/9.0/2.0/(8.0*8.0),p04=9.0*25.0*49.0/24.0/pow(8.0,4);
