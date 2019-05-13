@@ -49,10 +49,11 @@ include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
 #add_compile_definitions(DEBUG)
 if(USE-GZIP)
-    target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser gzstream Threads::Threads dl ${Backtrace_LIBRARIES})
+    target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser gzstream Threads::Threads dl ${Backtrace_LIBRARIES} ${GPERFTOOLS_LIBRARIES})
 else(USE-GZIP)
-    target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser Threads::Threads dl ${Backtrace_LIBRARIES})
+    target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser Threads::Threads dl ${Backtrace_LIBRARIES} ${GPERFTOOLS_LIBRARIES})
 endif(USE-GZIP)
+
 
 install(TARGETS resbos
         ARCHIVE DESTINATION lib
