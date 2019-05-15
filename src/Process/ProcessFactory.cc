@@ -22,7 +22,7 @@ bool ProcessFactory::Register(const std::string name,
     return false;
 }
 
-std::unique_ptr<Process> ProcessFactory::Create(const std::string& name, ResBos* r, const IO::Settings &s) {
+std::unique_ptr<Process> ProcessFactory::Create(const std::string& name, std::shared_ptr<ResBos> r, const IO::Settings &s) {
     auto it = methods.find(name);
     if(it != methods.end())
         return it->second(r,s);

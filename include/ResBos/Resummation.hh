@@ -39,7 +39,7 @@ namespace ResBos {
             static std::unique_ptr<Calculation> Create() {
                 return std::unique_ptr<Resummation>(new Resummation());
             }
-            void Initialize(IO::Settings*, ResBos*);
+            void Initialize(IO::Settings*, std::shared_ptr<ResBos>);
 
             static std::string GetName() {return "Resummation";}
             std::vector<Conv> GetNeededConvs() const;

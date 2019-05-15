@@ -17,7 +17,7 @@ namespace ResBos{
     REGISTER_CALC(Total);
 
     // Initialize the Total class
-    void Total::Initialize(IO::Settings *s, ResBos *r) {
+    void Total::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
         gType = GridType::Total;
         needResum = false;
         needAsym = false;

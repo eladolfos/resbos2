@@ -24,7 +24,7 @@ ThreadPool *pool;
 
 namespace Beam {
     // Convolution class constructor
-    Convolution::Convolution(ResBos::ResBos *resbos_, Utility::PDF* pdf_, 
+    Convolution::Convolution(std::shared_ptr<ResBos::ResBos> resbos_, Utility::PDF* pdf_, 
             Utility::Hoppet* hoppet_,
             const bool gridGen_, const int COrder_, const Scheme scheme_,
             const double C1_, const double C2_, const double C3_) :

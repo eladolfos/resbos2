@@ -14,21 +14,21 @@ namespace ResBos {
 
 REGISTER(A0);
 
-A0::A0(ResBos* resbos_, const IO::Settings &settings) : Process(resbos_,settings) {
+A0::A0(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(resbos_,settings) {
     name = "A0";
 }
 
 // Process specific initialization
 void A0::Initialize(const IO::Settings &settings) {
 #ifndef FITTING
-    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
+    ps = std::unique_ptr<PhaseSpace>(new PhaseSpace(pow(resbos -> GetECM(),2)));
     std::vector<double> Mass = {0,0,0};
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
 #endif // FITTING
 
-    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+    double FAC_A = sqrt(2.0*abs(GetEW().GetACoupl()))/2.0;
 
     double QL_A1 = (2.0/3.0)*FAC_A;
     double QR_A1 = (2.0/3.0)*FAC_A;
@@ -229,7 +229,7 @@ void A0::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
 }
 
 double A0::alpha(double Q) const {
-    return GetEW()->GetAlphaEM(Q*Q);
+    return GetEW().GetAlphaEM(Q*Q);
 }
 
 

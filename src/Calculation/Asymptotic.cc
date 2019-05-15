@@ -13,7 +13,7 @@ namespace ResBos {
     REGISTER_CALC(Asymptotic);
 
     // Initialize the asymptotic class;
-    void Asymptotic::Initialize(IO::Settings *s, ResBos *r) {
+    void Asymptotic::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
         gType = GridType::Asym;
         SetAsymOrder(s -> GetSettingInt("AsymOrder"));
         SetMuF(s -> GetSettingDouble("muF"));
@@ -80,7 +80,7 @@ namespace ResBos {
                 double ckm = 1.0;
                 if(resbos -> GetProcess() -> Name() == "WPlus"
                 || resbos -> GetProcess() -> Name() == "WMinus") {
-                    ckm = resbos -> GetProcess() -> GetEW() -> GetCKM(parton.first, parton.second);
+                    ckm = resbos -> GetProcess() -> GetEW().GetCKM(parton.first, parton.second);
                 }
                 ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder()-1,parton.first, x1,GetMuF()*mu),
                         cMap12=beams.first -> BeamMap(GetAsymOrder()-1,parton.second,x1,GetMuF()*mu),

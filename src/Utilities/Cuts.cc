@@ -99,9 +99,11 @@ namespace ResBos {
         if(MET.Pt() < METMin || MET.Pt() > METMax) return false;
 
         // Sort the lepton pts and apply ordered cuts on them
-        std::sort(ptl.begin(),ptl.end());
-        if(ptl[0] < ptl1Min || ptl[0] > ptl1Max) return false;
-        if(ptl[1] < ptl2Min || ptl[0] > ptl2Max) return false;
+        if(ptl.size() >= 2) {
+            std::sort(ptl.begin(),ptl.end());
+            if(ptl[0] < ptl1Min || ptl[0] > ptl1Max) return false;
+            if(ptl[1] < ptl2Min || ptl[1] > ptl2Max) return false;
+        }
 
         // Call user defined cuts
         return UserCuts(pids, momenta);

@@ -6,6 +6,7 @@
 #include <memory>
 #include <mutex>
 
+#include "ResBos/Calculation.hh"
 #include "ResBos/Enums.hh"
 #include "ResBos/FourVector.hh"
 #include "ResBos/Settings.hh"
@@ -23,7 +24,6 @@ namespace IO {
 
 namespace ResBos {
 
-class Calculation;
 class Process;
 class Cuts;
 class HistogramCollection;
@@ -32,8 +32,8 @@ class ResBos {
     public:
         // ResBos constructors and destructors
         ResBos();
-        ResBos(IO::Settings*,std::shared_ptr<Process>,
-               std::shared_ptr<Calculation>,std::pair<Beam::Beam*,Beam::Beam*>);
+        ResBos(IO::Settings*,std::unique_ptr<Process>,
+               std::unique_ptr<Calculation>,std::pair<Beam::Beam*,Beam::Beam*>);
         virtual ~ResBos();
 
         // ResBos functions
@@ -45,8 +45,8 @@ class ResBos {
         virtual bool CloseLHEOut(const double&, const double&);
 
         // Process interface
-        virtual void SetProcess(std::shared_ptr<Process> p) {process = p;}
-        virtual std::shared_ptr<Process> GetProcess() const {return process;} 
+        virtual void SetProcess(std::unique_ptr<Process> p) {process = std::move(p);}
+        virtual Process* GetProcess() const {return process.get();} 
         virtual double H(const int&, const double&, const double&) const;
 
         // Setting interface
@@ -67,8 +67,8 @@ class ResBos {
         virtual int GetISet() const;
 
         // Calculation interface
-        virtual void SetCalculation(std::shared_ptr<Calculation> c) {calc = c;}
-        virtual std::shared_ptr<Calculation> GetCalculation() const {return calc;} 
+        virtual void SetCalculation(std::unique_ptr<Calculation> c) {calc = std::move(c);}
+        virtual Calculation* GetCalculation() const {return calc.get();} 
 
         // MCFM Interface pieces
         static ResBos& MCFMInstance();
@@ -90,8 +90,8 @@ class ResBos {
         // Variables
         bool writeHists_, writeEvent_;
         IO::Settings* settings; 
-        std::shared_ptr<Process> process;
-        std::shared_ptr<Calculation> calc;
+        std::unique_ptr<Process> process;
+        std::unique_ptr<Calculation> calc;
         std::pair<Beam::Beam*,Beam::Beam*> beams;
         std::unique_ptr<Cuts> cuts;
         std::unique_ptr<HistogramCollection> hists;
@@ -108,14 +108,14 @@ extern "C" {
     typedef ResBos::ResBos RESBOS;
 
     // Constructor
-    RESBOS* CreateResbos(char*, size_t);
+    std::shared_ptr<RESBOS> CreateResbos(char*, size_t);
 
     // Destructor
-    void DeleteResbos(RESBOS*);
+    void DeleteResbos(std::shared_ptr<RESBOS>);
 
     // Functions
-    double MatrixElement(const RESBOS*, double*);
-    void InitElectroweak(RESBOS*, double, double, double);
+    double MatrixElement(const std::shared_ptr<RESBOS>, double*);
+    void InitElectroweak(std::shared_ptr<RESBOS>, double, double, double);
 }
 
 #endif

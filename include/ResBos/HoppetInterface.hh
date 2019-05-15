@@ -21,7 +21,7 @@ namespace Utility {
         public:
             Hoppet() {};
             Hoppet(LHAPDF::PDF *p, const double& mc, const double& mb, const double& mt);
-            virtual ~Hoppet() {};
+            virtual ~Hoppet(); 
 
             virtual double GetConvolution(int,double,double,int, int j = 0, int k = 0);
             virtual double GetConvolution(int,double,double,Splitting);

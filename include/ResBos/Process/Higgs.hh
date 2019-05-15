@@ -10,42 +10,42 @@ enum class HiggsDecay {WW, ZZ, AA, ZA, GG, BB, TauTau, MuMu, SS, CC, TT, Width};
 
 class Higgs : public Process {
     public:
-        static std::unique_ptr<Process> Create(ResBos* resbos_, const IO::Settings &settings) {
+        static std::unique_ptr<Process> Create(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) {
             return std::unique_ptr<Higgs>(new Higgs(resbos_,settings));
         }
 
-        static std::string GetName() {return "Higgs";}
-        bool IsRegistered() {return registered;}
+        inline static std::string GetName() {return "Higgs";}
+        inline bool IsRegistered() {return registered;}
         void Initialize(const IO::Settings&);
         void InitializeMCFM();
 
         // Information about the calculation
-        virtual Partons GetPartons(int i = 0) const;
-        virtual int GetChannels() const {return nChannels;}
-        virtual int GetResumAngular() const {return nResumAngular;}
-        int GetNAngular() const {return nAngular;}
-        virtual InitialState GetInitState() const {return initState;}
-        virtual const std::vector<int>& PIDs() const {return pids;}
+        Partons GetPartons(int i = 0) const;
+        inline int GetChannels() const {return nChannels;}
+        inline int GetResumAngular() const {return nResumAngular;}
+        inline int GetNAngular() const {return nAngular;}
+        inline InitialState GetInitState() const {return initState;}
+        inline const std::vector<int>& PIDs() const {return pids;}
 
         // Information pertaining to the hard part and matrix element
-        virtual int GetNDim() const {return nDim;}
-        virtual int GetAlphasCoupling() const {return 2;}
-        virtual double H1() const;
-        virtual double H2(const double Q) const;
-        virtual double H2(const int) const {return 0;}
-        virtual double ME(std::vector<double>,std::vector<double>) const;
-        virtual double GetCoupling(const double) const;
-        virtual double CxFCxF(double,double,double,int) const;
-        virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
+        inline int GetNDim() const {return nDim;}
+        inline int GetAlphasCoupling() const {return 2;}
+        double H1() const;
+        double H2(const double Q) const;
+        double H2(const int) const {return 0;}
+        double ME(std::vector<double>,std::vector<double>) const;
+        double GetCoupling(const double) const;
+        double CxFCxF(double,double,double,int) const;
+        double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
-        virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
+        double GetPert(double,double,double,double,double,double,double,double,int) const;
 
         // Function to generate an event to be passed to LHE
-        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
+        void MakeEvent(Event&, const std::vector<FourVector>&);
 
     private:
         // Factory variables
-        Higgs(ResBos*, const IO::Settings &);
+        Higgs(std::shared_ptr<ResBos>, const IO::Settings &);
         static bool registered;
 
         // Perturbative functions

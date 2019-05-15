@@ -30,7 +30,7 @@ namespace ResBos {
 //    }
 
     // Initialize the DeltaSigma class;
-    void DeltaSigma::Initialize(IO::Settings *s, ResBos *resbos) {
+    void DeltaSigma::Initialize(IO::Settings *s, std::shared_ptr<ResBos> resbos) {
         gType = GridType::DelSig;
         SetDeltaSigmaOrder(s->GetSettingInt("DeltaSigmaOrder"));
         SetMuF(s->GetSettingDouble("muF"));

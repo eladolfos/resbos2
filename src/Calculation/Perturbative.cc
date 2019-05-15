@@ -14,7 +14,7 @@ namespace ResBos {
     REGISTER_CALC(Perturbative);
 
     // Initialize the Perturbative class;
-    void Perturbative::Initialize(IO::Settings *s, ResBos *r) {
+    void Perturbative::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
         gType = GridType::Pert;
         SetPertOrder(s -> GetSettingInt("PertOrder"));
         SetMuF(s -> GetSettingDouble("muF"));

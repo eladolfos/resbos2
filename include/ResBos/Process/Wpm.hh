@@ -11,31 +11,31 @@ class Wpm : public Process {
         void InitializeMCFM() {return;};
 
         // Information about the calculation
-        virtual int GetChannels() const {return nChannels;}
-        virtual InitialState GetInitState() const {return initState;}
-        int GetNAngular() const {return nAngular;}
-        int GetResumAngular() const {return nResumAngular;}
-        virtual const std::vector<int>& PIDs() const {return pids;}
+        inline int GetChannels() const {return nChannels;}
+        inline InitialState GetInitState() const {return initState;}
+        inline int GetNAngular() const {return nAngular;}
+        inline int GetResumAngular() const {return nResumAngular;}
+        inline virtual const std::vector<int>& PIDs() const {return pids;}
 
         // Information pertaining to the hard part and matrix element
-        virtual int GetNDim() const {return nDim;}
-        virtual int GetAlphasCoupling() const {return 0;}
-        virtual double H1() const;
-        virtual double H2(const double Q) const;
-        virtual double H2(const int nf = 5) const;
-        virtual double ME(std::vector<double>,std::vector<double>) const;
-        virtual double GetCoupling(const double) const {return coupling;}
-        virtual double CxFCxF(double,double,double,int) const;
-        virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
+        inline int GetNDim() const {return nDim;}
+        inline int GetAlphasCoupling() const {return 0;}
+        double H1() const;
+        double H2(const double Q) const;
+        double H2(const int nf = 5) const;
+        double ME(std::vector<double>,std::vector<double>) const;
+        inline double GetCoupling(const double) const {return coupling;}
+        double CxFCxF(double,double,double,int) const;
+        double GetPhaseSpacePoint(double *x, std::vector<double>&,
                                           std::vector<FourVector>&) const;
-        virtual double GetPert(double,double,double,double,double,double,double,double,int) const;
+        double GetPert(double,double,double,double,double,double,double,double,int) const;
 
         // Function to generate an event to be passed to LHE
-        virtual void MakeEvent(Event&, const std::vector<FourVector>&);
+        void MakeEvent(Event&, const std::vector<FourVector>&);
 
     protected:
         // Factory variables
-        Wpm(ResBos*,const IO::Settings&);
+        Wpm(std::shared_ptr<ResBos>,const IO::Settings&);
 
         // Perturbative functions
         double Amp2QQ(double,double,double,double,double,int) const;
@@ -52,20 +52,19 @@ class Wpm : public Process {
 
 class WPlus : public Wpm {
     public:
-        static std::unique_ptr<Process> Create(ResBos* resbos_, const IO::Settings &settings) {
+        static std::unique_ptr<Process> Create(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) {
             return std::unique_ptr<WPlus>(new WPlus(resbos_,settings));
         }
 
-        static std::string GetName() {return "WPlus";}
-        bool IsRegistered() {return registered;}
+        inline static std::string GetName() {return "WPlus";}
+        inline bool IsRegistered() {return registered;}
 
         // Information about the calculation
-        virtual Partons GetPartons(int i = 0) const;
-        virtual InitialState GetInitState() const {return initState;}
+        Partons GetPartons(int i = 0) const;
 
     private:
         // Factory variables
-        WPlus(ResBos* resbos_, const IO::Settings& settings) : Wpm(resbos_,settings) {
+        WPlus(std::shared_ptr<ResBos> resbos_, const IO::Settings& settings) : Wpm(resbos_,settings) {
             name = "WPlus";
             sign = 1;
             pids = {24,-11,12};
@@ -77,19 +76,19 @@ class WPlus : public Wpm {
 
 class WMinus : public Wpm {
     public:
-        static std::unique_ptr<Process> Create(ResBos* resbos_, const IO::Settings &settings) {
+        static std::unique_ptr<Process> Create(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) {
             return std::unique_ptr<WMinus>(new WMinus(resbos_,settings));
         }
 
-        static std::string GetName() {return "WMinus";}
-        bool IsRegistered() {return registered;}
+        inline static std::string GetName() {return "WMinus";}
+        inline bool IsRegistered() {return registered;}
 
         // Information about the calculation
-        virtual Partons GetPartons(int i = 0) const;
+        Partons GetPartons(int i = 0) const;
 
     private:
         // Factory variables
-        WMinus(ResBos* resbos_, const IO::Settings& settings) : Wpm(resbos_,settings) { 
+        WMinus(std::shared_ptr<ResBos> resbos_, const IO::Settings& settings) : Wpm(resbos_,settings) { 
             name = "WMinus";
             sign = -1;
             pids = {-24,11,-12};

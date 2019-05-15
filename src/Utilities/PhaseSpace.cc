@@ -17,6 +17,9 @@ PhaseSpace::PhaseSpace() {
 PhaseSpace::PhaseSpace(const double& S_, const int& iMonte_, const int& iQt_, const int& nPrimaryPart_) :
     S{S_}, iMonte{iMonte_}, iQt{iQt_}, nPrimaryPart{nPrimaryPart_} {
     rand = new Random();
+    //TODO: Handle these two correctly by calling the process or something like that
+    phiDep = false;
+    nSecondaryPart = 0;
 }
 
 double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {

@@ -20,9 +20,9 @@ ResBos::ResBos() {
     writeEvent_ = false;
 }
 
-ResBos::ResBos(IO::Settings* _settings, std::shared_ptr<Process> _process, 
-        std::shared_ptr<Calculation> _calc, std::pair<Beam::Beam*,Beam::Beam*> _beams) 
-    : settings(_settings), process(_process), calc(_calc), beams(_beams) {
+ResBos::ResBos(IO::Settings* _settings, std::unique_ptr<Process> _process, 
+        std::unique_ptr<Calculation> _calc, std::pair<Beam::Beam*,Beam::Beam*> _beams) 
+    : settings(_settings), process(std::move(_process)), calc(std::move(_calc)), beams(_beams) {
         cuts = std::unique_ptr<Cuts>(new Cuts(settings));
         hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
         writeHists_ = false;
@@ -81,7 +81,7 @@ bool ResBos::SetupMCFMInterface(std::string /*filename*/) {
 }
 
 void ResBos::InitElectroweak(double mZ, double mW, double GF) {
-    GetProcess() -> GetEW() -> MCFMInit(mZ, mW, GF); 
+    GetProcess() -> GetEW().MCFMInit(mZ, mW, GF); 
     GetProcess() -> InitializeMCFM();
 }
 

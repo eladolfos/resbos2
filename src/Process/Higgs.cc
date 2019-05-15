@@ -17,7 +17,7 @@ namespace ResBos {
 
 REGISTER(Higgs);
 
-Higgs::Higgs(ResBos *resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
+Higgs::Higgs(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
     name = "Higgs";
 };
 
@@ -29,17 +29,17 @@ void Higgs::Initialize(const IO::Settings &settings) {
     BrHGrid = MakeGrid(); 
 
     // Construct phase space object for the given process
-    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
+    ps = std::unique_ptr<PhaseSpace>(new PhaseSpace(pow(resbos -> GetECM(),2)));
     double mass1 = 0, mass2 = 0;
     if(settings.GetSettingString("HiggsDecay") == "WW") {
-        mass1 = GetEW() -> GetMwReal();
-        mass2 = GetEW() -> GetMwReal();
+        mass1 = GetEW().GetMwReal();
+        mass2 = GetEW().GetMwReal();
         nDim = 11;
         decay = HiggsDecay::WW;
         LOG_F(INFO,"Higgs decay mode set to WW");
     } else if(settings.GetSettingString("HiggsDecay") == "ZZ") {
-        mass1 = GetEW() -> GetMzReal();
-        mass2 = GetEW() -> GetMzReal();
+        mass1 = GetEW().GetMzReal();
+        mass2 = GetEW().GetMzReal();
         nDim = 11;
         decay = HiggsDecay::ZZ;
         LOG_F(INFO,"Higgs decay mode set to ZZ");
@@ -48,12 +48,13 @@ void Higgs::Initialize(const IO::Settings &settings) {
         mass2 = 0;
         nDim = 5;
         decay = HiggsDecay::AA;
+        pids = {25,22,22};
         LOG_F(INFO,"Higgs decay mode set to AA");
     } else {
         throw std::runtime_error("Higgs: Invalid Decay. Currently, options are WW, ZZ, AA");
     }
 
-    std::vector<double> Mass = {GetEW() -> GetMhReal(), mass1, mass2};
+    std::vector<double> Mass = {GetEW().GetMhReal(), mass1, mass2};
     ps -> SetMass(Mass);
     ps -> SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps -> SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
@@ -73,8 +74,8 @@ double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
         // psPoint[3] = theta_star
         // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
         double Q = psPoint[0];
-        double mH = GetEW() -> GetMhReal();
-        double gH = GetEW() -> GetGamH();
+        double mH = GetEW().GetMhReal();
+        double gH = GetEW().GetGamH();
         double propagator = pow(Q*Q-mH*mH,2)+pow(Q,4)*pow(gH/mH,2);
 
         double wt = MassCorrections(Q)*wgt[0]/propagator*32.0*M_PI*pow(Q,3)*gH;
@@ -87,7 +88,7 @@ double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
 }
         
 double Higgs::GetCoupling(const double Q) const {
-    double result = sqrt(2.0)*GetEW()->GetGF()*M_PI/576.0;
+    double result = sqrt(2.0)*GetEW().GetGF()*M_PI/576.0;
     result *= pow(resbos -> GetAlpi(Q)*Q,2);
     //TODO Add in scale dependence here
     return result;
@@ -111,7 +112,7 @@ double Higgs::CxFCxF(double mu, double x1, double x2, int) const {
 }
 
 double Higgs::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
-    return ps -> Wresph(x, GetEW() -> GetGamH(), Point, momenta);
+    return ps -> Wresph(x, GetEW().GetGamH(), Point, momenta);
 }
 
 double Higgs::H1() const {
@@ -122,7 +123,7 @@ double Higgs::H1() const {
 double Higgs::H2(const double Q) const {
     // This is the value in the limit mt->infinity
     using namespace QCD;
-    const double LQ = 2.0*log(Q/GetEW()->GetMtReal());
+    const double LQ = 2.0*log(Q/GetEW().GetMtReal());
     const int nf = resbos -> GetNF(Q);
     return CA*CA*(3187.0/288.0+7.0/8.0*LQ+157.0/72.0*pi2+13.0/144.0*pi2*pi2-55.0/18.0*ZETA3)
          + CA*CF*(-145.0/24.0-11.0/8.0*LQ-3.0/4.0*pi2)
@@ -179,9 +180,9 @@ double Higgs::MassCorrections(double Q) const {
                                   resbos -> GetSetting<double>("mt")};
    
     for(auto mass : masses) {
-        double t = Q*Q/mass*mass/4.0;
-        std::complex<double> f = t <= 1 ? pow(sin(sqrt(t)),2) : -pow(log((1+sqrt(1-t))/(1-sqrt(1-t)))-i*M_PI,2);
-        A += 2.0*(t + (t-1) * f)/t/t;
+        std::complex<double> t = Q*Q/mass/mass/4.0;
+        std::complex<double> f = t.real() <= 1.0 ? pow(sin(sqrt(t)),2) : -pow(log((1.0+sqrt(1.0-t))/(1.0-sqrt(1.0-t)))-i*M_PI,2);
+        A += 2.0*(t + (t-1.0) * f)/t/t;
     }
 
     return std::norm(3.0/4.0*A);
@@ -191,8 +192,25 @@ double Higgs::BrH2AA(double Q) const {
     return BrHGrid.at(HiggsDecay::AA).Interpolate(Q);
 }
 
-void Higgs::MakeEvent(Event &, const std::vector<FourVector>&) {
-    //TODO: Figure out how to do this for all the different decay modes
+void Higgs::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
+    std::vector<Particle> particles;
+    switch(decay) {
+        case HiggsDecay::AA:
+            particles.push_back(Particle(25,momenta[0],0));
+            particles.push_back(Particle(22,momenta[1],2));
+            particles.push_back(Particle(22,momenta[2],2));
+
+            particles[0].SetDaughters(2,3);
+            particles[1].SetMothers(1,0);
+            particles[2].SetMothers(1,0);
+            break;
+        default:
+            throw std::runtime_error("Higgs: Invalid Higgs decay mode");
+    }
+
+    for(auto particle : particles) {
+        event.AddParticle(particle);
+    }
 }
 
 

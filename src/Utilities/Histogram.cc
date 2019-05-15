@@ -10,8 +10,8 @@ namespace ResBos {
 
 Histogram::Histogram(const size_t& nbins, const double& lower, const double& upper, const std::string& name_, const std::string& path_) :
                     name{name_}, path{path_} {
-    binedges.reserve(nbins+1);
-    binvals.resize(nbins);
+    binvals = std::vector<double>();
+    binvals.resize(nbins,0);
     double binsize = (upper-lower)/nbins;
     for(size_t i = 0; i <= nbins; ++i) {
         binedges.push_back(lower+i*binsize);
@@ -20,7 +20,8 @@ Histogram::Histogram(const size_t& nbins, const double& lower, const double& upp
 
 Histogram::Histogram(const std::vector<double>& binedges_, const std::string& name_, const std::string& path_) : 
                     name{name_}, path{path_}, binedges{binedges_} {
-    binvals.resize(binedges.size()-1);
+    binvals = std::vector<double>();
+    binvals.resize(binedges.size()-1,0);
     for(size_t i = 0; i < binvals.size(); ++i) {
         if(binedges[i]>binedges[i+1]) throw std::runtime_error("Bin edges must be in increasing order!");
         if(binedges[i]==binedges[i+1]) throw std::runtime_error("Bin edges must not be identical!");
@@ -37,7 +38,7 @@ int Histogram::FindBin(const double& x) const {
 void Histogram::Fill(const double& x, const double& wgt) {
     std::lock_guard<std::mutex> lock(fillHist);
     const int loc = FindBin(x);
-    if(loc != -1) {
+    if(loc > 0) {
         binvals[loc-1] += wgt/(binedges[loc]-binedges[loc-1]);
     }
 }
@@ -230,7 +231,7 @@ bool HistogramCollection::AddHistogram(const size_t& nbins, const double& lower,
 
 bool HistogramCollection::AddHistogram(const std::vector<double>& bins,
         const std::string& name, const std::string& path) {
-    Histogram *hist;
+    Histogram *hist = nullptr;
     switch(outputMode) {
         case HistOut::Native:
             hist = new Histogram(bins,name,path); 

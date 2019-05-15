@@ -33,8 +33,6 @@ Beam::Beam(BeamType type, FourVector mom) : beamType{type}, beamMom{mom} {
 }
 
 Beam::~Beam() {
-    if(pdf != nullptr) delete pdf;
-    if(hoppet != nullptr) delete hoppet;
     if(convolution != nullptr) delete convolution;
 }
 
