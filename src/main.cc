@@ -173,7 +173,6 @@ int main(int argc, char* argv[]) {
             return 0;
         }
 
-
         delete conv;
     }
 
@@ -224,8 +223,6 @@ int main(int argc, char* argv[]) {
 
     // Clean-up
     LOG_F(INFO,"Cleaning up");
-    delete beams.first;
-    delete beams.second;
     delete hoppet;
     for(auto mpdf : pdfs) {
         delete mpdf.second;

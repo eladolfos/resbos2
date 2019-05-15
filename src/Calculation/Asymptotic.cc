@@ -28,7 +28,7 @@ namespace ResBos {
 
     // Driver function to get Asymptotic piece
     std::vector<double> Asymptotic::GetCalc(double Q, double qt, double y) {
-        std::vector<double> asym(resbos -> GetProcess() -> GetChannels()*2,0);
+        std::vector<double> asym(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(), 0);
         double ecm = resbos -> GetECM();
 
         // Ensure that the rapidity is in a physically allowed region
@@ -152,7 +152,7 @@ namespace ResBos {
 
             // Calculate the symmetric and antisymmetric pieces of the asymptotic piece
             Asym.push_back(symmetric);
-            Asym.push_back(asymmetric);
+            if(resbos -> GetProcess() -> GetResumAngular() > 1) Asym.push_back(asymmetric);
         }
 
         return Asym;

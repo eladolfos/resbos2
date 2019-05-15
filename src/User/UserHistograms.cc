@@ -46,9 +46,9 @@ bool HC::FillHists(const std::vector<int>& pids, const std::vector<FourVector>& 
                positron = FourVector(), 
                Zboson = FourVector();
     for(size_t i = 0; i < pids.size(); ++i) {
-        if(pids[i] == 11) electron = momenta[i];
-        else if(pids[i] == -11) positron = momenta[i];
-        else if(pids[i] == 23) Zboson = momenta[i];
+        if(pids[i] == 11 || (pids[i] == 22 && i != 1)) electron = momenta[i];
+        else if(pids[i] == -11 || pids[i] == 22) positron = momenta[i];
+        else if(pids[i] == 23 || pids[i] == 25) Zboson = momenta[i];
     }
 
     // Calculate the transverse momentum of the electron, positron and Z, and fill the histograms
