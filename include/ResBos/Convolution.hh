@@ -9,9 +9,9 @@
 #include "ResBos/Enums.hh"
 #include "ResBos/QCDConst.hh"
 
-#include "fftwpp/Array.h"
-#include "fftwpp/Complex.h"
-#include "fftwpp/convolution.h"
+//#include "fftwpp/Array.h"
+//#include "fftwpp/Complex.h"
+//#include "fftwpp/convolution.h"
 
 const extern std::thread::id mainThread;
 
@@ -33,10 +33,11 @@ namespace Beam {
     class Convolution {
         public:
             // Constructors and Destructors
-            Convolution(ResBos::ResBos*, Utility::PDF*, 
+            Convolution() {}; // Purely for testing purposes
+            Convolution(std::shared_ptr<ResBos::ResBos>, Utility::PDF*, 
                     Utility::Hoppet*,
                     const bool gridGen=true, const int COrder=2, const Scheme=Scheme::CFG, 
-                    const double C1=1, const double C2=1, const double C3=1);
+                    const double C1=QCD::B0, const double C2=1, const double C3=QCD::B0);
             Convolution(const Convolution&);
             virtual ~Convolution();
 
@@ -66,6 +67,8 @@ namespace Beam {
             bool GetC1P2Grid();
             bool GetC2Grid();
             bool GetC2P1Grid();
+            bool GetG1Grid();
+            bool GetG1P1Grid();
 
             // Convolution I/O
             bool SaveGrid(const Conv) const;
@@ -76,6 +79,7 @@ namespace Beam {
             void CalcCGrid();
             std::map<int,Utility::Grid2D*> CalcC1Grid(const int mode = 0);
             std::map<int,Utility::Grid2D*> CalcC2Grid(const int mode = 0);
+            std::map<int,Utility::Grid2D*> CalcG1Grid(const int mode = 0);
 
             // Helper functions for the FFT calculation
             double C1qq(const double&) const;
@@ -104,27 +108,27 @@ namespace Beam {
             double ScaleVariation(int,int,double,double);
 
             // Variables
-            ResBos::ResBos *resbos;
+            bool gridGen;
+            int COrder;
+            std::shared_ptr<ResBos::ResBos> resbos;
             Utility::PDF *pdf;
             ConvGrid Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f, G1f, G1P1f;
             std::vector<double> xVec, qVec;
             Utility::Hoppet *hoppet;
             std::map<std::thread::id, Utility::PDF*> pdfs;
             double muF, muR;
-            int COrder;
             Scheme scheme;
             double C1, C2, C3;
-            bool gridGen;
 
             // FFT Convolution variables
-            static constexpr unsigned int nQ = 36;
+            static constexpr unsigned int nQ = 108;
             static constexpr double xMin = 1E-8;
             static constexpr double xMax = 1.0;
             static constexpr double uMax = -log(xMin);
             static constexpr double uMin = -log(xMax);
             static constexpr unsigned int N = pow(2,8);
             static constexpr double uStep = (uMax-uMin)/N;
-            static constexpr double dtt = 1.6/(double)nQ;
+            static constexpr double dtt = 2.3/(double)nQ;
             static constexpr double qBase = 0.1;
             static constexpr double t0 = 1.0;
             std::map<int,std::vector<double>> C2qqVals;

@@ -9,11 +9,7 @@
 #include "ResBos/Pdf.hh"
 #include "ResBos/Settings.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace Beam {
 
@@ -23,7 +19,7 @@ Beam::Beam() : energy{0}, beamType{BeamType::p} {
     convolution = nullptr;
 }
 
-Beam::Beam(int beamNum, IO::Settings settings) {
+Beam::Beam(int, IO::Settings) {
     pdf = nullptr;
     hoppet = nullptr;
     convolution = nullptr;
@@ -37,30 +33,34 @@ Beam::Beam(BeamType type, FourVector mom) : beamType{type}, beamMom{mom} {
 }
 
 Beam::~Beam() {
-    delete pdf;
-    delete hoppet;
-    delete convolution;
+    if(convolution != nullptr) delete convolution;
 }
 
 std::pair<Beam*,Beam*> Beam::MakeBeams(const std::string beamStr, const double ecm) {
     Beam *b1, *b2;
     if(beamStr.compare("ppb") == 0) {
-        LOG_DEBUG("Making ppb beams with center of mass energy = " + std::to_string(ecm));
+        DLOG_F(INFO,"Making ppb beams with center of mass energy = %f",ecm);
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
         b2 = new Beam(BeamType::pb, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else if(beamStr.compare("pp") == 0) {
-        LOG_DEBUG("Making pp beams with center of mass energy = " + std::to_string(ecm));
+        DLOG_F(INFO,"Making pp beams with center of mass energy = %f",ecm);
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
         b2 = new Beam(BeamType::p, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else if(beamStr.compare("pCu") == 0) {
-        LOG_DEBUG("Making pCu beams with center of mass energy = " + std::to_string(ecm));
+        DLOG_F(INFO,"Making pCU beams with center of mass energy = %f",ecm);
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
         b2 = new Beam(BeamType::Cu, FourVector(0,0,-ecm/2.0,ecm/2.0));
+    } else if(beamStr.compare("pn") == 0) {
+        DLOG_F(INFO,"Making pn beams with center of mass energy = %f",ecm);
+        b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
+        b2 = new Beam(BeamType::n, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else 
         throw std::runtime_error("Invalid beam choice. Check manual for valid options.");
 
     return std::make_pair(b1,b2);
 }
+
+double Beam::GetQMin() const {return pdf -> qMin();}
 
 BDFMap Beam::BeamMap(const int order, const int pid, const double x, const double Q) const {
     BDFMap result;

@@ -16,7 +16,7 @@ TEST_F(HoppetTest, P1) {
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
-    for(int i = 0; i < xBins.size()-1; ++i) {
+    for(size_t i = 0; i < xBins.size()-1; ++i) {
         momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
         std::cout << momSum << std::endl;
     }
@@ -37,7 +37,7 @@ TEST_F(HoppetTest, P1P1) {
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
-    for(int i = 0; i < xBins.size()-1; ++i) {
+    for(size_t i = 0; i < xBins.size()-1; ++i) {
         momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
     }
 
@@ -57,7 +57,7 @@ TEST_F(HoppetTest, P1P1P1) {
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
-    for(int i = 0; i < xBins.size()-1; ++i) {
+    for(size_t i = 0; i < xBins.size()-1; ++i) {
         momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
     }
 
@@ -77,7 +77,7 @@ TEST_F(HoppetTest, P2) {
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
-    for(int i = 0; i < xBins.size()-1; ++i) {
+    for(size_t i = 0; i < xBins.size()-1; ++i) {
         momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
     }
 
@@ -97,7 +97,7 @@ TEST_F(HoppetTest, P2P1) {
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
-    for(int i = 0; i < xBins.size()-1; ++i) {
+    for(size_t i = 0; i < xBins.size()-1; ++i) {
         momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
     }
 
@@ -117,7 +117,7 @@ TEST_F(HoppetTest, P1P2) {
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
-    for(int i = 0; i < xBins.size()-1; ++i) {
+    for(size_t i = 0; i < xBins.size()-1; ++i) {
         momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
     }
 
@@ -137,7 +137,7 @@ TEST_F(HoppetTest, P3) {
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
-    for(int i = 0; i < xBins.size()-1; ++i) {
+    for(size_t i = 0; i < xBins.size()-1; ++i) {
         momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
     }
 

@@ -31,7 +31,7 @@ UnitTest:Utilities:
     script:
         - cd _build/
         - ./tests/Utilities/testUtilities
-        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Utilities\).\)*$
+        - gcovr -r .. -e _build -e tests -f ./src/Utilities/*
 
 UnitTest:Beam:
     stage: UnitTest
@@ -40,7 +40,7 @@ UnitTest:Beam:
     script:
         - cd _build/
         - ./tests/Beam/testBeam
-        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Beam\).\)*$
+        - gcovr -r .. -e _build -e tests -f ./src/Beam/*
 
 UnitTest:Process:
     stage: UnitTest
@@ -49,7 +49,7 @@ UnitTest:Process:
     script:
         - cd _build/
         - ./tests/Process/testProcess
-        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Process\).\)*$
+        - gcovr -r .. -e _build -e tests -f ./src/Process/*
 
 UnitTest:Calculation:
     stage: UnitTest
@@ -58,7 +58,7 @@ UnitTest:Calculation:
     script:
         - cd _build/
         - ./tests/Calculation/testCalculation
-        - gcovr -r .. -e _build -e tests -e ^\(\(?\!Calculation\).\)*$
+        - gcovr -r .. -e _build -e tests -f ./src/Calculation/*
 
 IntegrationTest:BeamUtility:
     stage: IntegrationTest

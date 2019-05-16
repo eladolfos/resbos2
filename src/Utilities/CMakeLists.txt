@@ -1,25 +1,31 @@
 include_directories(${RESBOS_SOURCE_DIR}/include)
-include_directories(${FFTW_INCLUDE_DIR})
+include_directories(${ROOT_INCLUDE_DIR})
+include_directories(${YODA_INCLUDE_DIR})
+#include_directories(${FFTW_INCLUDE_DIR})
 add_library(ResbosUtilities "")
 target_link_libraries(ResbosUtilities LINK_PUBLIC 
-    ${RESBOS_UTILITIES_LIBRARIES}
-    ${FFTW_LIBRARY}
+    ${RESBOS_LIBRARIES}
+    #    ${FFTW_LIBRARY}
     )
 target_sources(ResbosUtilities
     PRIVATE
     ConfigParser.cc
+    Cuts.cc
     Electroweak.cc
     Event.cc
     FourVector.cc
+    Grid1D.cc
     Grid2D.cc
     Grid3D.cc
-    GridIO.cc
+    #    GridIO.cc
     Histogram.cc
     LHEF3.cc
     LHEFResBos.cc
-    Log.cc
+    loguru.cpp
+    #    Log.cc
     Particle.cc
     PhaseSpace.cc
+    ProgressBar.cc
     Random.cc
     Settings.cc
     ThreadPool.cc

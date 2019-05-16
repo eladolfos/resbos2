@@ -1,5 +1,5 @@
 # Build tests for the Beam functions
-add_executable(testBeam test.cc Pdf_test.cc HoppetInterface_test.cc Convolution_test.cc)
+add_executable(testBeam test.cc Pdf_test.cc HoppetInterface_test.cc Beam_test.cc Convolution_test.cc)
 add_dependencies(testBeam GTest)
 include_directories(${RESBOS_SOURCE_DIR}/include)
 include_directories(${LHAPDF_INCLUDE_DIR})
@@ -12,13 +12,14 @@ target_link_libraries(testBeam LINK_PUBLIC
     gmockd 
     ResbosUtilities 
     ResbosBeam 
-    FFTWPP
+    ResbosUser
     Resbos 
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
     gfortran 
-    #    -lfftw3_omp
-    -lpthread
+    Threads::Threads
+    dl
+    ${Backtrace_LIBRARIES}
     gzstream)
 else(USE-GZIP)
 target_link_libraries(testBeam LINK_PUBLIC 
@@ -27,12 +28,13 @@ target_link_libraries(testBeam LINK_PUBLIC
     gmockd 
     ResbosUtilities 
     ResbosBeam 
-    FFTWPP
+    ResbosUser
     Resbos 
     ${LHAPDF_LIBRARY} 
     ${Hoppet_LIBRARY} 
+    ${Backtrace_LIBRARIES}
     gfortran 
-    #    -lfftw3_omp
-    -lpthread)
+    Threads::Threads
+    dl)
 endif(USE-GZIP)
 add_test(testBeam testBeam)

@@ -3,14 +3,15 @@ if(USE-GZIP)
 endif(USE-GZIP)
 
 add_subdirectory(Utilities)
-add_subdirectory(fftwpp)
+#add_subdirectory(fftwpp)
 add_subdirectory(Beam)
 add_subdirectory(Calculation)
 add_subdirectory(Process)
+add_subdirectory(User)
 
 include_directories(${RESBOS_SOURCE_DIR}/include)
 include_directories(${LHAPDF_INCLUDE_DIR})
-include_directories(${FFTW_INCLUDE_DIR})
+#include_directories(${FFTW_INCLUDE_DIR})
 add_library(Resbos "")
 target_link_libraries(Resbos ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY})
 target_sources(Resbos
@@ -27,9 +28,9 @@ install(TARGETS Resbos
 
 add_library(MCFMInterface "")
 if(USE-GZIP)
-target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads gzstream)
+target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads gzstream dl)
 else(USE-GZIP)
-target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads)
+target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads dl)
 endif(USE-GZIP)
 target_sources(MCFMInterface
     PRIVATE
@@ -48,15 +49,20 @@ include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
 #add_compile_definitions(DEBUG)
 if(USE-GZIP)
-target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities gzstream Threads::Threads)
+    target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser gzstream Threads::Threads dl ${Backtrace_LIBRARIES} ${GPERFTOOLS_LIBRARIES})
 else(USE-GZIP)
-target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities Threads::Threads)
+    target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser Threads::Threads dl ${Backtrace_LIBRARIES} ${GPERFTOOLS_LIBRARIES})
 endif(USE-GZIP)
+
 
 install(TARGETS resbos
         ARCHIVE DESTINATION lib
         LIBRARY DESTINATION lib
         RUNTIME DESTINATION bin)
+
+if(FITTING)
+    add_subdirectory(NonPertFit)
+endif(FITTING)
 
 #include_directories(${Resbos_SOURCE_DIR}/include)
 #add_library(resbosfitlib "")

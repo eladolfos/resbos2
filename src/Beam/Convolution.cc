@@ -7,28 +7,24 @@
 #include "ResBos/Convolution.hh"
 #include "ResBos/Grid2D.hh"
 #include "ResBos/HoppetInterface.hh"
+#include "ResBos/loguru.hpp"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
+#include "ResBos/ProgressBar.hh"
 #include "ResBos/ResBos.hh"
 #include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
 #ifdef HAVE_GZIP
 #include "gzstream/gzstream.h"
 #endif
-
-#include "ResBos/Logger.hh"
 
 // Store information about the ThreadPool
 ThreadPool *pool;
 
 namespace Beam {
     // Convolution class constructor
-    Convolution::Convolution(ResBos::ResBos *resbos_, Utility::PDF* pdf_, 
+    Convolution::Convolution(std::shared_ptr<ResBos::ResBos> resbos_, Utility::PDF* pdf_, 
             Utility::Hoppet* hoppet_,
             const bool gridGen_, const int COrder_, const Scheme scheme_,
             const double C1_, const double C2_, const double C3_) :
@@ -48,15 +44,10 @@ namespace Beam {
             // Initialize the vectors for the grids in x and Q space
             for(int i = N; i >= 0; --i) {
                 xVec.push_back(exp(-uMin-i*uStep));
-                //                C2qqVals[3].push_back(C2qq(xVec.back(),3));
-                //                C2qqVals[4].push_back(C2qq(xVec.back(),4));
-                //                C2qqVals[5].push_back(C2qq(xVec.back(),5));
-                //                C2qgVals.push_back(C2qg(xVec.back()));
-                //                C2qqbVals.push_back(C2qqb(xVec.back()));
-                //                C2qqpVals.push_back(C2qqp(xVec.back()));
             }
 
-            for(int j = 0; j < nQ; ++j) {
+            qVec.push_back(pdf -> qMin());
+            for(unsigned int j = 0; j < nQ-1; ++j) {
                 qVec.push_back(qBase*exp(exp(t0+j*dtt)));
             }
         }
@@ -72,39 +63,40 @@ namespace Beam {
         double schemeDep = 0;
         switch(conv) {
             case Conv::C:
-                if(gridGen) return Cf.at(pid) -> Interpolate(x,Q)/x;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return Cf.at(pid) -> Interpolate(x,Q)/x;
                 return CConv(pid, x, Q);
             case Conv::C1:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1);
-                if(gridGen) return C1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C1Conv(pid, x, Q)+schemeDep;
             case Conv::C2:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C2);
-                if(gridGen) return C2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C2Conv(pid, x, Q)+schemeDep;
             case Conv::C1P1:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1P1);
-                if(gridGen) return C1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C1Conv(pid, x, Q, 1)+schemeDep;
             case Conv::C1P1P1:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1P1P1);
-                if(gridGen) return C1P1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C1P1P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C1Conv(pid, x, Q, 11)+schemeDep;
             case Conv::C1P2:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C1P2);
-                if(gridGen) return C1P2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C1P2f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C1Conv(pid, x, Q, 2)+schemeDep;
             case Conv::C2P1:
                 if(scheme == Scheme::CSS) schemeDep = SchemeDependence(pid,x,Q,Conv::C2P1);
-                if(gridGen) return C2P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return C2P1f.at(pid) -> Interpolate(x,Q)/x+schemeDep;
                 return C2Conv(pid, x, Q, 1)+schemeDep;
             case Conv::G1:
-                if(gridGen) G1f.at(pid) -> Interpolate(x,Q)/x;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return G1f.at(pid) -> Interpolate(x,Q)/x;
                 return G1Conv(pid,x,Q);
             case Conv::G1P1:
-                if(gridGen) G1P1f.at(pid) -> Interpolate(x,Q)/x;
+                if(gridGen && Q < qVec.back() && Q > qVec.at(0)) return G1P1f.at(pid) -> Interpolate(x,Q)/x;
                 return G1Conv(pid,x,Q,1);
         }
+        return 0;
     }
 
     // Get the Convolution (conv) for a given pid, x and Q value
@@ -160,6 +152,14 @@ namespace Beam {
             case Conv::C2P1:
                 C2P1f = CalcC2Grid(1);
                 break;
+            case Conv::G1:
+                G1f = CalcG1Grid();
+                break;
+            case Conv::G1P1:
+                G1P1f = CalcG1Grid(1);
+                break;
+            default:
+                throw std::runtime_error("Conv: Invalid convolution requested");
         }
     }
 
@@ -169,25 +169,27 @@ namespace Beam {
     void Convolution::CalcCGrid() {
         using namespace QCD;
 
-        std::cout << "Initializing CxF..." << std::flush;
-        LOG("Begin initializing CxF");
+        std::cout << "Initializing CxF..." << std::endl;
+        LOG_F(INFO,"Begin initializing CxF");
 
         //Initialize the Grid2D objects
         for(int pid = -5; pid < 6; pid++) {
             Cf[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
+        ProgressBar pb(N*nQ*6);
+
         //Calculate the convolutions
-        for(unsigned int iX = 0; iX < N; iX++) {
+        for(unsigned int iX = 0; iX <= N; iX++) {
             const double x = Cf.at(1) -> GetX(iX);
-            LOG("Evaluating for x = " + std::to_string(x));
+            DLOG_F(INFO,"Evaluating for x = %f",x);
             for(unsigned int iQ = 0; iQ < nQ; iQ++) {
                 const double mu = Cf.at(1) -> GetY(iQ);
                 const int nf = pdf -> NF(mu);
                 for(int pid = 0; pid < 6; pid++) {
                     if(pid > nf || x == 1) {
-                        Cf.at(pid) -> AddPoint(iX,iQ,0);
-                        Cf.at(-pid) -> AddPoint(iX,iQ,0);
+                        Cf.at(pid) -> AddPoint(x,mu,0);
+                        Cf.at(-pid) -> AddPoint(x,mu,0);
                         continue;
                     }
                     const double fpdf = pdf -> Apdf(pid,x,mu);
@@ -221,11 +223,14 @@ namespace Beam {
                     } else if(pid != 0) {
                         Cf.at(-pid) -> AddPoint(x,mu,conv);
                     }
+                    pb.Update(1);
+                    pb.Display();
                 }
             }
         }
-        std::cout << " done" << std::endl;
-        LOG("Finished generating CxF grid");
+        pb.Done();
+        std::cout << "Finished generating CxF grid" << std::endl;
+        LOG_F(INFO,"Finished generating CxF grid");
     }
 
     // Calculate Scale Variations for the resummed CxF piece
@@ -243,17 +248,17 @@ namespace Beam {
             B1c = resbos -> GetCalculation() -> GetB1(nf);
             alpi = pdf->Alpi(mu);
             if(C2*B0 != C1) {
-                int nf = pdf -> NF(mu);
                 conv += (-1.0/4.0*A1c*pow(logB0C2C1,2)
                         +0.5*B1c*logB0C2C1)*fpdf;
             }
             if(C3 != B0) {
+        std::cout << "here " << C3 << " " << B0 << std::endl;
                 std::map<int,double> hoppetOut = hoppet->GetConvolution(x,mu,1);
                 conv -= hoppetOut[pid]*log(C3/B0);
             }
-            LOG_DEBUG("Scale Variation: C1 = " + std::to_string(C1) + ", C2 = " + std::to_string(C2) + ", C3 = " + std::to_string(C3));
-            LOG_DEBUG("Scale Variation: x = " + std::to_string(x) + ", pid = " + std::to_string(pid) + ", mu = " + std::to_string(mu));
-            LOG_DEBUG("Scale Variation: result(alphas) = " + std::to_string(conv*alpi));
+            DLOG_F(3,"Scale Variation: C1 = %f, C2 = %f, C3 = %f", C1, C2, C3);
+            DLOG_F(3,"Scale Variation: x = %f, pid = %d, mu = %f",x,pid,mu);
+            DLOG_F(3,"Scale Variation: result(alphas) = %e", conv*alpi);
             return conv*alpi;
         } else if(scaleOrder==2) {
             static double A2c, B2c, logC3B0, C1Val, H1;
@@ -280,11 +285,12 @@ namespace Beam {
                     + 1.0/8.0*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
                     + 1.0/8.0*A1c*P1f[pid]*pow(logB0C2C1,2)*logC3B0-beta0(nf)/4*P1f[pid]*pow(logC3B0,2);
             }
-            LOG_DEBUG("Scale Variation: C1 = " + std::to_string(C1) + ", C2 = " + std::to_string(C2) + ", C3 = " + std::to_string(C3));
-            LOG_DEBUG("Scale Variation: x = " + std::to_string(x) + ", pid = " + std::to_string(pid) + ", mu = " + std::to_string(mu));
-            LOG_DEBUG("Scale Variation: result(alphas^2) = " + std::to_string(conv*pow(alpi,2)));
+            DLOG_F(3,"Scale Variation: C1 = %f, C2 = %f, C3 = %f",C1,C2,C3);
+            DLOG_F(3,"Scale Variation: x = %f, pid = %d, mu = %f",x,pid,mu);
+            DLOG_F(3,"Scale Variation: result(alphas^2) = %f",conv*pow(alpi,2));
             return conv*pow(alpi,2);
         }
+        return 0;
     }
 
     // Convolution calculation for C1xF using FFTs
@@ -292,22 +298,22 @@ namespace Beam {
         switch(mode) {
             case 0:
                 std::cout << "Initializing C1xF... ";
-                LOG("Begin initializing C1xF");
+                LOG_F(INFO,"Begin initializing C1xF");
                 break;
             case 1:
                 std::cout << "Initializing C1xP1xF... ";
-                LOG("Begin initializing C1xP1xF");
+                LOG_F(INFO,"Begin initializing C1xP1xF");
                 break;
             case 2:
                 std::cout << "Initializing C1xP2xF... ";
-                LOG("Begin initializing C1xP2xF");
+                LOG_F(INFO,"Begin initializing C1xP2xF");
                 break;
             case 11:
                 std::cout << "Initializing C1xP1xP1xF... ";
-                LOG("Begin initializing C1xP1xP1xF");
+                LOG_F(INFO,"Begin initializing C1xP1xP1xF");
                 break;
         }
-        std::cout << std::flush;
+        std::cout << std::endl;
 
         std::map<int,Utility::Grid2D*> PDFMap;
         for(int pid=-5; pid<=5; ++pid) {
@@ -430,15 +436,13 @@ namespace Beam {
 //            auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
 //            LOG("Total time for Q="+std::to_string(Q)+": "+std::to_string(duration)+ " ms");
 //        }
+        ProgressBar pb(N*nQ*6);
         for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
             auto t1 = std::chrono::high_resolution_clock::now();
             const double Q = qVec[iQ];
             const int nf = pdf -> NF(Q);
             for(int pid = 0; pid <= 5; ++pid) {
-                auto t4 = std::chrono::high_resolution_clock::now();
-                double xCheck = 3E-1;
-                bool FFT = true;
-                for(int i = 0; i < N; ++i) {
+                for(unsigned int i = 0; i < N; ++i) {
                     double x = xVec[i];
                     if(pid <= nf) {
                         double test_quark = C1Conv(pid, x, Q, mode, mainThread);
@@ -453,28 +457,31 @@ namespace Beam {
                         PDFMap[pid] -> AddPoint(i,iQ,0);
                         PDFMap[-pid] -> AddPoint(i,iQ,0);
                     }
+                    pb.Update(1);
+                    pb.Display();
                 }
             }
             auto t5 = std::chrono::high_resolution_clock::now();
             auto pidTime = t5-t1;
             auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
-            LOG("Total time for Q="+std::to_string(Q)+": "+std::to_string(duration)+ " ms");
+            LOG_F(INFO,"Total time for Q=%f: %f ms", Q, duration);
         }
         switch(mode) {
             case 0:
-                LOG("Finished initializing C1xF");
+                LOG_F(INFO,"Finished initializing C1xF");
                 break;
             case 1:
-                LOG("Finished initializing C1xP1xF");
+                LOG_F(INFO,"Finished initializing C1xP1xF");
                 break;
             case 2:
-                LOG("Finished initializing C1xP2xF");
+                LOG_F(INFO,"Finished initializing C1xP2xF");
                 break;
             case 11:
-                LOG("Finished initializing C1xP1xP1xF");
+                LOG_F(INFO,"Finished initializing C1xP1xP1xF");
                 break;
         }
 
+        pb.Done();
         std::cout << "done" << std::endl;
         return PDFMap;
     }
@@ -495,27 +502,27 @@ namespace Beam {
     std::map<int, Utility::Grid2D*> Convolution::CalcC2Grid(int mode) {
         if(mode == 0) {
             std::cout << "Initializing C2xF...";
-            LOG("Begin initializing C2xF");
+            LOG_F(INFO,"Begin initializing C2xF");
         } else if(mode == 1) {
             std::cout << "Initializing C2xP1xF...";
-            LOG("Begin initializing C2xP1xF");
+            LOG_F(INFO,"Begin initializing C2xP1xF");
         } else {
             throw std::runtime_error("Invalid convolution for C2.");
         }
-        std::cout << std::flush;
+        std::cout << std::endl;
 
         std::map<int,Utility::Grid2D*> PDFMap;
         for(int pid=-5; pid<=5; ++pid) {
             PDFMap[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
+        ProgressBar pb(N*nQ*6);
         for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
             auto t1 = std::chrono::high_resolution_clock::now();
             const double Q = qVec[iQ];
             const int nf = pdf -> NF(Q);
             for(int pid = 0; pid <= 5; ++pid) {
-                auto t4 = std::chrono::high_resolution_clock::now();
-                for(int i = 0; i < N; ++i) {
+                for(unsigned int i = 0; i < N; ++i) {
                     double x = xVec[i];
                     if(pid <= nf) {
                         double test_quark = C2Conv(pid, x, Q, mode, mainThread);
@@ -530,19 +537,69 @@ namespace Beam {
                         PDFMap[pid] -> AddPoint(i,iQ,0);
                         PDFMap[-pid] -> AddPoint(i,iQ,0);
                     }
+                    pb.Update(1);
+                    pb.Display();
                 }
             }
             auto t5 = std::chrono::high_resolution_clock::now();
             auto pidTime = t5-t1;
             auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
-            LOG("Total time for Q="+std::to_string(Q)+": "+std::to_string(duration)+ " ms");
+            LOG_F(INFO,"Total time for Q=%f: %f ms",Q,duration);
         }
         if(mode == 0) {
-            LOG("Finished initializing C2xF");
+            LOG_F(INFO,"Finished initializing C2xF");
         } else if(mode == 1) {
-            LOG("Finished initializing C2xP1xF");
+            LOG_F(INFO,"Finished initializing C2xP1xF");
         }
 
+        pb.Done();
+        std::cout << "done" << std::endl;
+        return PDFMap;
+    }
+
+    // Convolution calculation for G1xF using FFTs
+    std::map<int, Utility::Grid2D*> Convolution::CalcG1Grid(int mode) {
+        if(mode == 0) {
+            std::cout << "Initializing G1xF...";
+            LOG_F(INFO,"Begin initializing G1xF");
+        } else if(mode == 1) {
+            std::cout << "Initializing G1xP1xF...";
+            LOG_F(INFO,"Begin initializing G1xP1xF");
+        } else {
+            throw std::runtime_error("Invalid convolution for G1.");
+        }
+        std::cout << std::endl;
+
+        std::map<int,Utility::Grid2D*> PDFMap;
+        for(int pid=-5; pid<=5; ++pid) {
+            PDFMap[pid] = new Utility::Grid2D(xVec,qVec);
+        }
+
+        ProgressBar pb(N*nQ);
+        for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
+            auto t1 = std::chrono::high_resolution_clock::now();
+            const double Q = qVec[iQ];
+            const int nf = pdf -> NF(Q);
+            const int pid = 0;
+            for(unsigned int i = 0; i < N; ++i) {
+                double x = xVec[i];
+                double test_quark = G1Conv(pid, x, Q, mode, mainThread);
+                PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
+                pb.Update(1);
+                pb.Display();
+            }
+            auto t5 = std::chrono::high_resolution_clock::now();
+            auto pidTime = t5-t1;
+            auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
+            LOG_F(INFO,"Total time for Q=%f: %f ms",Q,duration);
+        }
+        if(mode == 0) {
+            LOG_F(INFO,"Finished initializing C2xF");
+        } else if(mode == 1) {
+            LOG_F(INFO,"Finished initializing C2xP1xF");
+        }
+
+        pb.Done();
         std::cout << "done" << std::endl;
         return PDFMap;
     }
@@ -607,34 +664,30 @@ namespace Beam {
 
     // Function to calculate the terms needed for CSS
     double Convolution::SchemeDependence(int pid, double x, double mu, Conv conv) const {
-        double fpdf = 0, result;
+        double fpdf = 0, result = 0;
         std::map<int, double> hoppetOut;
-        int mode = -1, nf;
+        int mode = -1;
         double H1 = resbos -> GetProcess() -> H1();
         std::string name;
         switch(conv) {
             case Conv::C1: 
                 fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
-                LOG_DEBUG("Scheme Dependence C1(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
-                        + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
+                DLOG_F(3,"Scheme Dependence C1(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1);
                 fpdf = hoppetOut[pid];
-                LOG_DEBUG("Scheme Dependence C1P1(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
-                        + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
+                DLOG_F(3,"Scheme Dependence C1P1(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C1P1P1:
                 hoppetOut = hoppet -> GetConvolution(x,mu,1,1);
                 fpdf = hoppetOut[pid];
-                LOG_DEBUG("Scheme Dependence C1P1P1(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
-                        + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
+                DLOG_F(3,"Scheme Dependence C1P1P1(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C1P2:
                 hoppetOut = hoppet -> GetConvolution(x,mu,2);
                 fpdf = hoppetOut[pid];
-                LOG_DEBUG("Scheme Dependence C1P2(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
-                        + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
+                DLOG_F(3,"Scheme Dependence C1P2(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C2:
                 fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
@@ -649,12 +702,13 @@ namespace Beam {
                 mode = 1;
                 name = "C2P1";
                 break;
+            default:
+                break;
         }
 
         auto fp = std::bind(&Convolution::HCxF, this, pid, x, mu, _1, mode);
         result += Convolve(x,fp);
-        LOG_DEBUG("Scheme Dependence" + name + "(" + std::to_string(pid) + ", " + std::to_string(x) + ", " 
-                + std::to_string(mu) + ") = " + std::to_string(0.5*H1*fpdf));
+        DLOG_F(3,"Scheme Dependence %s(%d,%e,%e) = %e",name.c_str(),pid,x,mu,result);
         return result;
     }
 
@@ -750,7 +804,7 @@ namespace Beam {
         static bool first = true;
         if(first) {
             first = false;
-            LOG_DEBUG("NOTE: IN OUTPUT, NO NF DEPEDENCE IS INCLUDED");
+            DLOG_F(INFO,"NOTE: IN OUTPUT, NO NF DEPEDENCE IS INCLUDED");
         }
         #endif
 
@@ -803,7 +857,7 @@ namespace Beam {
                         +1.0/(216*z)*(1-z)*(136*z*z-143*z+172)-1.0/48.0*(8*z*z+3*z+3)*pow(log(z),2)
                         +1.0/36.0*(32*z*z-30*z+21)*log(z)+1.0/24.0*(1+z)*pow(log(z),3));
                 CQQMap[z] = CxFQQ;
-                LOG_DEBUG("CxFQQ(" + std::to_string(z) + ") = " + std::to_string(CxFQQ));
+                DLOG_F(3,"CxFQQ(%e) = %e",z,CxFQQ);
             } else {
                 CxFQQ = CQQMap[z];
             }
@@ -836,7 +890,7 @@ namespace Beam {
                         -(3-4*z)*z/16.0*log(1-z)-9.0/32.0);
                 CxFQG -= CF/4.0*(z*log(z)+0.5*(1-z*z)+(pi2-8)*z*(1-z));
                 CQGMap[z] = CxFQG;
-                LOG_DEBUG("CxFQG(" + std::to_string(z) + ") = " + std::to_string(CxFQG));
+                DLOG_F(3,"CxFQG(%e) = %e",z,CxFQG);
             } else {
                 CxFQG = CQGMap[z];
             }
@@ -853,7 +907,7 @@ namespace Beam {
                         +1.0/(432*z)*(1-z)*(136*z*z-143*z+172)-(8*z*z+3*z+3)/96.0*pow(log(z),2)
                         +(32*z*z-30*z+21)/72.0*log(z)+(1+z)/48.0*pow(log(z),3));
                 CQQBMap[z] = CxFQQB;
-                LOG_DEBUG("CxFQQB(" + std::to_string(z) + ") = " + std::to_string(CxFQQB));
+                DLOG_F(3,"CxFQQB(%e) = %e",z,CxFQQB);
             } else {
                 CxFQQB = CQQBMap[z];
             }
@@ -865,7 +919,7 @@ namespace Beam {
                         +(1-z)/(432*z)*(136*z*z-143*z+172)+(1+z)/48.0*pow(log(z),3)
                         -(8*z*z+3*z+3)/96.0*pow(log(z),2)+(32*z*z-30*z+21)/72.0*log(z));
                 CQQPMap[z] = CxFQQP;
-                LOG_DEBUG("CxFQQP(" + std::to_string(z) + ") = " + std::to_string(CxFQQP));
+                DLOG_F(3,"CxFQQP(%e) = %e",z,CxFQQP);
             } else {
                 CxFQQP = CQQPMap[z];
             }
@@ -908,7 +962,7 @@ namespace Beam {
                         +517.0/27.0-449.0/(27.0*z)-380*z/27.0+835*z*z/54.0);
                 CxFGG += CA*CA*((1+z)/z*log(z)+2*(1-z)/z);
                 CGGMap[z] = CxFGG;
-                LOG_DEBUG("CxFGG(" + std::to_string(z) + ") = " + std::to_string(CxFGG));
+                DLOG_F(3,"CxFGG(%e) = %e",z,CxFGG);
             }  else {
                 CxFGG = CGGMap[z];
             }
@@ -941,7 +995,7 @@ namespace Beam {
                             +z*(pi2/3.0+2*ZETA3-133.0/108.0)+z*z*(38.0/27.0-pi2/18.0)); 
                 CxFGQ += CF*CF*3.0/4.0*z+CF*CA/z*((1+z)*log(z)+2*(1-z)-(5+pi2)/4.0*z*z); 
                 CGQMap[z] = CxFGQ;
-                LOG_DEBUG("CxFGQ(" + std::to_string(z) + ") = " + std::to_string(CxFGQ));
+                DLOG_F(3,"CxFGQ(%e) = %e",z,CxFGQ);
             } else {
                 CxFGQ = CGQMap[z];
             }
@@ -972,7 +1026,7 @@ namespace Beam {
     }
 
     // Convolution of G1 with the PDF
-    double Convolution::G1xF(int pid, double x, double mu, double z, int mode, std::thread::id id) const {
+    double Convolution::G1xF(int pid, double x, double mu, double z, int mode, std::thread::id) const {
         double fpdf, fpdfg;
         // Choose whether to convolute with PDF or with Splitting Function and PDF
         // This is done to only have to code up the convolution function once to reduce typos
@@ -1013,6 +1067,12 @@ namespace Beam {
                 return C2f;
             case Conv::C2P1:
                 return C2P1f;
+            case Conv::G1:
+                return G1f;
+            case Conv::G1P1:
+                return G1P1f;
+            default:
+                throw std::runtime_error("Convolution: Requested grid is not stored");
         }
     }
 
@@ -1045,6 +1105,16 @@ namespace Beam {
                 grid = C2P1f;
                 gridString = "C2P1";
                 break;
+            case Conv::G1:
+                grid = G1f;
+                gridString = "G1";
+                break;
+            case Conv::G1P1:
+                grid = G1P1f;
+                gridString = "G1P1";
+                break;
+            default:
+                throw std::runtime_error("Convolution: Requested grid is not to be saved");
         }
         
         // Get remaining needed metadata
@@ -1121,6 +1191,14 @@ namespace Beam {
             case Conv::C2P1:
                 gridString = "C2P1";
                 break;
+            case Conv::G1:
+                gridString = "G1";
+                break;
+            case Conv::G1P1:
+                gridString = "G1P1";
+                break;
+            default:
+                throw std::runtime_error("Convolution: Requested grid is not possible to load");
         }
 
         // Check if file exists
@@ -1161,7 +1239,7 @@ namespace Beam {
             std::ifstream gridIn("ConvGrids/" + filename);
 
             if(!gridIn.is_open()) {
-                LOG("Could not load file: " + filename);
+                LOG_F(INFO,"Could not load file: %s",filename.c_str());
                 return false;
             }
 
@@ -1186,7 +1264,7 @@ namespace Beam {
         std::ifstream gridIn("ConvGrids/" + filename);
 
         if(!gridIn.is_open()) {
-            LOG("Could not load file: " + filename);
+            LOG_F(INFO,"Could not load file: %s", filename.c_str());
             return false;
         }
 
@@ -1226,6 +1304,14 @@ namespace Beam {
             case Conv::C2P1:
                 C2P1f = grid;
                 break;
+            case Conv::G1:
+                G1f = grid;
+                break;
+            case Conv::G1P1:
+                G1P1f = grid;
+                break;
+            default:
+                throw std::runtime_error("Convolution: Requested grid is not possible to load");
         }
 
         return true;

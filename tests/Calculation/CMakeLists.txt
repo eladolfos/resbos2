@@ -14,9 +14,11 @@ target_link_libraries(testCalculation LINK_PUBLIC
     ResbosUtilities 
     ResbosBeam 
     ResbosProcess 
+    ResbosUser
     ResbosCalculation 
-    #    fftw3_omp
-    -lpthread
+    Threads::Threads
+    ${Backtrace_LIBRARIES}
+    dl
     gzstream)
 else(USE-GZIP)
 target_link_libraries(testCalculation LINK_PUBLIC 
@@ -27,9 +29,11 @@ target_link_libraries(testCalculation LINK_PUBLIC
     ResbosUtilities 
     ResbosBeam 
     ResbosProcess 
+    ResbosUser
     ResbosCalculation 
-    #    fftw3_omp
-    -lpthread)
+    Threads::Threads
+    ${Backtrace_LIBRARIES}
+    dl)
 endif(USE-GZIP)
 add_test(testCalculation testCalculation)
 

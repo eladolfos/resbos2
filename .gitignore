@@ -33,4 +33,5 @@ ConvGrids/
 Grids/
 *.tar.gz
 _*
-build*/
+build*
+include/ResBos/HiggsBranching.hh

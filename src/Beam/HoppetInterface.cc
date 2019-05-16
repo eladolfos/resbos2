@@ -9,11 +9,14 @@ namespace Utility {
     LHAPDF::PDF* Instance;
     std::mutex Hoppet::hoppetMutex;
 
+    // Clean up Hoppet
+    Hoppet::~Hoppet() {};
+
     // Function needed to pass the output of LHAPDF6 to Hoppet
     void LHAsub(const double& x, const double& Q, double *res) {
         std::vector<double> xfxVec;
         Instance -> xfxQ(x,Q,xfxVec);
-        for(int i = 0; i < xfxVec.size(); i++) {
+        for(size_t i = 0; i < xfxVec.size(); i++) {
             res[i] = xfxVec[i];
         }
     }
@@ -23,8 +26,8 @@ namespace Utility {
     Hoppet::Hoppet(LHAPDF::PDF *p, const double& mc, const double& mb, const double& mt) {
         const double ymax = log(1E8);
         const double dy = 0.1;
-        const double Qmin = 1.3;
-        const double Qmax = 40000;
+        const double Qmin = 1.2;
+        const double Qmax = 2E10;
         const double dlnlnQ = dy/4;
         const int nloop = 3;
         const int order = -6;

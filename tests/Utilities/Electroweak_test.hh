@@ -85,6 +85,18 @@ class ElectroweakTest : public ::testing::Test {
                 .Times(3)
                 .WillRepeatedly(Return(gamH));
 
+            EXPECT_CALL(settings,GetSettingInt("AlphaEMOrder"))
+                .Times(3)
+                .WillRepeatedly(Return(1));
+
+            EXPECT_CALL(settings,GetSettingDouble("AlphaEM0"))
+                .Times(3)
+                .WillRepeatedly(Return(1.0/137.0));
+
+            EXPECT_CALL(settings,GetSettingDouble("AlphaEMMZ"))
+                .Times(3)
+                .WillRepeatedly(Return(1.0/127.0));
+
             ewOnShell = new Electroweak(&settings);
             ewPole = new Electroweak(&settings);
             ewComplex = new Electroweak(&settings);

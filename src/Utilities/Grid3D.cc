@@ -1,11 +1,7 @@
 #include "ResBos/Grid3D.hh"
 #include "ResBos/Utility.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 template class std::vector<double>;
 
@@ -50,9 +46,6 @@ namespace Utility {
 
 
     double Grid3D::Interpolate(double x, double y, double z, int xOrder, int yOrder, int zOrder){
-        // Find location of point
-        unsigned location = FindPointLocation(x,y,z);
-
         // Obtain a vector of the nearest xOrder*yOrder*zOrder points and ensure it doesn't go over a boundary
         // Begin with the x direction
         // 1) Check if it is within xOrder/2 of an edge (if the order is odd, add additional point to the end)
@@ -86,8 +79,7 @@ namespace Utility {
             tmp2[i] = Polint(yInterp,tmp,yOrder,y);
         }
         double result = Polint(xInterp,tmp2,xOrder,x);
-        LOG_DEBUG("Interpolation result: x = " + std::to_string(x) + " y = " + std::to_string(y) + " z = " + std::to_string(z) 
-                + " f(x,y,z) = " + std::to_string(result));
+        DLOG_F(3,"Interpolation result: x = %f y = %f z = %f f(x,y,z) = %f",x,y,z,result);
         return result;
     }
 

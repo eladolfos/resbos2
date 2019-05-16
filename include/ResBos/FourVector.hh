@@ -10,11 +10,11 @@ class ThreeVector;
 class FourVector {
     public:
         // Constructors
-        FourVector() = default;
+        FourVector() { p = {0,0,0,0}; }
         virtual ~FourVector();
         FourVector(const double&, const double&, const double&, const double&);
         FourVector(const std::vector<double>&);
-        FourVector(const std::array<double,4>& p_) : p{p_} {}
+        FourVector(const std::array<double,4>& p_) : p(p_) {}
         FourVector(const FourVector&);
         constexpr FourVector(FourVector&&) = default;
 
@@ -27,7 +27,9 @@ class FourVector {
         virtual double M() const;
         virtual double Pt2() const;
         virtual double Pt() const;
+        virtual double Phi() const;
         virtual double Rapidity() const;
+        virtual double DeltaR(const FourVector&) const;
         virtual ThreeVector GetVect() const;
         
         // Setters

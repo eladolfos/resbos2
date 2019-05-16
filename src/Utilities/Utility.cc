@@ -3,11 +3,7 @@
 #include <iomanip>
 #include <mutex>
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 typedef std::function<double(double,double,double&)> Integrator;
 
@@ -15,6 +11,18 @@ namespace Utility {
 
     Integrate::Integrate(std::function<double(double)> func) {
         f = func;
+        Integrators.push_back(Integrator(std::bind(&Integrate::GaussKronrodInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+        Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesEPInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+        Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+//        Integrators.push_back(Integrator(std::bind(&Integrate::TrapezoidNEInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+        Integrators.push_back(Integrator(std::bind(&Integrate::DEQuad,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
+        count = 0;
+        scaleFac = 0;
+    }
+
+    Integrate::Integrate(std::vector<std::function<double(double)>> func) {
+        fVec = func;
+        size = fVec.size();
         Integrators.push_back(Integrator(std::bind(&Integrate::GaussKronrodInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
         Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesEPInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
         Integrators.push_back(Integrator(std::bind(&Integrate::NewtonCotesInt,this,std::placeholders::_1,std::placeholders::_2,std::placeholders::_3)));
@@ -36,6 +44,12 @@ namespace Utility {
             fx = it->second;
         }
         return fx*pow(x,scaleFac);
+    }
+
+    std::vector<double> Integrate::GetFunctionValueVec(double x) {
+        std::vector<double> fx;
+        for(auto func : fVec) fx.push_back(func(x));
+        return fx;
     }
 
 /* This is garbage
@@ -81,8 +95,8 @@ namespace Utility {
 
         double errorBound = std::max(aerr, rerr*std::abs(integral)); 
 
-        LOG_DEBUG("Iteration 1 (lower, upper, value, error): " + std::to_string(lowerList[0]) + ", " + std::to_string(upperList[0]) + ", " 
-                + std::to_string(integral) + ", " + std::to_string(error[0]));
+        DLOG_F(3,"Iteration 1 (lower, upper, value, error): %e, %e, %e, %e",
+                lowerList[0],upperList[0],integral,error[0]);
 
         if(err < errorBound) return integral;
 
@@ -105,10 +119,10 @@ namespace Utility {
             double area1 = Integrators[mode](lower1, upper1, error1);
             double area2 = Integrators[mode](lower2, upper2, error2);
 
-            LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower1, upper1, value1, error1): " + std::to_string(lower1) 
-                    + ", " + std::to_string(upper1) + ", " + std::to_string(area1) + ", " + std::to_string(error1));
-            LOG_DEBUG("Iteration " + std::to_string(nSubintervals) + " (lower2, upper2, value2, error2): " + std::to_string(lower2) 
-                    + ", " + std::to_string(upper2) + ", " + std::to_string(area2) + ", " + std::to_string(error2));
+            DLOG_F(3,"Iteration %d (lower1, upper1, value1, error1): %e, %e, %e, %e",
+                    nSubintervals,lower1,upper1,area1,error1);
+            DLOG_F(3,"Iteration %d (lower2, upper2, value2, error2): %e, %e, %e, %e",
+                    nSubintervals,lower2,upper2,area2,error2);
 
             double area12 = area1 + area2;
             double error12 = error1 + error2;
@@ -152,7 +166,6 @@ namespace Utility {
 
     // Newton Cotes integration (3 point rule with end points)
     double Integrate::NewtonCotesEPInt(double a, double b, double &err) {
-        double halfLength = (b-a)*0.5;
         double center = (a+b)*0.5;
         //double fCenter = GetFunctionValue(center);
 
@@ -195,7 +208,7 @@ namespace Utility {
     }
 
     // Double exponential transform quadurature
-    double Integrate::DEQuad(double a, double b, double &err) {
+    double Integrate::DEQuad(double a, double b, double&) {
         double h, ss, z, exz, hcos, hsin, s, dxdz, x1, x2, w;
 
         const int n = 1000;
@@ -314,7 +327,7 @@ namespace Utility {
                 err = pow(10.0, int(std::min(0.0,max)));
             }
 
-            LOG_DEBUG("Iteration " + std::to_string(k) + "(value, error): " + std::to_string(s1) + ", " + std::to_string(err));
+            DLOG_F(3,"Iteration %d (value, error): %e, %e",k,s1,err);
 
             if(k > 3 && err < eps1) {
                 delete ip;
@@ -331,6 +344,128 @@ namespace Utility {
         return s1;
     }
 
+    // Double exponential integration for vectors (more efficient and with adaptive built-in)
+    std::vector<double> Integrate::DEIntegrateVec(const double x1, const double x2, 
+                                  const double ceps1, const double ceps2) {
+        static const int izx = 5;
+        double ax = 0.5*(x2-x1);
+        double bx = 0.5*(x2+x1);
+        double err = 0.0, h = 1.0;
+        double xx1, xx2;
+        std::vector<double> t1(size), t2(size), tw1(size), tw2(size);
+        std::vector<double> sum(size), s1(size), s2(size), s3(size);
+        std::vector<double> fm1(size), fm2(size);
+
+        int phases = _phases+1, k1, k2, iz1, iz2;
+        int *ip = new int[phases];
+        ip[0] = 1;
+        for(int i = 1; i < phases; ++i) ip[i] = 2*ip[i-1];
+
+        int evals = 0;
+        for(long int k = 1; k <= _phases; ++k) {
+            h *= 0.5;
+            for(size_t j = 0; j < size; ++j) {
+                s3[j] = s2[j];
+                s2[j] = s1[j];
+                fm1[j] = 0.0;
+                fm2[j] = 0.0;
+            }
+            k1 = ip[_phases-k];
+            k2 = ip[_phases-k+1];
+
+            iz1 = iz2 = 0;
+
+            //Evaluate function at level k in x, avoiding unnecessary computation.
+            for(long int i = 0; i < _size; i += k1) {
+                if(i % k2 != 0 || k == 1) {
+                    double xt1 = 1.0 - table.abscissa[i];
+                    xx1 = bx - ax*xt1;
+                    xx2 = bx + ax*xt1;
+                    bool log1 = xx1 > x1 && iz1 < izx;
+                    bool log2 = xx2 < x2 && iz2 < izx;
+
+                    if(!log1 && !log2) break;
+
+                    if(log1) {
+                        t1 = GetFunctionValueVec(xx1);
+                        evals++;
+                        for(size_t j = 0; j < size; ++j) tw1[j] = t1[j]*table.weights[i];
+                        if(std::abs(tw1[0]) < ceps1) iz1++;
+                        else iz1 = 0;
+                    } else {
+                        for(size_t j = 0; j < size; ++j) {
+                            t1[j] = 0.0;
+                            tw1[j] = 0.0;
+                        }
+                    }
+
+                    if(i > 0 && log2) {
+                        t2 = GetFunctionValueVec(xx2);
+                        evals++;
+                        for(size_t j = 0; j < size; ++j) tw2[j] = t2[j]*table.weights[i];
+                        if(std::abs(tw2[0]) < ceps1) iz2++;
+                        else iz2 = 0;
+                    } else {
+                        for(size_t j = 0; j < size; ++j) {
+                            t2[j] = 0.0;
+                            tw2[j] = 0.0;
+                        }
+                    }
+
+                    for(size_t j = 0; j < size; ++j) {
+                        sum[j] += tw1[j] + tw2[j];
+                        tw1[j] = std::abs(tw1[j]);
+                        tw2[j] = std::abs(tw2[j]);
+                        t1[j] = std::abs(t1[j]);
+                        t2[j] = std::abs(t2[j]);
+
+                        fm1[j] = std::max(fm1[j], tw1[j]);
+                        fm1[j] = std::max(fm1[j], tw2[j]);
+                        fm2[j] = std::max(fm2[j], t1[j]);
+                        fm2[j] = std::max(fm2[j], t2[j]);
+                    }
+                }
+            }
+
+            for(size_t j = 0; j < size; ++j) s1[j] = ax*h*sum[j];
+            double eps1 = fm1[0]*ceps1;
+            double eps2 = fm2[0]*ceps2;
+            double d1 = log10(std::abs(s1[0] - s2[0]));
+            double d2 = log10(std::abs(s1[0] - s3[0]));
+            double d3 = log10(eps1) - 1;
+            double d4 = log10(eps2) - 1;
+
+            if(k <= 2)
+                err = 1.0;
+            else if(d1 == -16.0)
+                err = 0.0;
+            else {
+                double val1 = d1*d1/d2;
+                double val2 = 2*d1;
+                double max = std::max(val1, val2);
+                max = std::max(max,d3);
+                max = std::max(max,d4);
+                err = pow(10.0, int(std::min(0.0,max)));
+            }
+
+            DLOG_F(3,"Iteration %d (value, error): %e, %e",k,s1[0],err);
+
+            if(k > 3 && err < eps1) {
+                delete ip;
+                return s1;
+            }
+
+            if (k >= 3 && err < eps2) {
+                delete ip;
+                return s1;
+            }
+        }
+
+        delete ip;
+        return s1;
+    }
+
+
     // Calculation for alternating series proposed by Cohen, Villegas, Zagier (Convergence Acceleration of Alternating Series, Experimental Mathematics, 9:1, 3-12)
     double Integrate::OscIntegrate(std::vector<double> zeros, const double eps) {
         int n = std::ceil(-1.31*log10(eps));
@@ -340,13 +475,44 @@ namespace Utility {
         double b = -1, c = -d, s = 0;
         for(int i = 0; i < n; ++i) {
             c = b - c;
+#ifndef FITTING
             if(i % 2 == 0)
-                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
+                s += c*DEIntegrate(zeros[i],zeros[i+1],1E-8,1E-8);
             else 
-                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-16,eps);
+                s -= c*DEIntegrate(zeros[i],zeros[i+1],1E-8,1E-8);
+#else //FITTING
+            double err;
+            if(i % 2 == 0)
+                s += c*GaussKronrodInt(zeros[i],zeros[i+1],err);
+            else 
+                s -= c*GaussKronrodInt(zeros[i],zeros[i+1],err);
+#endif
             b = (i+n)*(i-n)*b/((i+0.5)*(i+1));
         }
         return s/d;
+    }
+
+    // Calculation for vectors for alternating series 
+    // proposed by Cohen, Villegas, Zagier (Convergence Acceleration of Alternating Series, Experimental Mathematics, 9:1, 3-12)
+    std::vector<double> Integrate::OscIntegrateVec(std::vector<double> zeros, const double eps) {
+        int n = std::ceil(-1.31*log10(eps));
+//        int n = 20;
+        double d = pow(3.0+sqrt(8),n);
+        d = (d+1/d)/2;
+        double b = -1, c = -d;
+        std::vector<double> s(size);
+        for(int i = 0; i < n; ++i) {
+            c = b - c;
+            std::vector<double> integral = DEIntegrateVec(zeros[i],zeros[i+1],1E-16,1E-8);
+            for(size_t j = 0; j < size; ++j) {
+                if(i % 2 == 0)
+                    s[j] += c*integral[j]/d;
+                else 
+                    s[j] -= c*integral[j]/d;
+            }
+            b = (i+n)*(i-n)*b/((i+0.5)*(i+1));
+        }
+        return s;
     }
 
     double Integrate::GaussKronrodInt(double a, double b, double &err) {
@@ -359,7 +525,7 @@ namespace Utility {
 
         double absIntegral = std::abs(resultKronrod);
 
-        for(int j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
+        for(size_t j = 1; j < KonrodWgts.size()-GaussWgts.size(); ++j) {
             int jj = 2*j-1;
             double abscissa = halfLength * absc[jj];
 
@@ -373,7 +539,7 @@ namespace Utility {
             absIntegral += KonrodWgts[jj] * (std::abs(f1) + std::abs(f2));
         }
 
-        for(int j = 0; j < GaussWgts.size(); j++) {
+        for(size_t j = 0; j < GaussWgts.size(); j++) {
             int jj = 2*j;
             double abscissa = halfLength * absc[jj];
 
@@ -388,7 +554,7 @@ namespace Utility {
 
         double resultMeanKronrod = resultKronrod * 0.5;
         double absDiffIntegral = KonrodWgts[KonrodWgts.size()-1]*(std::abs(fCenter - resultMeanKronrod));
-        for(int j = 0; j < KonrodWgts.size(); ++j) {
+        for(size_t j = 0; j < KonrodWgts.size(); ++j) {
             double abscissa = halfLength * absc[j];
             absDiffIntegral += std::abs(GetFunctionValue(center-abscissa)-resultMeanKronrod)*KonrodWgts[j];
             absDiffIntegral += std::abs(GetFunctionValue(center+abscissa)-resultMeanKronrod)*KonrodWgts[j];
@@ -417,10 +583,9 @@ namespace Utility {
         ers = 0;
         iacta = iactaIn;
         iactb = iactbIn;
-        double smll = 1E-20, sml = 1E-12;
-        double tmp, target;
+        double sml = 1E-12;
+        double target = 0;
         int numold;
-        double  errest;
         double ddx = b - a;
 
         fa = 0; fb = 0; ib = 0; ier = 0;
@@ -489,7 +654,6 @@ namespace Utility {
         //        std::clog << "WARNING: maxint reached (target, error): " << target << ", " << ers << std::endl;
         //    }
 
-        errest = ers;
         return res;
     }
 
@@ -522,7 +686,7 @@ namespace Utility {
             }
             double bb = t12/t3;
             double aa = (f1*f3 - f2*f2)/t3;
-            double tmp = dx*(aa+bb*pow(4,cc)/(cc+1));
+            tmp = dx*(aa+bb*pow(4,cc)/(cc+1));
             er = tem - tmp;
             tem = tmp;
         }
@@ -763,7 +927,7 @@ namespace Utility {
     double xLi_negative(long n, const double x) {
         if(is_close(x,1)) return inf;
 
-        double result;
+        double result = 0.0;
         for(long k = 0; k <= -n; ++k) {
             double sum = 0.0;
             for(long j = 0; j <= k; ++j) {
@@ -778,8 +942,7 @@ namespace Utility {
     }
 
     double xLi_naive_sum(long n, const double x) {
-        const double eps = std::pow(10.,-std::floor(std::numeric_limits<double>::digits10));
-        double sum, sum_old;
+        double sum = 0, sum_old;
         long k = 0;
 
         do{
@@ -931,8 +1094,7 @@ namespace Utility {
     double Polint(std::vector<double> x_, std::vector<double> y_, int n, double x) {
         // Function to preform a polynomial interpolation of order n
         int ns=0;
-        double diff, dift, dif;
-        diff = fabs(x-x_[0]);
+        double dift, dif = std::abs(x-x_[0]);
         std::vector<double> c(n), d(n);
         for(int i = 0; i < n; i++) {
             if((dift=fabs(x-x_[i])) < dif) {
@@ -944,17 +1106,17 @@ namespace Utility {
         }
         double y = y_[ns--];
         double ho,hp,w,den;
-        for(int m = 1; m < n; m++) {
-            for(int i = 0; i <= n-m-1; i++) {
+        for(int m = 0; m < n-1; m++) {
+            for(int i = 0; i <  n-m-1; i++) {
                 ho = x_[i]-x;
-                hp = x_[i+m]-x;
+                hp = x_[i+m+1]-x;
                 w = c[i+1]-d[i];
                 if((den=ho-hp) == 0) throw std::runtime_error("Polint: Error in interpolation routine");
                 den = w/den;
                 d[i] = hp*den;
                 c[i] = ho*den;
             }
-            y += (2*ns < (n-m) ? c[ns+1] : d[ns--]);
+            y += (2*ns+1 < (n-m-1) ? c[ns+1] : d[ns--]);
         }
         return y;
     }

@@ -2,11 +2,7 @@
 
 #include <iostream>
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 
@@ -20,7 +16,7 @@ bool CalculationFactory::Register(const std::string name,
     auto it = methods.find(name);
     if(it == methods.end()) {
         methods.insert(std::make_pair(name,funcCreate));
-        LOG("Registered Calculation method: " + name);
+//        LOG_F(INFO,"Registered Calculation method: %s", name);
         return true;
     }
     return false;

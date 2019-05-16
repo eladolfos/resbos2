@@ -25,7 +25,7 @@ namespace ResBos {
             static std::unique_ptr<Calculation> Create() {
                 return std::unique_ptr<DeltaSigma>(new DeltaSigma());
             }
-            void Initialize(IO::Settings*,ResBos*);
+            void Initialize(IO::Settings*,std::shared_ptr<ResBos>);
 
             static std::string GetName() {return "DeltaSigma";}
             std::vector<Conv> GetNeededConvs() const;

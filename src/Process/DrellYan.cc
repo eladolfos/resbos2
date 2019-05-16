@@ -8,35 +8,31 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 
 REGISTER(DrellYan);
-REGISTER(ZU);
-REGISTER(ZD);
 
-DrellYan::DrellYan(ResBos *resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
+DrellYan::DrellYan(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
     name = "DrellYan";
 };
 
 // Process specific initialization
 void DrellYan::Initialize(const IO::Settings &settings) {
     // Construct phase space object for the given process
-    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
-    std::vector<double> Mass = {GetEW()->GetMzReal(),0,0};
+    ps = std::unique_ptr<PhaseSpace>(new PhaseSpace(pow(resbos -> GetECM(),2)));
+    std::vector<double> Mass = {GetEW().GetMzReal(),0,0};
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
+    ps->SetPhiDep(true);
+    ps->SetNSecondaryPart(0);
 
     // Define couplings using EW class
-    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
-    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
-    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
+    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW().GetSW2());
+    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW().GetSW2());
+    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW().GetSW2());
     double gau=-1;
     double gad=1.0;
     double gal=1.0;
@@ -47,8 +43,8 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     gad=gad/2.0;
     gal=gal/2.0;
 
-    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
-    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+    double FAC = sqrt(abs(GetEW().GetZCoupl()));
+    double FAC_A = sqrt(2.0*abs(GetEW().GetACoupl()))/2.0;
 
     double EL_Z = (gvl-gal)*FAC/2.0;
     double ER_Z = (gvl+gal)*FAC/2.0;
@@ -79,20 +75,20 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 
-    LOG("Photon Coupling to up quarks and electrons: " + std::to_string(CAA_E[0]) + " , " + std::to_string(CAA_O[0]));
-    LOG("Photon Coupling to down quarks and electrons: " + std::to_string(CAA_E[1]) + " , " + std::to_string(CAA_O[1]));
-    LOG("Z Coupling to up quarks and electrons: " + std::to_string(CZZ_E[0]) + " , " + std::to_string(CZZ_O[0]));
-    LOG("Z Coupling to down quarks and electrons: " + std::to_string(CZZ_E[1]) + " , " + std::to_string(CZZ_O[1]));
-    LOG("Z-A Interference Coupling to up quarks and electrons: " + std::to_string(CZA_E[0]) + " , " + std::to_string(CZA_O[0]));
-    LOG("Z-A Interference Coupling to down quarks and electrons: " + std::to_string(CZA_E[1]) + " , " + std::to_string(CZA_O[1]));
+    LOG_F(INFO,"Photon Coupling to up quarks and electrons: %e, %e",CAA_E[0],CAA_O[0]);
+    LOG_F(INFO,"Photon Coupling to down quarks and electrons: %e, %e",CAA_E[1],CAA_O[1]);
+    LOG_F(INFO,"Z Coupling to up quarks and electrons: %e, %e",CZZ_E[0],CZZ_O[0]);
+    LOG_F(INFO,"Z Coupling to down quarks and electrons: %e, %e",CZZ_E[1],CZZ_O[1]);
+    LOG_F(INFO,"Z-A Interference Coupling to up quarks and electrons: %e, %e",CZA_E[0],CZA_O[0]);
+    LOG_F(INFO,"Z-A Interference Coupling to down quarks and electrons: %e, %e",CZA_E[1],CZA_O[1]);
 }
 
 // Process specific initialization for MCFM Interface
 void DrellYan::InitializeMCFM() {
     // Define couplings using EW class
-    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
-    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
-    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
+    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW().GetSW2());
+    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW().GetSW2());
+    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW().GetSW2());
     double gau=-1;
     double gad=1.0;
     double gal=1.0;
@@ -103,8 +99,8 @@ void DrellYan::InitializeMCFM() {
     gad=gad/2.0;
     gal=gal/2.0;
 
-    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
-    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+    double FAC = sqrt(abs(GetEW().GetZCoupl()));
+    double FAC_A = sqrt(2.0*abs(GetEW().GetACoupl()))/2.0;
 
     double EL_Z = (gvl-gal)*FAC/2.0;
     double ER_Z = (gvl+gal)*FAC/2.0;
@@ -134,13 +130,6 @@ void DrellYan::InitializeMCFM() {
     CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
-
-    LOG("Photon Coupling to up quarks and electrons: " + std::to_string(CAA_E[0]) + " , " + std::to_string(CAA_O[0]));
-    LOG("Photon Coupling to down quarks and electrons: " + std::to_string(CAA_E[1]) + " , " + std::to_string(CAA_O[1]));
-    LOG("Z Coupling to up quarks and electrons: " + std::to_string(CZZ_E[0]) + " , " + std::to_string(CZZ_O[0]));
-    LOG("Z Coupling to down quarks and electrons: " + std::to_string(CZZ_E[1]) + " , " + std::to_string(CZZ_O[1]));
-    LOG("Z-A Interference Coupling to up quarks and electrons: " + std::to_string(CZA_E[0]) + " , " + std::to_string(CZA_O[0]));
-    LOG("Z-A Interference Coupling to down quarks and electrons: " + std::to_string(CZA_E[1]) + " , " + std::to_string(CZA_O[1]));
 }
 
 double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
@@ -149,41 +138,70 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     // psPoint[2] = y
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
-    const double EW_ALFA = 1.0/137.0359895;
-    double Q_V = psPoint[0];
-    double mz = GetEW() -> GetMzReal();
-    double gamZ = GetEW() -> GetGamZ();
-    double Propagator = pow(Q_V*Q_V-mz*mz,2)+pow(Q_V,4)*pow(gamZ/mz,2);
+    const double alpha0 = GetEW().GetAlphaEM(0);
+    double Q = psPoint[0];
+    double mz = GetEW().GetMzReal();
+    double gamZ = GetEW().GetGamZ();
+    double Propagator = pow(Q*Q-mz*mz,2)+pow(Q,4)*pow(gamZ/mz,2);
 
-    double ZZ_PROP = pow(Q_V,4)/Propagator;
-    double AA_PROP = 1.0;
-    double ZA_PROP = Q_V*Q_V*(Q_V*Q_V-mz*mz)/Propagator;
+    double zzProp = pow(Q,4)/Propagator;
+    double aaProp = 1.0;
+    double zaProp = Q*Q*(Q*Q-mz*mz)/Propagator;
 
-    double ALFA_Q2 = 1.0/132.3572536;
-    ZA_PROP = ZA_PROP*(ALFA_Q2/EW_ALFA);
-    AA_PROP = AA_PROP*pow(ALFA_Q2/EW_ALFA,2);
+    double alphaQ2 = GetEW().GetAlphaEM(Q*Q);
+    zaProp *= alphaQ2/alpha0;
+    aaProp *= pow(alphaQ2/alpha0,2);
 
-    double SigS[2] = {wgt[0],wgt[2]};
-    double SigA[2] = {wgt[1],wgt[3]};
+    // Write the SigS and SigA so that it would work for DY, ZU, and ZD
+    std::vector<double> SigL0(nChannels,0), SigA0(nChannels,0), SigA1(nChannels,0), SigA2(nChannels,0), SigA3(nChannels,0), SigA4(nChannels,0);
+    for(int i = 0; i < nChannels; ++i) {
+        for(size_t j = 0; j < wgt.size()/nChannels; ++j) {
+            switch(j) {
+                case 0:
+                    SigL0[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+                case 1:
+                    SigA4[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+                case 2:
+                    SigA1[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+                case 3:
+                    SigA0[i] = wgt[i*wgt.size()/nChannels+j];
+                    SigA2[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+                case 4:
+                    SigA3[i] = wgt[i*wgt.size()/nChannels+j];
+                    break;
+            }
+        }
+    }
     double the_sta = psPoint[3];
+    double phi_sta = psPoint[4];
 
-    double ANGFUNC_ODD[2], ANGFUNC_EVEN[2];
-    ANGFUNC_EVEN[0] = (1.0 + pow(cos(the_sta),2))*(SigS[0]);
-    ANGFUNC_ODD[0] = (2.0*cos(the_sta))*(SigA[0]);
-    ANGFUNC_EVEN[1] = (1.0 + pow(cos(the_sta),2))*(SigS[1]);
-    ANGFUNC_ODD[1] = (2.0*cos(the_sta))*(SigA[1]);
+    // Write calculation of matrix element so it works for DY, ZU, and ZD
+    double angularOdd, angularEven, coeffEven, coeffOdd;
+    double total = 0;
+    for(int i = 0; i < nChannels; ++i) {
+        int iMode = i;
+        if(name == "ZD") iMode += 1;
 
-    double COEFF_EVEN[2];
-    COEFF_EVEN[0] = AA_PROP*CAA_E[0] + 2.0*ZA_PROP*CZA_E[0] + ZZ_PROP*CZZ_E[0];
-    COEFF_EVEN[1] = AA_PROP*CAA_E[1] + 2.0*ZA_PROP*CZA_E[1] + ZZ_PROP*CZZ_E[1];
-    double COEFF_ODD[2];
-    COEFF_ODD[0] = AA_PROP*CAA_O[0] + 2.0*ZA_PROP*CZA_O[0] + ZZ_PROP*CZZ_O[0];
-    COEFF_ODD[1] = AA_PROP*CAA_O[1] + 2.0*ZA_PROP*CZA_O[1] + ZZ_PROP*CZZ_O[1];
+        angularEven = (1.0+pow(cos(the_sta),2))*SigL0[i]                 // L0
+                    + (1.0-3.0*pow(cos(the_sta),2))/2.0*SigA0[i]         // A0
+                    + sin(2*the_sta)*cos(phi_sta)*SigA1[i]               // A1
+                    + pow(sin(the_sta),2)*cos(2.0*phi_sta)/2.0*SigA2[i]; // A2
+
+        angularOdd = sin(the_sta)*cos(phi_sta)*SigA3[i]                  // A3
+                   + 2.0*cos(the_sta)*SigA4[i];                          // A4
+
+        coeffEven = aaProp*CAA_E[iMode] + 2.0*zaProp*CZA_E[iMode] + zzProp*CZZ_E[iMode];
+        coeffOdd = aaProp*CAA_O[iMode] + 2.0*zaProp*CZA_O[iMode] + zzProp*CZZ_O[iMode];
+        total += coeffEven*angularEven + coeffOdd*angularOdd;
+    }
 
     double FACTOR=2.0*(M_PI/3.0)*(4.0*2.0);
 
-    return FACTOR*(( COEFF_EVEN[0]*ANGFUNC_EVEN[0] + COEFF_ODD[0]*ANGFUNC_ODD[0])+
-            ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
+    return FACTOR*total;
 }
 
 Partons DrellYan::GetPartons(int i) const {
@@ -214,7 +232,7 @@ double DrellYan::CxFCxF(double mu, double x1, double x2, int mode) const {
 }
 
 double DrellYan::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
-    return ps -> Wresph(x, GetEW() -> GetGamZ(), Point, momenta);
+    return ps -> Wresph(x, GetEW().GetGamZ(), Point, momenta);
 }
 
 double DrellYan::H1() const { 
@@ -238,11 +256,12 @@ double DrellYan::GetPert(double x1, double x2, double sh, double th, double uh, 
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
     int signQQB = 1, signG1 = 1, signG2 = 1, signG3 = 1, signG4 = 1;
-    if(mode % nAngular == 1) {
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) {
         signQQB = -1;
         signG2 = -1;
         signG4 = -1;
-    } else if(mode % nAngular == 3) {
+    } else if(mode % nAngular == 1) {
         signQQB = -1;
         signG1 = -1;
         signG4 = -1;
@@ -279,11 +298,12 @@ double DrellYan::Amp2QQ(double sh, double th, double uh, double Q, double qt, in
     double mt = sqrt(Q*Q + qt*qt);
 
     double factor = 1.0;
-    if(mode % nAngular == 1) 
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) 
         factor = qt*Q/mt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
     else if(mode % nAngular == 2)
         factor = qt*qt/mt/mt;
-    else if(mode % nAngular == 3)
+    else if(mode % nAngular == 1)
         factor = Q/mt;
     else if(mode % nAngular == 4)
         factor = 2*qt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
@@ -296,19 +316,36 @@ double DrellYan::Amp2GQ(double sh, double th, double uh, double Q, double qt, in
     double mt = sqrt(Q*Q + qt*qt);
 
     double factor = 1.0;
-    if(mode % nAngular == 1) 
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) 
         factor = qt*Q/mt/mt*(2.0*pow(sh+th,2)-pow(sh+uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
     else if(mode % nAngular == 2)
         factor = qt*qt/mt/mt*(pow(Q*Q+sh,2)+pow(Q*Q-uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
-    else if(mode % nAngular == 3)
+    else if(mode % nAngular == 1)
         factor = Q/mt*(1.0 - 2.0*uh*(Q*Q-sh)/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
     else if(mode % nAngular == 4)
-        factor = 2*qt/mt*(1.0+(2.0*sh*(Q*Q-sh))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
+        factor = 2.0*qt/mt*(1.0+(2.0*sh*(Q*Q-sh))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
 
     return factor*result;
 }
 
-Partons ZU::GetPartons(int i) const {
+void DrellYan::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
+    Particle ZBoson(pids[0],momenta[0],2), 
+             lepton(pids[1],momenta[1],1),
+             alepton(pids[2],momenta[2],1);
+
+    ZBoson.SetDaughters(2,3);
+    lepton.SetMothers(1,0);
+    alepton.SetMothers(1,0);
+
+    event.AddParticle(ZBoson);
+    event.AddParticle(lepton);
+    event.AddParticle(alepton);
+}
+
+REGISTER(ZU);
+
+Partons ZU::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(2,-2));
     partons.push_back(std::make_pair(4,-4));
@@ -316,17 +353,22 @@ Partons ZU::GetPartons(int i) const {
 }
 
 double ZU::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total;
+    double total1 = 0, total2 = 0;
+    Partons partons = GetPartons(mode/2);
     for(auto parton : partons) {
-        if(parton.first % 2 == 0) {
-
-        } else {
-
-        }
+        total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
+               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
+        total2 += resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
+               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
     }
+
+    if(mode % 2 == 0) return total1+total2;
+    return total1 - total2;
 }
 
-Partons ZD::GetPartons(int i) const {
+REGISTER(ZD);
+
+Partons ZD::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(1,-1));
     partons.push_back(std::make_pair(3,-3));
@@ -335,14 +377,17 @@ Partons ZD::GetPartons(int i) const {
 }
 
 double ZD::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total;
+    double total1 = 0, total2 = 0;
+    Partons partons = GetPartons(mode/2);
     for(auto parton : partons) {
-        if(parton.first % 2 == 0) {
-
-        } else {
-
-        }
+        total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
+               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
+        total2 += resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
+               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
     }
+
+    if(mode % 2 == 0) return total1+total2;
+    return total1 - total2;
 }
 
 }

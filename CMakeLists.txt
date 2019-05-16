@@ -25,6 +25,12 @@ set(RESBOS_DOWNLOAD_DIR ${RESBOS_SOURCE_DIR}/Downloads CACHE PATH
 option(USE-ROOT "Enable histogramming with ROOT" OFF)
 option(USE-YODA "Enable histogramming with YODA" OFF)
 option(USE-GZIP "Enable the use of gzip for reading and writing gzip files" OFF)
+option(PROFILING "Enable profiling of the code. Requires gprof" OFF)
+option(FITTING "Enable Nonpert fittings" OFF)
+if(FITTING AND NOT USE-ROOT) 
+    MESSAGE(FATAL_ERROR  "Non-perturbative fitting requires ROOT libraries")
+endif(FITTING AND NOT USE-ROOT)
+
 
 include(${RESBOS_CMAKE_DIR}/Utils.cmake)
 include(FindPkgConfig)
@@ -34,9 +40,12 @@ add_custom_target(Resbos-build-install)
 
 set(CMAKE_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_FLAGS "-Wall -Wextra")
+set(CMAKE_CXX_FLAGS_DEBUG "-g")
 if(CMAKE_CXX_COMPILER_ID MATCHES GNU) 
     set(CMAKE_CXX_FLAGS_DEBUG "-fprofile-arcs -ftest-coverage -g")
 endif()
+set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
 
 if(USE-ROOT)
     MESSAGE(STATUS "Building with ROOT histograms")
@@ -46,9 +55,26 @@ if(USE-ROOT)
         message(FATAL_ERROR "Failed to find ROOT environment"
             " (use -DUSE-ROOT=OFF if you didn't want to build with ROOT).")
     endif(NOT ROOT_FOUND)
-    add_definitions(-DHAVE_ROOT)
     include(${ROOT_USE_FILE})
     set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${ROOT_LIBRARIES})
+    string(REPLACE "." ";" VERSION_LIST ${ROOT_VERSION})
+    list(GET VERSION_LIST 0 ROOT_MAJOR_VERSION)
+    MESSAGE(STATUS "ROOT VERSION: ${ROOT_VERSION}")
+    if(${ROOT_MAJOR_VERSION} EQUAL 6)
+        add_definitions(-DROOT6)
+    elseif(${ROOT_MAJOR_VERSION} EQUAL 5)
+        add_definitions(-DROOT5)
+    endif(${ROOT_MAJOR_VERSION} EQUAL 6)
+    if(${ROOT_CXX_FLAGS} MATCHES "[std=c++14]+")
+        MESSAGE(STATUS "ROOT Build with c++14")
+        MESSAGE(STATUS "Checking for c++14")
+        set(CMAKE_CXX_STANDARD 14)
+    elseif(${ROOT_CXX_FLAGS} MATCHES "[std=c++17]+")
+        MESSAGE(STATUS "ROOT Build with c++17")
+        MESSAGE(STATUS "Checking for c++17")
+        set(CMAKE_CXX_STANDARD 17)
+    endif()
+    add_definitions(-DHAVE_ROOT)
 else(USE-ROOT)
     MESSAGE(STATUS "Building ResBos without ROOT.")
 endif(USE-ROOT)
@@ -79,14 +105,32 @@ else(USE-GIP)
     MESSAGE(STATUS "Building without GZIP support")
 endif(USE-GZIP)
 
+if(PROFILING)
+    MESSAGE(STATUS "Building with profiling support")
+    find_package(Gperftools)
+endif(PROFILING)
+
+if(FITTING)
+    MESSAGE(STATUS "Looking for BAT Libraries")
+    find_package(BAT)
+    if(NOT BAT_FOUND)
+        message(FATAL_ERROR "Failed to find BAT environment"
+            " (use -DFITTING=OFF if you didn't want to build with Fitting functionality.")
+    endif(NOT BAT_FOUND)
+    add_definitions(-DFITTING)
+    set(RESBOS_BAT_LIBRARIES ${RESBOS_BAT_LIBRARIES} ${BAT_LIBRARY} ${ROOT_LIBRARIES})
+endif(FITTING)
+
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_package(LHAPDF REQUIRED)
 find_package(Hoppet REQUIRED)
-find_package(FFTW REQUIRED)
+#find_package(FFTW REQUIRED)
+
+add_definitions(-DLOGURU_WITH_STREAMS=1)
 
 # Optionally search for OpenMP
-#find_package(OpenMP)
+find_package(OpenMP)
 #if(OPENMP_FOUND)
 #    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
 #    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
@@ -104,6 +148,12 @@ set(RESBOS_BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR})
 configure_file(
     ${RESBOS_SOURCE_DIR}/ResbosConfig-version.cmake.in
     ${RESBOS_BUILD_DIR}/ResbosConfig-version.cmake
+    @ONLY IMMEDIATE)
+
+# Add in location of data files to HiggsBranching.hh
+configure_file(
+    ${RESBOS_SOURCE_DIR}/include/ResBos/HiggsBranching.hh.in
+    ${RESBOS_SOURCE_DIR}/include/ResBos/HiggsBranching.hh
     @ONLY IMMEDIATE)
 
 # External projects are responsible for updating, so that RESBOS can find dependent projects
@@ -160,6 +210,9 @@ foreach(install_stamp_file ${RESBOS_INSTALL_STAMP_FILES})
     remove_file_before(TARGET RESBOS-build-install FILE ${install_stamp_file})
 endforeach()
 
+SET(CMAKE_INSTALL_RPATH "$ORIGIN/../lib")
+SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+
 set(RESBOS_ENABLE_ALL_PACKAGES FALSE CACHE BOOL "" FORCE)
 
 configure_file(${RESBOS_CONFIG_INPUT} ${RESBOS_CONFIG_OUTPUT} @ONLY)
@@ -167,10 +220,20 @@ configure_file(${RESBOS_CONFIG_INPUT} ${RESBOS_CONFIG_OUTPUT} @ONLY)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include/Resbos)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include)
 link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
-MESSAGE(${RESBOS_BUILD_INSTALL_PREFIX})
+
+# Find backtrace libraries
+find_package(Backtrace)
+
+# Create needed directories for storing ConvGrids and Grids
+file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/ConvGrids)
+file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/Grids)
+
+# Copy over default resbos.config file
+configure_file(resbos.config resbos.config COPYONLY)
 
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
+    MESSAGE(STATUS "Enabling tests")
     enable_testing()
     add_subdirectory(tests)
 endif()

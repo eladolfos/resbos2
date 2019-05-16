@@ -24,7 +24,7 @@ namespace ResBos {
             static std::unique_ptr<Calculation> Create() {
                 return std::unique_ptr<Perturbative>(new Perturbative());
             }
-            void Initialize(IO::Settings*, ResBos*);
+            void Initialize(IO::Settings*, std::shared_ptr<ResBos>);
 
             static std::string GetName() {return "Perturbative";}
             std::vector<Conv> GetNeededConvs() const {return std::vector<Conv>(0);}

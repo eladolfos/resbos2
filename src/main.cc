@@ -2,11 +2,17 @@
 #include "ResBos/Random.hh"
 #include "ResBos/Histogram.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
+#include "ResBos/loguru.hpp"
+#include "CLI/CLI.hpp"
 
-#include "ResBos/Logger.hh"
+#ifdef HAVE_ROOT
+#ifdef ROOT6
+#include "TROOT.h"
+#endif
+#ifdef ROOT5
+#include "TThread.h"
+#endif
+#endif
 
 // Function to print out a splash to remind the user of the code and to let them know what to cite
 void PrintSplash() {
@@ -32,38 +38,76 @@ void PrintSplash() {
 
 // Main function
 int main(int argc, char* argv[]) {
+    // Startup logger
+    loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
+    loguru::init(argc,argv);
+    loguru::add_file("resbos.log",loguru::Truncate,loguru::Verbosity_INFO);
     PrintSplash();
+
+    // Default config file to be used and output files to be stored
+    std::string cfgFile = "resbos.config";
+    std::string outputFolder = ".";
+
+    // Command line options
+    std::string seed, nthreads, itmax1, itmax2, ncall1, ncall2;
+    bool writeEvents, gridGen;
+
     // Parse the command line options
-//    cxxopts::Options options("ResBos2","ResBos2: A Monte Carlo Resummation code");
-//    options.add_options()
-//        ("p,process","Change the input process file. Default is resbos.config",cxxopts::value<std::string>())
-//        ("m,params","Change the input parameter file. Default is standard.dat",cxxopts::value<std::string>())
-//        ("c,cuts","Change the input cuts file. Default is cuts.dat",cxxopts::value<std::string>());
-//
-//    options.parse(argc, argv);
+    CLI::App app{"ResBos2: A Monte Carlo Resummation code"};
 
+    app.add_option("-i,--input",cfgFile,"Input file name to be used for the ResBos run parameters"); 
+    app.add_option("-o,--output",outputFolder,"Output folder to store the output histograms and files from the code");
+    app.add_option("-s,--seed",seed,"Seed for the random number generator. Default is read from input file.");
+    app.add_option("-n,--nthreads",nthreads,"Number of threads to run the ResBos code using");
+    app.add_option("--itmax1",itmax1,"Number of iterations for warm-up run of VEGAS");
+    app.add_option("--itmax2",itmax2,"Number of iterations for final run of VEGAS");
+    app.add_option("--ncall1",ncall1,"Number of event calls per iteration for warm-up run of VEGAS");
+    app.add_option("--ncall2",ncall2,"Number of event calls per iteration for final run of VEGAS");
+    app.add_flag("-w,--write",writeEvents,"Output the events generated in LHE format");
+    app.add_flag("-g,--gridGen",gridGen,"If true, generate grids for interpolation to speed up calculation.");
+    app.add_option("-v","Change verbosity of logging. Takes an integer or options found in manual.");
 
-    // Default config file to be used
-    std::string processFile = "resbos.config";
-    std::string modelFile = "standard.dat";
-    std::string cutFile = "cuts.dat";
+    CLI11_PARSE(app, argc, argv);
+
+// Ensure that if ROOT is used that it is thread safe
+#ifdef HAVE_ROOT
+#ifdef ROOT6
+    ROOT::EnableThreadSafety();
+#endif
+#ifdef ROOT5
+    TThread::Initialize();
+#endif
+#endif
+
 
     // Setup the ResBos class to hold all the needed peices
-    LOG("Starting ResBos");
-    ResBos::ResBos *resbos = new ResBos::ResBos();
+    LOG_F(INFO,"Starting ResBos");
+    std::shared_ptr<ResBos::ResBos> resbos(std::make_shared<ResBos::ResBos>());
 
-    LOG("Process File: " + processFile);
-    LOG("Model File: " + modelFile);
-    LOG("Cuts File: " + cutFile);
+    LOG_S(INFO) << "Configuration File: " << cfgFile;
 
     // Load the settings files
-    LOG("Loading the settings files");
-    std::vector<std::string> cfgFiles = {processFile, cutFile, modelFile};
-    IO::Settings settings(cfgFiles);
+    LOG_F(INFO,"Loading the settings files");
+    IO::Settings settings(cfgFile);
+
+    // Add command line settings to the settings loaded from files
+    if(app.count("--nthreads") == 1) 
+        settings.AddSettingCmdLine("nThreads",nthreads); 
+    if(app.count("--seed") == 1) 
+        settings.AddSettingCmdLine("iSeed",seed); 
+    if(app.count("--itmax1") == 1) 
+        settings.AddSettingCmdLine("itmax1",itmax1); 
+    if(app.count("--itmax2") == 1) 
+        settings.AddSettingCmdLine("itmax2",itmax2); 
+    if(app.count("--ncall1") == 1) 
+        settings.AddSettingCmdLine("ncall1",ncall1); 
+    if(app.count("--ncall2") == 1) 
+        settings.AddSettingCmdLine("ncall2",ncall2); 
+
     resbos -> SetSettings(&settings);
 
     // PDF Initialization
-    LOG("Initializing PDF");
+    LOG_F(INFO,"Initializing PDF");
     Utility::PDF* pdf = new Utility::PDF(&settings);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     int nThreads = 4;
@@ -74,11 +118,12 @@ int main(int argc, char* argv[]) {
         pdfs[pool->GetID(i)] = new Utility::PDF(&settings);
     }
     pdfs[std::this_thread::get_id()] = pdf;
+    LOG_F(INFO,"Initializing Hoppet");
     Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"),
             settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"));
 
     // Setup the beams
-    LOG("Setting up the Beams");
+    LOG_F(INFO,"Setting up the Beams");
     std::pair<Beam::Beam*,Beam::Beam*> beams = Beam::Beam::MakeBeams(settings.GetSetting<std::string>("beam"),settings.GetSetting<double>("ecm"));
     beams.first -> SetPDF(pdf);
     beams.second -> SetPDF(pdf);
@@ -87,36 +132,37 @@ int main(int argc, char* argv[]) {
     resbos -> SetBeams(beams);
 
     // Setup the process class
-    LOG("Setting up the Process");
-    std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
+    LOG_F(INFO,"Setting up the Process");
+    std::unique_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
             settings.GetSetting<std::string>("Process"),resbos,settings);
     if(process == nullptr) throw std::runtime_error("ResBos: Invalid Process type");
     process -> Initialize(settings);
-    resbos -> SetProcess(process);
+    resbos -> SetProcess(std::move(process));
 
     // Setup the calculation class
-    LOG("Setting up the Calculation"); 
-    std::shared_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Instance().Create(
+    LOG_F(INFO,"Setting up the Calculation"); 
+    std::unique_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Instance().Create(
             settings.GetSetting<std::string>("XSec"));
     if(calc == nullptr) throw std::runtime_error("ResBos: Invalid calculation mode");
-    resbos -> SetCalculation(calc);
     calc -> Initialize(&settings,resbos);
     calc -> GridSetup(settings);
+    resbos -> SetCalculation(std::move(calc));
 
     // Check if calculation grid exists already and not in fitting mode
-    if(!calc -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") { 
+    if((!resbos -> GetCalculation() -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") || settings.GetSetting<std::string>("Mode")=="bSpace") { 
 
         // Setup the convolutions
-        LOG("Setting up the Convolutions");
+        LOG_F(INFO,"Setting up the Convolutions");
         bool gridGen;
         if(settings.GetSetting<std::string>("GridGen") == "true") gridGen = true;
         else gridGen = false;
         Beam::Convolution *conv = new Beam::Convolution(resbos, pdf, hoppet, gridGen,
-                calc -> GetCOrder(), calc -> GetScheme(), calc -> GetC1(),
-                calc -> GetC2(), calc -> GetC3());
+                resbos -> GetCalculation() -> GetCOrder(), resbos -> GetCalculation() -> GetScheme(), resbos -> GetCalculation() -> GetC1(),
+                resbos -> GetCalculation() -> GetC2(), resbos -> GetCalculation() -> GetC3());
         conv -> SetPDFs(pdfs);
+        // TODO: Add in so only need ones are generated (improve speed for lower orders, especially not including C2P1)
         std::vector<Conv> convEnums = {
-            Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1
+            Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1, Conv::G1, Conv::G1P1
         };
         
         // If using Convolution interpolation grids, then try to load.
@@ -131,38 +177,85 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        if(settings.GetSetting<std::string>("XSec") == "Resummation") conv -> GenerateGrid(Conv::C);
+        // Generate C grid if in Resummation mode
+        if(settings.GetSetting<std::string>("XSec") == "Resummation" ||
+           settings.GetSetting<std::string>("XSec") == "WmA" ||
+           settings.GetSetting<std::string>("XSec") == "Total") 
+            conv -> GenerateGrid(Conv::C);
 
+        // Add convolution results to the beam class
         beams.first -> SetConvolution(conv);
         beams.second -> SetConvolution(conv);
 
-        // Setup the calculation grid
-        LOG("Setting up the Calculation grid");
-        calc -> GridGen();
-        calc -> SaveGrid();
+        // Don't generate grid if we are only looking at bspace
+        if(settings.GetSetting<std::string>("Mode")!="bSpace") {
+            // Setup the calculation grid
+            LOG_F(INFO,"Setting up the Calculation grid");
+            resbos -> GetCalculation() -> GridGen();
+            resbos -> GetCalculation() -> SaveGrid();
+        } else {
+            resbos -> GetCalculation() -> BSpacePlot(91.18,0);
+            return 0;
+        }
 
+        delete conv;
     }
+
+    // If WmA or Total grid, need to combine Resummed and Asymptotic grid
+    if(settings.GetSetting<std::string>("XSec") == "WmA" ||
+       settings.GetSetting<std::string>("XSec") == "Total")
+        resbos -> GetCalculation() -> MergeGrid();
 
     delete pool;
 
-    LOG("Beginning VEGAS integration");
-    Vegas v2(5, settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
-    std::vector<double> low2 = {0,0,0,0,0}, high2 = {1,1,1,1,1};
-    v2.SetRange(low2,high2);
-    v2.VEGAS(resbos->GetXSect());
-    v2.init = 1;
-//    process -> ToggleWrite();
-    v2.itmx = settings.GetSetting<int>("itmax2");
-    v2.SetNCalls(settings.GetSetting<int>("ncall2"));
-    v2.VEGAS(resbos->GetXSect());
 
-//    process -> FinalizeHist(settings -> GetSetting<int>("itmax2"));
+    LOG_F(INFO,"Beginning VEGAS integration");
+    Vegas vegas(resbos -> GetProcess() ->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
+    std::vector<double> low(resbos -> GetProcess() -> GetNDim(),0), high(resbos -> GetProcess() -> GetNDim(),1);
+    vegas.SetRange(low,high);
+    vegas.VEGAS(resbos->GetXSect());
+    vegas.SetInit(1);
+    resbos -> ToggleWrite();
+    if(settings.GetSetting<bool>("WriteEvent")) {
+        LOG_F(INFO,"Writing events to LHEF");
+        resbos -> SetupLHEOut();
+    }
+    vegas.SetItmx(settings.GetSetting<int>("itmax2"));
+    vegas.SetNCalls(settings.GetSetting<int>("ncall2"));
+    double xsec = vegas.VEGAS(resbos->GetXSect());
+    double error = vegas.GetError();
+
+    resbos -> FinalizeHist();
+    resbos -> SaveHists();
+    if(settings.GetSetting<bool>("WriteEvent")) {
+        resbos -> CloseLHEOut(xsec,error);
+    }
+
+    // Print out information at the end for completeness and ease for the user
+    LOG_S(INFO) << "Total Cross-Section: " << xsec << " +/- " << error;
+    std::cout << std::endl;
+    std::cout.fill('=');
+    std::cout << std::setw(80) << "=" << std::endl;
+    std::cout.fill(' ');
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Process:" << std::setw(49) << resbos -> GetProcess() -> Name() << "|" << std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "ECM:" << std::setw(49) << std::to_string(resbos -> GetECM()) + " GeV" << "|" <<  std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Beams:" << std::setw(49) << settings.GetSetting<std::string>("beam") << "|" << std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Calculation:" << std::setw(49) << settings.GetSetting<std::string>("XSec") << "|" << std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Cross-Section:" << std::setw(49) << std::to_string(xsec) + " +/- " + std::to_string(error) + " pb" << "|" << std::endl;
+    std::cout.fill('=');
+    std::cout << std::setw(80) << "" << std::endl;
+    std::cout << std::endl;
 
     // Clean-up
-    LOG("Cleaning up");
-    delete resbos;
+    LOG_F(INFO,"Cleaning up");
+    delete hoppet;
+    for(auto mpdf : pdfs) {
+        delete mpdf.second;
+    }
 
-    LOG("ResBos finished successfully");
+    LOG_F(INFO,"ResBos finished successfully");
+
+    loguru::shutdown();
     return 0;
 }
 

@@ -2,11 +2,7 @@
 
 #include <iostream>
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 
@@ -20,13 +16,13 @@ bool ProcessFactory::Register(const std::string name,
     auto it = methods.find(name);
     if(it == methods.end()) {
         methods[name] = funcCreate;
-        LOG("Registered Process: " + name);
+//        LOG_F(INFO,"Registered Process: %s", name);
         return true;
     }
     return false;
 }
 
-std::unique_ptr<Process> ProcessFactory::Create(const std::string& name, ResBos* r, const IO::Settings &s) {
+std::unique_ptr<Process> ProcessFactory::Create(const std::string& name, std::shared_ptr<ResBos> r, const IO::Settings &s) {
     auto it = methods.find(name);
     if(it != methods.end())
         return it->second(r,s);

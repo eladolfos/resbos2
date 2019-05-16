@@ -8,7 +8,9 @@ class Particle {
         // Constructors
         Particle() = default;
         Particle(const int& pid_, const FourVector& mom_, const int& status_, const std::pair<int,int>& cols_ = std::make_pair(0,0)) 
-            : pid{pid_}, mom{mom_}, status{status_}, cols{cols_} {}
+            : pid{pid_}, status{status_}, mom{mom_}, cols{cols_} {
+                mother1 = 0; mother2 = 0; daughter1 = 0; daughter2 = 0; 
+            }
 
         // Destructor
         virtual ~Particle() = default;

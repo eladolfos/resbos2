@@ -46,7 +46,7 @@ namespace Utility {
 
             void PrintGrid();
         private:
-            std::vector<double> grid, x_, y_, z_;
+            std::vector<double> x_, y_, z_, grid;
             unsigned int xSize, ySize, zSize;
     };
 

@@ -12,6 +12,7 @@ class MockBeam : public Beam::Beam {
         // Mock Getters
         MOCK_CONST_METHOD0(GetBeamType,::Beam::BeamType());
         MOCK_CONST_METHOD0(Energy,double());
+        MOCK_CONST_METHOD0(GetQMin,double());
 
         // Mock Setters
         MOCK_METHOD1(SetBeamEnergy,void(const double&));
@@ -26,7 +27,7 @@ class MockBeam : public Beam::Beam {
         MOCK_CONST_METHOD4(BeamMap,::Beam::BDFMap(const int, const int, const double, const double));
 };
 
-class BeamTest : public ::testing::Test {
+class BeamTest : public ::testing::TestWithParam<Beam::BeamType> {
     protected:
         // Set-up work for each test
         virtual void SetUp() {}

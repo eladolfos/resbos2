@@ -8,11 +8,7 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
 
@@ -20,22 +16,22 @@ REGISTER(WPlus);
 REGISTER(WMinus);
 
 // General functions for both W+ and W-
-Wpm::Wpm(ResBos *resbos_, const IO::Settings &settings) : Proces(resbos_, settings) {};
+Wpm::Wpm(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(resbos_, settings) {};
 
 // Process specific initialization
 void Wpm::Initialize(const IO::Settings &settings) {
     // Construct phase space object for the given process
-    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
-    std::vector<double> Mass = {GetEW()->GetMwReal(),0,0};
+    ps = std::unique_ptr<PhaseSpace>(new PhaseSpace(pow(resbos -> GetECM(),2)));
+    std::vector<double> Mass = {GetEW().GetMwReal(),0,0};
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
 
     // Define couplings using EW class
-    fL2 = GetEW() -> GetWCoupl();
-    coupling = M_PI*sqrt(fl2)*2.0/3.0;
+    fL2 = std::abs(GetEW().GetWCoupl());
+    coupling = M_PI*fL2*2.0/3.0;
 
-    LOG_DEBUG("W Coupling: " + std::to_string(sqrt(fL2)));
+    DLOG_F(INFO,"W Coupling: %f",sqrt(fL2));
 }
 
 double Wpm::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
@@ -45,8 +41,8 @@ double Wpm::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
     double Q_V = psPoint[0];
-    double mw = GetEW() -> GetMwReal();
-    double gamW = GetEW() -> GetGamW();
+    double mw = GetEW().GetMwReal();
+    double gamW = GetEW().GetGamW();
     double Propagator = pow(Q_V*Q_V-mw*mw,2)+pow(Q_V,4)*pow(gamW/mw,2);
 
     double SigS = wgt[0];
@@ -73,11 +69,103 @@ double Wpm::H2(const int nf) const {
         + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }
 
-WPlus::WPlus(ResBos *resbos_, const IO::Settings &settings) : Wpm(resbos_, settings) {
-    name = "WPlus";
+double Wpm::CxFCxF(double mu, double x1, double x2, int mode) const {
+    double total1 = 0, total2 = 0;
+    Partons partons = GetPartons(mode);
+    for(auto parton : partons) {
+        double ckm = GetEW().GetCKM(parton.first, parton.second);
+        total1 += ckm * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
+               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
+        total2 += ckm * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
+               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
+    }
+
+    if(mode % 2 == 0) return total1+total2;
+    return total1 - total2;
 }
 
-Partons WPlus::GetPartons(int i) const {
+double Wpm::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
+    return ps -> Wresph(x, GetEW().GetGamW(), Point, momenta);
+}
+
+double Wpm::GetPert(double x1, double x2, double sh, double th, double uh, double mu,
+        double Q, double qt, int mode) const {
+    double qqb = 0, qg = 0, gq = 0, qbg = 0, gqb = 0;
+    double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
+    double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
+    int signQQB = 1, signG1 = 1, signG2 = 1, signG3 = 1, signG4 = 1;
+    if(mode % nAngular == 1) {
+        signQQB = -1;
+        signG2 = -1;
+        signG4 = -1;
+    } else if(mode % nAngular == 3) {
+        signQQB = -1;
+        signG1 = -1;
+        signG4 = -1;
+    } else if(mode % nAngular == 4) {
+        signG1 = -1;
+        signG2 = -1;
+    }
+    Partons partons = GetPartons(mode/nAngular);
+    for(auto parton : partons) {
+        double ckm = GetEW().GetCKM(parton.first, parton.second);
+        qqb +=  1.0/sh*( ckm *
+                resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu)*
+                resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu)*
+                Amp2QQ(sh,th,uh,Q,qt,mode) + signQQB*ckm*
+                resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.second,x1,mu)*
+                resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.first,x2,mu)*
+                Amp2QQ(sh,uh,th,Q,qt,mode));
+
+        gqb += ckm*gPDF1*resbos->GetBeams().second->PDF(Beam::BDF::PDF,parton.second,x2,mu);
+        qbg += ckm*gPDF2*resbos->GetBeams().first->PDF(Beam::BDF::PDF,parton.second,x1,mu);
+
+        gq  += ckm*gPDF1*resbos->GetBeams().second->PDF(Beam::BDF::PDF,parton.first,x2,mu);
+        qg  += ckm*gPDF2*resbos->GetBeams().first->PDF(Beam::BDF::PDF,parton.first,x1,mu);
+    }
+
+    double gContrib = 1.0/sh * (
+            (signG1*gq + signG3*gqb) * Amp2GQ(sh,th,uh,Q,qt,mode) +
+            (signG2*qg + signG4*qbg) * Amp2GQ(sh,uh,th,Q,qt,mode));
+
+    return qqb + gContrib;
+}
+
+double Wpm::Amp2QQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+    double result = (pow(sh+uh,2) + pow(sh+th,2))/uh/th; // = t/u + u/t + 2sQ^2/(ut)
+    double mt = sqrt(Q*Q + qt*qt);
+
+    double factor = 1.0;
+    if(mode % nAngular == 1) 
+        factor = qt*Q/mt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
+    else if(mode % nAngular == 2)
+        factor = qt*qt/mt/mt;
+    else if(mode % nAngular == 3)
+        factor = Q/mt;
+    else if(mode % nAngular == 4)
+        factor = 2*qt/mt*(pow(Q*Q-uh,2)-pow(Q*Q-th,2))/(pow(Q*Q-uh,2)+pow(Q*Q-th,2));
+
+    return factor*result*2.0/3.0/M_PI;
+}
+
+double Wpm::Amp2GQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+    double result = -(pow(sh+th,2)+pow(uh+th,2))/uh/sh/4.0/M_PI;
+    double mt = sqrt(Q*Q + qt*qt);
+
+    double factor = 1.0;
+    if(mode % nAngular == 1) 
+        factor = qt*Q/mt/mt*(2.0*pow(sh+th,2)-pow(sh+uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
+    else if(mode % nAngular == 2)
+        factor = qt*qt/mt/mt*(pow(Q*Q+sh,2)+pow(Q*Q-uh,2))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2));
+    else if(mode % nAngular == 3)
+        factor = Q/mt*(1.0 - 2.0*uh*(Q*Q-sh)/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
+    else if(mode % nAngular == 4)
+        factor = 2*qt/mt*(1.0+(2.0*sh*(Q*Q-sh))/(pow(Q*Q-sh,2)+pow(Q*Q-uh,2)));
+
+    return factor*result;
+}
+
+Partons WPlus::GetPartons(int) const {
     Partons partons;
     partons.push_back(std::make_pair(2,-1));
     partons.push_back(std::make_pair(2,-3));
@@ -88,49 +176,30 @@ Partons WPlus::GetPartons(int i) const {
     return partons;
 }
 
-double WPlus::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total1 = 0, total2 = 0;
-    Partons partons = GetPartons(mode);
-    for(auto parton : partons) {
-        double ckm = GetEW() -> GetCKM(parton.first, parton.second);
-        total1 += ckm * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
-               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
-        total2 += ckm * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
-               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
-    }
-
-    if(mode % 2 == 0) return total1+total2;
-    return total1 - total2;
-}
-
-WMinus::WMinus(ResBos *resbos_, const IO::Settings &settings) : Wpm(resbos_, settings) {
-    name = "WMinus";
-}
-
-Partons WMinus::GetPartons(int i) const {
+Partons WMinus::GetPartons(int) const {
     Partons partons;
-    partons.push_back(std::make_pair(-2,1));
-    partons.push_back(std::make_pair(-2,3));
-    partons.push_back(std::make_pair(-2,5));
-    partons.push_back(std::make_pair(-4,1));
-    partons.push_back(std::make_pair(-4,3));
-    partons.push_back(std::make_pair(-4,5));
+    partons.push_back(std::make_pair(1,-2));
+    partons.push_back(std::make_pair(3,-2));
+    partons.push_back(std::make_pair(5,-2));
+    partons.push_back(std::make_pair(1,-4));
+    partons.push_back(std::make_pair(3,-4));
+    partons.push_back(std::make_pair(5,-4));
     return partons;
 }
 
-double WMinus::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total1 = 0, total2 = 0;
-    Partons partons = GetPartons(mode);
-    for(auto parton : partons) {
-        double ckm = GetEW() -> GetCKM(parton.first, parton.second);
-        total1 += ckm * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
-               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
-        total2 += ckm * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
-               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
-    }
+void Wpm::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
+    Particle WBoson(pids[0],momenta[0],2), 
+             lepton(pids[1],momenta[1],1),
+             neutrino(pids[2],momenta[2],1);
 
-    if(mode % 2 == 0) return total1+total2;
-    return total1 - total2;
+    WBoson.SetDaughters(2,3);
+    lepton.SetMothers(1,0);
+    neutrino.SetMothers(1,0);
+
+    event.AddParticle(WBoson);
+    event.AddParticle(lepton);
+    event.AddParticle(neutrino);
 }
 
 
+}

@@ -1,69 +1,63 @@
 #include "ResBos/Asymptotic.hh"
+#include "ResBos/Electroweak.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/QCDConst.hh"
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 #include "ResBos/ThreadPool.hh"
 
-#ifdef DEBUG
-#define LOGGING_LEVEL_1
-#endif
-
-#include "ResBos/Logger.hh"
+#include "ResBos/loguru.hpp"
 
 namespace ResBos {
     using namespace QCD;
     REGISTER_CALC(Asymptotic);
 
     // Initialize the asymptotic class;
-    void Asymptotic::Initialize(IO::Settings *s, ResBos *r) {
+    void Asymptotic::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
         gType = GridType::Asym;
         SetAsymOrder(s -> GetSettingInt("AsymOrder"));
         SetMuF(s -> GetSettingDouble("muF"));
         SetMuR(s -> GetSettingDouble("muR"));
         Calculation::Initialize(s,r);
-        LOG_DEBUG("Asymptotic Order: " + std::to_string(GetAsymOrder()));
-    }
-
-    std::vector<Conv> Asymptotic::GetNeededConvs() const{
-        std::vector<Conv> neededGrids;
-        if(GetAsymOrder()>1) {
-            neededGrids.push_back(Conv::C1);
-            neededGrids.push_back(Conv::C1P1);
-            if(GetAsymOrder()>2) {
-                neededGrids.push_back(Conv::C2);
-                neededGrids.push_back(Conv::C1P1P1);
-                neededGrids.push_back(Conv::C1P2);
-                neededGrids.push_back(Conv::C2P1);
-            }
-        }
-        return neededGrids;
+        if(s -> GetSettingString("scale") == "Q") scale = CentralScale::Q;
+        else if(s -> GetSettingString("scale") == "MT") scale = CentralScale::MT;
+        else throw std::runtime_error("Asymptotic: Invalid scale choice: " + s -> GetSettingString("scale"));
+        DLOG_F(INFO,"Asymptotic Order: %d", GetAsymOrder());
+        DLOG_F(INFO,"Asymptotic Scale: %s", s -> GetSettingString("scale").c_str());
     }
 
     // Driver function to get Asymptotic piece
     std::vector<double> Asymptotic::GetCalc(double Q, double qt, double y) {
-        std::vector<double> asym(resbos -> GetProcess() -> GetChannels()*2,0);
+        std::vector<double> asym(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(), 0);
         double ecm = resbos -> GetECM();
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>GetYMax(Q,qt)) return asym;
 
-        double x1 = Q/ecm*exp(y); 
-        double x2 = Q/ecm*exp(-y); 
+        double x1, x2;
+        if(!KinCorr) {
+            x1 = Q/ecm*exp(y);
+            x2 = Q/ecm*exp(-y);
+        } else {
+            x1 = sqrt(Q*Q+qt*qt)/ecm*exp(y);
+            x2 = sqrt(Q*Q+qt*qt)/ecm*exp(-y);
+        }
 
         // Ensure that the x values are valid
         if(x1 > 1 || x2 > 1) {
             return asym;
         }
 
-        double coupl = resbos -> GetProcess() -> GetCoupling(GetMuR()*Q);
-        double alpi = resbos -> GetAlpi(GetMuR()*Q);
+        double mu = Q;
+        if(scale == CentralScale::MT) mu = sqrt(Q*Q+qt*qt);
+
+        double coupl = resbos -> GetProcess() -> GetCoupling(GetMuR()*mu);
+        double alpi = resbos -> GetAlpi(GetMuR()*mu);
 
         asym = CalcTerms(x1,x2,Q,qt);
-        for(int i = 0; i < asym.size(); i++) {
+        for(size_t i = 0; i < asym.size(); i++) {
             asym[i] *= hbarc2*alpi/qt/pow(ecm,2)*coupl;
-            LOG("Asym(" + std::to_string(i) + ", " + std::to_string(Q) + ", " + std::to_string(qt) 
-                    + ", " + std::to_string(y) + ") = " + std::to_string(asym[i]));
+            LOG_F(INFO,"Asym(%d,%f,%f,%f) = %e",i,Q,qt,y,asym[i]);
         }
             
         return asym;
@@ -71,41 +65,50 @@ namespace ResBos {
 
     std::vector<double> Asymptotic::CalcTerms(double x1, double x2, double Q, double qt) const {
         double dlnQ = 2*log(Q/qt);
-        int nf = resbos -> GetNF(GetMuR()*Q); 
+        double mu = Q;
+        if(scale == CentralScale::MT) mu = sqrt(Q*Q+qt*qt);
+        int nf = resbos -> GetNF(GetMuR()*mu); 
         double lnMuR, lnMuF;
+
         std::vector<double> Asym;
-        double alpi = resbos -> GetAlpi(GetMuR()*Q);
+        double alpi = resbos -> GetAlpi(GetMuR()*mu);
         std::pair<Beam::Beam*,Beam::Beam*> beams = resbos -> GetBeams();
+        double symmetric = 0, asymmetric = 0;
         for(int i = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
-            double q_qb=0, qb_q=0;
             for(auto parton : resbos -> GetProcess() -> GetPartons(i)) {
-                ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder(),parton.first, x1,GetMuF()*Q),
-                        cMap12=beams.first -> BeamMap(GetAsymOrder(),parton.second,x1,GetMuF()*Q),
-                        cMap21=beams.second -> BeamMap(GetAsymOrder(),parton.first, x2,GetMuF()*Q),
-                        cMap22=beams.second -> BeamMap(GetAsymOrder(),parton.second,x2,GetMuF()*Q);
+                double q_qb=0, qb_q=0;
+                double ckm = 1.0;
+                if(resbos -> GetProcess() -> Name() == "WPlus"
+                || resbos -> GetProcess() -> Name() == "WMinus") {
+                    ckm = resbos -> GetProcess() -> GetEW().GetCKM(parton.first, parton.second);
+                }
+                ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder()-1,parton.first, x1,GetMuF()*mu),
+                        cMap12=beams.first -> BeamMap(GetAsymOrder()-1,parton.second,x1,GetMuF()*mu),
+                        cMap21=beams.second -> BeamMap(GetAsymOrder()-1,parton.first, x2,GetMuF()*mu),
+                        cMap22=beams.second -> BeamMap(GetAsymOrder()-1,parton.second,x2,GetMuF()*mu);
 
                 // Alpha_s contribution to asymptotic piece
-                q_qb += (C11(nf,cMap11,cMap22)*dlnQ+C10(nf,cMap11,cMap22));
-                qb_q += (C11(nf,cMap12,cMap21)*dlnQ+C10(nf,cMap12,cMap21));
+                q_qb += ckm*(C11(nf,cMap11,cMap22)*dlnQ+C10(nf,cMap11,cMap22));
+                qb_q += ckm*(C11(nf,cMap12,cMap21)*dlnQ+C10(nf,cMap12,cMap21));
 
                 // Alpha_s^2 contribution to asymptotic piece
                 if(GetAsymOrder() > 1) {
                     q_qb += (C23(nf,cMap11,cMap22)*pow(dlnQ,3)
                             +C22(nf,cMap11,cMap22)*pow(dlnQ,2)
                             +C21(nf,cMap11,cMap22)*dlnQ
-                            +C20(nf,cMap11,cMap22))*alpi;
+                            +C20(nf,cMap11,cMap22))*alpi*ckm;
                     qb_q += (C23(nf,cMap12,cMap21)*pow(dlnQ,3)
                             +C22(nf,cMap12,cMap21)*pow(dlnQ,2)
                             +C21(nf,cMap12,cMap21)*dlnQ
-                            +C20(nf,cMap12,cMap21))*alpi;
+                            +C20(nf,cMap12,cMap21))*alpi*ckm;
 
-                    if(GetMuF() != 1 || GetMuR() != 1) {
-                        lnMuR = -2*log(GetMuR());
-                        lnMuF = -2*log(GetMuF());
+                    if(GetMuF() != 1 || GetMuR() != 1 || scale == CentralScale::MT) {
+                        lnMuR = -2*log(GetMuR()*mu/Q);
+                        lnMuF = -2*log(GetMuF()*mu/Q);
                         q_qb += (C21log(nf,cMap11,cMap22,lnMuR,lnMuF)*dlnQ
-                                +C20log(nf,cMap11,cMap22,lnMuR,lnMuF))*alpi;
+                                +C20log(nf,cMap11,cMap22,lnMuR,lnMuF))*alpi*ckm;
                         qb_q += (C21log(nf,cMap21,cMap12,lnMuR,lnMuF)*dlnQ
-                                +C20log(nf,cMap21,cMap12,lnMuR,lnMuF))*alpi;
+                                +C20log(nf,cMap21,cMap12,lnMuR,lnMuF))*alpi*ckm;
                     }
 
                     // Alpha_s^3 contribution to asymptotic piece
@@ -115,35 +118,41 @@ namespace ResBos {
                                 +C33(nf,cMap11,cMap22)*pow(dlnQ,3)
                                 +C32(nf,cMap11,cMap22)*pow(dlnQ,2)
                                 +C31(nf,cMap11,cMap22)*dlnQ
-                                +C30(nf,Q,cMap11,cMap22))*pow(alpi,2);
+                                +C30(nf,Q,cMap11,cMap22))*pow(alpi,2)*ckm;
                         qb_q += (C35(nf,cMap21,cMap12)*pow(dlnQ,5)
                                 +C34(nf,cMap21,cMap12)*pow(dlnQ,4)
                                 +C33(nf,cMap21,cMap12)*pow(dlnQ,3)
                                 +C32(nf,cMap21,cMap12)*pow(dlnQ,2)
                                 +C31(nf,cMap21,cMap12)*dlnQ
-                                +C30(nf,Q,cMap21,cMap12))*pow(alpi,2);
-                        if(GetMuF() != 1 || GetMuR() != 1) {
+                                +C30(nf,Q,cMap21,cMap12))*pow(alpi,2)*ckm;
+                        if(GetMuF() != 1 || GetMuR() != 1 || scale == CentralScale::MT) {
+                            lnMuR = -2*log(GetMuR()*mu/Q);
+                            lnMuF = -2*log(GetMuF()*mu/Q);
                             q_qb += (C33log(nf,cMap11,cMap22,lnMuR,lnMuF)*pow(dlnQ,3) 
                                     +C32log(nf,cMap11,cMap22,lnMuR,lnMuF)*pow(dlnQ,2)
                                     +C31log(nf,cMap11,cMap22,lnMuR,lnMuF)*dlnQ
-                                    +C30log(nf,cMap11,cMap22,lnMuR,lnMuF))*pow(alpi,2);
+                                    +C30log(nf,cMap11,cMap22,lnMuR,lnMuF))*pow(alpi,2)*ckm;
                             qb_q += (C33log(nf,cMap21,cMap12,lnMuR,lnMuF)*pow(dlnQ,3)
                                     +C32log(nf,cMap21,cMap12,lnMuR,lnMuF)*pow(dlnQ,2)
                                     +C31log(nf,cMap21,cMap12,lnMuR,lnMuF)*dlnQ
-                                    +C30log(nf,cMap21,cMap12,lnMuR,lnMuF))*pow(alpi,2);
+                                    +C30log(nf,cMap21,cMap12,lnMuR,lnMuF))*pow(alpi,2)*ckm;
                         }
                     }
-                }
+                }  
+
                 if(parton.first == parton.second) {
                     q_qb /= 2.0;
                     qb_q /= 2.0;
                 }
 
+                symmetric += resbos->GetProcess()->Charge(parton.first,0)*(q_qb+qb_q);
+                asymmetric += resbos->GetProcess()->Charge(parton.first,1)*(q_qb-qb_q);
+
             }
 
             // Calculate the symmetric and antisymmetric pieces of the asymptotic piece
-            Asym.push_back(q_qb+qb_q);
-            Asym.push_back(q_qb-qb_q);
+            Asym.push_back(symmetric);
+            if(resbos -> GetProcess() -> GetResumAngular() > 1) Asym.push_back(asymmetric);
         }
 
         return Asym;
@@ -151,7 +160,7 @@ namespace ResBos {
             
     typedef Beam::BDF cv;
     // alpha_s Log Asymptotic function
-    double Asymptotic::C11(int nf, ConvMap cmap1, ConvMap cmap2) const {
+    double Asymptotic::C11(int, ConvMap cmap1, ConvMap cmap2) const {
         return 2*GetA1()*cmap1[cv::PDF]*cmap2[cv::PDF];
     }
 
@@ -162,7 +171,7 @@ namespace ResBos {
     }
 
     // alpha_s^2 Log^3 Asymptotic function
-    double Asymptotic::C23(int nf, ConvMap cmap1, ConvMap cmap2) const {
+    double Asymptotic::C23(int, ConvMap cmap1, ConvMap cmap2) const {
         return -pow(GetA1(),2)*cmap1[cv::PDF]*cmap2[cv::PDF];
     }
 
@@ -191,7 +200,7 @@ namespace ResBos {
     double Asymptotic::C20(int nf, ConvMap cmap1, ConvMap cmap2) const {
         double A1 = GetA1();
         double B1 = GetB1(nf);
-        double A2 = GetA2(nf);
+//        double A2 = GetA2(nf);
         double B2 = GetB2(nf);
 
         if(GetScheme() == Scheme::CFG) {
@@ -206,7 +215,7 @@ namespace ResBos {
     }
 
     // alpha_s^3 Log^5 Asymptotic function
-    double Asymptotic::C35(int nf, ConvMap cmap1, ConvMap cmap2) const {
+    double Asymptotic::C35(int, ConvMap cmap1, ConvMap cmap2) const {
         return 0.25*pow(GetA1(),3)*cmap1[cv::PDF]*cmap2[cv::PDF];
     }
 
@@ -300,14 +309,14 @@ namespace ResBos {
     double Asymptotic::C30(int nf, double Q, ConvMap cmap1, ConvMap cmap2) const {
         double A1 = GetA1();
         double A2 = GetA2(nf); 
-        double A3 = GetA3(nf); 
+//        double A3 = GetA3(nf); 
         double B1 = GetB1(nf); 
         double B2 = GetB2(nf); 
         double B3 = GetB3(nf); 
 
         if(GetScheme() == Scheme::CFG) {
             B2 = B2+beta0(nf)*resbos -> GetProcess() -> H1();
-            B3 = B3+beta1(nf)*resbos -> GetProcess() -> H1()+2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(resbos -> GetProcess() -> H1(),2));
+            B3 = B3+beta1(nf)*resbos -> GetProcess() -> H1()+2*beta0(nf)*(resbos -> GetProcess() -> H2(Q)-0.5*pow(resbos -> GetProcess() -> H1(),2));
         }
 
         double C30Result =
@@ -350,7 +359,7 @@ namespace ResBos {
         double B1 = GetB1(nf);
 
         return lnMuR*(-2*B1*beta0(nf)*cmap1[cv::PDF]*cmap2[cv::PDF]
-                -beta0(nf)*(cmap1[cv::P1]*cmap1[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]))
+                -beta0(nf)*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF]))
              + lnMuF*(B1*(cmap1[cv::P1]*cmap2[cv::PDF]+cmap2[cv::P1]*cmap1[cv::PDF])
                      +cmap1[cv::P1]*cmap2[cv::P1]
                      +0.5*(cmap1[cv::P1P1]*cmap2[cv::PDF]+cmap2[cv::P1P1]*cmap1[cv::PDF]));
@@ -378,13 +387,13 @@ namespace ResBos {
     }
 
     // alpha_s^3 log Asymptotic muF and muR dependence
-    double Asymptotic::C31log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
-
+    double Asymptotic::C31log(int /*nf*/, ConvMap /*cmap1*/, ConvMap /*cmap2*/, double /*lnMuR*/, double /*lnMuF*/) const {
+        return 0;
     }
 
     // alpha_s^3 log^0 Asymptotic muF and muR dependence
-    double Asymptotic::C30log(int nf, ConvMap cmap1, ConvMap cmap2, double lnMuR, double lnMuF) const {
-
+    double Asymptotic::C30log(int /*nf*/, ConvMap /*cmap1*/, ConvMap /*cmap2*/, double /*lnMuR*/, double /*lnMuF*/) const {
+        return 0;
     }
 
 }
