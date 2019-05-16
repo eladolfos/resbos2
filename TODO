@@ -1,15 +1,19 @@
 - Ensure that the cross-section comes out right
     - A0
     - Z0
-    - Higgs
     - etc.
+- Allow MCFM to set Higgs branching ratios etc.
 - Profiling and speed improvements
 - Update GTests for untested code
 - Figure out better way for Pert pieces in matrix element calculation
-- Get the G Terms working correctly for gluon initiated states
+- Get the G Terms working correctly for gluon initiated states (Just need testing)
 - Multithread Convolutions and grid generation
 - Allow user to define decay products (electron or muon)
 - Add in the different Higgs decay modes
+    - ZZ
+    - WW
+    - ZA
+    - etc.
 - Finish up the other processes:
     - WW
     - ZZ
