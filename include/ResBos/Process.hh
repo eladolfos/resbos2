@@ -6,9 +6,11 @@
 #include <map>
 #include <memory>
 
+#include "ResBos/Electroweak.hh"
 #include "ResBos/Enums.hh"
 #include "ResBos/Event.hh"
 #include "ResBos/FourVector.hh"
+#include "ResBos/PhaseSpace.hh"
 
 class Electroweak;
 class PhaseSpace;
@@ -26,10 +28,10 @@ namespace ResBos {
         public:
             // General setup for the process class
             Process() {
-                ps = NULL;
-                ew = NULL;
+                ps = nullptr;
+                ew = nullptr;
             }
-            Process(ResBos*, const IO::Settings&);
+            Process(std::shared_ptr<ResBos>, const IO::Settings&);
             virtual ~Process();
             
             virtual void Initialize(const IO::Settings&) = 0;
@@ -37,15 +39,18 @@ namespace ResBos {
             virtual bool IsRegistered() = 0;
 
             // Information about the calculation
-            virtual Electroweak* GetEW() const {return ew;}
-            virtual PhaseSpace* GetPS() const {return ps;}
+//            virtual inline const Electroweak GetEW() const {return *ew;}
+            virtual inline Electroweak GetEW() const {return *ew;}
+            virtual inline const PhaseSpace GetPS() const {return *ps;}
             virtual Partons GetPartons(int i = 0) const = 0;
             virtual int GetChannels() const = 0;
             virtual int GetNAngular() const = 0;
+            virtual int GetResumAngular() const = 0;
             virtual InitialState GetInitState() const = 0;
             virtual const std::vector<int>& PIDs() const = 0;
             std::string Name() const {return name;}
             virtual double Charge(int,int) const {return 1;}
+            virtual int GetAlphasCoupling() const = 0;
 
             // Information pertaining to the hard part and matrix element
             virtual int GetNDim() const = 0;
@@ -63,22 +68,22 @@ namespace ResBos {
             virtual void MakeEvent(Event&, const std::vector<FourVector>&) = 0;
 
         protected:
-            ResBos *resbos;
-            PhaseSpace* ps;
+            std::shared_ptr<ResBos> resbos;
+            std::unique_ptr<PhaseSpace> ps;
             Partons partons;
-            Electroweak *ew;
+            std::unique_ptr<Electroweak> ew;
             std::string name;
     };
 
     class ProcessFactory {
         public: 
-            using TCreateMethod = std::unique_ptr<Process>(*)(ResBos*, const IO::Settings&);
+            using TCreateMethod = std::unique_ptr<Process>(*)(std::shared_ptr<ResBos>, const IO::Settings&);
             TCreateMethod CreateFunc;
 
             static ProcessFactory& Instance();
 
             bool Register(const std::string, TCreateMethod);
-            std::unique_ptr<Process> Create(const std::string&,ResBos*,const IO::Settings&);
+            std::unique_ptr<Process> Create(const std::string&,std::shared_ptr<ResBos>,const IO::Settings&);
 
         private:
             ProcessFactory() : methods() {};

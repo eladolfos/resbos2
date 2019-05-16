@@ -13,7 +13,7 @@ namespace ResBos {
     REGISTER_CALC(Asymptotic);
 
     // Initialize the asymptotic class;
-    void Asymptotic::Initialize(IO::Settings *s, ResBos *r) {
+    void Asymptotic::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
         gType = GridType::Asym;
         SetAsymOrder(s -> GetSettingInt("AsymOrder"));
         SetMuF(s -> GetSettingDouble("muF"));
@@ -28,7 +28,7 @@ namespace ResBos {
 
     // Driver function to get Asymptotic piece
     std::vector<double> Asymptotic::GetCalc(double Q, double qt, double y) {
-        std::vector<double> asym(resbos -> GetProcess() -> GetChannels()*2,0);
+        std::vector<double> asym(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(), 0);
         double ecm = resbos -> GetECM();
 
         // Ensure that the rapidity is in a physically allowed region
@@ -80,7 +80,7 @@ namespace ResBos {
                 double ckm = 1.0;
                 if(resbos -> GetProcess() -> Name() == "WPlus"
                 || resbos -> GetProcess() -> Name() == "WMinus") {
-                    ckm = resbos -> GetProcess() -> GetEW() -> GetCKM(parton.first, parton.second);
+                    ckm = resbos -> GetProcess() -> GetEW().GetCKM(parton.first, parton.second);
                 }
                 ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder()-1,parton.first, x1,GetMuF()*mu),
                         cMap12=beams.first -> BeamMap(GetAsymOrder()-1,parton.second,x1,GetMuF()*mu),
@@ -152,7 +152,7 @@ namespace ResBos {
 
             // Calculate the symmetric and antisymmetric pieces of the asymptotic piece
             Asym.push_back(symmetric);
-            Asym.push_back(asymmetric);
+            if(resbos -> GetProcess() -> GetResumAngular() > 1) Asym.push_back(asymmetric);
         }
 
         return Asym;

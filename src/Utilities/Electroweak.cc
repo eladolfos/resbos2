@@ -194,7 +194,7 @@ void Electroweak::MCFMInit(double mzIn, double mwIn, double GFin) {
     betaEM[2] = (1./alphaEMStep[3] - 1./alphaEMStep[2])/log(Q2Step[2]/Q2Step[3]);
 }
 
-double Electroweak::GetAlphaEM(double Q2) {
+double Electroweak::GetAlphaEM(double Q2) const {
     // Fixed alpha_EM
     if(alphaEMOrder == 0) return alphaEM0;
     if(alphaEMOrder < 0) return alphaEMMz;

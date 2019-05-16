@@ -2,6 +2,8 @@
 #include "ResBos/ThreeVector.hh"
 #include "ResBos/Histogram.hh"
 
+#include <iostream>
+
 using namespace ResBos;
 typedef HistogramCollection HC;
 
@@ -40,11 +42,13 @@ void HC::InitializeHists() {
 // For additional details, please see the ResBos2 Manual
 bool HC::FillHists(const std::vector<int>& pids, const std::vector<FourVector>& momenta, const double& wgt) {
     // Load the momentum into four vectors associated with the name of the particle
-    FourVector electron, positron, Zboson;
+    FourVector electron = FourVector(), 
+               positron = FourVector(), 
+               Zboson = FourVector();
     for(size_t i = 0; i < pids.size(); ++i) {
-        if(pids[i] == 11) electron = momenta[i];
-        else if(pids[i] == -11) positron = momenta[i];
-        else if(pids[i] == 23) Zboson = momenta[i];
+        if(pids[i] == 11 || (pids[i] == 22 && i != 1)) electron = momenta[i];
+        else if(pids[i] == -11 || pids[i] == 22) positron = momenta[i];
+        else if(pids[i] == 23 || pids[i] == 25) Zboson = momenta[i];
     }
 
     // Calculate the transverse momentum of the electron, positron and Z, and fill the histograms

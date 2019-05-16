@@ -89,7 +89,7 @@ double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///M
             ndo = nd;
         }
         if(nprn >= 0){
-            std::cout << std::left << std::setw(11) << "Iteration" << std::setw(22) <<  "Integral" << std::setw(24) <<  "Accumulated Integral" << std::setw(11) <<
+            std::cout << std::left << std::setw(12) << "Iteration" << std::setw(24) <<  "Integral" << std::setw(26) <<  "Accumulated Integral" << std::setw(13) <<
                 "Chi**2/it" << std::setw(22) <<  "Time for Iteration" << std::endl;
         }
     }
@@ -173,8 +173,8 @@ double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///M
         sd = sqrt(1/swgt);
         tsi = sqrt(tsi);
         if(nprn>=0){
-            std::cout << std::left << std::setw(11) << it+1 << std::setw(7) << ti << " +/- " << std::setw(10) << tsi << std::setw(7) << avgi << " +/- " 
-                << std::setw(12) << sd << std::setw(12) << chi2a << std::setw(22) << elapsedTime.count() << std::endl;
+            std::cout << std::left << std::setw(12) << it+1 << std::setw(8) << ti << " +/- " << std::setw(11) << tsi << std::setw(8) << avgi << std::setw(5) << " +/-" 
+                << std::setw(13) << sd << std::setw(13) << chi2a << std::setw(23) << elapsedTime.count() << std::endl;
             if(nprn>0){
                 for(size_t j = 0; j < nDim; j++){
                     for(int i = 0; i < nd; i++){

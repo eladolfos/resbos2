@@ -14,6 +14,7 @@ target_sources(ResbosUtilities
     Electroweak.cc
     Event.cc
     FourVector.cc
+    Grid1D.cc
     Grid2D.cc
     Grid3D.cc
     #    GridIO.cc

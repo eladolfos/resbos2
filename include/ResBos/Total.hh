@@ -28,7 +28,7 @@ namespace ResBos {
             static std::unique_ptr<Calculation> Create() {
                 return std::unique_ptr<Total>(new Total());
             }
-            void Initialize(IO::Settings*,ResBos*);
+            void Initialize(IO::Settings*,std::shared_ptr<ResBos>);
 
             static std::string GetName() {return "Total";}
             bool IsRegistered() {return registered;}

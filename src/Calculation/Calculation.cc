@@ -26,8 +26,14 @@
 namespace ResBos {
     using namespace QCD;
 
-    void Calculation::Initialize(IO::Settings *s, ResBos *resbos_) {
-        resbos = std::move(resbos_);
+    Calculation::~Calculation() {
+        for(auto g : grid) {
+            delete g.second;
+        }
+    }
+
+    void Calculation::Initialize(IO::Settings *s, std::shared_ptr<ResBos> resbos_) {
+        resbos = resbos_;
 
         // Check if Kinematic Correction should be used
         if(s->GetSettingBool("KinematicCorrection")) {
@@ -48,8 +54,8 @@ namespace ResBos {
         }
 
         // Initialize A and B coefficients
-        A2.resize(3); A3.resize(3); A4.resize(3); A5.resize(3);
-        B1.resize(3); B2.resize(3); B3.resize(3);
+        A2 = {}; A3 = {}; A4 = {}; A5 = {};
+        B1 = {}; B2 = {}; B3 = {};
         InitialState initState = resbos -> GetProcess() -> GetInitState();
         if(initState == InitialState::qq) A1 = CF;
         else if(initState == InitialState::gg) A1 = CA;
@@ -92,8 +98,8 @@ namespace ResBos {
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
                 B1[i] = -2*beta0(nf);
                 B3[i] = (35134.6-7311.10*nf+293.017*nf*nf-(836+184*nf-14.2222*nf*nf)
-                        *log(pow(resbos->GetProcess()->GetEW()->GetMtReal()
-                                /resbos->GetProcess()->GetEW()->GetMhReal(),2)))/pow(4.0,3)
+                        *log(pow(resbos->GetProcess()->GetEW().GetMtReal()
+                                /resbos->GetProcess()->GetEW().GetMhReal(),2)))/pow(4.0,3)
                         -(beta1(nf)*H1
                                 +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2)));
                 // From 1808.08981: A4,g = 40880(30) - 11714(2) nf + 440.0488 nf^2 + 7.362774 nf^3 (expansion is alphas/(4pi))
@@ -180,8 +186,7 @@ namespace ResBos {
 
         std::vector<double> test = GetCalc(qVals[0],qTVals[0],yVals[0]);
         for(size_t i = 0; i < test.size(); i++) {
-            Utility::Grid3D *g = new Utility::Grid3D(qVals,yVals,qTVals);
-            grid[i] = g;
+            grid[i] = new Utility::Grid3D(qVals,yVals,qTVals);
         }
 
         std::cout << "Generating the grid for the calculation: " << std::endl;
@@ -549,7 +554,7 @@ namespace ResBos {
         if(!found) return false;
 
         // Initialize variables for readin
-        int nChannels = 2*resbos -> GetProcess() -> GetChannels();
+        int nChannels = resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular();
         if(gType == GridType::Pert) nChannels = resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetNAngular();
         std::vector<double> QGrid, QTGrid, YGrid;
         std::map<int,std::vector<double>> values;

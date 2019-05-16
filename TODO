@@ -3,6 +3,7 @@
     - Z0
     - Higgs
     - etc.
+- Profiling and speed improvements
 - Update GTests for untested code
 - Figure out better way for Pert pieces in matrix element calculation
 - Get the G Terms working correctly for gluon initiated states

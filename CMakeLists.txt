@@ -25,6 +25,7 @@ set(RESBOS_DOWNLOAD_DIR ${RESBOS_SOURCE_DIR}/Downloads CACHE PATH
 option(USE-ROOT "Enable histogramming with ROOT" OFF)
 option(USE-YODA "Enable histogramming with YODA" OFF)
 option(USE-GZIP "Enable the use of gzip for reading and writing gzip files" OFF)
+option(PROFILING "Enable profiling of the code. Requires gprof" OFF)
 option(FITTING "Enable Nonpert fittings" OFF)
 if(FITTING AND NOT USE-ROOT) 
     MESSAGE(FATAL_ERROR  "Non-perturbative fitting requires ROOT libraries")
@@ -40,9 +41,9 @@ add_custom_target(Resbos-build-install)
 set(CMAKE_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_FLAGS "-Wall -Wextra")
-set(CMAKE_CXX_FLAGS_DEBUG "-g -O3")
+set(CMAKE_CXX_FLAGS_DEBUG "-g")
 if(CMAKE_CXX_COMPILER_ID MATCHES GNU) 
-    set(CMAKE_CXX_FLAGS_DEBUG "-fprofile-arcs -ftest-coverage -g -O3")
+    set(CMAKE_CXX_FLAGS_DEBUG "-fprofile-arcs -ftest-coverage -g")
 endif()
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
 
@@ -104,6 +105,11 @@ else(USE-GIP)
     MESSAGE(STATUS "Building without GZIP support")
 endif(USE-GZIP)
 
+if(PROFILING)
+    MESSAGE(STATUS "Building with profiling support")
+    find_package(Gperftools)
+endif(PROFILING)
+
 if(FITTING)
     MESSAGE(STATUS "Looking for BAT Libraries")
     find_package(BAT)
@@ -142,6 +148,12 @@ set(RESBOS_BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR})
 configure_file(
     ${RESBOS_SOURCE_DIR}/ResbosConfig-version.cmake.in
     ${RESBOS_BUILD_DIR}/ResbosConfig-version.cmake
+    @ONLY IMMEDIATE)
+
+# Add in location of data files to HiggsBranching.hh
+configure_file(
+    ${RESBOS_SOURCE_DIR}/include/ResBos/HiggsBranching.hh.in
+    ${RESBOS_SOURCE_DIR}/include/ResBos/HiggsBranching.hh
     @ONLY IMMEDIATE)
 
 # External projects are responsible for updating, so that RESBOS can find dependent projects

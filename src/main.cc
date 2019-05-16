@@ -82,7 +82,7 @@ int main(int argc, char* argv[]) {
 
     // Setup the ResBos class to hold all the needed peices
     LOG_F(INFO,"Starting ResBos");
-    ResBos::ResBos *resbos = new ResBos::ResBos();
+    std::shared_ptr<ResBos::ResBos> resbos(std::make_shared<ResBos::ResBos>());
 
     LOG_S(INFO) << "Configuration File: " << cfgFile;
 
@@ -118,6 +118,7 @@ int main(int argc, char* argv[]) {
         pdfs[pool->GetID(i)] = new Utility::PDF(&settings);
     }
     pdfs[std::this_thread::get_id()] = pdf;
+    LOG_F(INFO,"Initializing Hoppet");
     Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"),
             settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"));
 
@@ -132,23 +133,23 @@ int main(int argc, char* argv[]) {
 
     // Setup the process class
     LOG_F(INFO,"Setting up the Process");
-    std::shared_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
+    std::unique_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
             settings.GetSetting<std::string>("Process"),resbos,settings);
     if(process == nullptr) throw std::runtime_error("ResBos: Invalid Process type");
     process -> Initialize(settings);
-    resbos -> SetProcess(process);
+    resbos -> SetProcess(std::move(process));
 
     // Setup the calculation class
     LOG_F(INFO,"Setting up the Calculation"); 
-    std::shared_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Instance().Create(
+    std::unique_ptr<ResBos::Calculation> calc = ResBos::CalculationFactory::Instance().Create(
             settings.GetSetting<std::string>("XSec"));
     if(calc == nullptr) throw std::runtime_error("ResBos: Invalid calculation mode");
-    resbos -> SetCalculation(calc);
     calc -> Initialize(&settings,resbos);
     calc -> GridSetup(settings);
+    resbos -> SetCalculation(std::move(calc));
 
     // Check if calculation grid exists already and not in fitting mode
-    if((!calc -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") || settings.GetSetting<std::string>("Mode")=="bSpace") { 
+    if((!resbos -> GetCalculation() -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") || settings.GetSetting<std::string>("Mode")=="bSpace") { 
 
         // Setup the convolutions
         LOG_F(INFO,"Setting up the Convolutions");
@@ -156,8 +157,8 @@ int main(int argc, char* argv[]) {
         if(settings.GetSetting<std::string>("GridGen") == "true") gridGen = true;
         else gridGen = false;
         Beam::Convolution *conv = new Beam::Convolution(resbos, pdf, hoppet, gridGen,
-                calc -> GetCOrder(), calc -> GetScheme(), calc -> GetC1(),
-                calc -> GetC2(), calc -> GetC3());
+                resbos -> GetCalculation() -> GetCOrder(), resbos -> GetCalculation() -> GetScheme(), resbos -> GetCalculation() -> GetC1(),
+                resbos -> GetCalculation() -> GetC2(), resbos -> GetCalculation() -> GetC3());
         conv -> SetPDFs(pdfs);
         // TODO: Add in so only need ones are generated (improve speed for lower orders, especially not including C2P1)
         std::vector<Conv> convEnums = {
@@ -190,13 +191,12 @@ int main(int argc, char* argv[]) {
         if(settings.GetSetting<std::string>("Mode")!="bSpace") {
             // Setup the calculation grid
             LOG_F(INFO,"Setting up the Calculation grid");
-            calc -> GridGen();
-            calc -> SaveGrid();
+            resbos -> GetCalculation() -> GridGen();
+            resbos -> GetCalculation() -> SaveGrid();
         } else {
-            calc -> BSpacePlot(91.18,0);
+            resbos -> GetCalculation() -> BSpacePlot(91.18,0);
             return 0;
         }
-
 
         delete conv;
     }
@@ -204,14 +204,14 @@ int main(int argc, char* argv[]) {
     // If WmA or Total grid, need to combine Resummed and Asymptotic grid
     if(settings.GetSetting<std::string>("XSec") == "WmA" ||
        settings.GetSetting<std::string>("XSec") == "Total")
-        calc -> MergeGrid();
+        resbos -> GetCalculation() -> MergeGrid();
 
     delete pool;
 
 
     LOG_F(INFO,"Beginning VEGAS integration");
-    Vegas vegas(process->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
-    std::vector<double> low(process->GetNDim(),0), high(process->GetNDim(),1);
+    Vegas vegas(resbos -> GetProcess() ->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
+    std::vector<double> low(resbos -> GetProcess() -> GetNDim(),0), high(resbos -> GetProcess() -> GetNDim(),1);
     vegas.SetRange(low,high);
     vegas.VEGAS(resbos->GetXSect());
     vegas.SetInit(1);
@@ -237,7 +237,7 @@ int main(int argc, char* argv[]) {
     std::cout.fill('=');
     std::cout << std::setw(80) << "=" << std::endl;
     std::cout.fill(' ');
-    std::cout << std::setw(10) << "|"  << std::setw(20) << "Process:" << std::setw(49) << process -> Name() << "|" << std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Process:" << std::setw(49) << resbos -> GetProcess() -> Name() << "|" << std::endl;
     std::cout << std::setw(10) << "|"  << std::setw(20) << "ECM:" << std::setw(49) << std::to_string(resbos -> GetECM()) + " GeV" << "|" <<  std::endl;
     std::cout << std::setw(10) << "|"  << std::setw(20) << "Beams:" << std::setw(49) << settings.GetSetting<std::string>("beam") << "|" << std::endl;
     std::cout << std::setw(10) << "|"  << std::setw(20) << "Calculation:" << std::setw(49) << settings.GetSetting<std::string>("XSec") << "|" << std::endl;
@@ -248,13 +248,14 @@ int main(int argc, char* argv[]) {
 
     // Clean-up
     LOG_F(INFO,"Cleaning up");
-//    for(auto mpdf : pdfs) {
-//        delete mpdf.second;
-//    }
-//    delete hoppet;
-//    delete resbos;
+    delete hoppet;
+    for(auto mpdf : pdfs) {
+        delete mpdf.second;
+    }
 
     LOG_F(INFO,"ResBos finished successfully");
+
+    loguru::shutdown();
     return 0;
 }
 

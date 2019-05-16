@@ -17,7 +17,7 @@ namespace ResBos{
     REGISTER_CALC(YPiece);
 
     // Initialize the YPiece class
-    void YPiece::Initialize(IO::Settings *s, ResBos *r) {
+    void YPiece::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
         gType = GridType::Y;
         needAsym = false;
         needPert = false;

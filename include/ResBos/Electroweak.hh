@@ -24,32 +24,32 @@ class Electroweak {
         virtual void MCFMInit(double mzIn, double mwIn, double GFin);
 
         // Getters
-        virtual std::complex<double> GetAlpha0() const {return alpha0;}
-        virtual std::complex<double> GetSW2() const {return sws;}
-        virtual double GetGF() const {return GF;}
+        virtual inline std::complex<double> GetAlpha0() const {return alpha0;}
+        virtual inline std::complex<double> GetSW2() const {return sws;}
+        virtual inline double GetGF() const {return GF;}
 
-        virtual std::complex<double> GetZCoupl() const {return zcoupl;}
-        virtual std::complex<double> GetACoupl() const {return acoupl;}
-        virtual std::complex<double> GetWCoupl() const {return wcoupl;}
+        virtual inline std::complex<double> GetZCoupl() const {return zcoupl;}
+        virtual inline std::complex<double> GetACoupl() const {return acoupl;}
+        virtual inline std::complex<double> GetWCoupl() const {return wcoupl;}
 
-        virtual std::complex<double> GetMzComplex() const {return mZ;}
-        virtual double GetMzReal() const {return real(mZ);}
-        virtual double GetGamZ() const {return gamZ;}
+        virtual inline std::complex<double> GetMzComplex() const {return mZ;}
+        virtual inline double GetMzReal() const {return real(mZ);}
+        virtual inline double GetGamZ() const {return gamZ;}
 
-        virtual std::complex<double> GetMwComplex() const {return mW;}
-        virtual double GetMwReal() const {return real(mW);}
-        virtual double GetGamW() const {return gamW;}
+        virtual inline std::complex<double> GetMwComplex() const {return mW;}
+        virtual inline double GetMwReal() const {return real(mW);}
+        virtual inline double GetGamW() const {return gamW;}
 
-        virtual std::complex<double> GetMhComplex() const {return mH;}
-        virtual double GetMhReal() const {return real(mH);}
-        virtual double GetGamH() const {return gamH;}
+        virtual inline std::complex<double> GetMhComplex() const {return mH;}
+        virtual inline double GetMhReal() const {return real(mH);}
+        virtual inline double GetGamH() const {return gamH;}
 
         virtual std::complex<double> GetMtComplex() const {return mT;}
         virtual double GetMtReal() const {return real(mT);}
         virtual double GetGamT() const {return gamT;}
 
-        virtual double GetCKM(int pid1, int pid2) const {return CKM.at(std::abs(pid1*pid2));}
-        virtual double GetAlphaEM(double);
+        virtual inline double GetCKM(int pid1, int pid2) const {return CKM.at(std::abs(pid1*pid2));}
+        virtual double GetAlphaEM(double) const;
 
     private:
         void CalculateParams();

@@ -24,7 +24,7 @@ namespace ResBos {
             static std::unique_ptr<Calculation> Create() {
                 return std::unique_ptr<Asymptotic>(new Asymptotic());
             }
-            void Initialize(IO::Settings*, ResBos*);
+            void Initialize(IO::Settings*, std::shared_ptr<ResBos>);
 
             static std::string GetName() {return "Asymptotic";}
             inline std::vector<Conv> GetNeededConvs() const {

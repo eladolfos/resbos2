@@ -36,9 +36,8 @@ namespace ResBos {
             Calculation() {
                 resbos = NULL;
             }
-            virtual ~Calculation() {};
-
-            virtual void Initialize(IO::Settings*, ResBos*);
+            virtual ~Calculation();
+            virtual void Initialize(IO::Settings*, std::shared_ptr<ResBos>);
             virtual bool IsRegistered() = 0;
 
             // Getters
@@ -129,7 +128,7 @@ namespace ResBos {
             std::vector<double> qVals, qTVals, yVals;
             GridType gType; 
             MapGrid3D grid;
-            ResBos *resbos;
+            std::shared_ptr<ResBos> resbos;
             bool KinCorr;
             double qMin, qMax, qTMin, qTMax, yMin, yMax;
 
@@ -140,8 +139,8 @@ namespace ResBos {
             double C1, C2, C3, muR, muF;
             int AOrder, BOrder, COrder, HOrder;
             double A1;
-            std::vector<double> A2, A3, A4, A5;
-            std::vector<double> B1, B2, B3;
+            std::array<double,3> A2, A3, A4, A5;
+            std::array<double,3> B1, B2, B3;
     };
 
     class CalculationFactory {

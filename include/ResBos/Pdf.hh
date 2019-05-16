@@ -27,7 +27,12 @@ namespace Utility {
             PDF(const PDF&);
             PDF(const IO::Settings *s);
             PDF(std::string pdfName, int iSet, const IO::Settings *s);
-            virtual ~PDF() {delete pdf;}
+            virtual ~PDF() {
+                delete pdf;
+                for(auto pdfi : pdfSet) {
+                    if(pdfi != nullptr) delete pdfi; 
+                }
+            }
 
             virtual double Alphas(double Q);
             virtual double Alpi(double Q) {return Alphas(Q)/M_PI;}

@@ -14,15 +14,15 @@ namespace ResBos {
 
 REGISTER(DrellYan);
 
-DrellYan::DrellYan(ResBos *resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
+DrellYan::DrellYan(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
     name = "DrellYan";
 };
 
 // Process specific initialization
 void DrellYan::Initialize(const IO::Settings &settings) {
     // Construct phase space object for the given process
-    ps = new PhaseSpace(pow(resbos -> GetECM(),2));
-    std::vector<double> Mass = {GetEW()->GetMzReal(),0,0};
+    ps = std::unique_ptr<PhaseSpace>(new PhaseSpace(pow(resbos -> GetECM(),2)));
+    std::vector<double> Mass = {GetEW().GetMzReal(),0,0};
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
@@ -30,9 +30,9 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     ps->SetNSecondaryPart(0);
 
     // Define couplings using EW class
-    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
-    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
-    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
+    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW().GetSW2());
+    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW().GetSW2());
+    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW().GetSW2());
     double gau=-1;
     double gad=1.0;
     double gal=1.0;
@@ -43,8 +43,8 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     gad=gad/2.0;
     gal=gal/2.0;
 
-    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
-    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+    double FAC = sqrt(abs(GetEW().GetZCoupl()));
+    double FAC_A = sqrt(2.0*abs(GetEW().GetACoupl()))/2.0;
 
     double EL_Z = (gvl-gal)*FAC/2.0;
     double ER_Z = (gvl+gal)*FAC/2.0;
@@ -86,9 +86,9 @@ void DrellYan::Initialize(const IO::Settings &settings) {
 // Process specific initialization for MCFM Interface
 void DrellYan::InitializeMCFM() {
     // Define couplings using EW class
-    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW()->GetSW2());
-    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW()->GetSW2());
-    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW()->GetSW2());
+    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW().GetSW2());
+    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW().GetSW2());
+    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW().GetSW2());
     double gau=-1;
     double gad=1.0;
     double gal=1.0;
@@ -99,8 +99,8 @@ void DrellYan::InitializeMCFM() {
     gad=gad/2.0;
     gal=gal/2.0;
 
-    double FAC = sqrt(abs(GetEW()->GetZCoupl()));
-    double FAC_A = sqrt(2.0*abs(GetEW()->GetACoupl()))/2.0;
+    double FAC = sqrt(abs(GetEW().GetZCoupl()));
+    double FAC_A = sqrt(2.0*abs(GetEW().GetACoupl()))/2.0;
 
     double EL_Z = (gvl-gal)*FAC/2.0;
     double ER_Z = (gvl+gal)*FAC/2.0;
@@ -138,17 +138,17 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     // psPoint[2] = y
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
-    const double alpha0 = GetEW() -> GetAlphaEM(0);
+    const double alpha0 = GetEW().GetAlphaEM(0);
     double Q = psPoint[0];
-    double mz = GetEW() -> GetMzReal();
-    double gamZ = GetEW() -> GetGamZ();
+    double mz = GetEW().GetMzReal();
+    double gamZ = GetEW().GetGamZ();
     double Propagator = pow(Q*Q-mz*mz,2)+pow(Q,4)*pow(gamZ/mz,2);
 
     double zzProp = pow(Q,4)/Propagator;
     double aaProp = 1.0;
     double zaProp = Q*Q*(Q*Q-mz*mz)/Propagator;
 
-    double alphaQ2 = GetEW() -> GetAlphaEM(Q*Q);
+    double alphaQ2 = GetEW().GetAlphaEM(Q*Q);
     zaProp *= alphaQ2/alpha0;
     aaProp *= pow(alphaQ2/alpha0,2);
 
@@ -232,7 +232,7 @@ double DrellYan::CxFCxF(double mu, double x1, double x2, int mode) const {
 }
 
 double DrellYan::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
-    return ps -> Wresph(x, GetEW() -> GetGamZ(), Point, momenta);
+    return ps -> Wresph(x, GetEW().GetGamZ(), Point, momenta);
 }
 
 double DrellYan::H1() const { 

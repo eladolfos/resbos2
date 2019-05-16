@@ -17,7 +17,7 @@ namespace ResBos{
     REGISTER_CALC(WmA);
 
     // Initialize the WmA class
-    void WmA::Initialize(IO::Settings *s, ResBos *r) {
+    void WmA::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
         gType = GridType::WmA;
         needResum = false;
         needAsym = false;

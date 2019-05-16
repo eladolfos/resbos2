@@ -7,7 +7,6 @@
 #include "ResBos/Histogram.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
-#include "ResBos/Settings.hh"
 
 #include "LHEF/LHEFResBos.h"
 
@@ -21,9 +20,9 @@ ResBos::ResBos() {
     writeEvent_ = false;
 }
 
-ResBos::ResBos(IO::Settings* _settings, std::shared_ptr<Process> _process, 
-        std::shared_ptr<Calculation> _calc, std::pair<Beam::Beam*,Beam::Beam*> _beams) 
-    : settings(_settings), process(_process), calc(_calc), beams(_beams) {
+ResBos::ResBos(IO::Settings* _settings, std::unique_ptr<Process> _process, 
+        std::unique_ptr<Calculation> _calc, std::pair<Beam::Beam*,Beam::Beam*> _beams) 
+    : settings(_settings), process(std::move(_process)), calc(std::move(_calc)), beams(_beams) {
         cuts = std::unique_ptr<Cuts>(new Cuts(settings));
         hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
         writeHists_ = false;
@@ -82,7 +81,7 @@ bool ResBos::SetupMCFMInterface(std::string /*filename*/) {
 }
 
 void ResBos::InitElectroweak(double mZ, double mW, double GF) {
-    GetProcess() -> GetEW() -> MCFMInit(mZ, mW, GF); 
+    GetProcess() -> GetEW().MCFMInit(mZ, mW, GF); 
     GetProcess() -> InitializeMCFM();
 }
 
@@ -129,25 +128,37 @@ bool ResBos::SaveHists() const {
 //    return true;
 //}
 
-double ResBos::H(const int& order, const double& Q) const {
+// Prevent fallthrough warning, since the fallthrough is intentional.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wimplicit-fallthrough="
+double ResBos::H(const int& order, const double& Q, const double& muR) const {
+    using namespace QCD;
     double value = 0;
+    int db = GetProcess() -> GetAlphasCoupling();
+    double logMuR = 2.0*log(muR/Q);
+    int nf = GetNF(Q);
     switch(order) {
         case 2:
             value += process -> H2(Q);
+// Need to check if this is correct
+//            // Taken from 1705.09127 Eq. 3.32
+//            if(Q != muR) {
+//                value += 4.0*db*((1+db)/2.0*pow(M_PI*beta0(nf)*logMuR,2)+pi2*beta1(nf)*logMuR)
+//                      +  2*(1+db)*M_PI*beta0(nf)*logMuR*process->H1();
+//            }
             value *= GetAlpi(Q);
-            value += process -> H1();
-            value *= GetAlpi(Q);
-            break;
         case 1:
             value += process -> H1();
+// Need to check if this is correct
+//            // Taken from 1705.09127 Eq. 3.31
+//            if(Q != muR) value += 2*db*M_PI*beta0(nf)*logMuR;
             value *= GetAlpi(Q);
-            break;
-        case 0:
             break;
     }
 
     return value + 1;
 }
+#pragma GCC diagnostic pop
 
 double ResBos::GetECM() const { 
     if(beams.first -> Energy() != beams.second -> Energy()) 

@@ -24,7 +24,7 @@ namespace ResBos {
     double Resummation::Q0 = 1.6;
 
     // Initialize the Resummation class
-    void Resummation::Initialize(IO::Settings *s, ResBos *r) {
+    void Resummation::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
         gType = GridType::Resum;
         SetAOrder(s->GetSettingInt("AOrder"));
         SetBOrder(s->GetSettingInt("BOrder"));
@@ -60,7 +60,7 @@ namespace ResBos {
     }
 
     // Test function for obtaining b-space
-    void Resummation::BSpacePlot(double Q, double y) {
+    void Resummation::BSpacePlot(const double Q, const double y) const {
         double ecm = resbos -> GetECM();
 
         double x1, x2;
@@ -76,8 +76,8 @@ namespace ResBos {
         for(size_t i = 0; i < 12; ++i) binEdges.push_back(45+i*5);
 
         // Define couplings using EW class
-        double gvu=2*(0.5)-4*2.0/3.0*abs(resbos->GetProcess()->GetEW()->GetSW2());
-        double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(resbos->GetProcess()->GetEW()->GetSW2());
+        double gvu=2*(0.5)-4*2.0/3.0*abs(resbos->GetProcess()->GetEW().GetSW2());
+        double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(resbos->GetProcess()->GetEW().GetSW2());
         double gau=-1;
         double gad=1.0;
         gvu=gvu/2.0; 
@@ -85,7 +85,7 @@ namespace ResBos {
         gau=gau/2.0;
         gad=gad/2.0;
 
-        double FAC = sqrt(abs(resbos->GetProcess()->GetEW()->GetZCoupl()));
+        double FAC = sqrt(abs(resbos->GetProcess()->GetEW().GetZCoupl()));
 
         double QL_Z1 = (gvu-gau)*FAC/2.0; 
         double QR_Z1 = (gvu+gau)*FAC/2.0;
@@ -107,7 +107,7 @@ namespace ResBos {
 
     // Driver function to get Resummation piece
     std::vector<double> Resummation::GetCalc(double Q, double qt, double y) {
-        std::vector<double> resum(resbos -> GetProcess() -> GetChannels()*2);
+        std::vector<double> resum(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular());
 
         // Ensure that the rapidity is in a physically allowed region
         if(fabs(y)>GetYMax(Q,qt)) return resum;
@@ -139,7 +139,7 @@ namespace ResBos {
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
             double HardPart = 1.0;
-            if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),muR);
+            if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
             double coupl = resbos -> GetProcess() -> GetCoupling(Q);
 
             // Obtain the result in terms of pb instead of 1/GeV^2
@@ -298,7 +298,8 @@ namespace ResBos {
 //    }
 
     // The integrand to be Fourier Transformed
-    double Resummation::FTransform(double eta, double Q, double qt, double x1, double x2, int mode) {
+    double Resummation::FTransform(const double eta, const double Q, const double qt, 
+            const double x1, const double x2, const int mode) const {
         double b = eta/qt;
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
@@ -312,6 +313,8 @@ namespace ResBos {
         double sud = Sudakov(b,Q);
         if(sud < 1E-8) return 0;
         double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
+
+//        std::cout << b << " " << x1 << " " << x2 << " " << nonPert << " " << sud << " " << cfcf << std::endl;
 
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
 #else //FITTING
@@ -331,7 +334,8 @@ namespace ResBos {
     }
 
     // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh
-    double Resummation::NonPert(double b, double Q, double x1, double x2) {
+    double Resummation::NonPert(const double b, const double Q, 
+            const double x1, const double x2) const {
         double b2 = b*b;
         double x0 = 0.01, lambda = 0.2;
         switch(iNonPert) {
@@ -348,7 +352,7 @@ namespace ResBos {
     }
 
     // Calculation of the perturbative Sudakov factor
-    double Resummation::Sudakov(double b, double Q) {
+    double Resummation::Sudakov(const double b, const double Q) const {
         double bStar = GetBStar(b);
 
         double uplim = 2*log(GetC2()*Q);
@@ -374,7 +378,7 @@ namespace ResBos {
 //    }
 
     // Calculation of the perturbative Sudakov integrand
-    double Resummation::SudInt(double logMu2, double Q) {
+    double Resummation::SudInt(const double logMu2, const double Q) const {
         double mu = sqrt(exp(logMu2));
         double alpi = resbos -> GetAlpi(mu);
         int nf = resbos -> GetNF(mu);
@@ -395,7 +399,7 @@ namespace ResBos {
 //        return GetA(nf,alpi,var -> GetC1())*dlQ+GetB(nf,alpi,var -> GetC1(), var -> GetC2());
 //    }
 
-    double Resummation::GetA(int nf, double alpi, double C1) const {
+    double Resummation::GetA(const int nf, const double alpi, const double C1) const {
         if(GetAOrder()==1) return alpi*GetA1();
         if(GetAOrder()==2) return alpi*(GetA1()+alpi*GetA2(nf,C1));
         if(GetAOrder()==3) return alpi*(GetA1()+alpi*(GetA2(nf,C1)+alpi*GetA3(nf,C1)));
@@ -406,7 +410,8 @@ namespace ResBos {
         return 0;
     }
 
-    double Resummation::GetB(int nf, double alpi, double C1, double C2) const {
+    double Resummation::GetB(const int nf, const double alpi, const double C1,
+            const double C2) const {
         if(GetBOrder()==1) return alpi*GetB1(nf,C1,C2);
         if(GetBOrder()==2) return alpi*(GetB1(nf,C1,C2)+alpi*GetB2(nf,C1,C2));
         if(GetBOrder()==3) return alpi*(GetB1(nf,C1,C2)+alpi*(GetB2(nf,C1,C2)+alpi*GetB3(nf,C1,C2)));
@@ -532,7 +537,7 @@ namespace ResBos {
 //    }
 
     // Asymptotic calculation for the Fourier Transform
-    double Resummation::FTAsym(double b, double x1, double x2, double s, double qt, int mode) {
+    double Resummation::FTAsym(double b, double x1, double x2, double s, double qt, int mode) const {
         double dbe = 1.0/(b*qt*qt);
 
         double fic0 = FIC(b,x1,x2,s,qt,mode);
@@ -555,7 +560,7 @@ namespace ResBos {
     }
 
     // Helper function for the asymptotic calculation
-    std::vector<double> Resummation::FICIS(double b, double x1, double x2, double s, double qt, int mode) {
+    std::vector<double> Resummation::FICIS(double b, double x1, double x2, double s, double qt, int mode) const {
         std::vector<double> results;
         results.resize(3);
 
@@ -572,14 +577,14 @@ namespace ResBos {
     }
 
     // Helper function for the asymptotic calculation
-    double Resummation::FIC(double b, double x1, double x2, double s, double qt, int mode) {
+    double Resummation::FIC(double b, double x1, double x2, double s, double qt, int mode) const {
         std::vector<double> results = FICIS(b,x1,x2,s,qt,mode);
         double t3 = p00+p02*pow(results[0],2)+p04*pow(results[0],4);
         return results[1]*t3*results[2];
     }
 
     // Helper function for the asymptotic calculation
-    double Resummation::FIS(double b, double x1, double x2, double s, double qt, int mode) {
+    double Resummation::FIS(double b, double x1, double x2, double s, double qt, int mode) const {
         std::vector<double> results =FICIS(b,x1,x2,s,qt,mode);
         double t3 = q01*results[0]+q03*pow(results[0],3);
         return results[1]*t3*results[2];
