@@ -189,7 +189,7 @@ double Higgs::MassCorrections(double Q) const {
 }
 
 double Higgs::BrH2AA(double Q) const {
-    return BrHGrid.at(HiggsDecay::AA).Interpolate(Q);
+    return BrHGrid.at(HiggsDecay::AA).Interpolate(Q)/BrHGrid.at(HiggsDecay::Width).Interpolate(Q);
 }
 
 void Higgs::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
