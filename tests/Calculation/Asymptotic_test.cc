@@ -171,7 +171,7 @@ TEST_F(AsymptoticTest, C3_MT) {
 }
 
 TEST_F(AsymptoticTest, C1_gg) {
-    MockElectroweak *EW = new MockElectroweak;
+    std::unique_ptr<MockElectroweak> EW = std::unique_ptr<MockElectroweak>(new MockElectroweak);
     EXPECT_CALL(*EW,GetMtReal())
         .WillRepeatedly(Return(172.5));
     EXPECT_CALL(*EW,GetMhReal())
@@ -190,7 +190,7 @@ TEST_F(AsymptoticTest, C1_gg) {
     EXPECT_CALL(*process,GetInitState())
         .WillRepeatedly(Return(InitialState::gg));
     EXPECT_CALL(*process,GetEW())
-        .WillRepeatedly(Return(EW));
+        .WillRepeatedly(Return(EW.get()));
 
     AsymCSS = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     AsymCFG = ResBos::CalculationFactory::Instance().Create("Asymptotic");
@@ -203,12 +203,10 @@ TEST_F(AsymptoticTest, C1_gg) {
     for(unsigned int i = 0; i < resultsCSS.size(); ++i) {
         EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-8);
     }
-
-    delete EW;
 }
 
 TEST_F(AsymptoticTest, C2_gg) {
-    MockElectroweak *EW = new MockElectroweak;
+    std::unique_ptr<MockElectroweak> EW = std::unique_ptr<MockElectroweak>(new MockElectroweak);
     EXPECT_CALL(*EW,GetMtReal())
         .WillRepeatedly(Return(172.5));
     EXPECT_CALL(*EW,GetMhReal())
@@ -227,7 +225,7 @@ TEST_F(AsymptoticTest, C2_gg) {
     EXPECT_CALL(*process,GetInitState())
         .WillRepeatedly(Return(InitialState::gg));
     EXPECT_CALL(*process,GetEW())
-        .WillRepeatedly(Return(EW));
+        .WillRepeatedly(Return(EW.get()));
 
     AsymCSS = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     AsymCFG = ResBos::CalculationFactory::Instance().Create("Asymptotic");
@@ -240,12 +238,10 @@ TEST_F(AsymptoticTest, C2_gg) {
     for(unsigned int i = 0; i < resultsCSS.size(); ++i) {
         EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-8);
     }
-
-    delete EW;
 }
 
 TEST_F(AsymptoticTest, C3_gg) {
-    MockElectroweak *EW = new MockElectroweak;
+    std::unique_ptr<MockElectroweak> EW = std::unique_ptr<MockElectroweak>(new MockElectroweak);
     EXPECT_CALL(*EW,GetMtReal())
         .WillRepeatedly(Return(172.5));
     EXPECT_CALL(*EW,GetMhReal())
@@ -264,7 +260,7 @@ TEST_F(AsymptoticTest, C3_gg) {
     EXPECT_CALL(*process,GetInitState())
         .WillRepeatedly(Return(InitialState::gg));
     EXPECT_CALL(*process,GetEW())
-        .WillRepeatedly(Return(EW));
+        .WillRepeatedly(Return(EW.get()));
 
     AsymCSS = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     AsymCFG = ResBos::CalculationFactory::Instance().Create("Asymptotic");
@@ -277,6 +273,4 @@ TEST_F(AsymptoticTest, C3_gg) {
     for(unsigned int i = 0; i < resultsCSS.size(); ++i) {
         EXPECT_LT(fabs(resultsCSS[i] - resultsCFG[i]), 1E-8);
     }
-
-    delete EW;
 }

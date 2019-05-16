@@ -65,7 +65,7 @@ class ResummationTest : public ::testing::Test {
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(0));
 
-            processCSS = std::shared_ptr<MockProcess>(new MockProcess);
+            processCSS = std::unique_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*processCSS,GetChannels())
                 .Times(AtLeast(1))
                 .WillRepeatedly(Return(1));
@@ -84,10 +84,10 @@ class ResummationTest : public ::testing::Test {
             EXPECT_CALL(*processCSS,H2(An<double>()))
                 .WillRepeatedly(Return(19.98827381748085));
 
-            resbosCSS = new MockResBos;
+            resbosCSS = std::make_shared<MockResBos>();
             EXPECT_CALL(*resbosCSS,GetProcess())
                 .Times(AtLeast(4))
-                .WillRepeatedly(Return(processCSS));
+                .WillRepeatedly(Return(processCSS.get()));
             EXPECT_CALL(*resbosCSS,GetECM())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(8000));
@@ -105,7 +105,7 @@ class ResummationTest : public ::testing::Test {
             EXPECT_CALL(*resbosCSS,GetBeams())
                 .WillRepeatedly(Return(std::make_pair(beam,beam)));
 
-            processCFG = std::shared_ptr<MockProcess>(new MockProcess);
+            processCFG = std::unique_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*processCFG,GetChannels())
                 .Times(AtLeast(1))
                 .WillRepeatedly(Return(1));
@@ -124,10 +124,10 @@ class ResummationTest : public ::testing::Test {
             EXPECT_CALL(*processCFG,H2(An<double>()))
                 .WillRepeatedly(Return(19.98827381748085));
 
-            resbosCFG = new MockResBos;
+            resbosCFG = std::make_shared<MockResBos>();
             EXPECT_CALL(*resbosCFG,GetProcess())
                 .Times(AtLeast(4))
-                .WillRepeatedly(Return(processCFG));
+                .WillRepeatedly(Return(processCFG.get()));
             EXPECT_CALL(*resbosCFG,GetECM())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(8000));
@@ -151,8 +151,6 @@ class ResummationTest : public ::testing::Test {
         virtual void TearDown() {
             delete settingsCSS;
             delete settingsCFG;
-            delete resbosCSS;
-            delete resbosCFG;
             delete beam;
         }
 
@@ -160,8 +158,8 @@ class ResummationTest : public ::testing::Test {
         std::unique_ptr<ResBos::Calculation> ResumCSS, ResumCFG;
         IO::MockSettings *settingsCSS;
         IO::MockSettings *settingsCFG;
-        MockResBos *resbosCSS, *resbosCFG;
-        std::shared_ptr<MockProcess> processCSS, processCFG;
+        std::shared_ptr<MockResBos> resbosCSS, resbosCFG;
+        std::unique_ptr<MockProcess> processCSS, processCFG;
         MockBeam* beam;
 };
 

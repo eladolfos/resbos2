@@ -28,7 +28,7 @@ void A0::Initialize(const IO::Settings &settings) {
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
 #endif // FITTING
 
-    double FAC_A = sqrt(2.0*abs(GetEW().GetACoupl()))/2.0;
+    double FAC_A = sqrt(2.0*abs(GetEW() -> GetACoupl()))/2.0;
 
     double QL_A1 = (2.0/3.0)*FAC_A;
     double QR_A1 = (2.0/3.0)*FAC_A;
@@ -229,7 +229,7 @@ void A0::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
 }
 
 double A0::alpha(double Q) const {
-    return GetEW().GetAlphaEM(Q*Q);
+    return GetEW() -> GetAlphaEM(Q*Q);
 }
 
 

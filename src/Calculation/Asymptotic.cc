@@ -80,7 +80,7 @@ namespace ResBos {
                 double ckm = 1.0;
                 if(resbos -> GetProcess() -> Name() == "WPlus"
                 || resbos -> GetProcess() -> Name() == "WMinus") {
-                    ckm = resbos -> GetProcess() -> GetEW().GetCKM(parton.first, parton.second);
+                    ckm = resbos -> GetProcess() -> GetEW() -> GetCKM(parton.first, parton.second);
                 }
                 ConvMap cMap11=beams.first -> BeamMap(GetAsymOrder()-1,parton.first, x1,GetMuF()*mu),
                         cMap12=beams.first -> BeamMap(GetAsymOrder()-1,parton.second,x1,GetMuF()*mu),

@@ -40,8 +40,8 @@ namespace ResBos {
 
             // Information about the calculation
 //            virtual inline const Electroweak GetEW() const {return *ew;}
-            virtual inline Electroweak GetEW() const {return *ew;}
-            virtual inline const PhaseSpace GetPS() const {return *ps;}
+            virtual inline Electroweak* GetEW() const {return ew.get();}
+            virtual inline PhaseSpace* GetPS() const {return ps.get();}
             virtual Partons GetPartons(int i = 0) const = 0;
             virtual int GetChannels() const = 0;
             virtual int GetNAngular() const = 0;

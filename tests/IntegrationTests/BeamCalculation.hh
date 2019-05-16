@@ -47,7 +47,7 @@ class BeamCalculation : public ::testing::Test {
             EXPECT_CALL(*settings,GetSettingDouble("mt"))
                 .WillOnce(Return(172));
 
-            process = std::shared_ptr<MockProcess>(new MockProcess);
+            process = std::unique_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*process,GetChannels())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(1));
@@ -62,10 +62,10 @@ class BeamCalculation : public ::testing::Test {
             EXPECT_CALL(*process,H2(An<int>()))
                 .WillRepeatedly(Return(19.98827381748085));
 
-            resbos = new MockResBos;
+            resbos = std::make_shared<MockResBos>();
             EXPECT_CALL(*resbos,GetProcess())
                 .Times(AtLeast(4))
-                .WillRepeatedly(Return(process));
+                .WillRepeatedly(Return(process.get()));
             EXPECT_CALL(*resbos,GetAlpi(_))
                 .Times(AtLeast(1))
                 .WillRepeatedly(Return(0.118/M_PI));
@@ -98,7 +98,6 @@ class BeamCalculation : public ::testing::Test {
         // Clean-up work for each test
         virtual void TearDown() {
             delete settings;
-            delete resbos;
         }
 
         const double muF = 1.0, muR = 1.0;
@@ -106,8 +105,8 @@ class BeamCalculation : public ::testing::Test {
         const double mc = 1.3, mb = 4.75, mt = 173.5; 
         std::unique_ptr<ResBos::Calculation> Asym;
         IO::MockSettings *settings;
-        MockResBos *resbos;
-        std::shared_ptr<MockProcess> process;
+        std::shared_ptr<MockResBos> resbos;
+        std::unique_ptr<MockProcess> process;
         std::pair<Beam::Beam*,Beam::Beam*> beams;
 
 };

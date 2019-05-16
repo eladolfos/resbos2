@@ -19,7 +19,7 @@ class ResBosIntegration : public ::testing::Test {
         // Set-up work for each test
         virtual void SetUp() {
             settings = new IO::MockSettings;
-            resbos = new ResBos::ResBos();
+            resbos = std::make_shared<ResBos::ResBos>();
 
             // Settings to setup Calculation class
             EXPECT_CALL(*settings,GetSettingString("Scheme"))
@@ -124,22 +124,21 @@ class ResBosIntegration : public ::testing::Test {
             process = ResBos::ProcessFactory::Instance().Create("DrellYan", resbos, *settings);
             process -> Initialize(*settings);
 
-            resbos -> SetProcess(process);
+            resbos -> SetProcess(std::move(process));
         }
 
         // Clean-up work for each test
         virtual void TearDown() {
             delete settings;
-            delete resbos;
         }
 
         const double muF = 1.0, muR = 1.0;
         const double Q = 91.18, qt = 4.0, y = 0; 
         const double mc = 1.3, mb = 4.75, mt = 173.5; 
-        std::shared_ptr<ResBos::Calculation> Asym;
+        std::unique_ptr<ResBos::Calculation> Asym;
         IO::MockSettings *settings;
-        ResBos::ResBos* resbos;
-        std::shared_ptr<ResBos::Process> process;
+        std::shared_ptr<ResBos::ResBos> resbos;
+        std::unique_ptr<ResBos::Process> process;
         std::pair<Beam::Beam*,Beam::Beam*> beams;
 
 };

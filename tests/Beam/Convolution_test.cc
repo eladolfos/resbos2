@@ -79,11 +79,11 @@ std::map<int,double> MakeMap(double x, double, int, int, int) {
 TEST_P(ConvolutionTest, GetConvC) {
     double x = pow(10,GetParam());
 
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
     MockPDF pdf;
     MockHoppet hoppet;
 
-    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    Beam::Convolution conv(resbos,&pdf,&hoppet,false);
 
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = &pdf;
@@ -98,11 +98,11 @@ TEST_P(ConvolutionTest, GetConvC) {
 TEST_P(ConvolutionTest, GetConvC1) {
     double x = pow(10,GetParam());
 
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
     MockPDF pdf;
     MockHoppet hoppet;
 
-    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    Beam::Convolution conv(resbos,&pdf,&hoppet,false);
 
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = &pdf;
@@ -116,11 +116,11 @@ TEST_P(ConvolutionTest, GetConvC1) {
 TEST_P(ConvolutionTest, GetConvC2CFG) {
     double x = pow(10,GetParam());
 
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
     MockPDF pdf;
     MockHoppet hoppet;
 
-    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    Beam::Convolution conv(resbos,&pdf,&hoppet,false);
 
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = &pdf;
@@ -134,11 +134,11 @@ TEST_P(ConvolutionTest, GetConvC2CFG) {
 TEST_P(ConvolutionTest, GetConvG1) {
     double x = pow(10,GetParam());
 
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
     MockPDF pdf;
     MockHoppet hoppet;
 
-    Beam::Convolution conv(&resbos,&pdf,&hoppet,false);
+    Beam::Convolution conv(resbos,&pdf,&hoppet,false);
 
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = &pdf;

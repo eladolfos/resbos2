@@ -22,13 +22,13 @@ Wpm::Wpm(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Proces
 void Wpm::Initialize(const IO::Settings &settings) {
     // Construct phase space object for the given process
     ps = std::unique_ptr<PhaseSpace>(new PhaseSpace(pow(resbos -> GetECM(),2)));
-    std::vector<double> Mass = {GetEW().GetMwReal(),0,0};
+    std::vector<double> Mass = {GetEW() -> GetMwReal(),0,0};
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
 
     // Define couplings using EW class
-    fL2 = std::abs(GetEW().GetWCoupl());
+    fL2 = std::abs(GetEW() -> GetWCoupl());
     coupling = M_PI*fL2*2.0/3.0;
 
     DLOG_F(INFO,"W Coupling: %f",sqrt(fL2));
@@ -41,8 +41,8 @@ double Wpm::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
     double Q_V = psPoint[0];
-    double mw = GetEW().GetMwReal();
-    double gamW = GetEW().GetGamW();
+    double mw = GetEW() -> GetMwReal();
+    double gamW = GetEW() -> GetGamW();
     double Propagator = pow(Q_V*Q_V-mw*mw,2)+pow(Q_V,4)*pow(gamW/mw,2);
 
     double SigS = wgt[0];
@@ -73,7 +73,7 @@ double Wpm::CxFCxF(double mu, double x1, double x2, int mode) const {
     double total1 = 0, total2 = 0;
     Partons partons = GetPartons(mode);
     for(auto parton : partons) {
-        double ckm = GetEW().GetCKM(parton.first, parton.second);
+        double ckm = GetEW() -> GetCKM(parton.first, parton.second);
         total1 += ckm * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
                * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
         total2 += ckm * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
@@ -85,7 +85,7 @@ double Wpm::CxFCxF(double mu, double x1, double x2, int mode) const {
 }
 
 double Wpm::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
-    return ps -> Wresph(x, GetEW().GetGamW(), Point, momenta);
+    return ps -> Wresph(x, GetEW() -> GetGamW(), Point, momenta);
 }
 
 double Wpm::GetPert(double x1, double x2, double sh, double th, double uh, double mu,
@@ -108,7 +108,7 @@ double Wpm::GetPert(double x1, double x2, double sh, double th, double uh, doubl
     }
     Partons partons = GetPartons(mode/nAngular);
     for(auto parton : partons) {
-        double ckm = GetEW().GetCKM(parton.first, parton.second);
+        double ckm = GetEW() -> GetCKM(parton.first, parton.second);
         qqb +=  1.0/sh*( ckm *
                 resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu)*
                 resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu)*

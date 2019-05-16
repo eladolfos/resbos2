@@ -98,14 +98,14 @@ class ProcessTest : public ::testing::Test {
 
         const std::vector<std::string> processes = {"DrellYan", "A0", "ZU", "ZD","WPlus","WMinus","Higgs"};
         IO::MockSettings settings;
-        MockResBos *resbos;
+        std::shared_ptr<MockResBos> resbos;
 };
 
 class DrellYanTest : public ::testing::Test {
     protected:
         // Set-up work for each test
         virtual void SetUp() {
-            resbos = new MockResBos;
+            resbos = std::make_shared<MockResBos>();
             EXPECT_CALL(*resbos,GetECM())
                 .Times(3)
                 .WillRepeatedly(Return(8000));
@@ -177,19 +177,17 @@ class DrellYanTest : public ::testing::Test {
         }
 
         // Clean-up work for each test
-        virtual void TearDown() {
-            delete resbos;
-        }
+        virtual void TearDown() {}
 
         std::unique_ptr<ResBos::Process> processDY, processZU, processZD;
-        MockResBos *resbos;
+        std::shared_ptr<MockResBos> resbos;
 };
 
 class A0Test : public ::testing::Test {
     protected:
         // Set-up work for each test
         virtual void SetUp() {
-            resbos = new MockResBos;
+            resbos = std::make_shared<MockResBos>();
             EXPECT_CALL(*resbos,GetECM())
                 .WillRepeatedly(Return(8000));
             EXPECT_CALL(*resbos,GetNF(_))
@@ -251,12 +249,10 @@ class A0Test : public ::testing::Test {
         }
 
         // Clean-up work for each test
-        virtual void TearDown() {
-            delete resbos;
-        }
+        virtual void TearDown() {}
 
         std::unique_ptr<ResBos::Process> process;
-        MockResBos *resbos;
+        std::shared_ptr<MockResBos> resbos;
 };
 
 

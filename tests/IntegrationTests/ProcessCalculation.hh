@@ -103,7 +103,7 @@ class ProcessCalculation : public ::testing::Test {
                             })));
 
             // Mock ResBos
-            resbos = new MockResBos;
+            resbos = std::make_shared<MockResBos>();
             EXPECT_CALL(*resbos,GetECM())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(8000));
@@ -121,13 +121,12 @@ class ProcessCalculation : public ::testing::Test {
 
             EXPECT_CALL(*resbos,GetProcess())
                 .Times(AtLeast(4))
-                .WillRepeatedly(Return(process));
+                .WillRepeatedly(Return(process.get()));
         }
 
         // Clean-up work for each test
         virtual void TearDown() {
             delete settings;
-            delete resbos;
             delete beam;
         }
 
@@ -135,8 +134,8 @@ class ProcessCalculation : public ::testing::Test {
         const double Q = 91.18, qt = 4.0, y = 0; 
         std::unique_ptr<ResBos::Calculation> Asym;
         IO::MockSettings *settings;
-        MockResBos *resbos;
-        std::shared_ptr<ResBos::Process> process;
+        std::shared_ptr<MockResBos> resbos;
+        std::unique_ptr<ResBos::Process> process;
         MockBeam *beam;
 
 };

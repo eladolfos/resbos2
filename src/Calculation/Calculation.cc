@@ -98,8 +98,8 @@ namespace ResBos {
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
                 B1[i] = -2*beta0(nf);
                 B3[i] = (35134.6-7311.10*nf+293.017*nf*nf-(836+184*nf-14.2222*nf*nf)
-                        *log(pow(resbos->GetProcess()->GetEW().GetMtReal()
-                                /resbos->GetProcess()->GetEW().GetMhReal(),2)))/pow(4.0,3)
+                        *log(pow(resbos->GetProcess()->GetEW()->GetMtReal()
+                                /resbos->GetProcess()->GetEW()->GetMhReal(),2)))/pow(4.0,3)
                         -(beta1(nf)*H1
                                 +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2)));
                 // From 1808.08981: A4,g = 40880(30) - 11714(2) nf + 440.0488 nf^2 + 7.362774 nf^3 (expansion is alphas/(4pi))

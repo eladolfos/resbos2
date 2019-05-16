@@ -28,7 +28,7 @@ void Z0::Initialize(const IO::Settings &settings) {
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
 #endif
 
-    double FAC_A = sqrt(2.0*abs(GetEW().GetACoupl()))/2.0;
+    double FAC_A = sqrt(2.0*abs(GetEW() -> GetACoupl()))/2.0;
 
     double QL_A1 = (2.0/3.0)*FAC_A;
     double QR_A1 = (2.0/3.0)*FAC_A;
@@ -51,11 +51,11 @@ void Z0::Initialize(const IO::Settings &settings) {
     ZFFA[4] = 0.5;
     ZFFA[5] = -0.5;
 
-    ZFFV[1] = -0.5 + 2.0/3.0 * std::abs(GetEW().GetSW2());
-    ZFFV[2] = 0.5 - 4.0/3.0 * std::abs(GetEW().GetSW2());
-    ZFFV[3] = -0.5 + 2.0/3.0 * std::abs(GetEW().GetSW2());
-    ZFFV[4] = 0.5 - 4.0/3.0 * std::abs(GetEW().GetSW2());
-    ZFFV[5] = -0.5 + 2.0/3.0 * std::abs(GetEW().GetSW2());
+    ZFFV[1] = -0.5 + 2.0/3.0 * std::abs(GetEW() -> GetSW2());
+    ZFFV[2] = 0.5 - 4.0/3.0 * std::abs(GetEW() -> GetSW2());
+    ZFFV[3] = -0.5 + 2.0/3.0 * std::abs(GetEW() -> GetSW2());
+    ZFFV[4] = 0.5 - 4.0/3.0 * std::abs(GetEW() -> GetSW2());
+    ZFFV[5] = -0.5 + 2.0/3.0 * std::abs(GetEW() -> GetSW2());
 }
 
 double Z0::Charge(int pid, int mode) const {
@@ -104,7 +104,7 @@ double Z0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
 }
 
 double Z0::GetCoupling(const double) const {
-    return M_PI*std::abs(GetEW().GetZCoupl())/3.0;
+    return M_PI*std::abs(GetEW() -> GetZCoupl())/3.0;
 }
 
 Partons Z0::GetPartons(int) const {
@@ -134,7 +134,7 @@ double Z0::CxFCxF(double mu, double x1, double x2, int mode) const {
 }
 
 double Z0::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
-    return ps -> Wresph(x, GetEW().GetGamZ(), Point, momenta);
+    return ps -> Wresph(x, GetEW() -> GetGamZ(), Point, momenta);
 }
 
 double Z0::H1() const { 

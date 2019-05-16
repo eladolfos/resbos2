@@ -38,7 +38,7 @@ class AsymptoticTest : public ::testing::Test {
             EXPECT_CALL(*settingsCFG,GetSettingBool("KinematicCorrection"))
                 .WillOnce(Return(false));
 
-            process = std::shared_ptr<MockProcess>(new MockProcess);
+            process = std::unique_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*process,GetChannels())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(1));
@@ -74,10 +74,10 @@ class AsymptoticTest : public ::testing::Test {
                             {::Beam::BDF::C2P1,x}
                             })));
 
-            resbos = new MockResBos;
+            resbos = std::make_shared<MockResBos>();
             EXPECT_CALL(*resbos,GetProcess())
                 .Times(AtLeast(4))
-                .WillRepeatedly(Return(process));
+                .WillRepeatedly(Return(process.get()));
             EXPECT_CALL(*resbos,GetECM())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(8000));
@@ -94,7 +94,6 @@ class AsymptoticTest : public ::testing::Test {
         virtual void TearDown() {
             delete settingsCSS;
             delete settingsCFG;
-            delete resbos;
             delete beam;
         }
 
@@ -103,8 +102,8 @@ class AsymptoticTest : public ::testing::Test {
         std::unique_ptr<ResBos::Calculation> AsymCSS, AsymCFG;
         IO::MockSettings *settingsCSS;
         IO::MockSettings *settingsCFG;
-        MockResBos *resbos;
-        std::shared_ptr<MockProcess> process;
+        std::shared_ptr<MockResBos> resbos;
+        std::unique_ptr<MockProcess> process;
         MockBeam *beam;
 };
 

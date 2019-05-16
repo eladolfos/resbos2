@@ -76,8 +76,8 @@ namespace ResBos {
         for(size_t i = 0; i < 12; ++i) binEdges.push_back(45+i*5);
 
         // Define couplings using EW class
-        double gvu=2*(0.5)-4*2.0/3.0*abs(resbos->GetProcess()->GetEW().GetSW2());
-        double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(resbos->GetProcess()->GetEW().GetSW2());
+        double gvu=2*(0.5)-4*2.0/3.0*abs(resbos->GetProcess()->GetEW()->GetSW2());
+        double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(resbos->GetProcess()->GetEW()->GetSW2());
         double gau=-1;
         double gad=1.0;
         gvu=gvu/2.0; 
@@ -85,7 +85,7 @@ namespace ResBos {
         gau=gau/2.0;
         gad=gad/2.0;
 
-        double FAC = sqrt(abs(resbos->GetProcess()->GetEW().GetZCoupl()));
+        double FAC = sqrt(abs(resbos->GetProcess()->GetEW()->GetZCoupl()));
 
         double QL_Z1 = (gvu-gau)*FAC/2.0; 
         double QR_Z1 = (gvu+gau)*FAC/2.0;

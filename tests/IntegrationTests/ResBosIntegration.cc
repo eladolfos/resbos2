@@ -12,7 +12,7 @@ TEST_F(ResBosIntegration, Initialize) {
     Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
 
     EXPECT_EQ(resbos -> GetECM(), 8000);
 }
@@ -28,7 +28,7 @@ TEST_F(ResBosIntegration, Asym1) {
     Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
    
     std::vector<double> resultCSS = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
@@ -52,7 +52,7 @@ TEST_F(ResBosIntegration, Asym2) {
     Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
    
     std::vector<double> resultCSS = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
@@ -76,7 +76,7 @@ TEST_F(ResBosIntegration, Asym3) {
     Asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
    
     std::vector<double> resultCSS = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
@@ -100,7 +100,7 @@ TEST_F(ResBosIntegration, DeltaSigma0) {
     Asym = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
     
     std::vector<double> resultCSS = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
@@ -124,7 +124,7 @@ TEST_F(ResBosIntegration, DeltaSigma1) {
     Asym = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
     
     std::vector<double> resultCSS = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
@@ -148,7 +148,7 @@ TEST_F(ResBosIntegration, DeltaSigma2) {
     Asym = ResBos::CalculationFactory::Instance().Create("DeltaSigma");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
     
     std::vector<double> resultCSS = resbos -> GetCalculation() -> GetCalc(Q,qt,y);
 
@@ -188,7 +188,7 @@ TEST_F(ResBosIntegration, Resum2100) {
     Asym = ResBos::CalculationFactory::Instance().Create("Resummation");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
     resbos -> GetBeams().first -> GetConvolution() -> SetOrder(0);
     resbos -> GetBeams().second -> GetConvolution() -> SetOrder(0);
     
@@ -229,7 +229,7 @@ TEST_F(ResBosIntegration, Resum3211) {
     Asym = ResBos::CalculationFactory::Instance().Create("Resummation");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
     resbos -> GetBeams().first -> GetConvolution() -> SetOrder(1);
     resbos -> GetBeams().second -> GetConvolution() -> SetOrder(1);
     
@@ -275,7 +275,7 @@ TEST_F(ResBosIntegration, Resum4322) {
     Asym = ResBos::CalculationFactory::Instance().Create("Resummation");
     Asym -> Initialize(settings,resbos);
 
-    resbos -> SetCalculation(Asym);
+    resbos -> SetCalculation(std::move(Asym));
     resbos -> GetBeams().first -> GetConvolution() -> SetOrder(2);
     resbos -> GetBeams().second -> GetConvolution() -> SetOrder(2);
 

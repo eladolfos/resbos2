@@ -49,9 +49,9 @@ double C2CFGInt_g(double x) {
 }
 
 TEST_F(BeamUtility, FFTSpeedC1) {
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
 
-    Beam::Convolution conv(&resbos,pdf,hoppet,false);
+    Beam::Convolution conv(resbos,pdf,hoppet,false);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
@@ -59,9 +59,9 @@ TEST_F(BeamUtility, FFTSpeedC1) {
 }
 
 TEST_F(BeamUtility, FFTSpeedC1P1) {
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
 
-    Beam::Convolution conv(&resbos,pdf,hoppet,false);
+    Beam::Convolution conv(resbos,pdf,hoppet,false);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
@@ -69,9 +69,9 @@ TEST_F(BeamUtility, FFTSpeedC1P1) {
 }
 
 TEST_F(BeamUtility, FFTSpeedC1P1P1) {
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
 
-    Beam::Convolution conv(&resbos,pdf,hoppet,false);
+    Beam::Convolution conv(resbos,pdf,hoppet,false);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
@@ -79,9 +79,9 @@ TEST_F(BeamUtility, FFTSpeedC1P1P1) {
 }
 
 TEST_F(BeamUtility, FFTSpeedC1P2) {
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
 
-    Beam::Convolution conv(&resbos,pdf,hoppet,false);
+    Beam::Convolution conv(resbos,pdf,hoppet,false);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
@@ -89,9 +89,9 @@ TEST_F(BeamUtility, FFTSpeedC1P2) {
 }
 
 TEST_F(BeamUtility, SpeedC2) {
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
 
-    Beam::Convolution conv(&resbos,pdf,hoppet,false);
+    Beam::Convolution conv(resbos,pdf,hoppet,false);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);
@@ -99,9 +99,9 @@ TEST_F(BeamUtility, SpeedC2) {
 }
 
 TEST_F(BeamUtility, SpeedC2P1) {
-    MockResBos resbos;
+    std::shared_ptr<MockResBos> resbos = std::make_shared<MockResBos>();
 
-    Beam::Convolution conv(&resbos,pdf,hoppet,false);
+    Beam::Convolution conv(resbos,pdf,hoppet,false);
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
     conv.SetPDFs(pdfs);

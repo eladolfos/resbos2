@@ -81,7 +81,7 @@ bool ResBos::SetupMCFMInterface(std::string /*filename*/) {
 }
 
 void ResBos::InitElectroweak(double mZ, double mW, double GF) {
-    GetProcess() -> GetEW().MCFMInit(mZ, mW, GF); 
+    GetProcess() -> GetEW() -> MCFMInit(mZ, mW, GF); 
     GetProcess() -> InitializeMCFM();
 }
 
