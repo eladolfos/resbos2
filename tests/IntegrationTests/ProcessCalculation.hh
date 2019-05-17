@@ -22,6 +22,10 @@ class ProcessCalculation : public ::testing::Test {
                 .WillOnce(Return(muF));
             EXPECT_CALL(*settings,GetSettingDouble("muR"))
                 .WillOnce(Return(muF));
+            EXPECT_CALL(*settings,GetSettingBool("KinematicCorrection"))
+                .WillRepeatedly(Return(false));
+            EXPECT_CALL(*settings,GetSettingString("scale"))
+                .WillRepeatedly(Return("MT"));
             EXPECT_CALL(*settings,GetSettingString("Scheme"))
                 .WillOnce(Return("CFG"));
 

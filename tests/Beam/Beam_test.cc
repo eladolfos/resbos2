@@ -80,7 +80,6 @@ TEST_P(BeamTest, BeamConv) {
 
     beam.SetConvolution(conv);
     for(auto pdf : pdfs) EXPECT_EQ(beam.PDF(pdf,2,0.2,10),conv->GetConv(2,0.2,10,BDF2Conv.at(pdf)));
-
 }
 
 TEST_P(BeamTest, BeamMap) {

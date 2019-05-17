@@ -20,6 +20,7 @@ class MockResBos : public ResBos {
         MOCK_METHOD1(SetProcess,void(std::unique_ptr<Process>));
         MOCK_CONST_METHOD0(GetProcess,Process*());
         MOCK_CONST_METHOD2(H,double(const int&,const double&));
+        MOCK_CONST_METHOD3(H,double(const int&,const double&,const double&));
         
         // Mock Setting interface
         MOCK_METHOD1(SetSettings,void(IO::Settings*));

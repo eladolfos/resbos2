@@ -69,6 +69,9 @@ class ResummationTest : public ::testing::Test {
             EXPECT_CALL(*processCSS,GetChannels())
                 .Times(AtLeast(1))
                 .WillRepeatedly(Return(1));
+            EXPECT_CALL(*processCSS,GetResumAngular())
+                .Times(AtLeast(1))
+                .WillRepeatedly(Return(1));
             EXPECT_CALL(*processCSS,GetCoupling(_))
                 .WillRepeatedly(Return(0.5));
             EXPECT_CALL(*processCSS,GetPartons(0))
@@ -83,6 +86,8 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(19.98827381748085));
             EXPECT_CALL(*processCSS,H2(An<double>()))
                 .WillRepeatedly(Return(19.98827381748085));
+            EXPECT_CALL(*processCSS,GetAlphasCoupling())
+                .WillRepeatedly(Return(0));
 
             resbosCSS = std::make_shared<MockResBos>();
             EXPECT_CALL(*resbosCSS,GetProcess())
@@ -96,17 +101,20 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(0.118/M_PI));
             EXPECT_CALL(*resbosCSS,GetNF(_))
                 .WillRepeatedly(Return(5));
-            EXPECT_CALL(*resbosCSS,H(0,_))
+            EXPECT_CALL(*resbosCSS,H(0,_,_))
                 .WillRepeatedly(Return(1));
-            EXPECT_CALL(*resbosCSS,H(1,_))
+            EXPECT_CALL(*resbosCSS,H(1,_,_))
                 .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*resbosCSS,H(2,_))
+            EXPECT_CALL(*resbosCSS,H(2,_,_))
                 .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)+pow(0.118/M_PI,2)*18.5227));
             EXPECT_CALL(*resbosCSS,GetBeams())
                 .WillRepeatedly(Return(std::make_pair(beam,beam)));
 
             processCFG = std::unique_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*processCFG,GetChannels())
+                .Times(AtLeast(1))
+                .WillRepeatedly(Return(1));
+            EXPECT_CALL(*processCFG,GetResumAngular())
                 .Times(AtLeast(1))
                 .WillRepeatedly(Return(1));
             EXPECT_CALL(*processCFG,GetCoupling(_))
@@ -123,6 +131,8 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(19.98827381748085));
             EXPECT_CALL(*processCFG,H2(An<double>()))
                 .WillRepeatedly(Return(19.98827381748085));
+            EXPECT_CALL(*processCFG,GetAlphasCoupling())
+                .WillRepeatedly(Return(0));
 
             resbosCFG = std::make_shared<MockResBos>();
             EXPECT_CALL(*resbosCFG,GetProcess())
@@ -136,11 +146,11 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(Return(0.118/M_PI));
             EXPECT_CALL(*resbosCFG,GetNF(_))
                 .WillRepeatedly(Return(5));
-            EXPECT_CALL(*resbosCFG,H(0,_))
+            EXPECT_CALL(*resbosCFG,H(0,_,_))
                 .WillRepeatedly(Return(1));
-            EXPECT_CALL(*resbosCFG,H(1,_))
+            EXPECT_CALL(*resbosCFG,H(1,_,_))
                 .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*resbosCFG,H(2,_))
+            EXPECT_CALL(*resbosCFG,H(2,_,_))
                 .WillRepeatedly(Return(1+0.118/M_PI*4.0/3.0*(M_PI*M_PI-4)+pow(0.118/M_PI,2)*18.5227));
             EXPECT_CALL(*resbosCFG,GetBeams())
                 .WillRepeatedly(Return(std::make_pair(beam,beam)));

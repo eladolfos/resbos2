@@ -42,6 +42,9 @@ class AsymptoticTest : public ::testing::Test {
             EXPECT_CALL(*process,GetChannels())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(1));
+            EXPECT_CALL(*process,GetResumAngular())
+                .Times(AtLeast(2))
+                .WillRepeatedly(Return(2));
             EXPECT_CALL(*process,GetCoupling(_))
                 .WillRepeatedly(Return(0.5));
             EXPECT_CALL(*process,GetPartons(0))

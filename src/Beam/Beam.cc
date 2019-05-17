@@ -34,6 +34,8 @@ Beam::Beam(BeamType type, FourVector mom) : beamType{type}, beamMom{mom} {
 
 Beam::~Beam() {
     if(convolution != nullptr) delete convolution;
+    if(pdf != nullptr) delete pdf;
+    if(hoppet != nullptr) delete hoppet;
 }
 
 std::pair<Beam*,Beam*> Beam::MakeBeams(const std::string beamStr, const double ecm) {

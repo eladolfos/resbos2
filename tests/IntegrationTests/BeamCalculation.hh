@@ -25,6 +25,10 @@ class BeamCalculation : public ::testing::Test {
                 .WillOnce(Return(muF));
             EXPECT_CALL(*settings,GetSettingDouble("muR"))
                 .WillOnce(Return(muF));
+            EXPECT_CALL(*settings,GetSettingBool("KinematicCorrection"))
+                .WillOnce(Return(false));
+            EXPECT_CALL(*settings,GetSettingString("scale"))
+                .WillRepeatedly(Return("MT"));
             EXPECT_CALL(*settings,GetSettingString("Scheme"))
                 .WillOnce(Return("CFG"));
             EXPECT_CALL(*settings,GetSettingString("PDF"))
@@ -51,6 +55,8 @@ class BeamCalculation : public ::testing::Test {
             EXPECT_CALL(*process,GetChannels())
                 .Times(AtLeast(2))
                 .WillRepeatedly(Return(1));
+            EXPECT_CALL(*process,GetResumAngular())
+                .WillRepeatedly(Return(2));
             EXPECT_CALL(*process,GetCoupling(_))
                 .WillRepeatedly(Return(0.5));
             EXPECT_CALL(*process,GetPartons(0))
@@ -60,6 +66,8 @@ class BeamCalculation : public ::testing::Test {
             EXPECT_CALL(*process,H1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
             EXPECT_CALL(*process,H2(An<int>()))
+                .WillRepeatedly(Return(19.98827381748085));
+            EXPECT_CALL(*process,H2(An<double>()))
                 .WillRepeatedly(Return(19.98827381748085));
 
             resbos = std::make_shared<MockResBos>();
@@ -98,10 +106,11 @@ class BeamCalculation : public ::testing::Test {
         // Clean-up work for each test
         virtual void TearDown() {
             delete settings;
+            delete beams.first;
         }
 
         const double muF = 1.0, muR = 1.0;
-        const double Q = 91.18, qt = 4.0, y = 0; 
+        const double Q = 91.18, qt = 2.0, y = 0; 
         const double mc = 1.3, mb = 4.75, mt = 173.5; 
         std::unique_ptr<ResBos::Calculation> Asym;
         IO::MockSettings *settings;
