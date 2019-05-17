@@ -164,6 +164,15 @@ namespace Utility {
             std::vector<double> error,lowerList,upperList,integralList;
     };
 
+    class OgataQuad {
+        public:
+            OgataQuad();
+            double Transform(std::function<double(double const&)>, double&, double const& eps = 1E-8) const;
+        private:
+            static constexpr double h = 1E-3;
+            std::vector<double> xf, weights;
+    };
+
     inline double BesJ0(double x){return j0(x);};
     inline double BesJ1(double x){return j1(x);};
 //    double DivDif(double* f, double* a, int n, double x, int m); 

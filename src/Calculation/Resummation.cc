@@ -133,8 +133,14 @@ namespace ResBos {
             // Preform integral over the zeros of the bessel function using an accelerated series approach
             // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-6 precision
             auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
-            Utility::Integrate FTransformInt(FTransformFunc);
-            double resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
+            double resTot;
+            if(qt < 0.4 || qt > 2*Q/3.0) {
+                Utility::Integrate FTransformInt(FTransformFunc);
+                resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
+            } else {
+                double err;
+                resTot = ogata.Transform(FTransformFunc,err,1E-6)/(2*qt*qt);
+            }
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
@@ -305,9 +311,9 @@ namespace ResBos {
         if(nonPert < 1E-16) return 0;
 
         double mu = GetC3()/GetBStar(b);
-        if(mu < resbos -> GetBeams().first -> GetQMin()) {
-            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
-        }
+//        if(mu < resbos -> GetBeams().first -> GetQMin()) {
+//            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
+//        }
 
 #ifndef FITTING
         double sud = Sudakov(b,Q);

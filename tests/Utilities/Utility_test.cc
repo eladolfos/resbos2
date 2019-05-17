@@ -24,6 +24,14 @@ double testFunc5(double x) {
 double testOscFunc(double x) {
     return Utility::BesJ0(x);
 }
+
+double rfunc(double r, double a=1) {
+    return r*exp(-pow(a*r,2)/2);
+}
+
+double kfunc(double k, double a=1) {
+    return exp(-pow(k/a,2)/2)/pow(a,2);
+}
     
 const std::vector<double> besselZero = {0,2.4048256,5.5200781,8.6537279,11.7915344,
     14.9309177,18.0710640,21.2116366,24.3524715,27.4934791,30.6346065,33.7758202,
@@ -273,6 +281,36 @@ TEST_F(IntegrateTest, OscIntegrate) {
     Utility::Integrate integrate(testFunc);
     EXPECT_LT(fabs(integrate.OscIntegrate(besselZero,1E-8)-1.0),1E-8);
 }
+
+TEST_F(IntegrateTest, OgataIntegrate) {
+    double err;
+    Utility::OgataQuad ogata;
+    const auto func = [=](double const& r) -> double{return Utility::BesJ0(r);};
+    double result = ogata.Transform(func,err);
+    EXPECT_NEAR(result,1.0,std::max(err*5,1E-8));
+}
+
+TEST_P(IntegrateTest, OscIntegrate2) {
+    double k = GetParam();
+    std::function<double(double)> testFunc = [=] (double const &r) 
+        -> double{return rfunc(r/k)*Utility::BesJ0(r);};
+    Utility::Integrate integrate(testFunc);
+    EXPECT_NEAR(integrate.OscIntegrate(besselZero,1E-8)/k,kfunc(k),1E-5);
+}
+
+TEST_P(IntegrateTest, OgataIntegrate2) {
+    double k = GetParam();
+    double err;
+    std::function<double(double)> func = [=] (double const &r) 
+        -> double{return rfunc(r/k)*Utility::BesJ0(r);};
+    Utility::OgataQuad ogata;
+    double result = ogata.Transform(func,err); 
+    std::cout.precision(6);
+    std::cout << std::scientific << kfunc(k) << std::endl;
+    EXPECT_NEAR(result/k,kfunc(k),std::max(err*5,1E-8));
+}
+
+INSTANTIATE_TEST_SUITE_P(IntegrateTestKCheck,IntegrateTest,::testing::Range(0.2,10.0,0.2));
 
 TEST(UtilityTest, DivDif) {
      

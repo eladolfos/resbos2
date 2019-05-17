@@ -23,6 +23,7 @@ target_sources(ResbosUtilities
     LHEFResBos.cc
     loguru.cpp
     #    Log.cc
+    OgataQuad.cc
     Particle.cc
     PhaseSpace.cc
     ProgressBar.cc

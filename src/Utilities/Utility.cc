@@ -328,6 +328,7 @@ namespace Utility {
             }
 
             DLOG_F(3,"Iteration %d (value, error): %e, %e",k,s1,err);
+            DLOG_F(3,"Number of evaluations = %d", evals);
 
             if(k > 3 && err < eps1) {
                 delete ip;

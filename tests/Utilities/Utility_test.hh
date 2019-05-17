@@ -23,7 +23,7 @@ class MockIntegrate : public Integrate {
 
 }
 
-class IntegrateTest : public ::testing::Test {
+class IntegrateTest : public ::testing::TestWithParam<double> {
     protected:
         // Set-up work for each test
         virtual void SetUp() {}
