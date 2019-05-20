@@ -59,7 +59,7 @@ namespace ResBos {
             void SetQ0(const double Q0_) {Q0 = Q0_;}
 
         protected:
-            Resummation() {ogata = std::unique_ptr<Utility::OgataQuad>(new Utility::OgataQuad(1e-3));}
+            Resummation() {ogata = std::unique_ptr<Utility::OgataQuad>(new Utility::OgataQuad(1e-4));}
             static bool registered;
 
         private:

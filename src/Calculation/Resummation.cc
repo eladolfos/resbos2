@@ -134,13 +134,14 @@ namespace ResBos {
             auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
             double err;
             // Use Ogata Quadrature for Hankel Transform when qt < Q and accelerated series approach for qt > Q
-            double resTot = 0;
-            if(qt < Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
+//            double resTot = 0;
+            double resTot = ogata -> Transform(FTransformFunc,err,1E-8,1E-8)/2;// /(2*qt*qt);
+//            if(qt < Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/2;// /(2*qt*qt);
             // Preform integral over the zeros of the bessel function using an accelerated series approach
-            else {
-                Utility::Integrate FTransformInt(FTransformFunc);
-                resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
-            }
+//            else {
+//                Utility::Integrate FTransformInt(FTransformFunc);
+//                resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/2;// /(2*qt*qt);
+//            }
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
@@ -304,9 +305,9 @@ namespace ResBos {
 //    }
 
     // The integrand to be Fourier Transformed
-    double Resummation::FTransform(const double eta, const double Q, const double qt, 
+    double Resummation::FTransform(const double b, const double Q, const double qt, 
             const double x1, const double x2, const int mode) const {
-        double b = eta/qt;
+        double eta = b*qt;
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
 
@@ -322,7 +323,7 @@ namespace ResBos {
 
 //        std::cout << b << " " << x1 << " " << x2 << " " << nonPert << " " << sud << " " << cfcf << std::endl;
 
-        return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
+        return b*sud*cfcf*nonPert*Utility::BesJ0(eta);
 #else //FITTING
         if(mode != 0) return 0;
         std::vector<double> Point{b,Q,x1,x2};
