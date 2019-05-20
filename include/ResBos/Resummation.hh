@@ -59,7 +59,7 @@ namespace ResBos {
             void SetQ0(const double Q0_) {Q0 = Q0_;}
 
         protected:
-            Resummation() {ogata = Utility::OgataQuad();}
+            Resummation() {ogata = std::unique_ptr<Utility::OgataQuad>(new Utility::OgataQuad(1e-3));}
             static bool registered;
 
         private:
@@ -83,7 +83,7 @@ namespace ResBos {
             static constexpr double p00=1.0,p02=-1.0/9.0/2.0/(8.0*8.0),p04=9.0*25.0*49.0/24.0/pow(8.0,4);
             static constexpr double q01=-1.0/8.0,q03=9.0*25.0/6.0/pow(8.0,3);
             static constexpr double sudErr=1E-4;
-            Utility::OgataQuad ogata;
+            std::unique_ptr<Utility::OgataQuad> ogata;
 
         protected:
             // Protected variables

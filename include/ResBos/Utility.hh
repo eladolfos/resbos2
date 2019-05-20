@@ -167,10 +167,13 @@ namespace Utility {
     class OgataQuad {
         public:
             OgataQuad();
-            double Transform(std::function<double(double const&)>, double&, double const& eps = 1E-8) const;
+            OgataQuad(double _h) : h(_h) {init();}
+            double Transform(std::function<double(double const&)>, double&, double const& rerr = 1E-16, double const& aerr = 1E-16) const;
         private:
-            static constexpr double h = 1E-3;
+            void init();
+            double h;
             std::vector<double> xf, weights;
+            size_t N;
     };
 
     inline double BesJ0(double x){return j0(x);};

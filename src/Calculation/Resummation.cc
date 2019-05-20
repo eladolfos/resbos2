@@ -130,16 +130,16 @@ namespace ResBos {
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
 
-            // Preform integral over the zeros of the bessel function using an accelerated series approach
             // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-6 precision
             auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
-            double resTot;
-            if(qt < 0.4 || qt > 2*Q/3.0) {
+            double err;
+            // Use Ogata Quadrature for Hankel Transform when qt < Q and accelerated series approach for qt > Q
+            double resTot = 0;
+            if(qt < Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
+            // Preform integral over the zeros of the bessel function using an accelerated series approach
+            else {
                 Utility::Integrate FTransformInt(FTransformFunc);
                 resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
-            } else {
-                double err;
-                resTot = ogata.Transform(FTransformFunc,err,1E-6)/(2*qt*qt);
             }
 
             // Calculate the Hard factor if CFG scheme at the scale muR

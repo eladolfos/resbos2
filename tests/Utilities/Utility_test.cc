@@ -303,11 +303,11 @@ TEST_P(IntegrateTest, OgataIntegrate2) {
     double err;
     std::function<double(double)> func = [=] (double const &r) 
         -> double{return rfunc(r/k)*Utility::BesJ0(r);};
-    Utility::OgataQuad ogata;
+    Utility::OgataQuad ogata(1E-3);
     double result = ogata.Transform(func,err); 
     std::cout.precision(6);
-    std::cout << std::scientific << kfunc(k) << std::endl;
-    EXPECT_NEAR(result/k,kfunc(k),std::max(err*5,1E-8));
+    std::cout << std::scientific << kfunc(k) << " " << result/k << std::endl;
+    EXPECT_NEAR(result/k,kfunc(k),std::max(err,1E-15));
 }
 
 INSTANTIATE_TEST_SUITE_P(IntegrateTestKCheck,IntegrateTest,::testing::Range(0.2,10.0,0.2));
