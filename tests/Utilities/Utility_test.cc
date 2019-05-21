@@ -287,7 +287,7 @@ TEST_F(IntegrateTest, OgataIntegrate) {
     Utility::OgataQuad ogata;
     const auto func = [=](double const& r) -> double{return Utility::BesJ0(r);};
     double result = ogata.Transform(func,err);
-    EXPECT_NEAR(result,1.0,std::max(err*5,1E-8));
+    EXPECT_NEAR(result,1.0,std::max(10*err,1E-16));
 }
 
 TEST_P(IntegrateTest, OscIntegrate2) {

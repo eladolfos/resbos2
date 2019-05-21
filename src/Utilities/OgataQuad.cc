@@ -5,13 +5,11 @@
 #include "ResBos/BesselZeros.hh"
 
 namespace Utility {
-    const size_t nBesselJ = besselZero.size();
-
-    inline double psi(double const& t) {
+    inline double psi(const double& t) {
         return t*tanh(M_PI*sinh(t)/2);
     }
 
-    inline double psip(double const& t) {
+    inline double psip(const double& t) {
         return (M_PI*t*cosh(t)+sinh(M_PI*sinh(t)))/(1+cosh(M_PI*sinh(t)));
     }
 
@@ -22,22 +20,52 @@ namespace Utility {
 
     void OgataQuad::init() {
         for(auto zero : besselZero) {
-            double z = zero/M_PI;
-            double x = M_PI*psi(h*z)/h;
-            xf.push_back(x);
-            weights.push_back(M_PI*y0(zero)*psip(h*z)/j1(zero));
+            const double z = zero/M_PI;
+            weights.push_back(2/pow(j1(zero),2)/M_PI/M_PI/z);
         }
 
         N = size_t(M_PI/h) < nBesselJ ? size_t(M_PI/h) : nBesselJ;
-        LOG_IF_F(WARNING, N == nBesselJ, "OgataQuad: Number of iterations greater than tabled zeros.");
+        LOG_IF_F(WARNING, N == nBesselJ, "OgataQuad: Number of zeros required greater than tabled zeros.");
+    }
+            
+    void OgataQuad::SetStep(double _h) {
+        h = _h;
+        N = size_t(M_PI/h) < nBesselJ ? size_t(M_PI/h) : nBesselJ;
+        LOG_IF_F(WARNING, N == nBesselJ, "OgataQuad: Number of zeros required greater than tabled zeros.");
     }
 
-    double OgataQuad::Transform(std::function<double(double const&)> func, double& err, double const& rerr, double const& aerr) const {
+    double OgataQuad::GetParams(std::function<double(const double&)> func, double start, const double& decrement, const double& rtol, const double& atol, const int& maxiter) {
+        if(start >= 1) throw std::runtime_error("OgataQuad: Invalid starting value for h, must be less than 1");
+
+        size_t iter = 0;
+        double err;
+        SetStep(start);
+        double res = Transform(func,err,rtol,atol);
+        double res2 = 2*res + 10;
+
+        std::cout << res << " " << std::abs((res-res2)/res) << std::endl; 
+        while(std::abs((res - res2)/res) > rtol && iter < maxiter) {
+            iter++;
+            start /= decrement;
+            SetStep(start);
+            res2 = res;
+            res = Transform(func,err,rtol,atol);
+            std::cout << res << " " << std::abs((res-res2)/res) << std::endl;
+        }
+
+        if(iter == maxiter) 
+            throw std::runtime_error("OgataQuad: Max iteration reached while checking for convergence");
+
+        return start * decrement;
+    }
+
+    double OgataQuad::Transform(std::function<double(const double&)> func, double& err, const double& rerr, const double& aerr) const {
         double result = 0;
         size_t i;
         for(i = 0; i < N; ++i) {
-            LOG_F(9,"xf[%d] = %e",i,xf[i]);
-            err = weights[i] * func(xf[i]);
+            double x = M_PI*psi(h*besselZero[i]/M_PI)/h;
+            LOG_F(9,"x[%d] = %e",i,x);
+            err = M_PI * weights[i] * func(x) * psip(h*besselZero[i]/M_PI);
             result += err;
 
             LOG_F(7,"Relative Error = %e, Absolute Error = %e",std::abs(err/result),std::abs(err));

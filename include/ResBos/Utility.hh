@@ -168,7 +168,9 @@ namespace Utility {
         public:
             OgataQuad();
             OgataQuad(double _h) : h(_h) {init();}
-            double Transform(std::function<double(double const&)>, double&, double const& rerr = 1E-16, double const& aerr = 1E-16) const;
+            double Transform(std::function<double(const double&)>, double&, const double& rerr = 1E-16, const double& aerr = 1E-16) const;
+            void SetStep(double _h);
+            double GetParams(std::function<double(const double&)>, double start=0.05, const double& decrement = 2, const double& rtol = 1e-3, const double& atol = 1e-8, const int& maxiter = 15);
         private:
             void init();
             double h;
