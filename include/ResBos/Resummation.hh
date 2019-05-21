@@ -59,12 +59,14 @@ namespace ResBos {
             void SetQ0(const double Q0_) {Q0 = Q0_;}
 
         protected:
-            Resummation() {ogata = std::unique_ptr<Utility::OgataQuad>(new Utility::OgataQuad(1e-4));}
+            Resummation() {ogata = std::unique_ptr<Utility::OgataQuad>(new Utility::OgataQuad(1e-3));}
             static bool registered;
 
         private:
             // Private functions
             double FTransform(const double,const double,const double,
+                    const double,const double,const int) const;
+            double FTransformHigh(const double,const double,const double,
                     const double,const double,const int) const;
             double Sudakov(const double,const double) const;
             double SudInt(const double,const double) const;

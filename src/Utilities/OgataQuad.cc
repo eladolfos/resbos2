@@ -36,6 +36,7 @@ namespace Utility {
         double result = 0;
         size_t i;
         for(i = 0; i < N; ++i) {
+            LOG_F(9,"xf[%d] = %e",i,xf[i]);
             err = weights[i] * func(xf[i]);
             result += err;
 
