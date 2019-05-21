@@ -194,6 +194,7 @@ int main(int argc, char* argv[]) {
             resbos -> GetCalculation() -> GridGen();
             resbos -> GetCalculation() -> SaveGrid();
         } else {
+            std::cout << "Here" << std::endl;
             resbos -> GetCalculation() -> BSpacePlot(91.18,0);
             return 0;
         }

@@ -6,6 +6,7 @@
 
 #include "ResBos/Calculation.hh"
 #include "ResBos/Enums.hh"
+#include "ResBos/Utility.hh"
 
 #ifdef FITTING
 #include "ResBos/Grid3D.hh"
@@ -49,7 +50,7 @@ namespace ResBos {
             // value of Q, qt, and y
             virtual std::vector<double> GetCalc(double,double,double);
 //            virtual Grid3D GridGen();
-            virtual void BSpacePlot(double,double) const;
+            virtual void BSpacePlot(double,double);
 
             // Setters
             void SetNonPert(const NonPertEnum iNonPert_) {iNonPert = iNonPert_;}
@@ -58,12 +59,14 @@ namespace ResBos {
             void SetQ0(const double Q0_) {Q0 = Q0_;}
 
         protected:
-            Resummation() {};
+            Resummation() {ogata = std::unique_ptr<Utility::OgataQuad>(new Utility::OgataQuad(1e-3));}
             static bool registered;
 
         private:
             // Private functions
             double FTransform(const double,const double,const double,
+                    const double,const double,const int) const;
+            double FTransformHigh(const double,const double,const double,
                     const double,const double,const int) const;
             double Sudakov(const double,const double) const;
             double SudInt(const double,const double) const;
@@ -82,6 +85,7 @@ namespace ResBos {
             static constexpr double p00=1.0,p02=-1.0/9.0/2.0/(8.0*8.0),p04=9.0*25.0*49.0/24.0/pow(8.0,4);
             static constexpr double q01=-1.0/8.0,q03=9.0*25.0/6.0/pow(8.0,3);
             static constexpr double sudErr=1E-4;
+            std::unique_ptr<Utility::OgataQuad> ogata;
 
         protected:
             // Protected variables

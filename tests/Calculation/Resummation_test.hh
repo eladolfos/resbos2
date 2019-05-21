@@ -61,9 +61,6 @@ class ResummationTest : public ::testing::Test {
                 .WillOnce(Return(false));
 
             beam = new MockBeam;
-            EXPECT_CALL(*beam,GetQMin())
-                .Times(AtLeast(2))
-                .WillRepeatedly(Return(0));
 
             processCSS = std::unique_ptr<MockProcess>(new MockProcess);
             EXPECT_CALL(*processCSS,GetChannels())

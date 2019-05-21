@@ -60,7 +60,7 @@ namespace ResBos {
     }
 
     // Test function for obtaining b-space
-    void Resummation::BSpacePlot(const double Q, const double y) const {
+    void Resummation::BSpacePlot(const double Q, const double y) {
         double ecm = resbos -> GetECM();
 
         double x1, x2;
@@ -71,9 +71,12 @@ namespace ResBos {
         if(x1 > 1 || x2 > 1) return;
 
         // Fill bins according to benchmarking study
-        std::vector<double> binEdges;
-        for(size_t i = 0; i <= 40; ++i) binEdges.push_back(i);
-        for(size_t i = 0; i < 12; ++i) binEdges.push_back(45+i*5);
+//        std::vector<double> binEdges;
+//        for(size_t i = 0; i <= 40; ++i) binEdges.push_back(i);
+//        for(size_t i = 0; i < 12; ++i) binEdges.push_back(45+i*5);
+
+        // Fill bins for Ogata study
+        std::vector<double> binEdges = Utility::Logspace(-5,2,100);
 
         // Define couplings using EW class
         double gvu=2*(0.5)-4*2.0/3.0*abs(resbos->GetProcess()->GetEW()->GetSW2());
@@ -94,14 +97,14 @@ namespace ResBos {
 
         for(size_t i = 0; i < binEdges.size()-1; ++i) {
             double binCenter = binEdges[i] + (binEdges[i+1]-binEdges[i])/2.0;
-            double eta = QCD::B0/binCenter;
-            double bspaceZU = FTransform(eta, Q, 1.0, x1, x2, 0)/Utility::BesJ0(eta)/eta;
-            double bspaceZD = FTransform(eta, Q, 1.0, x1, x2, 2)/Utility::BesJ0(eta)/eta;
+            double eta = binCenter;
+            double bspaceZU = FTransform(eta, Q, 1.0, x1, x2, 0);
+            double bspaceZD = FTransform(eta, Q, 1.0, x1, x2, 2);
 
             double bspace = bspaceZU*(QL_Z1*QL_Z1+QR_Z1*QR_Z1)
                           + bspaceZD*(QL_Z2*QL_Z2+QR_Z2*QR_Z2);
 
-            std::cout << binCenter << " " << QCD::B0/binCenter << " " << bspace << std::endl;
+            std::cout << binCenter << " " << bspace << std::endl;
         }
     }
 
@@ -130,11 +133,17 @@ namespace ResBos {
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
 
-            // Preform integral over the zeros of the bessel function using an accelerated series approach
             // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-6 precision
             auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
-            Utility::Integrate FTransformInt(FTransformFunc);
-            double resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
+            double err;
+            // Use Ogata Quadrature for Hankel Transform when qt < Q and accelerated series approach for qt > Q
+            double resTot = 0;
+            if(qt < Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
+            // Preform integral over the zeros of the bessel function using an accelerated series approach
+            else {
+                Utility::Integrate FTransformInt(FTransformFunc);
+                resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
+            }
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
@@ -148,11 +157,8 @@ namespace ResBos {
         }
 #else //FITTING
         // Preform integral over the zeros of the bessel function using an accelerated series approach
-        // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-8 precision
-        //auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,0));
         auto FTransformFunc = [this,Q,qt,x1,x2](double b){return Resummation::FTransform(b,Q,qt,x1,x2,0);};
-        Utility::Integrate FTransformInt(FTransformFunc);
-        double resTot = FTransformInt.OscIntegrate(besselZero,1E-2)/(2*qt*qt);
+        double resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
 
         // Calculate the Hard factor if CFG scheme at the scale muR
         double muR = GetC2()*Q;
@@ -305,16 +311,14 @@ namespace ResBos {
         if(nonPert < 1E-16) return 0;
 
         double mu = GetC3()/GetBStar(b);
-        if(mu < resbos -> GetBeams().first -> GetQMin()) {
-            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
-        }
+//        if(mu < resbos -> GetBeams().first -> GetQMin()) {
+//            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
+//        }
 
 #ifndef FITTING
         double sud = Sudakov(b,Q);
         if(sud < 1E-8) return 0;
         double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
-
-//        std::cout << b << " " << x1 << " " << x2 << " " << nonPert << " " << sud << " " << cfcf << std::endl;
 
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
 #else //FITTING
@@ -322,13 +326,11 @@ namespace ResBos {
         std::vector<double> Point{b,Q,x1,x2};
         auto it = PertTerms.find(Point);
         if(it == PertTerms.end()) {
-//            double sud = Sudakov(b,Q);
-//            double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
             double sudcfcf = SudCxFCxFInterp(b,Q,0.5*log(x1/x2));
             PertTerms[Point] = sudcfcf;
-            return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
+            return b*sudcfcf*nonPert*Utility::BesJ0(eta);
         } else {
-            return eta*it->second*nonPert*Utility::BesJ0(eta);
+            return b*it->second*nonPert*Utility::BesJ0(eta);
         }
 #endif //FITTING
     }
@@ -360,8 +362,8 @@ namespace ResBos {
 
         auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
         Utility::Integrate SudIntegral(SudFunc);
-        if(uplim > dnlim) return exp(-SudIntegral.DEIntegrate(dnlim,uplim,1E-8,1E-6));
-        else return exp(SudIntegral.DEIntegrate(uplim,dnlim,1E-8,1E-6));
+        if(uplim > dnlim) return exp(-SudIntegral.DEIntegrate(dnlim,uplim,1E-6,1E-6));
+        else return exp(SudIntegral.DEIntegrate(uplim,dnlim,1E-6,1E-6));
     }
 
 //    // Calculation of the perturbative Sudakov factor
@@ -418,124 +420,6 @@ namespace ResBos {
         return 0;
     }
 
-//    // Calculation of the convolution with the pdfs
-//    double Resummation::CxFCxF(double b, double x1, double x2, int mode) {
-//        double convPart1a, convPart2a, convPart1b, convPart2b;
-//        double bStar = GetBStar(b);
-//        double mu = GetC3()/bStar;
-//        double result1 = 0, result2 = 0;
-//        int nf = process -> NF(mu);
-//
-//        // Needed for DYTot and other channels with interference
-//        Partons partons;
-//        if(mode < 2) partons = process -> GetPartons(0);
-//        else partons = process -> GetPartons(1);
-//
-//        // Loop over the partons interacting
-//        for(auto parton : partons) {
-//            convPart1a = GetConvolution(1,parton.first,x1,mu,Conv::C);
-//            convPart2a = GetConvolution(2,parton.first,x2,mu,Conv::C);
-//            convPart1b = GetConvolution(1,parton.second,x2,mu,Conv::C);
-//            convPart2b = GetConvolution(2,parton.second,x1,mu,Conv::C);
-//
-//            result1 += convPart1a*convPart1b;
-//            result2 += convPart2a*convPart2b;
-//            if(process -> GetInitState() == InitialState::gg) {
-//                if(GetCOrder() > 1) {
-//                    result1 += GetConvolution(1,parton.first,x1,mu,Conv::G1)*GetConvolution(2,parton.second,x2,mu,Conv::G1);
-//                    result2 += GetConvolution(1,parton.first,x2,mu,Conv::G1)* GetConvolution(2,parton.second,x1,mu,Conv::G1);
-//                }
-//            }
-//            if(parton.first==parton.second) {
-//                result1 /= 2.0;
-//                result2 /= 2.0;
-//            }
-//        }
-//
-//        if(mode%2 == 0) return result1+result2;
-//        else return result1-result2;
-//    }
-
-//    // Calculation of the convolution with the pdfs returning a vector
-//    std::vector<double> Resummation::CxFCxFVec(double b, double x1, double x2) {
-//        double convPart1a, convPart2a, convPart1b, convPart2b;
-//        double bStar = GetBStar(b);
-//        double mu = C3/bStar;
-//        //if(mu < 1.3) mu = 1.3;
-//        int nf = process -> pdf -> NF(mu);
-//
-//        std::vector<double> results;
-//        for(int mode = 0; mode < 2; mode++) {
-//            double result1 = 0, result2 = 0;
-//            // Needed for DYTot and other channels with interference
-//            Partons partons;
-//            if(mode < 1) partons = partons1;
-//            else partons = partons2;
-//
-//            // Loop over the partons interacting
-//            for(auto parton : partons) {
-//                convPart1a = process -> GetConvolution(parton.first,x1,mu,Conv::C);
-//                convPart2a = process -> GetConvolution(parton.first,x2,mu,Conv::C);
-//                convPart1b = process -> GetConvolution(parton.second,x2,mu,Conv::C);
-//                convPart2b = process -> GetConvolution(parton.second,x1,mu,Conv::C);
-//
-//                result1 += convPart1a*convPart1b;
-//                result2 += convPart2a*convPart2b;
-//                if(process -> GetInitState() == InitialState::gg) {
-//                    if(COrder > 1) {
-//                        result1 += process -> GetConvolution(parton.first,x1,mu,Conv::G1) * process -> GetConvolution(parton.second,x2,mu,Conv::G1);
-//                        result2 += process -> GetConvolution(parton.first,x2,mu,Conv::G1) * process -> GetConvolution(parton.second,x1,mu,Conv::G1);
-//                    }
-//                    result1 /= 2.0;
-//                    result2 /= 2.0;
-//                }
-//            }
-//            results.push_back(result1+result2);
-//            results.push_back(result1-result2);
-//        }
-//        return results;
-//    }
-//
-//    // Calculation of the convolution with the pdfs returning a vector for variations
-//    std::vector<double> Resummation::CxFCxFVecVar(double b, double x1, double x2, Variation *var) {
-//        double convPart1a, convPart2a, convPart1b, convPart2b;
-//        double bStar = GetBStar(b);
-//        double mu = C3/bStar;
-//        //if(mu < 1.3) mu = 1.3;
-//        int nf = process -> pdf -> NF(mu);
-//
-//        std::vector<double> results;
-//        for(int mode = 0; mode < 2; mode++) {
-//            double result1 = 0, result2 = 0;
-//            // Needed for DYTot and other channels with interference
-//            Partons partons;
-//            if(mode < 1) partons = partons1;
-//            else partons = partons2;
-//
-//            // Loop over the partons interacting
-//            for(auto parton : partons) {
-//                convPart1a = var -> GetConv() -> GetConv(parton.first,x1,mu,Conv::C);
-//                convPart2a = var -> GetConv() -> GetConv(parton.first,x2,mu,Conv::C);
-//                convPart1b = var -> GetConv() -> GetConv(parton.second,x2,mu,Conv::C);
-//                convPart2b = var -> GetConv() -> GetConv(parton.second,x1,mu,Conv::C);
-//
-//                result1 += convPart1a*convPart1b;
-//                result2 += convPart2a*convPart2b;
-//                if(process -> GetInitState() == InitialState::gg) {
-//                    if(COrder > 1) {
-//                        result1 += var -> GetConv() -> GetConv(parton.first,x1,mu,Conv::G1) * var -> GetConv() -> GetConv(parton.second,x2,mu,Conv::G1);
-//                        result2 += var -> GetConv() -> GetConv(parton.first,x2,mu,Conv::G1) * var -> GetConv() -> GetConv(parton.second,x1,mu,Conv::G1);
-//                    }
-//                    result1 /= 2.0;
-//                    result2 /= 2.0;
-//                }
-//            }
-//            results.push_back(result1+result2);
-//            results.push_back(result1-result2);
-//        }
-//        return results;
-//    }
-
     // Asymptotic calculation for the Fourier Transform
     double Resummation::FTAsym(double b, double x1, double x2, double s, double qt, int mode) const {
         double dbe = 1.0/(b*qt*qt);
@@ -544,9 +428,7 @@ namespace ResBos {
         double fic1 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode)-FIC(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
         double fic2 = (FIC(b+dbe,x1,x2,s,qt,mode)-2.0*FIC(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
 
-//        double fis0 = FIS(b,x1,x2,s,qt,mode);
         double fis1 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode)-FIS(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
-//        double fis2 = (FIS(b+dbe,x1,x2,s,qt,mode)-2.0*FIS(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
 
         double t1 = b*qt-M_PI/4.0;
         double t2 = cos(t1);
