@@ -332,7 +332,6 @@ namespace Beam {
         Complex* PDFComplex = utils::ComplexAlign(N);
         Complex* PDFComplexGluon = utils::ComplexAlign(N);
         Complex* C1qqVec = utils::ComplexAlign(N);
-        Complex* C1gqVec = utils::ComplexAlign(N);
         Complex* C1qgVec = utils::ComplexAlign(N);
 
         auto t1 = std::chrono::high_resolution_clock::now();
@@ -341,7 +340,6 @@ namespace Beam {
             double x = exp(-uVals[i]);
 
             C1qqVec[i] = C1qq(x);
-            C1gqVec[i] = C1gq(x);
             C1qgVec[i] = C1qg(x);
 
             if(mode == 0) {
@@ -365,7 +363,6 @@ namespace Beam {
         double rerr_avg = 0, aerr_avg = 0;
         for(int i = N-1; i >= 0; --i) {
             double x = exp(-uVals[i]);
-            std::cout << C1qqVec[i] << " " << C1qq(x) << std::endl;
             double gluon = PDFComplexGluon[i].real()*uStep;
             double quark = PDFComplex[i].real()*uStep;
 
@@ -388,7 +385,7 @@ namespace Beam {
     }
 
     // Testing Convolution calculation for C2xF using FFTs
-/*   void Convolution::CalcC2GridFFTTest(int mode) {
+    void Convolution::CalcC2GridFFTTest(int mode) {
         switch(mode) {
             case 0:
                 std::cout << "Initializing C2xF... ";
@@ -413,10 +410,13 @@ namespace Beam {
         fftwpp::ImplicitConvolution C(N);
 
         Complex* PDFComplex = utils::ComplexAlign(N);
+        Complex* PDFComplexQBar = utils::ComplexAlign(N);
+        Complex* PDFComplexQPrime = utils::ComplexAlign(N);
         Complex* PDFComplexGluon = utils::ComplexAlign(N);
         Complex* C2qqVec = utils::ComplexAlign(N);
-        Complex* C2gqVec = utils::ComplexAlign(N);
         Complex* C2qgVec = utils::ComplexAlign(N);
+        Complex* C2qqbVec = utils::ComplexAlign(N);
+        Complex* C2qqpVec = utils::ComplexAlign(N);
 
         auto t1 = std::chrono::high_resolution_clock::now();
         int pid = 1;
@@ -424,25 +424,50 @@ namespace Beam {
             double x = exp(-uVals[i]);
 
             C2qqVec[i] = C2qq(x);
-            C2gqVec[i] = C2gq(x);
+            C2qqbVec[i] = C2qqb(x);
+            C2qqpVec[i] = C2qqp(x);
             C2qgVec[i] = C2qg(x);
 
             if(mode == 0) {
                 PDFComplex[i] = pdf -> Apdf(pid,x,Q);
+                PDFComplexQBar[i] = pdf -> Apdf(-pid,x,Q);
+                double tmp = 0;
+                for(int i = -5; i < 6; ++i) {
+                    if(i == 0 || std::abs(i) == std::abs(pid)) continue;
+                    tmp += pdf -> Apdf(i,x,Q);
+                }
+                PDFComplexQPrime[i] = tmp;
                 PDFComplexGluon[i] = pdf -> Apdf(0,x,Q);
-            } else if(mode == 1 || mode == 2 || mode == 11) {
+            } else if(mode == 1) {
                 std::map<int, double> hoppetPDF = hoppet -> GetConvolution(x,Q,mode%10,mode/10);
                 PDFComplex[i] = hoppetPDF[pid];
+                PDFComplexQBar[i] = hoppetPDF[-pid];
+                double tmp = 0;
+                for(int i = -5; i < 6; ++i) {
+                    if(i == 0 || std::abs(i) == std::abs(pid)) continue;
+                    tmp += hoppetPDF[i];
+                }
+                PDFComplexQPrime[i] = tmp;
                 PDFComplexGluon[i] = hoppetPDF[0];
             } else {
-                throw std::runtime_error("Invalid C1 convolution mode");
+                throw std::runtime_error("Invalid C2 convolution mode");
             }
+
+            LOG_F(INFO,"Finished %d of %d loops",i,N);
         }
+
+        LOG_F(INFO,"Finished filling functions to convolute");
 
         auto t2 = std::chrono::high_resolution_clock::now();
 
         C.convolve(PDFComplex,C2qqVec);
+        LOG_F(INFO,"Finished convolution 1");
+        C.convolve(PDFComplexQBar,C2qqbVec);
+        LOG_F(INFO,"Finished convolution 2");
+        C.convolve(PDFComplexQPrime,C2qqpVec);
+        LOG_F(INFO,"Finished convolution 3");
         C.convolve(PDFComplexGluon,C2qgVec);
+        LOG_F(INFO,"Finished convolution 4");
 
         auto t3 = std::chrono::high_resolution_clock::now();
         double rerr_avg = 0, aerr_avg = 0;
@@ -450,12 +475,19 @@ namespace Beam {
             double x = exp(-uVals[i]);
             double gluon = PDFComplexGluon[i].real()*uStep;
             double quark = PDFComplex[i].real()*uStep;
+            double quarkb = PDFComplexQBar[i].real()*uStep;
+            double quarkp = PDFComplexQPrime[i].real()*uStep;
 
             if((i+1)%sampleDistance == 0) {
+                double total = gluon+quark+quarkb+quarkp;
+                auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, Q, _1, mode, mainThread);
+                total += 0.5*((7.0*QCD::ZETA3/2.0-101.0/27.0)
+                        *QCD::CA*QCD::CF+14.0/27.0*QCD::CF*nf)
+                        *(Convolve(x,plusFunc)+log(1-x)*pdf->Apdf(pid,x,Q));
                 double test_quark = C2Conv(pid, x, Q, mode, mainThread);
-                double rerr = std::abs(test_quark-(quark+gluon));
+                double rerr = std::abs(test_quark-total);
                 double aerr = rerr/std::abs(test_quark);
-                LOG_F(INFO,"Conv(%e) = %e, %e: Absolute Error = %e, Relative Error = %e", x, test_quark,quark+gluon, aerr, rerr);
+                LOG_F(INFO,"Conv(%e) = %e, %e: Absolute Error = %e, Relative Error = %e", x, test_quark,total, aerr, rerr);
             }
         }
         auto t4 = std::chrono::high_resolution_clock::now();
@@ -464,10 +496,14 @@ namespace Beam {
         LOG_F(INFO,"Duration = %e",duration);
 
         utils::deleteAlign(PDFComplex);
+        utils::deleteAlign(PDFComplexQBar);
+        utils::deleteAlign(PDFComplexQPrime);
         utils::deleteAlign(PDFComplexGluon);
         utils::deleteAlign(C2qqVec);
         utils::deleteAlign(C2qgVec);
-    }*/
+        utils::deleteAlign(C2qqbVec);
+        utils::deleteAlign(C2qqpVec);
+    }
     
     // Convolution calculation for C1xF using default integration techniques
     std::map<int,Utility::Grid2D*> Convolution::CalcC1Grid(int mode) {
@@ -672,6 +708,85 @@ namespace Beam {
 
     double Convolution::C1qg(const double& x) const {
         return 0.5*x*(1-x);
+    }
+
+    double Convolution::C2qq(const double& z) const {
+        using namespace QCD;
+        using namespace Utility;
+
+        double CxFQQ = CA*CF*((1.0+z*z)/(1-z)*(-xLi(3,1-z)/2.0+xLi(3,z)-xLi(2,z)*log(z)/2.0
+                    -0.5*xLi(2,z)*log(1-z)-1.0/24.0*pow(log(z),3)-0.5*pow(log(1-z),2)*log(z)
+                    +1.0/12.0*pi2*log(1-z)-pi2/8)+1.0/(1.0-z)*(-0.25*(11-3*z*z)*ZETA3
+                    -1.0/48.0*(-z*z+12*z+11)*pow(log(z),2)-1.0/36.0*(83.0*z*z-36.0*z+29.0)
+                    *log(z)+pi2*z/4.0)
+                +(1-z)*(xLi(2,z)/2.0+0.5*log(1-z)*log(z))+(z+100)/27.0+0.25*z*log(1-z));
+        CxFQQ += CF*CF*((1.0+z*z)/(1.0-z)*(xLi(3,1-z)/2.0+xLi(2,z)*log(1.0-z)/2.0
+                    +3.0*xLi(2,z)*log(z)/2.0+3.0/4.0*log(z)*pow(log(1.0-z),2)
+                    +pow(log(z),2)*log(1-z)/4.0
+                    -1.0/12.0*pi2*log(1-z))
+                +(1-z)*(-xLi(2,z)-1.5*log(1-z)*log(z)+2.0*pi2/3.0-29.0/4.0)
+                +1.0/24.0*(1+z)*pow(log(z),3)
+                +1.0/(1.0-z)*(1.0/8.0*(-2*z*z+2*z+3)*pow(log(z),2)
+                    +0.25*(17*z*z-13*z+4)*log(z))-z/4.0*log(1-z));
+        CxFQQ += CF*CF*((1.0+z*z)/(1.0-z)*(5*(ZETA3-xLi(3,z))/2.0));
+        CxFQQ -= CF*CF/4.0*((2*pi2-18)*(1-z)-(1+z)*log(z));
+        CxFQQ += CF*(1/z*(1-z)*(2*z*z-z+2)*(xLi(2,z)/6.0+1.0/6.0*log(1-z)*log(z)-pi2/36)
+                +1.0/(216*z)*(1-z)*(136*z*z-143*z+172)-1.0/48.0*(8*z*z+3*z+3)*pow(log(z),2)
+                +1.0/36.0*(32*z*z-30*z+21)*log(z)+1.0/24.0*(1+z)*pow(log(z),3));
+        return CxFQQ;
+    }
+
+    double Convolution::C2qg(const double& z) const {
+        using namespace QCD;
+        using namespace Utility;
+
+        double CxFQG = CA*(-1.0/(12*z)*(1-z)*(11*z*z-z+2)*xLi(2,1-z)
+                +(2*z*z-2*z+1)*(xLi(3,1-z)/8-xLi(2,1-z)*log(1-z)/8
+                    +pow(log(1-z),3)/48)
+                + (2*z*z+2*z+1)*(3*xLi(3,-z)/8+xLi(3,1/(1+z))/4.0
+                    -xLi(2,-z)*log(z)/8-pow(log(1+z),3)/24+pow(log(z),2)*log(1+z)/16.0
+                    +pi2/48*log(1+z))
+                +0.25*z*(1+z)*xLi(2,-z)+z*xLi(3,z)-0.5*z*xLi(2,1-z)*log(z)
+                -z*xLi(2,z)*log(z)-3.0/8.0*(2*z*z+1)*ZETA3-149*z*z/216.0
+                -(44*z*z-12*z+3)/96*pow(log(z),2)
+                +(68*z*z+6*pi2*z-30*z+21)/72.0*log(z)+pi2*z/24.0+43*z/48.0+43/(108*z)
+                +(2*z+1)/48.0*pow(log(z),3)-0.5*z*log(1-z)*pow(log(z),2)
+                -(1-z)/8.0*z*pow(log(1-z),2)
+                +0.25*z*(1+z)*log(1+z)*log(z)+(3-4*z)/16.0*z*log(1-z)-35.0/48.0);
+        CxFQG += CF*((2*z*z-2*z+1)*(ZETA3-xLi(3,1-z)/8.0-xLi(3,z)/8.0
+                    +xLi(2,1-z)*log(1-z)/8.0+xLi(2,z)*log(z)/8.0-pow(log(1-z),3)/48.0
+                    +log(z)*pow(log(1-z),2)/16.0+pow(log(z),2)*log(1-z)/16.0)-3*z*z/8.0
+                -(4*z*z-2*z+1)/96.0*pow(log(z),3)+(-8*z*z+12*z+1)/64.0*pow(log(z),2)
+                +(-8*z*z+23*z+8)/32.0*log(z)+5*pi2/24.0*(1-z)*z+11*z/32.0
+                +(1-z)*z/8.0*pow(log(1-z),2)-0.25*(1-z)*z*log(1-z)*log(z)
+                -(3-4*z)*z/16.0*log(1-z)-9.0/32.0);
+        CxFQG -= CF/4.0*(z*log(z)+0.5*(1-z*z)+(pi2-8)*z*(1-z));
+
+        return CxFQG;     
+    }
+
+    double Convolution::C2qqb(const double& z) const {
+        using namespace QCD;
+        using namespace Utility;
+
+        double CxFQQB = CF*(CF-0.5*CA)*((1+z*z)/(1+z)*(3*xLi(3,-z)/2.0+xLi(3,z)+xLi(3,1.0/(1+z))
+                    -xLi(2,-z)*log(z)/2.0-xLi(2,z)*log(z)/2.0-pow(log(z),3)/24.0
+                    -pow(log(1+z),3)/6.0+0.25*log(1+z)*pow(log(z),2)+pi2/12.0*log(1+z)
+                    -3*ZETA3/4.0)+(1-z)*(xLi(2,z)/2.0+0.5*log(1-z)*log(z)+15.0/8.0)
+                -0.5*(1+z)*(xLi(2,-z)+log(z)*log(1+z))+pi2/24.0*(z-3)+(11*z+3)/8.0*log(z));
+        CxFQQB += CF*(1.0/(12*z)*(1-z)*(2*z*z-z+2)*(xLi(2,z)+log(1-z)*log(z)-pi2/6.0)
+                +1.0/(432*z)*(1-z)*(136*z*z-143*z+172)-(8*z*z+3*z+3)/96.0*pow(log(z),2)
+                +(32*z*z-30*z+21)/72.0*log(z)+(1+z)/48.0*pow(log(z),3));
+
+        return CxFQQB;
+    }
+
+    double Convolution::C2qqp(const double& z) const {
+        using namespace QCD;
+        using namespace Utility;
+        return CF*((1-z)/(12*z)*(2*z*z-z+2)*(xLi(2,z)+log(1-z)*log(z)-pi2/6)
+          +(1-z)/(432*z)*(136*z*z-143*z+172)+(1+z)/48.0*pow(log(z),3)
+          -(8*z*z+3*z+3)/96.0*pow(log(z),2)+(32*z*z-30*z+21)/72.0*log(z));
     }
 
     // Convolution calculation for C2xF using FFTs

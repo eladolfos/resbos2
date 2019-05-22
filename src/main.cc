@@ -170,6 +170,7 @@ int main(int argc, char* argv[]) {
             conv -> CalcC1GridFFTTest(1);
             conv -> CalcC1GridFFTTest(2);
             conv -> CalcC1GridFFTTest(11);
+            conv -> CalcC2GridFFTTest(0);
             return 0;
         }
         

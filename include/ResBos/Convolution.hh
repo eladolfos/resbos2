@@ -76,6 +76,7 @@ namespace Beam {
 
             // Testing FFT
             void CalcC1GridFFTTest(const int mode = 0);
+            void CalcC2GridFFTTest(const int mode = 0);
 
         private:
             // Calculate the grids
@@ -88,6 +89,11 @@ namespace Beam {
             double C1qq(const double&) const;
             double C1qg(const double&) const;
             double C1gq(const double&) const;
+
+            double C2qq(const double&) const;
+            double C2qqb(const double&) const;
+            double C2qqp(const double&) const;
+            double C2qg(const double&) const;
     
             // Actual convolution calculations
             double CConv(int, double, double, std::thread::id id=mainThread);
