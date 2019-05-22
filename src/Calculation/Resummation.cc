@@ -311,6 +311,7 @@ namespace ResBos {
         if(nonPert < 1E-16) return 0;
 
         double mu = GetC3()/GetBStar(b);
+// This is something that needs to be decided on, maybe add a flag to use this option?
 //        if(mu < resbos -> GetBeams().first -> GetQMin()) {
 //            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
 //        }
@@ -328,9 +329,9 @@ namespace ResBos {
         if(it == PertTerms.end()) {
             double sudcfcf = SudCxFCxFInterp(b,Q,0.5*log(x1/x2));
             PertTerms[Point] = sudcfcf;
-            return b*sudcfcf*nonPert*Utility::BesJ0(eta);
+            return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
         } else {
-            return b*it->second*nonPert*Utility::BesJ0(eta);
+            return eta*it->second*nonPert*Utility::BesJ0(eta);
         }
 #endif //FITTING
     }

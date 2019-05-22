@@ -34,7 +34,7 @@ namespace Utility {
         LOG_IF_F(WARNING, N == nBesselJ, "OgataQuad: Number of zeros required greater than tabled zeros.");
     }
 
-    double OgataQuad::GetParams(std::function<double(const double&)> func, double start, const double& decrement, const double& rtol, const double& atol, const int& maxiter) {
+    double OgataQuad::GetParams(std::function<double(const double&)> func, double start, const double& decrement, const double& rtol, const double& atol, const size_t& maxiter) {
         if(start >= 1) throw std::runtime_error("OgataQuad: Invalid starting value for h, must be less than 1");
 
         size_t iter = 0;
