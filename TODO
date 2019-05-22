@@ -3,7 +3,7 @@
     - Z0
     - etc.
 - Allow MCFM to set Higgs branching ratios etc.
-- Profiling and speed improvements
+- Profiling and speed improvements (Integration etc.)
 - Update GTests for untested code
 - Figure out better way for Pert pieces in matrix element calculation
 - Get the G Terms working correctly for gluon initiated states (Just need testing)
@@ -21,6 +21,6 @@
     - Hj
     - etc
 - Add in other EW schemes (ZFitter interface?)
-- Allow user to set perturbative scale
+- Allow user to set perturbative scale (beyond Q and MT)
 - Fitting for Non-Pert function
 - MPI
