@@ -149,7 +149,7 @@ int main(int argc, char* argv[]) {
     resbos -> SetCalculation(std::move(calc));
 
     // Check if calculation grid exists already and not in fitting mode
-    if((!resbos -> GetCalculation() -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") || settings.GetSetting<std::string>("Mode")=="bSpace") { 
+    if((!resbos -> GetCalculation() -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") || settings.GetSetting<std::string>("Mode")=="bSpace" || settings.GetSetting<std::string>("Mode") == "ConvTest") { 
 
         // Setup the convolutions
         LOG_F(INFO,"Setting up the Convolutions");
@@ -164,6 +164,14 @@ int main(int argc, char* argv[]) {
         std::vector<Conv> convEnums = {
             Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1, Conv::G1, Conv::G1P1
         };
+
+        if(settings.GetSetting<std::string>("Mode") == "ConvTest") {
+            conv -> CalcC1GridFFTTest(0);
+            conv -> CalcC1GridFFTTest(1);
+            conv -> CalcC1GridFFTTest(2);
+            conv -> CalcC1GridFFTTest(11);
+            return 0;
+        }
         
         // If using Convolution interpolation grids, then try to load.
         // If it fails to load, it means it doesn't exist and needs to be generated

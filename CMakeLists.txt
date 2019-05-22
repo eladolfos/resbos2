@@ -125,7 +125,7 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_package(LHAPDF REQUIRED)
 find_package(Hoppet REQUIRED)
-#find_package(FFTW REQUIRED)
+find_package(FFTW REQUIRED)
 
 add_definitions(-DLOGURU_WITH_STREAMS=1)
 

@@ -74,6 +74,9 @@ namespace Beam {
             bool SaveGrid(const Conv) const;
             bool LoadGrid(const Conv);
 
+            // Testing FFT
+            void CalcC1GridFFTTest(const int mode = 0);
+
         private:
             // Calculate the grids
             void CalcCGrid();

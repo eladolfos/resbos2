@@ -3,7 +3,7 @@ if(USE-GZIP)
 endif(USE-GZIP)
 
 add_subdirectory(Utilities)
-#add_subdirectory(fftwpp)
+add_subdirectory(fftwpp)
 add_subdirectory(Beam)
 add_subdirectory(Calculation)
 add_subdirectory(Process)
@@ -11,7 +11,7 @@ add_subdirectory(User)
 
 include_directories(${RESBOS_SOURCE_DIR}/include)
 include_directories(${LHAPDF_INCLUDE_DIR})
-#include_directories(${FFTW_INCLUDE_DIR})
+include_directories(${FFTW_INCLUDE_DIR})
 add_library(Resbos "")
 target_link_libraries(Resbos ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY})
 target_sources(Resbos

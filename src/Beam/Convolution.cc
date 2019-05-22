@@ -15,6 +15,10 @@
 #include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
 
+#include "fftwpp/Complex.h"
+#include "fftwpp/fftw++.h"
+#include "fftwpp/convolution.h"
+
 #ifdef HAVE_GZIP
 #include "gzstream/gzstream.h"
 #endif
@@ -252,7 +256,6 @@ namespace Beam {
                         +0.5*B1c*logB0C2C1)*fpdf;
             }
             if(C3 != B0) {
-        std::cout << "here " << C3 << " " << B0 << std::endl;
                 std::map<int,double> hoppetOut = hoppet->GetConvolution(x,mu,1);
                 conv -= hoppetOut[pid]*log(C3/B0);
             }
@@ -293,7 +296,180 @@ namespace Beam {
         return 0;
     }
 
-    // Convolution calculation for C1xF using FFTs
+    // Testing Convolution calculation for C1xF using FFTs
+    void Convolution::CalcC1GridFFTTest(int mode) {
+        switch(mode) {
+            case 0:
+                std::cout << "Initializing C1xF... ";
+                LOG_F(INFO,"Begin initializing C1xF");
+                break;
+            case 1:
+                std::cout << "Initializing C1xP1xF... ";
+                LOG_F(INFO,"Begin initializing C1xP1xF");
+                break;
+            case 2:
+                std::cout << "Initializing C1xP2xF... ";
+                LOG_F(INFO,"Begin initializing C1xP2xF");
+                break;
+            case 11:
+                std::cout << "Initializing C1xP1xP1xF... ";
+                LOG_F(INFO,"Begin initializing C1xP1xP1xF");
+                break;
+        }
+        std::cout << std::endl;
+
+        size_t N = pow(2,10);
+        size_t sampleDistance = N/pow(2,8);
+        double Q = 91.18;
+        int nf = pdf -> NF(Q);
+        double uMax = -log(1e-8);
+        double uMin = -log(0.999999);
+        double uStep = (uMax-uMin)/N;
+        std::vector<double> uVals = Utility::Linspace(uMin,uMax,N);
+
+        fftwpp::ImplicitConvolution C(N);
+
+        Complex* PDFComplex = utils::ComplexAlign(N);
+        Complex* PDFComplexGluon = utils::ComplexAlign(N);
+        Complex* C1qqVec = utils::ComplexAlign(N);
+        Complex* C1gqVec = utils::ComplexAlign(N);
+        Complex* C1qgVec = utils::ComplexAlign(N);
+
+        auto t1 = std::chrono::high_resolution_clock::now();
+        int pid = 1;
+        for(int i = 0; i < N; ++i) {
+            double x = exp(-uVals[i]);
+
+            C1qqVec[i] = C1qq(x);
+            C1gqVec[i] = C1gq(x);
+            C1qgVec[i] = C1qg(x);
+
+            if(mode == 0) {
+                PDFComplex[i] = pdf -> Apdf(pid,x,Q);
+                PDFComplexGluon[i] = pdf -> Apdf(0,x,Q);
+            } else if(mode == 1 || mode == 2 || mode == 11) {
+                std::map<int, double> hoppetPDF = hoppet -> GetConvolution(x,Q,mode%10,mode/10);
+                PDFComplex[i] = hoppetPDF[pid];
+                PDFComplexGluon[i] = hoppetPDF[0];
+            } else {
+                throw std::runtime_error("Invalid C1 convolution mode");
+            }
+        }
+
+        auto t2 = std::chrono::high_resolution_clock::now();
+
+        C.convolve(PDFComplex,C1qqVec);
+        C.convolve(PDFComplexGluon,C1qgVec);
+
+        auto t3 = std::chrono::high_resolution_clock::now();
+        double rerr_avg = 0, aerr_avg = 0;
+        for(int i = N-1; i >= 0; --i) {
+            double x = exp(-uVals[i]);
+            std::cout << C1qqVec[i] << " " << C1qq(x) << std::endl;
+            double gluon = PDFComplexGluon[i].real()*uStep;
+            double quark = PDFComplex[i].real()*uStep;
+
+            if((i+1)%sampleDistance == 0) {
+                double test_quark = C1Conv(pid, x, Q, mode, mainThread);
+                double rerr = std::abs(test_quark-(quark+gluon));
+                double aerr = rerr/std::abs(test_quark);
+                LOG_F(INFO,"Conv(%e) = %e, %e: Absolute Error = %e, Relative Error = %e", x, test_quark,quark+gluon, aerr, rerr);
+            }
+        }
+        auto t4 = std::chrono::high_resolution_clock::now();
+        auto pidTime = t4-t1;
+        auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
+        LOG_F(INFO,"Duration = %e",duration);
+
+        utils::deleteAlign(PDFComplex);
+        utils::deleteAlign(PDFComplexGluon);
+        utils::deleteAlign(C1qqVec);
+        utils::deleteAlign(C1qgVec);
+    }
+
+    // Testing Convolution calculation for C2xF using FFTs
+/*   void Convolution::CalcC2GridFFTTest(int mode) {
+        switch(mode) {
+            case 0:
+                std::cout << "Initializing C2xF... ";
+                LOG_F(INFO,"Begin initializing C2xF");
+                break;
+            case 1:
+                std::cout << "Initializing C2xP1xF... ";
+                LOG_F(INFO,"Begin initializing C2xP1xF");
+                break;
+        }
+        std::cout << std::endl;
+
+        size_t N = pow(2,20);
+        size_t sampleDistance = N/pow(2,8);
+        double Q = 91.18;
+        int nf = pdf -> NF(Q);
+        double uMax = -log(1e-8);
+        double uMin = -log(0.999999);
+        double uStep = (uMax-uMin)/N;
+        std::vector<double> uVals = Utility::Linspace(uMin,uMax,N);
+
+        fftwpp::ImplicitConvolution C(N);
+
+        Complex* PDFComplex = utils::ComplexAlign(N);
+        Complex* PDFComplexGluon = utils::ComplexAlign(N);
+        Complex* C2qqVec = utils::ComplexAlign(N);
+        Complex* C2gqVec = utils::ComplexAlign(N);
+        Complex* C2qgVec = utils::ComplexAlign(N);
+
+        auto t1 = std::chrono::high_resolution_clock::now();
+        int pid = 1;
+        for(int i = 0; i < N; ++i) {
+            double x = exp(-uVals[i]);
+
+            C2qqVec[i] = C2qq(x);
+            C2gqVec[i] = C2gq(x);
+            C2qgVec[i] = C2qg(x);
+
+            if(mode == 0) {
+                PDFComplex[i] = pdf -> Apdf(pid,x,Q);
+                PDFComplexGluon[i] = pdf -> Apdf(0,x,Q);
+            } else if(mode == 1 || mode == 2 || mode == 11) {
+                std::map<int, double> hoppetPDF = hoppet -> GetConvolution(x,Q,mode%10,mode/10);
+                PDFComplex[i] = hoppetPDF[pid];
+                PDFComplexGluon[i] = hoppetPDF[0];
+            } else {
+                throw std::runtime_error("Invalid C1 convolution mode");
+            }
+        }
+
+        auto t2 = std::chrono::high_resolution_clock::now();
+
+        C.convolve(PDFComplex,C2qqVec);
+        C.convolve(PDFComplexGluon,C2qgVec);
+
+        auto t3 = std::chrono::high_resolution_clock::now();
+        double rerr_avg = 0, aerr_avg = 0;
+        for(int i = N-1; i >= 0; --i) {
+            double x = exp(-uVals[i]);
+            double gluon = PDFComplexGluon[i].real()*uStep;
+            double quark = PDFComplex[i].real()*uStep;
+
+            if((i+1)%sampleDistance == 0) {
+                double test_quark = C2Conv(pid, x, Q, mode, mainThread);
+                double rerr = std::abs(test_quark-(quark+gluon));
+                double aerr = rerr/std::abs(test_quark);
+                LOG_F(INFO,"Conv(%e) = %e, %e: Absolute Error = %e, Relative Error = %e", x, test_quark,quark+gluon, aerr, rerr);
+            }
+        }
+        auto t4 = std::chrono::high_resolution_clock::now();
+        auto pidTime = t4-t1;
+        auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
+        LOG_F(INFO,"Duration = %e",duration);
+
+        utils::deleteAlign(PDFComplex);
+        utils::deleteAlign(PDFComplexGluon);
+        utils::deleteAlign(C2qqVec);
+        utils::deleteAlign(C2qgVec);
+    }*/
+    
+    // Convolution calculation for C1xF using default integration techniques
     std::map<int,Utility::Grid2D*> Convolution::CalcC1Grid(int mode) {
         switch(mode) {
             case 0:
@@ -486,17 +662,17 @@ namespace Beam {
         return PDFMap;
     }
 
-//    double Convolution::C1qq(const double& x) const {
-//        return 0.5*QCD::CF*(1-x);
-//    }
-//
-//    double Convolution::C1gq(const double& x) const {
-//        return 0.5*QCD::CF*x;
-//    }
-//
-//    double Convolution::C1qg(const double& x) const {
-//        return 0.5*x*(1-x);
-//    }
+    double Convolution::C1qq(const double& x) const {
+        return 0.5*QCD::CF*(1-x);
+    }
+
+    double Convolution::C1gq(const double& x) const {
+        return 0.5*QCD::CF*x;
+    }
+
+    double Convolution::C1qg(const double& x) const {
+        return 0.5*x*(1-x);
+    }
 
     // Convolution calculation for C2xF using FFTs
     std::map<int, Utility::Grid2D*> Convolution::CalcC2Grid(int mode) {
@@ -607,7 +783,7 @@ namespace Beam {
     // Function to preform the convolution integral
     double Convolution::Convolve(double x, std::function<double(double)> func) const {
         Utility::Integrate IntFp(func);
-        return IntFp.DEIntegrate(x, 1.0, 1E-16, 1E-16);
+        return IntFp.DEIntegrate(x, 1.0, 1E-16, 1E-8);
     }
 
     // Function to calculate CxF at a given x and mu
