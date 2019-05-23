@@ -857,40 +857,48 @@ namespace Utility {
     }
 
     double zeta(double s) {
+        static std::map<double,double> cached;
+        if(cached.find(s) != cached.end()) return cached[s];
+        else {
 #if __cpp_lib_math_special_functions >= 201603
-        return std::riemann_zeta(s);
+            const double result = std::riemann_zeta(s);
+            cached[s] = result;
+            return result;
 #else
-        if(s==1) return inf;
+            if(s==1) return inf;
 
-        double sum = 0.0, sum_old = 0.0;
-        long n = 0;
+            double sum = 0.0, sum_old = 0.0;
+            long n = 0;
 
-        if(s >= 12) {
-            n = 1;
-            do{
-                sum_old = sum;
-                sum += pow(n,-s);
-                n++;
-            } while(!is_close(sum_old,sum) &&
-                    n < std::numeric_limits<long>::max() - 2);
-            return sum;
-        }
-
-        do{
-            sum_old = sum;
-            double sub_sum = 0.0;
-
-            for(long k = 0; k <= n; ++k) {
-                const long sgn = is_even(k) ? 1 : -1;
-                sub_sum += binomial(n,k)*sgn*std::pow(k+1,-s);
+            if(s >= 12) {
+                n = 1;
+                do{
+                    sum_old = sum;
+                    sum += pow(n,-s);
+                    n++;
+                } while(!is_close(sum_old,sum) &&
+                        n < std::numeric_limits<long>::max() - 2);
+                cached[s] = sum;
+                return sum;
             }
 
-            sum += sub_sum*std::pow(2.,-(n+1));
-            n++;
-        } while (!is_close(sum_old, sum) &&
-                 n < std::numeric_limits<long>::max() - 2);
+            do{
+                sum_old = sum;
+                double sub_sum = 0.0;
 
-        return sum/(1.0 - std::pow(2.0,1-s));
+                for(long k = 0; k <= n; ++k) {
+                    const long sgn = is_even(k) ? 1 : -1;
+                    sub_sum += binomial(n,k)*sgn*std::pow(k+1,-s);
+                }
+
+                sum += sub_sum*std::pow(2.,-(n+1));
+                n++;
+            } while (!is_close(sum_old, sum) &&
+                     n < std::numeric_limits<long>::max() - 2);
+
+            cached[s] = sum/(1.0 - std::pow(2.0,1-s));
+            return sum/(1.0 - std::pow(2.0,1-s));
+        }
 #endif
     }
 
@@ -984,34 +992,40 @@ namespace Utility {
     }
 
     double xLi(long n, const double x) {
-        if(std::abs(x) - 1 > 1E-16) 
-            throw std::runtime_error("Li: x out of range (-1,1) , x=" + std::to_string(x));
-        if(n < 0) return xLi_negative(n,x);
-        if(n == 0) {
-            if(is_close(x,1)) return inf;
-            return x/(1.0-x);
+        static std::map<std::pair<long,double>,double> cached;
+        if(cached.find(std::make_pair(n,x)) != cached.end()) {
+            return cached[std::make_pair(n,x)];
+        } else {
+            if(std::abs(x) - 1 > 1E-16) 
+                throw std::runtime_error("Li: x out of range (-1,1) , x=" + std::to_string(x));
+            if(n < 0) {
+                const double result = xLi_negative(n,x);
+                cached[std::make_pair(n,x)] = result;
+                return result;
+            } else if(n == 0) {
+                if(is_close(x,1)) return inf;
+                return x/(1.0-x);
+            } else if(n == 1) return -log(1-x);
+            else if(is_close(x,0)) return 0;
+            else if(is_close(x,1)) return zeta(n);
+            else if(is_close(x,-1)) return -eta(n);
+            else if(n >= 12) return xLi_naive_sum(n,x);
+            else if(is_close(x,1,1E-2)) {
+                const double result = xLi_around_one(n,x);
+                cached[std::make_pair(n,x)] = result;
+                return result;
+            } else {
+                double u = -log(1-x);
+                double p = 1., sum = 0;
+                const auto xn = Xn(n-2);
+                for(long k = 0; k < N; ++k) {
+                    p *= u;
+                    sum += xn[n-2][k]*p*fac_inv[k];
+                }
+                cached[std::make_pair(n,x)] = sum;
+                return sum;
+            }
         }
-        if(n == 1) return -log(1-x);
-
-        if(is_close(x,0)) return 0;
-        if(is_close(x,1)) return zeta(n);
-        if(is_close(x,-1)) return -eta(n);
-
-        if(n >= 12) return xLi_naive_sum(n,x);
-        if(is_close(x,1,1E-2)) return xLi_around_one(n,x);
-
-        double u = -log(1-x);
-
-        double p = 1., sum = 0;
-
-        const auto xn = Xn(n-2);
-
-        for(long k = 0; k < N; ++k) {
-            p *= u;
-            sum += xn[n-2][k]*p*fac_inv[k];
-        }
-
-        return sum;
     }
 
 //    double xLi(int n, double x){

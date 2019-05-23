@@ -318,7 +318,7 @@ namespace Beam {
         }
         std::cout << std::endl;
 
-        size_t N = pow(2,10);
+        size_t N = pow(2,18);
         size_t sampleDistance = N/pow(2,8);
         double Q = 91.18;
         int nf = pdf -> NF(Q);
@@ -453,7 +453,7 @@ namespace Beam {
                 throw std::runtime_error("Invalid C2 convolution mode");
             }
 
-            LOG_F(INFO,"Finished %d of %d loops",i,N);
+            if(i%(sampleDistance*4) == 0) LOG_F(INFO,"Finished %d of %d loops",i,N);
         }
 
         LOG_F(INFO,"Finished filling functions to convolute");
