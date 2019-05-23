@@ -25,7 +25,8 @@ target_link_libraries(IntegrationTest LINK_PUBLIC
     gfortran 
     Threads::Threads
     dl
-    gzstream)
+    gzstream
+)
 else(USE-GZIP)
 target_link_libraries(IntegrationTest LINK_PUBLIC 
     gtestd 
@@ -42,8 +43,9 @@ target_link_libraries(IntegrationTest LINK_PUBLIC
     ${Backtrace_LIBRARIES}
     gfortran 
     Threads::Threads
-    dl)
+    dl
+)
 endif(USE-GZIP)
-target_compile_options(IntegrationTest -O3)
+target_compile_options(IntegrationTest PUBLIC -O3)
 add_test(IntegrationTest IntegrationTest)
 
