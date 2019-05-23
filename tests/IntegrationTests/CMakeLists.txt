@@ -44,5 +44,6 @@ target_link_libraries(IntegrationTest LINK_PUBLIC
     Threads::Threads
     dl)
 endif(USE-GZIP)
+target_compile_options(IntegrationTest -O3)
 add_test(IntegrationTest IntegrationTest)
 
