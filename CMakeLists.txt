@@ -25,6 +25,9 @@ set(RESBOS_DOWNLOAD_DIR ${RESBOS_SOURCE_DIR}/Downloads CACHE PATH
 option(USE-ROOT "Enable histogramming with ROOT" OFF)
 option(USE-YODA "Enable histogramming with YODA" OFF)
 option(USE-GZIP "Enable the use of gzip for reading and writing gzip files" OFF)
+option(USE-MPI "Enable the use of MPI" OFF)
+option(USE-OPENMP "Enable the use of OpenMP" OFF)
+option(USE-FFTW "Enable the use of FFTW for convolutions" OFF)
 option(PROFILING "Enable profiling of the code. Requires gprof" OFF)
 option(FITTING "Enable Nonpert fittings" OFF)
 if(FITTING AND NOT USE-ROOT) 
@@ -105,9 +108,21 @@ else(USE-GIP)
     MESSAGE(STATUS "Building without GZIP support")
 endif(USE-GZIP)
 
+if(ENABLE-MPI)
+    MESSAGE(STATUS "Enabling MPI build")
+    find_package(MPI)
+    if(NOT MPI_FOUND)
+        message(FATAL_ERROR "Failed to find MPI"
+            " (use -DENABLE-MPI=OFF if you didn't want to build with MPI).")
+    endif(NOT ZLIB_FOUND)
+    add_definitions(-DUSING_MPI)
+    set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} MPI::MPI_C)
+endif(ENABLE-MPI)
+
 if(PROFILING)
     MESSAGE(STATUS "Building with profiling support")
     find_package(Gperftools)
+    set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${GPERFTOOLS_LIBRARIES})
 endif(PROFILING)
 
 if(FITTING)
@@ -121,21 +136,40 @@ if(FITTING)
     set(RESBOS_BAT_LIBRARIES ${RESBOS_BAT_LIBRARIES} ${BAT_LIBRARY} ${ROOT_LIBRARIES})
 endif(FITTING)
 
+# Initialize pthreads information
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-find_package(LHAPDF REQUIRED)
-find_package(Hoppet REQUIRED)
-find_package(FFTW REQUIRED)
+set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} Threads::Threads)
 
+# Initialize LHAPDF information
+find_package(LHAPDF REQUIRED)
+set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY}) 
+
+# Initialize Hoppet information
+find_package(Hoppet REQUIRED)
+
+# FFTW initialization
+if(USE-FFTW)
+    find_package(FFTW REQUIRED)
+endif(USE-FFTW)
+
+
+# Find backtrace libraries
+find_package(Backtrace)
+set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${Backtrace_LIBRARIES})
+
+# Logging settings
 add_definitions(-DLOGURU_WITH_STREAMS=1)
 
 # Optionally search for OpenMP
-find_package(OpenMP)
-#if(OPENMP_FOUND)
-#    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
-#    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
-#    set(CMAKE_EXE_FLAGS "${CMAKE_EXE_FLAGS} ${OpenMP_EXE_FLAGS}")
-#endif(OPENMP_FOUND)
+if(USE-OPENMP)
+    find_package(OpenMP)
+    if(OPENMP_FOUND)
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
+        set(CMAKE_EXE_FLAGS "${CMAKE_EXE_FLAGS} ${OpenMP_EXE_FLAGS}")
+    endif(OPENMP_FOUND)
+endif(USE-OPENMP)
 
 if(NOT RESBOS_BUILD_INSTALL_PREFIX)
     set(RESBOS_BUILD_INSTALL_PREFIX ${CMAKE_CURRENT_BINARY_DIR})
@@ -220,9 +254,6 @@ configure_file(${RESBOS_CONFIG_INPUT} ${RESBOS_CONFIG_OUTPUT} @ONLY)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include/Resbos)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include)
 link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
-
-# Find backtrace libraries
-find_package(Backtrace)
 
 # Create needed directories for storing ConvGrids and Grids
 file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/ConvGrids)

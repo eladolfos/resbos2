@@ -3,15 +3,17 @@ if(USE-GZIP)
 endif(USE-GZIP)
 
 add_subdirectory(Utilities)
-add_subdirectory(fftwpp)
 add_subdirectory(Beam)
 add_subdirectory(Calculation)
 add_subdirectory(Process)
 add_subdirectory(User)
+if(USE-FFTW)
+    add_subdirectory(fftwpp)
+    include_directories(${FFTW_INCLUDE_DIR})
+endif(USE-FFTW)
 
 include_directories(${RESBOS_SOURCE_DIR}/include)
 include_directories(${LHAPDF_INCLUDE_DIR})
-include_directories(${FFTW_INCLUDE_DIR})
 add_library(Resbos "")
 target_link_libraries(Resbos ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY})
 target_sources(Resbos
@@ -27,11 +29,7 @@ install(TARGETS Resbos
         RUNTIME DESTINATION bin)
 
 add_library(MCFMInterface "")
-if(USE-GZIP)
-target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads gzstream dl)
-else(USE-GZIP)
-target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${LHAPDF_LIBRARY} Threads::Threads dl)
-endif(USE-GZIP)
+target_link_libraries(MCFMInterface ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ${RESBOS_LIBRARIES} dl)
 target_sources(MCFMInterface
     PRIVATE
     MCFMInterface.cc
@@ -48,11 +46,7 @@ add_executable(resbos main.cc ResBos.cc)
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
 #add_compile_definitions(DEBUG)
-if(USE-GZIP)
-    target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser gzstream Threads::Threads dl ${Backtrace_LIBRARIES} ${GPERFTOOLS_LIBRARIES})
-else(USE-GZIP)
-    target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser Threads::Threads dl ${Backtrace_LIBRARIES} ${GPERFTOOLS_LIBRARIES})
-endif(USE-GZIP)
+target_link_libraries(resbos ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser ${RESBOS_LIBRARIES} dl)
 
 
 install(TARGETS resbos
