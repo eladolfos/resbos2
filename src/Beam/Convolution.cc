@@ -15,9 +15,11 @@
 #include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
 
+#ifdef USING_FFTW
 #include "fftwpp/Complex.h"
 #include "fftwpp/fftw++.h"
 #include "fftwpp/convolution.h"
+#endif
 
 #ifdef HAVE_GZIP
 #include "gzstream/gzstream.h"
@@ -295,9 +297,9 @@ namespace Beam {
         }
         return 0;
     }
-
     // Testing Convolution calculation for C1xF using FFTs
     void Convolution::CalcC1GridFFTTest(int mode) {
+#ifdef USING_FFTW
         switch(mode) {
             case 0:
                 std::cout << "Initializing C1xF... ";
@@ -382,10 +384,12 @@ namespace Beam {
         utils::deleteAlign(PDFComplexGluon);
         utils::deleteAlign(C1qqVec);
         utils::deleteAlign(C1qgVec);
+#endif
     }
 
     // Testing Convolution calculation for C2xF using FFTs
     void Convolution::CalcC2GridFFTTest(int mode) {
+#ifdef USING_FFTW
         switch(mode) {
             case 0:
                 std::cout << "Initializing C2xF... ";
@@ -503,6 +507,7 @@ namespace Beam {
         utils::deleteAlign(C2qgVec);
         utils::deleteAlign(C2qqbVec);
         utils::deleteAlign(C2qqpVec);
+#endif
     }
     
     // Convolution calculation for C1xF using default integration techniques

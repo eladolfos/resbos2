@@ -31,7 +31,7 @@ inline GridType ToGridType(const char s) {
     else if(s == 'P') return GridType::Pert;
     else if(s == 'W') return GridType::WmA;
     else if(s == 'Y') return GridType::Y;
-    else throw std::runtime_error(std::string("Grid is corrupt. " + std::to_string(s) + " is not a valid grid type"));
+    else throw std::runtime_error("Grid is corrupt. " + std::to_string(s) + " is not a valid grid type");
 }
 
 #endif
