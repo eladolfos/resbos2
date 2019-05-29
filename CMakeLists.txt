@@ -160,6 +160,7 @@ set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${Backtrace_LIBRARIES})
 
 # Logging settings
 add_definitions(-DLOGURU_WITH_STREAMS=1)
+add_definitions(-DLOGURU_UNSAFE_SIGNAL_HANDLER=0)
 
 # Optionally search for OpenMP
 if(USE-OPENMP)
