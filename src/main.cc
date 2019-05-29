@@ -1,6 +1,8 @@
 #include "ResBos/main.hh"
 #include "ResBos/Random.hh"
 #include "ResBos/Histogram.hh"
+#include "ResBos/MPI.hh"
+
 
 #include "ResBos/loguru.hpp"
 #include "CLI/CLI.hpp"
@@ -38,6 +40,12 @@ void PrintSplash() {
 
 // Main function
 int main(int argc, char* argv[]) {
+    // Run MPI startup if MPI is available
+#ifdef USING_MPI
+    MPI_Init(&argc,&argv);
+#endif 
+    ResBos::MPI *mpi = new ResBos::MPI();
+
     // Startup logger
     loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
     loguru::init(argc,argv);
@@ -266,6 +274,10 @@ int main(int argc, char* argv[]) {
     LOG_F(INFO,"ResBos finished successfully");
 
     loguru::shutdown();
+
+#ifdef USING_MPI
+    MPI_Finalize();
+#endif 
     return 0;
 }
 
