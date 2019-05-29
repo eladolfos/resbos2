@@ -59,7 +59,7 @@ class Higgs : public Process {
         const InitialState initState = InitialState::gg;
         HiggsDecay decay;        
         double MassCorrections(double) const;
-        double BrH2AA(double) const;
+        double BrHDecay(HiggsDecay,double) const;
 
         std::map<HiggsDecay,Utility::Grid1D> BrHGrid;
 

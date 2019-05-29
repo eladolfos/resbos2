@@ -36,12 +36,14 @@ void Higgs::Initialize(const IO::Settings &settings) {
         mass2 = GetEW().GetMwReal();
         nDim = 11;
         decay = HiggsDecay::WW;
+        pids = {25,24,-24,11,-12,12,-11};
         LOG_F(INFO,"Higgs decay mode set to WW");
     } else if(settings.GetSettingString("HiggsDecay") == "ZZ") {
         mass1 = GetEW().GetMzReal();
         mass2 = GetEW().GetMzReal();
         nDim = 11;
         decay = HiggsDecay::ZZ;
+        pids = {25,23,23,11,-11,11,-11};
         LOG_F(INFO,"Higgs decay mode set to ZZ");
     } else if(settings.GetSettingString("HiggsDecay") == "AA") {
         mass1 = 0;
@@ -62,7 +64,7 @@ void Higgs::Initialize(const IO::Settings &settings) {
 
 // Process specific initialization for MCFM Interface
 void Higgs::InitializeMCFM() {
-
+    
 }
 
 double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
@@ -79,8 +81,20 @@ double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
         double propagator = pow(Q*Q-mH*mH,2)+pow(Q,4)*pow(gH/mH,2);
 
         double wt = MassCorrections(Q)*wgt[0]/propagator*32.0*M_PI*pow(Q,3)*gH;
-        return wt*BrH2AA(Q);
+        return wt*BrHDecay(decay,Q);
     } else if(decay == HiggsDecay::WW || decay == HiggsDecay::ZZ) {
+        // Input array for HiggsDecay::WW or HiggsDecay::ZZ
+        // psPoint[0]  = Q
+        // psPoint[1]  = q_T
+        // psPoint[2]  = y
+        // psPoint[3]  = theta_star
+        // psPoint[4]  = phi_star (Not used in resummed or asymptotic piece)
+        // psPoint[5]  = M_V1^2
+        // psPoint[6]  = M_V2^2
+        // psPoint[7]  = pL1 . pL3
+        // psPoint[8]  = pL2 . pL4
+        // psPoint[9]  = pL1 . pL4
+        // psPoint[10] = pL2 . pL3
 
     } else throw std::runtime_error("Higgs: Decay mode not implemented");
     
@@ -188,8 +202,8 @@ double Higgs::MassCorrections(double Q) const {
     return std::norm(3.0/4.0*A);
 }
 
-double Higgs::BrH2AA(double Q) const {
-    return BrHGrid.at(HiggsDecay::AA).Interpolate(Q)/BrHGrid.at(HiggsDecay::Width).Interpolate(Q);
+double Higgs::BrHDecay(HiggsDecay decay,double Q) const {
+    return BrHGrid.at(decay).Interpolate(Q)/BrHGrid.at(HiggsDecay::Width).Interpolate(Q);
 }
 
 void Higgs::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
