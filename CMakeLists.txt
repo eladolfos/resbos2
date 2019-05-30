@@ -263,14 +263,6 @@ file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/Grids)
 # Copy over default resbos.config file
 configure_file(resbos.config resbos.config COPYONLY)
 
-# Let CMake monitor git status to ease bug reporting
-include(GetGitRevisionDescription)
-get_git_head_revision(GIT_REFSPEC GIT_SHA1)
-git_local_changes_file(GIT_CHANGED_FILES)
-MESSAGE(STATUS ${GIT_CHANGED_FILES})
-configure_file("${CMAKE_CURRENT_SOURCE_DIR}/src/GitSHA1.cc.in" "${CMAKE_CURRENT_SOURCE_DIR}/src/GitSHA1.cc" @ONLY)
-
-
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
     MESSAGE(STATUS "Enabling tests")

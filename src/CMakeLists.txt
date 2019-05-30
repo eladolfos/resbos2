@@ -1,3 +1,9 @@
+# Let CMake monitor git status to ease bug reporting
+include(GetGitRevisionDescription)
+get_git_head_revision(GIT_REFSPEC GIT_SHA1)
+git_local_changes_file(GIT_CHANGED_FILES)
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/GitSHA1.cc.in" "${CMAKE_CURRENT_SOURCE_DIR}/GitSHA1.cc" @ONLY)
+
 if(USE-GZIP)
     add_subdirectory(gzstream)
 endif(USE-GZIP)
