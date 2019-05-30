@@ -21,6 +21,13 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 set(RESBOS_DOWNLOAD_DIR ${RESBOS_SOURCE_DIR}/Downloads CACHE PATH
     "Directory to download tarballs into.")
 
+# Set default build type if none set
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    MESSAGE(STATUS "No build type selected, defaulting to Release")
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Build type (default Release)" FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
+endif()
+
 # Options
 option(USE-ROOT "Enable histogramming with ROOT" OFF)
 option(USE-YODA "Enable histogramming with YODA" OFF)
