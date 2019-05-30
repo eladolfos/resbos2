@@ -16,7 +16,7 @@ set(RESBOS_VERSION_PATCH 0)
 set(RESBOS_VERSION "${RESBOS_VERSION_MAJOR}.${RESBOS_VERSION_MINOR}.${RESBOS_VERSION_PATCH}")
 
 set(RESBOS_CMAKE_DIR "${RESBOS_SOURCE_DIR}/CMake")
-set(CMAKE_MODULE_PATH ${RESBOS_CMAKE_DIR} ${CMAKE_MODULE_PATH})
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 
 set(RESBOS_DOWNLOAD_DIR ${RESBOS_SOURCE_DIR}/Downloads CACHE PATH
     "Directory to download tarballs into.")
@@ -262,6 +262,14 @@ file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/Grids)
 
 # Copy over default resbos.config file
 configure_file(resbos.config resbos.config COPYONLY)
+
+# Let CMake monitor git status to ease bug reporting
+include(GetGitRevisionDescription)
+get_git_head_revision(GIT_REFSPEC GIT_SHA1)
+git_local_changes_file(GIT_CHANGED_FILES)
+MESSAGE(STATUS ${GIT_CHANGED_FILES})
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/src/GitSHA1.cc.in" "${CMAKE_CURRENT_SOURCE_DIR}/src/GitSHA1.cc" @ONLY)
+
 
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)

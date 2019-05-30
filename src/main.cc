@@ -2,6 +2,7 @@
 #include "ResBos/Random.hh"
 #include "ResBos/Histogram.hh"
 #include "ResBos/MPI.hh"
+#include "ResBos/GitSHA1.hh"
 
 
 #include "ResBos/loguru.hpp"
@@ -36,6 +37,15 @@ void PrintSplash() {
     std::cout << "**              Version: 2.0.0                    **" << std::endl;
     std::cout << "****************************************************" << std::endl;
     std::cout << "****************************************************" << std::endl; 
+    std::cout << std::endl;
+    std::cout << "GIT SHA INFO: " << GitSHA1 << std::endl << std::endl;
+    if(GitModified.size() != 0) {
+        std::cout << "GIT LOCAL CHANGES IN:" << std::endl;
+        for(auto file : GitModified) {
+            std::cout << "\t- " << file << std::endl; 
+        }
+        std::cout << std::endl;
+    }
 }
 
 // Main function
