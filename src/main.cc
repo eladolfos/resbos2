@@ -39,9 +39,12 @@ void PrintSplash() {
     std::cout << "****************************************************" << std::endl; 
     std::cout << std::endl;
     std::cout << "GIT SHA INFO: " << GitSHA1 << std::endl << std::endl;
+    LOG_S(INFO) << "GIT SHA INFO: " << GitSHA1;
     if(GitModified.size() != 0) {
         std::cout << "GIT LOCAL CHANGES IN:" << std::endl;
+        LOG_S(INFO) << "GIT LOCAL CHANGES IN:";
         for(auto file : GitModified) {
+            LOG_F(INFO,"\t- %s",file.c_str()); 
             std::cout << "\t- " << file << std::endl; 
         }
         std::cout << std::endl;
