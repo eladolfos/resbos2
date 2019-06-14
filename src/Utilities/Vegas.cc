@@ -16,6 +16,38 @@
 #include <algorithm>
 #include <iomanip>
 
+VegasResult::VegasResult(size_t size_, bool weighted_) : size(size_), weighted(weighted_) {
+    mean.resize(size);
+    var.resize(size);
+    for(auto &i : var) 
+        i.resize(size);
+    n = 0;
+}
+
+void VegasResult::Update(VegasBatch mean_, VegasBatch2D var_) {
+    if(weighted) {
+
+    } else {
+        for(size_t i = 0; i < size; ++i) {
+            n += 1;
+            mean[i] += mean_[i];
+            mean[i] /= n;
+            for(size_t j = 0; j < size; ++j) {
+                var[i][j] += var_[i][j];
+                var[i][j] /= (n*n);
+            }
+        }
+    }
+}
+
+bool VegasResult::Converged(const double& rtol, const double& atol) const {
+    for(size_t i = 0; i < size; ++i) {
+        if(std::sqrt(var[i][i]) > rtol + atol*std::abs(mean[i])) return false;
+    }
+    return true;
+}
+
+/*
 Vegas::Vegas(const size_t& dim, const int& iseed, const int& itmax, const int& calls, const int& nThreads_) noexcept :
         nDim{dim}, itmx{itmax}, ncall{calls}, nThreads{nThreads_} { ///Vegas initialization function
     for(int iThread = 0; iThread < nThreads; ++iThread) rand.push_back(Random(iseed+iThread));
@@ -276,7 +308,7 @@ void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the p
             }
         }
     }
-}
+}*/
 
 
 

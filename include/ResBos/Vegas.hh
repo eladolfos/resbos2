@@ -37,13 +37,13 @@ class VegasResult {
         void Update(VegasBatch, VegasBatch2D);
         std::vector<VegasPt> GetResult() const {return result;}
         VegasPt GetResult(const size_t& i) const {return result[i];}
-        bool Converged(const double& rtol, const double& atol) const;
+        bool Converged(const double&, const double&) const;
 
     private:
         VegasBatch mean;
         VegasBatch2D var;
         std::vector<VegasPt> result;
-        size_t size;
+        size_t size, n;
         bool weighted;
 }
 
