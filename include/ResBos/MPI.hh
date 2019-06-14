@@ -1,6 +1,11 @@
 #ifndef RESBOS_MPI_HH
 #define RESBOS_MPI_HH
 
+#include <iostream>
+
+#include "mpi.h"
+#include "ResBos/loguru.hpp"
+
 namespace ResBos {
 
 class MPI {

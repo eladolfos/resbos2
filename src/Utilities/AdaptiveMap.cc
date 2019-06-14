@@ -1,0 +1,190 @@
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+#include "ResBos/AdaptiveMap.hh"
+#include "ResBos/Random.hh"
+#include "ResBos/Utility.hh"
+
+using namespace Utility;
+using lim = std::numeric_limits<double>;
+
+AdaptiveMap::AdaptiveMap(const Vector2D& grid_, const size_t& nbins_) {
+    for(auto dim : grid_) {
+        std::sort(dim.begin(), dim.end());
+    }
+
+    if(grid_[0].size() < 2) 
+        throw std::runtime_error("AdaptiveMap: Grid must have at least 2 entries in each dimension.");
+    
+    InitGrid(grid_,true);
+
+    sumF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
+    nF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
+
+    if(nbins_ != 0 && nbins_ != bins[0].size()) {
+        if(bins[0].size() == 1) MakeUniform(nbins_);
+        else Adapt(nbins_);
+    }
+}
+
+std::array<double,2> AdaptiveMap::Region(const size_t& dim) const {
+    return {grid[dim].front(), grid[dim].back()};
+}
+
+std::vector<std::array<double,2>> AdaptiveMap::AllRegion() const {
+    std::vector<std::array<double,2>> result;
+    for(size_t i = 0; i < grid.size(); ++i) {
+        result.push_back(Region(i));
+    }
+    return result;
+}
+
+std::string AdaptiveMap::Settings(const size_t& ngrid) const {
+    std::string ans = "";
+    if(ngrid > 0) { 
+        size_t nskip = size_t(nbins/ngrid);
+        if(nskip < 1) nskip = 1;
+        size_t start = nskip/2;
+        for(size_t d = 0; d <  grid.size(); ++d) {
+            ans += "grid[" + std::to_string(d) + "] = ";
+            for(size_t i = start; i < grid[d].size(); i += nskip) {
+                ans += std::to_string(grid[d][i]) + ", ";
+            }
+        }
+    }
+    ans.erase(ans.end() - 2);
+    return ans;
+}
+
+std::vector<double> AdaptiveMap::Random() {
+     
+}
+
+std::vector<double> AdaptiveMap::operator()(const std::vector<double>& y) {
+    jacobian = 1.0;
+    std::vector<double> x(y.size(),0);
+    for(size_t d = 0; d < grid.size(); ++d) {
+        double yNbins = y[d]*nbins;
+        size_t iY = size_t(yNbins);
+        double dY = yNbins - iY;
+        if(iY < nbins) {
+            x[d] = grid[d][iY] + bins[d][iY]*dY;
+            jacobian *= bins[d][iY]*nbins;
+        } else {
+            x[d] = grid[d][nbins];
+            jacobian *= bins[d][nbins-1]*nbins;
+        }
+    }
+
+    return x;
+}
+
+void AdaptiveMap::InitGrid(const Vector2D& grid_, const bool& init) {
+    ndims = grid_.size();
+    nbins = grid_[0].size() - 1;
+    grid = grid_;
+
+    if(init || bins.size() != ndims || bins[0].size() != nbins)
+        bins = Vector2D(ndims,std::vector<double>(nbins,0));
+
+    for(size_t dim = 0; dim < ndims; ++ndims) {
+        for(size_t bin = 0; bin < nbins; ++nbins) {
+            bins[dim][bin] = grid[dim][bin+1] - grid[dim][bin];
+        }
+    }
+}
+
+void AdaptiveMap::MakeUniform(const size_t& nbins_) {
+    if(nbins_ == 0) nbins = bins[0].size();
+    else nbins = nbins_;
+    if(nbins < 1) 
+        throw std::runtime_error("AdaptiveMap: Requesting " + std::to_string(nbins) 
+                + ", but minimum is 1");
+
+    Vector2D newGrid(ndims,std::vector<double>(nbins+1,0));
+    for(size_t dim = 0; dim < ndims; ++dim) {
+        newGrid[dim] = Linspace(grid[dim].front(), grid[dim].back(), nbins_+1);
+    }
+
+    InitGrid(newGrid);
+}
+
+void AdaptiveMap::AddTrainingData(const std::vector<double>& y, const double& f) {
+    for(size_t dim = 0; dim < ndims; ++dim) {
+        size_t iY = y[dim]*nbins;
+        sumF[dim][iY] += std::abs(f);
+        nF[dim][iY] += 1;
+    }
+}
+
+void AdaptiveMap::Adapt(const double& alpha, const size_t& nbins_) {
+    size_t oldBins = nbins;
+    size_t newBins;
+    if(nbins_ == 0) newBins = oldBins;
+    else newBins = nbins_;
+
+    if(newBins < 1) 
+        throw std::runtime_error("AdaptiveMap: Requesting " + std::to_string(newBins) 
+                + ", but minimum is 1");
+   
+    Vector2D newGrid(ndims,std::vector<double>(newBins+1,0));
+    if(nbins == 1) {
+        for(size_t dim = 0; dim < ndims; ++dim) {
+            newGrid[dim][0] = grid[dim].front();
+            newGrid[dim][1] = grid[dim].back();
+        }
+        InitGrid(newGrid);
+        return;
+    }
+
+    std::vector<double> averageF(oldBins,1), tmpF;
+    if(alpha > 0 && oldBins > 1) {
+        tmpF.resize(oldBins,0);
+    }
+    for(size_t dim = 0; dim < ndims; ++dim) {
+        if(!sumF.empty() && alpha != 0) 
+            for(size_t i = 0; i < oldBins; ++i) averageF[i] = sumF[dim][i]/nF[dim][i];
+
+        if(alpha > 0 && oldBins > 1) {
+            tmpF[0] = (3*averageF[0]+averageF[1])/4;
+            tmpF[tmpF.size()-1] = (3*averageF[averageF.size()-1]+averageF[averageF.size()-2])/4;
+            double totSumF = tmpF[0] + tmpF[tmpF.size()-1];
+            for(size_t i = 1; i < oldBins-1; ++i) {
+                tmpF[i] = (6*averageF[i] + averageF[i-1] + averageF[i+1]) / 8;
+                totSumF += tmpF[i];
+            }
+
+            if(totSumF > 0) 
+                for(size_t i = 0; i < oldBins; ++i) averageF[i] = tmpF[i] / totSumF + lim::min();
+            else
+                for(size_t i = 0; i < oldBins; ++i) averageF[i] = lim::min();
+
+            for(size_t i = 0; i < oldBins; ++i) 
+                averageF[i] = pow(-(1-averageF[i])/log(averageF[i]),alpha);
+        }
+
+        newGrid[dim][0] = grid[dim][0];
+        newGrid[dim].back() = grid[dim].back();
+        size_t j = 0;
+        double accumF = 0, fBins = 0;
+        for(size_t i = 0; i < newBins; ++i) fBins += averageF[i];
+        fBins /= newBins;
+        for(size_t i = 1; i < newBins; ++i) {
+            while(accumF < fBins) {
+                if(j < oldBins) accumF += averageF[j];
+                else break;
+                if(accumF > fBins) {
+                    accumF -= fBins;
+                    newGrid[dim][i] = grid[dim][j+1]-(accumF/averageF[j])*bins[dim][j];
+                }
+                j+=1;
+            }
+            break;
+        }
+
+        InitGrid(newGrid);
+        sumF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
+        nF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
+    }
+}

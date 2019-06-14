@@ -19,6 +19,24 @@
 
 // Function to print out a splash to remind the user of the code and to let them know what to cite
 void PrintSplash() {
+    LOG_S(INFO) << "****************************************************";
+    LOG_S(INFO) << "****************************************************";
+    LOG_S(INFO) << "**                           ///////              **";
+    LOG_S(INFO) << "**     ____            ____  /////           ___  **";
+    LOG_S(INFO) << "**    / __ \\___  _____/ __ )____  _____     |__ \\ **";
+    LOG_S(INFO) << "**   / /_/ / _ \\/ ___/ __  / __ \\/ ___/_______/ / **";
+    LOG_S(INFO) << "**  / _, _/  __(__  ) /_/ / /_/ (__  )_____/ __/  **";
+    LOG_S(INFO) << "** /_/ |_|\\___/____/_____/\\____/____/     /____/  **";
+    LOG_S(INFO) << "**                        /                       **";
+    LOG_S(INFO) << "**   ---------->---------+---------<----------    **";
+    LOG_S(INFO) << "**                      /|                        **";
+    LOG_S(INFO) << "**                     / |                        **";
+    LOG_S(INFO) << "**                    /  |                        **";
+    LOG_S(INFO) << "**                                                **";
+    LOG_S(INFO) << "****************************************************";
+    LOG_S(INFO) << "****************************************************";
+    LOG_S(INFO) << "ResBos: Version 2.0.0";
+    LOG_S(INFO) << "Author: Joshua Isaacson";
     std::cout << "****************************************************" << std::endl; 
     std::cout << "****************************************************" << std::endl; 
     std::cout << "**                           ///////              **" << std::endl;
@@ -53,12 +71,6 @@ void PrintSplash() {
 
 // Main function
 int main(int argc, char* argv[]) {
-    // Run MPI startup if MPI is available
-#ifdef USING_MPI
-    MPI_Init(&argc,&argv);
-#endif 
-    ResBos::MPI *mpi = new ResBos::MPI();
-
     // Startup logger
     loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
     loguru::init(argc,argv);
@@ -99,6 +111,12 @@ int main(int argc, char* argv[]) {
     TThread::Initialize();
 #endif
 #endif
+
+    // Run MPI startup if MPI is available
+#ifdef USING_MPI
+    MPI_Init(&argc,&argv);
+#endif 
+    ResBos::MPI *mpi = new ResBos::MPI();
 
 
     // Setup the ResBos class to hold all the needed peices
@@ -224,7 +242,6 @@ int main(int argc, char* argv[]) {
             resbos -> GetCalculation() -> GridGen();
             resbos -> GetCalculation() -> SaveGrid();
         } else {
-            std::cout << "Here" << std::endl;
             resbos -> GetCalculation() -> BSpacePlot(91.18,0);
             return 0;
         }
@@ -241,7 +258,8 @@ int main(int argc, char* argv[]) {
 
 
     LOG_F(INFO,"Beginning VEGAS integration");
-    Vegas vegas(resbos -> GetProcess() ->GetNDim(), settings.GetSetting<int>("iseed"), settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
+    int iseed = settings.GetSetting<int>("iseed");
+    Vegas vegas(resbos -> GetProcess() ->GetNDim(), iseed, settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
     std::vector<double> low(resbos -> GetProcess() -> GetNDim(),0), high(resbos -> GetProcess() -> GetNDim(),1);
     vegas.SetRange(low,high);
     vegas.VEGAS(resbos->GetXSect());

@@ -47,6 +47,21 @@ namespace IO {
         defaultSettings["ms"] = "0";
         defaultSettings["md"] = "0";
         defaultSettings["mu"] = "0";
+        
+        // Default Vegas Settings
+        defaultSettings["evaluations"] = "1000";
+        defaultSettings["maxinc"] = "1000";
+        defaultSettings["nHCubeBatch"] = "1000";
+        defaultSettings["maxNHCube"] = "1e9";
+        defaultSettings["maxNevalHCube"] = "1e7";
+        defaultSettings["iterations"] = "10";
+        defaultSettings["alpha"] = "0.5";
+        defaultSettings["beta"] = "0.75";
+        defaultSettings["adapt"] = "true";
+        defaultSettings["adaptErrors"] = "false";
+        defaultSettings["vegas_rtol"] = "0";
+        defaultSettings["vegas_atol"] = "0";
+        defaultSettings["sync"] = "true";
     }
 
     void Settings::AddSetting(std::string name, std::string value) {

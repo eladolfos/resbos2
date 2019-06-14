@@ -4,7 +4,7 @@ namespace ResBos {
 
     MPI::MPI() {
 #ifdef USING_MPI
-        m_comm = MPI_COMM_WORLD;
+        mComm = MPI_COMM_WORLD;
 #endif
     }
 

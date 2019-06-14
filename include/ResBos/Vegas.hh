@@ -8,10 +8,14 @@
 #include <fstream>
 #include <cmath>
 #include <iostream>
+#include <map>
 
+#include "ResBos/AdaptiveMap.hh"
 #include "ResBos/Random.hh"
 
-#define TINY 1.0E-30
+namespace IO {
+    class Settings;
+}
 
 class KBNSummation{
     public:
@@ -23,13 +27,72 @@ class KBNSummation{
         double sum, correction;
 };
 
+using VegasPt = std::array<double,2>;
+using VegasBatch = std::vector<double>;
+using VegasBatch2D = std::vector<std::vector<double>>;
+
+class VegasResult {
+    public:
+        VegasResult(size_t size_, bool weighted_ = true);
+        void Update(VegasBatch, VegasBatch2D);
+        std::vector<VegasPt> GetResult() const {return result;}
+        VegasPt GetResult(const size_t& i) const {return result[i];}
+        bool Converged(const double& rtol, const double& atol) const;
+
+    private:
+        VegasBatch mean;
+        VegasBatch2D var;
+        std::vector<VegasPt> result;
+        size_t size;
+        bool weighted;
+}
+
+class Vegas {
+    public:
+        Vegas(const Utility::AdaptiveMap, const IO::Settings&);
+        void Set(const IO::Settings&);
+        void Set(std::map<std::string,std::string>&);
+        std::string Settings(const size_t& ngrid=0);
+        VegasPt Random(std::vector<double>&, std::vector<double>& y_);
+
+        VegasPt operator ()(const std::function<double(double*,double)>&);
+        std::vector<VegasPt> operator ()(
+                const std::function<std::vector<double>(double*,double)>&);
+        
+    private:
+        static void SynchronizeMPI();
+
+        void Setup();
+        void FillSigF(const std::function<double(std::vector<double>)>&,
+                      size_t hcubeBase, size_t hcubeBatch);
+        void FillSigF(const std::function<std::vector<double>(std::vector<double>)>&,
+                      size_t hcubeBase, size_t hcubeBatch);
+        int GetMPIRank();
+        int mpiRank;
+        std::vector<double> sigF;
+        VegasBatch jac, fdv2;
+        VegasBatch2D x, y; 
+        std::vector<int> nevalHCube;
+        double sumSigF;
+        Utility::AdaptiveMap map;
+        size_t neval, nitn, maxinc, nHCubeBatch, maxHCube, maxNevalHCube, minNevalHCube;
+        size_t ndims, nstrats, nincrements, nhCube;
+        double alpha, beta, rtol, atol;
+        bool adapt, adaptErrors, sync;
+        VegasResult result;
+};
+
+/*
 class Vegas{
     public:
         Vegas(const size_t&, const int&, const int&, const int&, const int&) noexcept;
+        virtual ~Vegas();
+
         void SetRange(std::vector<double>,std::vector<double>);
         void SetInit(int init_) noexcept {init = init_;}
         void SetItmx(int itmx_) noexcept {itmx = itmx_;}
         inline void SetNCalls(int nCalls) noexcept {ncall = nCalls;};
+
         double VEGAS(std::function<double(double*,double)> f) noexcept;
         double GetResult() {return result;}
         double GetError() {return sd;}
@@ -66,5 +129,5 @@ class Vegas{
 };
 
 uint64_t next(uint64_t x);
-
+*/
 #endif
