@@ -71,6 +71,12 @@ void PrintSplash() {
 
 // Main function
 int main(int argc, char* argv[]) {
+    // Run MPI startup if MPI is available
+#ifdef USING_MPI
+    MPI_Init(&argc,&argv);
+#endif 
+    ResBos::MPI *mpi = new ResBos::MPI();
+
     // Startup logger
     loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
     loguru::init(argc,argv);
