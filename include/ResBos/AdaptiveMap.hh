@@ -53,6 +53,7 @@ class AdaptiveMap {
 
         std::vector<double> Random();
         std::vector<double> operator ()(const std::vector<double>&);
+        void MPISync();
 
     private:
         void InitGrid(const Vector2D&, const bool& init=false);

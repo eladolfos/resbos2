@@ -78,6 +78,9 @@ class MPI {
 #endif
 };
 
+extern MPI *mpi;
+
 }
+
 
 #endif

@@ -5,6 +5,10 @@
 #include "ResBos/Random.hh"
 #include "ResBos/Utility.hh"
 
+#if USING_MPI
+#include "ResBos/MPI.hh"
+#endif
+
 using namespace Utility;
 
 AdaptiveMap::AdaptiveMap(const size_t& ndims_) {
@@ -166,6 +170,24 @@ void AdaptiveMap::Map(Vector2D& y, Vector2D& x, Vector& jac) {
                 x[i][dim] = grid[dim][nbins];
                 jac[i] *= bins[dim][nbins-1]*nbins;
             }
+        }
+    }
+}
+
+void AdaptiveMap::MPISync() {
+    size_t size = ndims*nbins;
+    double *vals = new double[2*size];
+    for(size_t dim = 0; dim < ndims; ++dim) {
+        for(size_t bin = 0; bin < nbins; ++bin) {
+            vals[dim*nbins+bin] = sumF[dim][bin];
+            vals[dim*nbins+bin+size] = nF[dim][bin];
+        }
+    }
+    ResBos::mpi -> ReduceAll(vals, 2*size, MPI_DOUBLE, MPI_SUM);
+    for(size_t dim = 0; dim < ndims; ++dim) {
+        for(size_t bin = 0; bin < nbins; ++bin) {
+            sumF[dim][bin] = vals[dim*nbins+bin];
+            nF[dim][bin] = int(vals[dim*nbins+bin+size]);
         }
     }
 }

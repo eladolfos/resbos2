@@ -19,6 +19,10 @@
 #include "ResBos/Settings.hh"
 #include "ResBos/Vegas.hh"
 
+#ifdef USING_MPI
+#include "ResBos/MPI.hh"
+#endif
+
 VegasResult::VegasResult(bool weighted_) : weighted(weighted_) {
     mean = mean2 = var = var2 = 0;
     meanDivVar = mean2DivVar = OneDivVar = 0;
@@ -75,7 +79,11 @@ Vegas::Vegas(const Utility::AdaptiveMap& map_, const IO::Settings& settings) : m
     lastNEval = 0;
     
     Set(settings);
-    rand = new Random(settings.GetSetting<int>("iSeed"));
+    size_t seed = settings.GetSetting<size_t>("iSeed");
+#if USING_MPI
+    seed += ResBos::mpi -> Rank();
+#endif
+    rand = new Random(seed);
 }
 
 void Vegas::Set(const IO::Settings& settings) {
@@ -150,7 +158,6 @@ void Vegas::Setup() {
         if(ni > ns) ni = ns;
     }
 
-    std::cout << "here" << std::endl;
     // Rebuild map with correct number of increments
     map.Adapt(0,ni);
 
@@ -171,9 +178,10 @@ void Vegas::Setup() {
 }
         
 void Vegas::SynchronizeMPI() {
-#ifdef USING_MPI
-    //TODO: Synchronize Random number generators
-#endif
+//#ifdef USING_MPI
+//    if(ResBos::mpi -> Rank() == 0) 
+//         
+//#endif
 }
 
 void Vegas::RandomBatch(size_t cubeBase, size_t nCubeBatch_, 
@@ -251,7 +259,17 @@ Batch Vegas::MakeBatch(const std::function<double(std::vector<double>,double)>& 
 }
 
 VegasPt Vegas::operator() (const std::function<double(std::vector<double>,double)>& fcn) {
-    SynchronizeMPI();
+    static const std::string format = "%3s   %-23s    %-23s   %8s";
+    static const std::string header = string_format(format,"itn","integral","wgt average","chi2/dof");
+#if USING_MPI
+    if(ResBos::mpi -> Rank() == 0) {
+#endif
+        std::cout << header << std::endl;
+        std::cout << std::string(header.size(), '-') << std::endl;
+#if USING_MPI
+    }
+#endif
+
     Batch sigF_ = sigF;
 
     for(size_t itn = 0; itn < nitn; ++itn) {
@@ -297,15 +315,48 @@ VegasPt Vegas::operator() (const std::function<double(std::vector<double>,double
         }
 
         // Accumulate result from this iteration
+#if USING_MPI
+        double data[2];
+        if(adapt) {
+            data[0] = mean/var;
+            data[1] = 1.0/var;
+        } else {
+            data[0] = mean;
+            data[1] = var;
+        }
+        ResBos::mpi -> ReduceAll(data, 2, MPI_DOUBLE, MPI_SUM); 
+        if(adapt) {
+            mean = data[0]/data[1];
+            var = 1.0/data[1];
+        } else {
+            mean = data[0] / ResBos::mpi -> Size();
+            var = data[1] / ResBos::mpi -> Size();
+        }
+        map.MPISync();
+#endif
         result.Update(mean,var);
 
         if(beta > 0 && adapt) sumSigF = sumSigF_;
         if(alpha > 0 && adapt) map.Adapt(alpha);
 
-        std::cout << result.Summary() << std::endl;
+#if USING_MPI
+        if(ResBos::mpi -> Rank() == 0) {
+#endif
+            std::cout << result.Summary() << std::endl;
+#if USING_MPI
+        }
+#endif
 
         if(result.Converged(rtol,atol)) break;
     }
+
+#if USING_MPI
+    if(ResBos::mpi -> Rank() == 0) {
+#endif
+        std::cout << std::string(header.size(), '-') << std::endl << std::endl;
+#if USING_MPI
+    }
+#endif
 
     return result.GetResult();
 }

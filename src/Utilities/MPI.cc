@@ -2,6 +2,8 @@
 
 namespace ResBos {
 
+    MPI *mpi(NULL);
+
     MPI::MPI() {
 #ifdef USING_MPI
         mComm = MPI_COMM_WORLD;

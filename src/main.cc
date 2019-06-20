@@ -71,10 +71,21 @@ void PrintSplash() {
 
 // Main function
 int main(int argc, char* argv[]) {
+    // Run MPI startup if MPI is available
+#ifdef USING_MPI
+    MPI_Init(&argc,&argv);
+#endif 
+    ResBos::mpi = new ResBos::MPI();
+
     // Startup logger
     loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
     loguru::init(argc,argv);
-    loguru::add_file("resbos.log",loguru::Truncate,loguru::Verbosity_INFO);
+#ifdef USING_MPI
+    std::string logfile = "resbos_" + std::to_string(ResBos::mpi -> Rank()) + ".log";
+#else
+    std::string logfile = "resbos.log";
+#endif
+    loguru::add_file(logfile.c_str(),loguru::Truncate,loguru::Verbosity_INFO);
     PrintSplash();
 
     // Default config file to be used and output files to be stored
@@ -112,14 +123,8 @@ int main(int argc, char* argv[]) {
 #endif
 #endif
 
-    // Run MPI startup if MPI is available
-#ifdef USING_MPI
-    MPI_Init(&argc,&argv);
-#endif 
-    ResBos::MPI *mpi = new ResBos::MPI();
-
     // Setup the ResBos class to hold all the needed peices
-    LOG_F(INFO,"Starting ResBos");
+    LOG_F(INFO, "Starting ResBos");
     std::shared_ptr<ResBos::ResBos> resbos(std::make_shared<ResBos::ResBos>());
 
     LOG_S(INFO) << "Configuration File: " << cfgFile;
@@ -289,19 +294,25 @@ int main(int argc, char* argv[]) {
     }
 
     // Print out information at the end for completeness and ease for the user
-    LOG_S(INFO) << "Total Cross-Section: " << results[0] << " +/- " << results[1];
-    std::cout << std::left << std::endl;
-    std::cout.fill('=');
-    std::cout << std::setw(80) << "=" << std::endl;
-    std::cout.fill(' ');
-    std::cout << std::setw(10) << "|"  << std::setw(20) << "Process:" << std::setw(49) << resbos -> GetProcess() -> Name() << "|" << std::endl;
-    std::cout << std::setw(10) << "|"  << std::setw(20) << "ECM:" << std::setw(49) << std::to_string(resbos -> GetECM()) + " GeV" << "|" <<  std::endl;
-    std::cout << std::setw(10) << "|"  << std::setw(20) << "Beams:" << std::setw(49) << settings.GetSetting<std::string>("beam") << "|" << std::endl;
-    std::cout << std::setw(10) << "|"  << std::setw(20) << "Calculation:" << std::setw(49) << settings.GetSetting<std::string>("XSec") << "|" << std::endl;
-    std::cout << std::setw(10) << "|"  << std::setw(20) << "Cross-Section:" << std::setw(49) << std::to_string(results[0]) + " +/- " + std::to_string(results[1]) + " pb" << "|" << std::endl;
-    std::cout.fill('=');
-    std::cout << std::setw(80) << "" << std::endl;
-    std::cout << std::endl;
+#if USING_MPI
+    if(ResBos::mpi -> Rank() == 0) {
+#endif
+        LOG_S(INFO) << "Total Cross-Section: " << results[0] << " +/- " << results[1];
+        std::cout << std::left << std::endl;
+        std::cout.fill('=');
+        std::cout << std::setw(80) << "=" << std::endl;
+        std::cout.fill(' ');
+        std::cout << std::setw(10) << "|"  << std::setw(20) << "Process:" << std::setw(49) << resbos -> GetProcess() -> Name() << "|" << std::endl;
+        std::cout << std::setw(10) << "|"  << std::setw(20) << "ECM:" << std::setw(49) << std::to_string(resbos -> GetECM()) + " GeV" << "|" <<  std::endl;
+        std::cout << std::setw(10) << "|"  << std::setw(20) << "Beams:" << std::setw(49) << settings.GetSetting<std::string>("beam") << "|" << std::endl;
+        std::cout << std::setw(10) << "|"  << std::setw(20) << "Calculation:" << std::setw(49) << settings.GetSetting<std::string>("XSec") << "|" << std::endl;
+        std::cout << std::setw(10) << "|"  << std::setw(20) << "Cross-Section:" << std::setw(49) << std::to_string(results[0]) + " +/- " + std::to_string(results[1]) + " pb" << "|" << std::endl;
+        std::cout.fill('=');
+        std::cout << std::setw(80) << "" << std::endl;
+        std::cout << std::endl;
+#if USING_MPI
+    }
+#endif
 
     // Clean-up
     LOG_F(INFO,"Cleaning up");
