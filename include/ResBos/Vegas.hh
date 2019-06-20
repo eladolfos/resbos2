@@ -1,17 +1,32 @@
 #ifndef VEGAS_HH
 #define VEGAS_HH
 
-#include <stdint.h>
-#include <vector>
-#include <future>
 #include <algorithm>
-#include <fstream>
 #include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <future>
+#include <fstream>
 #include <iostream>
 #include <map>
+#include <memory>
+#include <string>
+#include <vector>
 
 #include "ResBos/AdaptiveMap.hh"
 #include "ResBos/Random.hh"
+
+using lim = std::numeric_limits<double>;
+
+// Code to format a string: 
+// taken from https://stackoverflow.com/questions/2342162/stdstring-formatting-like-sprintf
+template<typename ... Args>
+std::string string_format(const std::string& format, Args ... args) {
+    size_t size = snprintf(nullptr, 0, format.c_str(), args ...) + 1; // Extra space for '\0'
+    std::unique_ptr<char[]> buf(new char[size]);
+    snprintf(buf.get(), size, format.c_str(), args...);
+    return std::string(buf.get(), buf.get() + size - 1); // We don't want the '\0' inside
+}
 
 namespace IO {
     class Settings;
@@ -28,58 +43,61 @@ class KBNSummation{
 };
 
 using VegasPt = std::array<double,2>;
-using VegasBatch = std::vector<double>;
-using VegasBatch2D = std::vector<std::vector<double>>;
+using Batch = std::vector<double>;
+using BatchInt = std::vector<int>;
+using Batch2D = std::vector<std::vector<double>>;
 
 class VegasResult {
     public:
-        VegasResult(size_t size_, bool weighted_ = true);
-        void Update(VegasBatch, VegasBatch2D);
-        std::vector<VegasPt> GetResult() const {return result;}
-        VegasPt GetResult(const size_t& i) const {return result[i];}
+        VegasResult(bool weighted_ = true);
+        void Update(double, double);
+        VegasPt GetResult() const {return {mean, std::sqrt(var)};}
         bool Converged(const double&, const double&) const;
+        std::string Summary() const;
 
     private:
-        VegasBatch mean;
-        VegasBatch2D var;
-        std::vector<VegasPt> result;
+        std::vector<double> sMean, sVar;
+        double sum, sum2, sumVar;
+        double mean, mean2, meanDivVar, mean2DivVar;
+        double var, var2, OneDivVar;
         size_t size, n;
         bool weighted;
-}
+        double chi2() const;
+        double dof() const {return sMean.size() - 1;}
+};
 
 class Vegas {
     public:
-        Vegas(const Utility::AdaptiveMap, const IO::Settings&);
+        Vegas(const Utility::AdaptiveMap&, const IO::Settings&);
         void Set(const IO::Settings&);
-        void Set(std::map<std::string,std::string>&);
+        void Set(const std::map<std::string,std::string>&);
+        void Clear() {result = VegasResult(adapt);}
         std::string Settings(const size_t& ngrid=0);
-        VegasPt Random(std::vector<double>&, std::vector<double>& y_);
-
-        VegasPt operator ()(const std::function<double(double*,double)>&);
-        std::vector<VegasPt> operator ()(
-                const std::function<std::vector<double>(double*,double)>&);
+        void RandomBatch(size_t, size_t, Batch2D&, Batch2D&, Batch&, BatchInt&);
+        VegasPt operator ()(const std::function<double(std::vector<double>,double)>&);
         
     private:
         static void SynchronizeMPI();
 
         void Setup();
-        void FillSigF(const std::function<double(std::vector<double>)>&,
-                      size_t hcubeBase, size_t hcubeBatch);
-        void FillSigF(const std::function<std::vector<double>(std::vector<double>)>&,
-                      size_t hcubeBase, size_t hcubeBatch);
+//        void FillSigF(const std::function<double(std::vector<double>,double)>&,
+//                      size_t cubeBase, size_t cubeBatch);
+        Batch MakeBatch(const std::function<double(std::vector<double>,double)>&, Batch2D, Batch);
         int GetMPIRank();
         int mpiRank;
         std::vector<double> sigF;
-        VegasBatch jac, fdv2;
-        VegasBatch2D x, y; 
-        std::vector<int> nevalHCube;
+        Batch jac, fdv2;
+        Batch2D x, y; 
+        std::vector<size_t> nEvalCube;
         double sumSigF;
         Utility::AdaptiveMap map;
-        size_t neval, nitn, maxinc, nHCubeBatch, maxHCube, maxNevalHCube, minNevalHCube;
-        size_t ndims, nstrats, nincrements, nhCube;
+        size_t neval, nitn, maxinc, nCubeBatch, maxCube, maxEvalCube, minEvalCube;
+        size_t ndims, nstrats, nincrements, nCube, lastNEval;
         double alpha, beta, rtol, atol;
         bool adapt, adaptErrors, sync;
         VegasResult result;
+        std::function<double(std::vector<double>,double)> fcn;
+        Random* rand;
 };
 
 /*

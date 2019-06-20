@@ -71,12 +71,6 @@ void PrintSplash() {
 
 // Main function
 int main(int argc, char* argv[]) {
-    // Run MPI startup if MPI is available
-#ifdef USING_MPI
-    MPI_Init(&argc,&argv);
-#endif 
-    ResBos::MPI *mpi = new ResBos::MPI();
-
     // Startup logger
     loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
     loguru::init(argc,argv);
@@ -123,7 +117,6 @@ int main(int argc, char* argv[]) {
     MPI_Init(&argc,&argv);
 #endif 
     ResBos::MPI *mpi = new ResBos::MPI();
-
 
     // Setup the ResBos class to hold all the needed peices
     LOG_F(INFO,"Starting ResBos");
@@ -264,31 +257,40 @@ int main(int argc, char* argv[]) {
 
 
     LOG_F(INFO,"Beginning VEGAS integration");
-    int iseed = settings.GetSetting<int>("iseed");
-    Vegas vegas(resbos -> GetProcess() ->GetNDim(), iseed, settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
-    std::vector<double> low(resbos -> GetProcess() -> GetNDim(),0), high(resbos -> GetProcess() -> GetNDim(),1);
-    vegas.SetRange(low,high);
-    vegas.VEGAS(resbos->GetXSect());
-    vegas.SetInit(1);
+    Utility::AdaptiveMap map(resbos -> GetProcess() -> GetNDim());
+    settings.AddSetting("iterations",settings.GetSetting<std::string>("itmax1"));
+    settings.AddSetting("evaluations",settings.GetSetting<std::string>("ncall1"));
+    Vegas vegas(map, settings);
+    vegas(resbos->GetXSect());
+//    int iseed = settings.GetSetting<int>("iseed");
+//    Vegas vegas(resbos -> GetProcess() ->GetNDim(), iseed, settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
+//    std::vector<double> low(resbos -> GetProcess() -> GetNDim(),0), high(resbos -> GetProcess() -> GetNDim(),1);
+//    vegas.SetRange(low,high);
+//    vegas.VEGAS(resbos->GetXSect());
+//    vegas.SetInit(1);
     resbos -> ToggleWrite();
     if(settings.GetSetting<bool>("WriteEvent")) {
         LOG_F(INFO,"Writing events to LHEF");
         resbos -> SetupLHEOut();
     }
-    vegas.SetItmx(settings.GetSetting<int>("itmax2"));
-    vegas.SetNCalls(settings.GetSetting<int>("ncall2"));
-    double xsec = vegas.VEGAS(resbos->GetXSect());
-    double error = vegas.GetError();
+    vegas.Set({{"iterations",settings.GetSetting<std::string>("itmax2")},
+               {"evaluations",settings.GetSetting<std::string>("ncall2")}});
+    vegas.Clear();
+    std::array<double,2> results = vegas(resbos->GetXSect());
+//    vegas.SetItmx(settings.GetSetting<int>("itmax2"));
+//    vegas.SetNCalls(settings.GetSetting<int>("ncall2"));
+//    double xsec = vegas.VEGAS(resbos->GetXSect());
+//    double error = vegas.GetError();
 
     resbos -> FinalizeHist();
     resbos -> SaveHists();
     if(settings.GetSetting<bool>("WriteEvent")) {
-        resbos -> CloseLHEOut(xsec,error);
+        resbos -> CloseLHEOut(results[0],results[1]);
     }
 
     // Print out information at the end for completeness and ease for the user
-    LOG_S(INFO) << "Total Cross-Section: " << xsec << " +/- " << error;
-    std::cout << std::endl;
+    LOG_S(INFO) << "Total Cross-Section: " << results[0] << " +/- " << results[1];
+    std::cout << std::left << std::endl;
     std::cout.fill('=');
     std::cout << std::setw(80) << "=" << std::endl;
     std::cout.fill(' ');
@@ -296,7 +298,7 @@ int main(int argc, char* argv[]) {
     std::cout << std::setw(10) << "|"  << std::setw(20) << "ECM:" << std::setw(49) << std::to_string(resbos -> GetECM()) + " GeV" << "|" <<  std::endl;
     std::cout << std::setw(10) << "|"  << std::setw(20) << "Beams:" << std::setw(49) << settings.GetSetting<std::string>("beam") << "|" << std::endl;
     std::cout << std::setw(10) << "|"  << std::setw(20) << "Calculation:" << std::setw(49) << settings.GetSetting<std::string>("XSec") << "|" << std::endl;
-    std::cout << std::setw(10) << "|"  << std::setw(20) << "Cross-Section:" << std::setw(49) << std::to_string(xsec) + " +/- " + std::to_string(error) + " pb" << "|" << std::endl;
+    std::cout << std::setw(10) << "|"  << std::setw(20) << "Cross-Section:" << std::setw(49) << std::to_string(results[0]) + " +/- " + std::to_string(results[1]) + " pb" << "|" << std::endl;
     std::cout.fill('=');
     std::cout << std::setw(80) << "" << std::endl;
     std::cout << std::endl;

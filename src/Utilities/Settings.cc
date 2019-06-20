@@ -51,11 +51,11 @@ namespace IO {
         // Default Vegas Settings
         defaultSettings["evaluations"] = "1000";
         defaultSettings["maxinc"] = "1000";
-        defaultSettings["nHCubeBatch"] = "1000";
-        defaultSettings["maxNHCube"] = "1e9";
-        defaultSettings["maxNevalHCube"] = "1e7";
+        defaultSettings["nCubeBatch"] = "1000";
+        defaultSettings["maxCube"] = "1e9";
+        defaultSettings["maxEvalCube"] = "1e7";
         defaultSettings["iterations"] = "10";
-        defaultSettings["alpha"] = "0.5";
+        defaultSettings["alpha"] = "1.5";
         defaultSettings["beta"] = "0.75";
         defaultSettings["adapt"] = "true";
         defaultSettings["adaptErrors"] = "false";

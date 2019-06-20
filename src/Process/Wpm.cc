@@ -84,7 +84,7 @@ double Wpm::CxFCxF(double mu, double x1, double x2, int mode) const {
     return total1 - total2;
 }
 
-double Wpm::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
+double Wpm::GetPhaseSpacePoint(std::vector<double> x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
     return ps -> Wresph(x, GetEW() -> GetGamW(), Point, momenta);
 }
 

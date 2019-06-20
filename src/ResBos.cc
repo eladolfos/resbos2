@@ -37,12 +37,12 @@ void ResBos::SetSettings(IO::Settings *s) {
     hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
 }
 
-std::function<double(double*, double)> ResBos::GetXSect() {
-    auto func = [this](double *x, double wgt) {return XSect(x,wgt);};
+std::function<double(std::vector<double>, double)> ResBos::GetXSect() {
+    auto func = [this](std::vector<double> x, double wgt) {return XSect(x,wgt);};
     return func;
 }
 
-double ResBos::XSect(double *x, double wgt) {
+double ResBos::XSect(std::vector<double> x, double wgt) {
     std::vector<double> Point(process -> GetNDim());
     std::vector<FourVector> momenta;
     double PSwt = process -> GetPhaseSpacePoint(x,Point,momenta);

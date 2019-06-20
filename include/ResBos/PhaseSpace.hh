@@ -19,10 +19,11 @@ class PhaseSpace {
         }
 
         // Phase Space generators
-        virtual double PhaseGen(double *x, std::vector<FourVector> &p);
-        virtual double PhaseSpace3(double *x, double &lx1, double &lx2, std::vector<FourVector> &p);
-        virtual double x2Phase(double *x, double m12, double m1, double m2, FourVector &p1, FourVector &p2) const;
-        virtual double Wresph(double *x, double YG, std::vector<double> &phaseSpace, std::vector<FourVector> &p);
+        virtual double PhaseGen(std::vector<double> x, std::vector<FourVector> &p);
+        virtual double PhaseSpace3(std::vector<double>  x, double &lx1, double &lx2, std::vector<FourVector> &p);
+        virtual double x2Phase(double*, double, double, double, FourVector&, FourVector&) const;
+        virtual double Wresph(std::vector<double>,double,std::vector<double>&,
+                std::vector<FourVector>&);
 //        std::vector<double> GetPSPoint() { return phaseSpace; };
 //        std::vector<FourVector> GetMomentum() { return p;};
 
@@ -40,7 +41,7 @@ class PhaseSpace {
 
     private:
         double YMaximum(double q, double qT);
-        double FillMomenta3(double *r, std::vector<FourVector> &p);
+        double FillMomenta3(std::array<double,5>  r, std::vector<FourVector> &p);
         FourVector GetYVect(const double dQ, const FourVector Q, const FourVector X, const FourVector Z) const;
         void AdditionalDecays() {return;}
 

@@ -1,13 +1,29 @@
 #include <algorithm>
 #include <cmath>
-#include <limits>
 
 #include "ResBos/AdaptiveMap.hh"
 #include "ResBos/Random.hh"
 #include "ResBos/Utility.hh"
 
 using namespace Utility;
-using lim = std::numeric_limits<double>;
+
+AdaptiveMap::AdaptiveMap(const size_t& ndims_) {
+    Vector2D grid_;
+    for(size_t dim = 0; dim < ndims_; ++dim) {
+        grid_.push_back(std::vector<double>{0,1}); 
+    }
+
+    if(grid_[0].size() < 2) 
+        throw std::runtime_error("AdaptiveMap: Grid must have at least 2 entries in each dimension.");
+    
+    InitGrid(grid_,true);
+
+    sumF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
+    nF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
+
+//    if(bins[0].size() == 1) MakeUniform(nbins);
+//    else Adapt(0,nbins);
+}
 
 AdaptiveMap::AdaptiveMap(const Vector2D& grid_, const size_t& nbins_) {
     for(auto dim : grid_) {
@@ -24,7 +40,7 @@ AdaptiveMap::AdaptiveMap(const Vector2D& grid_, const size_t& nbins_) {
 
     if(nbins_ != 0 && nbins_ != bins[0].size()) {
         if(bins[0].size() == 1) MakeUniform(nbins_);
-        else Adapt(nbins_);
+        else Adapt(0,nbins_);
     }
 }
 
@@ -58,7 +74,7 @@ std::string AdaptiveMap::Settings(const size_t& ngrid) const {
 }
 
 std::vector<double> AdaptiveMap::Random() {
-     
+    return std::vector<double>(0); 
 }
 
 std::vector<double> AdaptiveMap::operator()(const std::vector<double>& y) {
@@ -88,8 +104,8 @@ void AdaptiveMap::InitGrid(const Vector2D& grid_, const bool& init) {
     if(init || bins.size() != ndims || bins[0].size() != nbins)
         bins = Vector2D(ndims,std::vector<double>(nbins,0));
 
-    for(size_t dim = 0; dim < ndims; ++ndims) {
-        for(size_t bin = 0; bin < nbins; ++nbins) {
+    for(size_t dim = 0; dim < ndims; ++dim) {
+        for(size_t bin = 0; bin < nbins; ++bin) {
             bins[dim][bin] = grid[dim][bin+1] - grid[dim][bin];
         }
     }
@@ -110,11 +126,47 @@ void AdaptiveMap::MakeUniform(const size_t& nbins_) {
     InitGrid(newGrid);
 }
 
-void AdaptiveMap::AddTrainingData(const std::vector<double>& y, const double& f) {
+void AdaptiveMap::AddTrainingData(const Vector2D& y, const Vector& f) {
+    if(sumF[0].size() != nbins) {
+        for(auto &i : sumF) i.resize(nbins);
+        for(auto &i : nF) i.resize(nbins);
+    }
+    for(size_t dim = 0; dim < ndims; ++dim) {
+        for(size_t i = 0; i < y.size(); ++i) {
+            int iY = y[i][dim]*nbins;
+            sumF[dim][iY] += std::abs(f[i]);
+            nF[dim][iY] += 1;
+        }
+    }
+}
+
+void AdaptiveMap::AddTrainingData(const Vector& y, const double& f) {
+    if(sumF[0].size() != nbins) {
+        for(auto &i : sumF) i.resize(nbins);
+        for(auto &i : nF) i.resize(nbins);
+    }
     for(size_t dim = 0; dim < ndims; ++dim) {
         size_t iY = y[dim]*nbins;
         sumF[dim][iY] += std::abs(f);
         nF[dim][iY] += 1;
+    }
+}
+
+void AdaptiveMap::Map(Vector2D& y, Vector2D& x, Vector& jac) {
+    for(size_t i = 0; i < x.size(); ++i) {
+        jac[i] = 1.0;
+        for(size_t dim = 0; dim < ndims; ++dim) {
+            double yInc = y[i][dim] * nbins;
+            int iY = std::floor(yInc);
+            double dy = yInc - iY;
+            if(iY < nbins) {
+                x[i][dim] = grid[dim][iY] + bins[dim][iY]*dy;
+                jac[i] *= bins[dim][iY] * nbins;
+            } else {
+                x[i][dim] = grid[dim][nbins];
+                jac[i] *= bins[dim][nbins-1]*nbins;
+            }
+        }
     }
 }
 
@@ -129,7 +181,7 @@ void AdaptiveMap::Adapt(const double& alpha, const size_t& nbins_) {
                 + ", but minimum is 1");
    
     Vector2D newGrid(ndims,std::vector<double>(newBins+1,0));
-    if(nbins == 1) {
+    if(newBins == 1) {
         for(size_t dim = 0; dim < ndims; ++dim) {
             newGrid[dim][0] = grid[dim].front();
             newGrid[dim][1] = grid[dim].back();
@@ -144,14 +196,17 @@ void AdaptiveMap::Adapt(const double& alpha, const size_t& nbins_) {
     }
     for(size_t dim = 0; dim < ndims; ++dim) {
         if(!sumF.empty() && alpha != 0) 
-            for(size_t i = 0; i < oldBins; ++i) averageF[i] = sumF[dim][i]/nF[dim][i];
+            for(size_t i = 0; i < oldBins; ++i) {
+                if(nF[dim][i] != 0) averageF[i] = sumF[dim][i]/nF[dim][i];
+                else averageF[i] = 0;
+            }
 
         if(alpha > 0 && oldBins > 1) {
-            tmpF[0] = (3*averageF[0]+averageF[1])/4;
-            tmpF[tmpF.size()-1] = (3*averageF[averageF.size()-1]+averageF[averageF.size()-2])/4;
+            tmpF[0] = (3*averageF[0]+averageF[1])/4.0;
+            tmpF[tmpF.size()-1] = (3*averageF[averageF.size()-1]+averageF[averageF.size()-2])/4.0;
             double totSumF = tmpF[0] + tmpF[tmpF.size()-1];
             for(size_t i = 1; i < oldBins-1; ++i) {
-                tmpF[i] = (6*averageF[i] + averageF[i-1] + averageF[i+1]) / 8;
+                tmpF[i] = (6*averageF[i] + averageF[i-1] + averageF[i+1]) / 8.0;
                 totSumF += tmpF[i];
             }
 
@@ -165,26 +220,27 @@ void AdaptiveMap::Adapt(const double& alpha, const size_t& nbins_) {
         }
 
         newGrid[dim][0] = grid[dim][0];
-        newGrid[dim].back() = grid[dim].back();
-        size_t j = 0;
+        newGrid[dim][newGrid[0].size()-1] = grid[dim][grid[0].size()-1];
+        int j = -1;
         double accumF = 0, fBins = 0;
-        for(size_t i = 0; i < newBins; ++i) fBins += averageF[i];
+        for(size_t i = 0; i < oldBins; ++i) fBins += averageF[i];
         fBins /= newBins;
         for(size_t i = 1; i < newBins; ++i) {
             while(accumF < fBins) {
-                if(j < oldBins) accumF += averageF[j];
+                j++;
+                if(size_t(j) < oldBins) accumF += averageF[j];
                 else break;
-                if(accumF > fBins) {
-                    accumF -= fBins;
-                    newGrid[dim][i] = grid[dim][j+1]-(accumF/averageF[j])*bins[dim][j];
-                }
-                j+=1;
+            }
+            if(accumF >= fBins) {
+                accumF -= fBins;
+                newGrid[dim][i] = grid[dim][j+1]-(accumF/averageF[j])*bins[dim][j];
+                continue;
             }
             break;
         }
-
-        InitGrid(newGrid);
-        sumF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
-        nF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
     }
+
+    InitGrid(newGrid);
+    sumF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
+    nF = Vector2D(grid.size(),std::vector<double>(grid[0].size(),0));
 }

@@ -3,7 +3,9 @@
 
 #include <iostream>
 
+#ifdef USING_MPI
 #include "mpi.h"
+#endif
 #include "ResBos/loguru.hpp"
 
 namespace ResBos {
