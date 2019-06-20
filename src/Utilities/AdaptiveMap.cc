@@ -175,6 +175,7 @@ void AdaptiveMap::Map(Vector2D& y, Vector2D& x, Vector& jac) {
 }
 
 void AdaptiveMap::MPISync() {
+#if USING_MPI
     size_t size = ndims*nbins;
     double *vals = new double[2*size];
     for(size_t dim = 0; dim < ndims; ++dim) {
@@ -190,6 +191,7 @@ void AdaptiveMap::MPISync() {
             nF[dim][bin] = int(vals[dim*nbins+bin+size]);
         }
     }
+#endif
 }
 
 void AdaptiveMap::Adapt(const double& alpha, const size_t& nbins_) {
