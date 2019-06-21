@@ -60,7 +60,7 @@ namespace ResBos {
             virtual double ME(std::vector<double>,std::vector<double>) const = 0;
             virtual double GetCoupling(const double) const = 0;
             virtual double CxFCxF(double,double,double,int) const = 0;
-            virtual double GetPhaseSpacePoint(double *x, std::vector<double>&,
+            virtual double GetPhaseSpacePoint(std::vector<double> x, std::vector<double>&,
                                               std::vector<FourVector>&) const = 0;
             virtual double GetPert(double,double,double,double,double,double,double,double,int) const = 0;
 

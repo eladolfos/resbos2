@@ -8,210 +8,556 @@
  * code for functions that take a lot of time to evaluate.
  **************************************************************************/
 
-#include "ResBos/Vegas.hh"
-#include "ResBos/Random.hh"
-#include <stdexcept>
+#include <algorithm>
 #include <chrono>
 #include <ctime>
-#include <algorithm>
 #include <iomanip>
+#include <stdexcept>
 
-Vegas::Vegas(const size_t& dim, const int& iseed, const int& itmax, const int& calls, const int& nThreads_) noexcept :
-        nDim{dim}, itmx{itmax}, ncall{calls}, nThreads{nThreads_} { ///Vegas initialization function
-    for(int iThread = 0; iThread < nThreads; ++iThread) rand.push_back(Random(iseed+iThread));
-    init = 0;
-    mds = 1;
-    nprn = 0;
-    alph = 1.5;
+#include "ResBos/AdaptiveMap.hh"
+#include "ResBos/Random.hh"
+#include "ResBos/Settings.hh"
+#include "ResBos/Vegas.hh"
+
+#ifdef USING_MPI
+#include "ResBos/MPI.hh"
+#endif
+
+VegasResult::VegasResult(bool weighted_) : weighted(weighted_) {
+    mean = mean2 = var = var2 = 0;
+    meanDivVar = mean2DivVar = OneDivVar = 0;
+    sum = sum2 = sumVar = 0;
+    n = 0;
 }
 
-void Vegas::SetRange(std::vector<double> low, std::vector<double> high){ ///Set the range of the variables to integrate over
-    if(low.size() != nDim || high.size() != nDim) throw std::runtime_error("Vegas: Integration dimension is inconsistent with ranges given");
-    for(size_t i = 0; i < nDim; i++) {
-        xl[i] = low[i];
-        xu[i] = high[i];
+void VegasResult::Update(double mean_, double var_) {
+    sMean.push_back(mean_);
+    sVar.push_back(var_);
+    if(weighted) {
+        meanDivVar += mean_ / var_;
+        mean2DivVar += mean_ * mean_ / var_;
+        OneDivVar += 1.0 / var_;
+        mean = meanDivVar/OneDivVar;
+        var = 1.0 / OneDivVar;
+    } else {
+        sum += mean_;
+        sum2 += mean_ * mean_;
+        sumVar += var_ + lim::min();
+        n += 1;
+        mean = sum/n;
+        var = sumVar/n/n;
     }
 }
 
-double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///Main function for vegas integration
-    func = inFunc;
-    int k;
+bool VegasResult::Converged(const double& rtol, const double& atol) const {
+    return var < pow(atol + rtol * std::abs(mean),2); 
+}
 
-    mds = 0;
-    if(init <= 0) ///Entry point for a fresh integration
-    {
-        ndo = 1;
-        for(size_t iDim = 0; iDim<nDim; iDim++)
-        {
-            xi[iDim][0]=1.0;
+double VegasResult::chi2() const {
+    if(sMean.size() == 1) return 1;
+    if(weighted) return mean2DivVar - meanDivVar * meanDivVar / OneDivVar;
+    else return (sum2 - mean*mean * n) * n / var;
+}
+
+std::string VegasResult::Summary() const {
+    double chi2Dof;
+    if(sMean.size() != 1) {
+        chi2Dof = chi2()/dof();
+    } else {
+        chi2Dof = 0.0;
+    }
+
+    static const std::string format = "%3d   %-5.3e +/- %-5.3e    %-5.3e +/- %-5.3e   %8.2f";
+
+    return string_format(format,sMean.size(),sMean.back(),std::sqrt(sVar.back()),
+            mean,std::sqrt(var), chi2Dof);
+}
+
+Vegas::Vegas(const Utility::AdaptiveMap& map_, const IO::Settings& settings) : map(map_) {
+    nstrats = 0;
+    sumSigF = lim::max();
+    lastNEval = 0;
+    
+    Set(settings);
+    size_t seed = settings.GetSetting<size_t>("iSeed");
+#if USING_MPI
+    seed += ResBos::mpi -> Rank();
+#endif
+    rand = new Random(seed);
+}
+
+void Vegas::Set(const IO::Settings& settings) {
+    neval = settings.GetSetting<double>("evaluations");
+    maxinc = settings.GetSetting<double>("maxinc");
+    nCubeBatch = settings.GetSetting<double>("nCubeBatch");
+    maxCube = settings.GetSetting<double>("maxCube");
+    maxEvalCube = settings.GetSetting<double>("maxEvalCube");
+    nitn = settings.GetSetting<double>("iterations");
+    alpha = settings.GetSetting<double>("alpha");
+    beta = settings.GetSetting<double>("beta");
+    adapt = settings.GetSetting<bool>("adapt");
+    adaptErrors = settings.GetSetting<bool>("adaptErrors");
+    rtol = settings.GetSetting<double>("vegas_rtol");
+    atol = settings.GetSetting<double>("vegas_atol");
+    sync = settings.GetSetting<bool>("sync");
+
+    Setup();
+}
+
+void Vegas::Set(const std::map<std::string,std::string>& args) {
+    if(args.find("evaluations") != args.end()) 
+        neval = std::stod(args.at("evaluations"));    
+    if(args.find("maxinc") != args.end())
+        maxinc = std::stod(args.at("maxinc"));
+    if(args.find("nCubeBatch") != args.end())
+        nCubeBatch = std::stod(args.at("nCubeBatch"));
+    if(args.find("maxCube") != args.end())
+        maxCube = std::stod(args.at("maxCube"));
+    if(args.find("maxEvalCube") != args.end())
+        maxEvalCube = std::stod(args.at("maxEvalCube"));
+    if(args.find("iterations") != args.end())
+        nitn = std::stod(args.at("iterations"));
+    if(args.find("alpha") != args.end())
+        alpha = std::stod(args.at("alpha"));
+    if(args.find("beta") != args.end())
+        beta = std::stod(args.at("beta"));
+    if(args.find("adapt") != args.end())
+        adapt = args.at("adapt") == "true" ? true : false;
+    if(args.find("adaptErrors") != args.end())
+        adaptErrors = args.at("adaptErrors") == "true" ? true : false;
+    if(args.find("vegas_rtol") != args.end())
+        rtol = std::stod(args.at("vegas_rtol"));
+    if(args.find("vegas_atol") != args.end())
+        atol = std::stod(args.at("vegas_atol"));
+    if(args.find("sync") != args.end())
+        sync = args.at("sync") == "true" ? true : false;
+
+    Setup();
+}
+
+void Vegas::Setup() {
+    ndims = map.GetDims();
+    double nEvalEff = beta > 0 ? (neval / 2.0) : neval;
+    size_t ns = pow(nEvalEff/2.0,1.0/ndims); // Stratifications / axis
+    size_t ni = neval / 10.0;                // Increments / axis
+
+    if(ns < 1) ns = 1;
+    else if(beta > 0 && pow(ns,ndims) > maxCube) ns = pow(maxCube,1.0/ndims);
+
+    if(ni < 1) ni = 1;
+    else if(ni > maxinc) ni = maxinc;
+
+    // Want integer number of increments in each stratification and vice versa
+    if(ns > ni) {
+        if(ns < maxinc) ni = ns;
+        else ns = size_t(ns / ni) * ni;
+    } else ni = size_t(ni / ns) * ns;
+
+    if(adaptErrors) {
+        // ni > ns makes no sense with this mode
+        if(ni > ns) ni = ns;
+    }
+
+    // Rebuild map with correct number of increments
+    map.Adapt(0,ni);
+
+    // Determine minimum number of evaluations per cube
+    if(nstrats != ns) 
+        // Need to recalculate stratification distribution for beta > 0
+        sumSigF = lim::max();
+
+    nstrats = ns;
+    nCube = pow(nstrats, ndims);
+    minEvalCube = size_t(nEvalEff / nCube);
+    if(minEvalCube < 2) minEvalCube = 2;
+
+    if(beta > 0 && sigF.size() != nCube)
+        sigF = Batch(nCube,sumSigF/nCube);
+
+    nEvalCube = std::vector<size_t>(nCubeBatch,minEvalCube);
+}
+        
+void Vegas::SynchronizeMPI() {
+//#ifdef USING_MPI
+//    if(ResBos::mpi -> Rank() == 0) 
+//         
+//#endif
+}
+
+void Vegas::RandomBatch(size_t cubeBase, size_t nCubeBatch_, 
+        Batch2D& x_, Batch2D& y_, Batch& jac_, BatchInt& cube_) {
+
+    const double dY = 1.0/nCube;
+    const double nEvalSigF = beta > 0 && sumSigF > 0 ? neval/2.0/sumSigF : 0.0;
+    Batch y0(ndims);
+
+    // Determine number of evaluations per cube
+    size_t nEvalBatch = 0;
+    if(beta > 0) {
+        Batch sigF_ = Batch(sigF.begin() + cubeBase, sigF.end());
+        for(size_t iCube = 0; iCube < nCubeBatch_; ++iCube) {
+            nEvalCube[iCube] = size_t(sigF_[iCube]*nEvalSigF);
+            if(nEvalCube[iCube] < minEvalCube) 
+                nEvalCube[iCube] = minEvalCube;
+            else if(nEvalCube[iCube] > maxEvalCube) 
+                nEvalCube[iCube] = maxEvalCube;
+            nEvalBatch += nEvalCube[iCube];
         }
-
-        if(alph < 0.0001) alph=1.5;
+    } else {
+        for(size_t iCube = 0; iCube < nCubeBatch_; ++iCube) nEvalCube[iCube] = minEvalCube;
+        nEvalBatch = nCubeBatch_ * minEvalCube;
     }
+    lastNEval = nEvalBatch;
 
-    if(init <= 1) ///Entry point for using the previous grid for a detailed run
-    {
-        it=0;
-        si=0;
-        si2=si;
-        swgt=si;
-        schi=si;
+    if(y_.size() < nEvalBatch) {
+        y_.resize(nEvalBatch);
+        x_.resize(nEvalBatch);
+        jac_.resize(nEvalBatch);
+        fdv2.resize(nEvalBatch);
+        if(y_[0].size() != ndims) {
+            for(auto &i : y_) i.resize(ndims);
+            for(auto &i : x_) i.resize(ndims);
+        }
     }
+    cube_.resize(nEvalBatch);
 
-    if(init <= 2){ ///Entry point for adding more points to a previous call to this function
-        nd=static_cast<int>(ndmx);
-        ng=1;
-        if(mds != 0){ ///Preform stratified sampling
-            ng=int(pow(ncall/2.0+0.25,1.0/nDim));
-            mds=1;
-            if(2*ng-static_cast<int>(ndmx) >= 0){
-                mds=-1;
-                npg=ng/static_cast<int>(ndmx)+1;
-                nd=ng/npg;
-                ng=npg*nd;
+    // Generate random points
+    Batch2D yran = rand->Get(nEvalBatch, ndims);
+    size_t iStart = 0;
+    for(size_t iCube = 0; iCube < nCubeBatch_; ++iCube) {
+        size_t cube = cubeBase + iCube;
+        size_t tmpCube = cube;
+        for(size_t dim = 0; dim < ndims; ++dim) {
+            y0[dim] = tmpCube % nstrats;
+            tmpCube = (tmpCube - y0[dim]) / nstrats;
+        }
+        for(size_t dim = 0; dim < ndims; ++dim) {
+            for(size_t i = iStart; i < iStart + nEvalCube[iCube]; ++i) {
+                y_[i][dim] = (y0[dim] + yran[i][dim]) / nstrats;
             }
         }
-        nCubes = pow(ng,nDim);
-        npg=std::max((int)(ncall/nCubes),2);
-        calls=(double)npg*(double)nCubes;
-        dxg=1.0/ng;
-        dv2g=pow(calls*pow(dxg,nDim),2)/npg/npg/(npg-1.0);
-        xnd=nd;
-        dxg*=xnd;
-        xjac=1.0/calls;
-        for(size_t iDim = 0; iDim < nDim; iDim++){
-            dx[iDim]=xu[iDim]-xl[iDim];
-            xjac*=dx[iDim];
+        iStart += nEvalCube[iCube];
+    }
+    map.Map(y_,x_,jac_);
+
+    // Compute weights and return answers
+    iStart = 0;
+    for(size_t iCube = 0; iCube < nCubeBatch_; ++iCube) {
+        for(size_t i = iStart; i < iStart + nEvalCube[iCube]; ++i) {
+            jac_[i] *= dY / nEvalCube[iCube];
+            cube_[i] = cubeBase + iCube;
         }
-        if(nd != ndo){
-            for(int i = 0; i < std::max(nd,ndo); i++) r[i]=1.0;
-            for(size_t iDim = 0; iDim < nDim; iDim++) rebin(double(ndo)/double(xnd),iDim);
-            ndo = nd;
+        iStart += nEvalCube[iCube];
+    }
+}
+
+Batch Vegas::MakeBatch(const std::function<double(std::vector<double>,double)>& fcn,
+        Batch2D x, Batch wgt) {
+    Batch res;
+    for(size_t i = 0; i < x.size(); ++i) res.push_back(fcn(x[i],wgt[i]));
+    return res;
+}
+
+VegasPt Vegas::operator() (const std::function<double(std::vector<double>,double)>& fcn) {
+    static const std::string format = "%3s   %-23s    %-23s   %8s";
+    static const std::string header = string_format(format,"itn","integral","wgt average","chi2/dof");
+#if USING_MPI
+    if(ResBos::mpi -> Rank() == 0) {
+#endif
+        std::cout << header << std::endl;
+        std::cout << std::string(header.size(), '-') << std::endl;
+#if USING_MPI
+    }
+#endif
+
+    Batch sigF_ = sigF;
+
+    for(size_t itn = 0; itn < nitn; ++itn) {
+        double mean = 0, var = 0, sumSigF_ = 0;
+
+        size_t nCubeBatch_ = std::min(nCubeBatch, nCube);
+
+        for(size_t cubeBase = 0; cubeBase < nCube; cubeBase += nCubeBatch_) {
+            if(cubeBase + nCubeBatch_ > nCube) nCubeBatch_ = nCube - cubeBase;
+
+            Batch2D x, y; 
+            Batch wgt;
+            BatchInt cube;
+            RandomBatch(cubeBase,nCubeBatch_,x,y,wgt,cube);
+
+            Batch fdv2_ = fdv2;
+            Batch fx = MakeBatch(fcn,x,wgt);
+
+            size_t j = 0;
+            for(auto iCube : cube) {
+                double sumWF = 0, sumWF2 = 0;
+                int neval = 0;
+                while(j < cube.size() && cube[j] == iCube) {
+                    double wf = wgt[j]*fx[j];
+                    sumWF += wf;
+                    sumWF2 += wf*wf;
+                    fdv2_[j] = pow(wf*nEvalCube[iCube - cube[0]],2);
+                    j++; neval++;
+                }
+                mean += sumWF;
+                var += (sumWF2*neval - sumWF*sumWF) / (neval - 1);
+                if(var <= 0) var = mean*mean * lim::min()*10 + lim::min();
+                double  sigF2 = std::abs(sumWF2*neval - sumWF*sumWF);
+
+                if(beta > 0 && adapt) sumSigF_ += pow(sigF2, beta/2.0);
+                if(adaptErrors && adapt) {
+                    fdv2_[j-1] = sigF2;
+                    map.AddTrainingData(y[j-1], fdv2_[j-1]);
+                }
+            }
+            if(!adaptErrors && adapt && alpha > 0)
+                map.AddTrainingData(y,fdv2_);
         }
-        if(nprn >= 0){
-            std::cout << std::left << std::setw(12) << "Iteration" << std::setw(24) <<  "Integral" << std::setw(26) <<  "Accumulated Integral" << std::setw(13) <<
-                "Chi**2/it" << std::setw(22) <<  "Time for Iteration" << std::endl;
+
+        // Accumulate result from this iteration
+#if USING_MPI
+        double data[2];
+        if(adapt) {
+            data[0] = mean/var;
+            data[1] = 1.0/var;
+        } else {
+            data[0] = mean;
+            data[1] = var;
         }
+        ResBos::mpi -> ReduceAll(data, 2, MPI_DOUBLE, MPI_SUM); 
+        if(adapt) {
+            mean = data[0]/data[1];
+            var = 1.0/data[1];
+        } else {
+            mean = data[0] / ResBos::mpi -> Size();
+            var = data[1] / ResBos::mpi -> Size();
+        }
+        map.MPISync();
+#endif
+        result.Update(mean,var);
+
+        if(beta > 0 && adapt) sumSigF = sumSigF_;
+        if(alpha > 0 && adapt) map.Adapt(alpha);
+
+#if USING_MPI
+        if(ResBos::mpi -> Rank() == 0) {
+#endif
+            std::cout << result.Summary() << std::endl;
+#if USING_MPI
+        }
+#endif
+
+        if(result.Converged(rtol,atol)) break;
     }
 
-    //parallelization code
-    std::vector<std::future<void>> futures(nThreads);
-    auto boundIntegrate = [this](int calls, int iThread){ return threadIntegrate(calls,iThread); };
+#if USING_MPI
+    if(ResBos::mpi -> Rank() == 0) {
+#endif
+        std::cout << std::string(header.size(), '-') << std::endl << std::endl;
+#if USING_MPI
+    }
+#endif
 
-    for(it=0; it<itmx; it++){
-        ti=0.0;
-        tsi=ti;
+    return result.GetResult();
+}
+
+/*
+   Vegas::Vegas(const size_t& dim, const int& iseed, const int& itmax, const int& calls, const int& nThreads_) noexcept :
+   nDim{dim}, itmx{itmax}, ncall{calls}, nThreads{nThreads_} { ///Vegas initialization function
+   for(int iThread = 0; iThread < nThreads; ++iThread) rand.push_back(Random(iseed+iThread));
+   init = 0;
+   mds = 1;
+   nprn = 0;
+   alph = 1.5;
+   }
+
+   void Vegas::SetRange(std::vector<double> low, std::vector<double> high){ ///Set the range of the variables to integrate over
+   if(low.size() != nDim || high.size() != nDim) throw std::runtime_error("Vegas: Integration dimension is inconsistent with ranges given");
+   for(size_t i = 0; i < nDim; i++) {
+   xl[i] = low[i];
+   xu[i] = high[i];
+   }
+   }
+
+   double Vegas::VEGAS(std::function<double(double*,double)> inFunc) noexcept{ ///Main function for vegas integration
+   func = inFunc;
+   int k;
+
+   mds = 0;
+   if(init <= 0) ///Entry point for a fresh integration
+   {
+   ndo = 1;
+   for(size_t iDim = 0; iDim<nDim; iDim++)
+   {
+   xi[iDim][0]=1.0;
+   }
+
+   if(alph < 0.0001) alph=1.5;
+   }
+
+   if(init <= 1) ///Entry point for using the previous grid for a detailed run
+   {
+   it=0;
+   si=0;
+   si2=si;
+   swgt=si;
+   schi=si;
+   }
+
+   if(init <= 2){ ///Entry point for adding more points to a previous call to this function
+   nd=static_cast<int>(ndmx);
+   ng=1;
+   if(mds != 0){ ///Preform stratified sampling
+   ng=int(pow(ncall/2.0+0.25,1.0/nDim));
+   mds=1;
+   if(2*ng-static_cast<int>(ndmx) >= 0){
+   mds=-1;
+   npg=ng/static_cast<int>(ndmx)+1;
+   nd=ng/npg;
+   ng=npg*nd;
+   }
+   }
+   nCubes = pow(ng,nDim);
+   npg=std::max((int)(ncall/nCubes),2);
+   calls=(double)npg*(double)nCubes;
+   dxg=1.0/ng;
+   dv2g=pow(calls*pow(dxg,nDim),2)/npg/npg/(npg-1.0);
+   xnd=nd;
+   dxg*=xnd;
+   xjac=1.0/calls;
+   for(size_t iDim = 0; iDim < nDim; iDim++){
+   dx[iDim]=xu[iDim]-xl[iDim];
+   xjac*=dx[iDim];
+   }
+   if(nd != ndo){
+   for(int i = 0; i < std::max(nd,ndo); i++) r[i]=1.0;
+   for(size_t iDim = 0; iDim < nDim; iDim++) rebin(double(ndo)/double(xnd),iDim);
+ndo = nd;
+}
+if(nprn >= 0){
+    std::cout << std::left << std::setw(12) << "Iteration" << std::setw(24) <<  "Integral" << std::setw(26) <<  "Accumulated Integral" << std::setw(13) <<
+        "Chi**2/it" << std::setw(22) <<  "Time for Iteration" << std::endl;
+}
+}
+
+//parallelization code
+std::vector<std::future<void>> futures(nThreads);
+auto boundIntegrate = [this](int calls, int iThread){ return threadIntegrate(calls,iThread); };
+
+for(it=0; it<itmx; it++){
+    ti=0.0;
+    tsi=ti;
+    for(size_t iDim = 0; iDim < nDim; iDim++){
+        kg[iDim]=1;
+        for(int i = 0; i < static_cast<int>(ndmx); i++){
+            D[iDim][i]=0.0;
+            Di[iDim][i]=0.0;
+        }
+    }
+    std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
+    std::chrono::duration<double> elapsedTime;
+    for(;;){
+        //reset all the values for each iteration
+        fb = 0;
+        f2b = 0;
+        sfun.Reset();
+        sfun2.Reset();
+        for(size_t i = 0; i < nDim; i++){
+            for(int j = 0; j < static_cast<int>(ndmx); j++){
+                d[i][j].Reset(); 
+                d[i][j].Reset();
+            }
+        }
+
+        int threadCalls = npg/nThreads;
+
+        //calculate npg function evaluations over nThreads, and calculate the time it took to preform all the function calls
+        start = std::chrono::system_clock::now();
+        for(int iThread = 0; iThread < nThreads; iThread++){
+            futures[iThread] = std::async(std::launch::async,boundIntegrate,threadCalls,iThread);
+        }
+
+        for(int iThread = 0; iThread < nThreads; iThread++){
+            futures[iThread].get();
+        }
+        end = std::chrono::system_clock::now();
+        elapsedTime = end-start;
+
         for(size_t iDim = 0; iDim < nDim; iDim++){
-            kg[iDim]=1;
             for(int i = 0; i < static_cast<int>(ndmx); i++){
-                D[iDim][i]=0.0;
-                Di[iDim][i]=0.0;
+                D[iDim][i] = d[iDim][i].GetSum();
+                Di[iDim][i] = di[iDim][i].GetSum();
             }
         }
-        std::chrono::time_point<std::chrono::system_clock> start, end; //used for calculating the time for each iteration
-        std::chrono::duration<double> elapsedTime;
-        for(;;){
-            //reset all the values for each iteration
-            fb = 0;
-            f2b = 0;
-            sfun.Reset();
-            sfun2.Reset();
-            for(size_t i = 0; i < nDim; i++){
-                for(int j = 0; j < static_cast<int>(ndmx); j++){
-                    d[i][j].Reset(); 
-                    d[i][j].Reset();
+
+        fb = sfun.GetSum();
+        f2b = sqrt(sfun2.GetSum()*npg);
+        f2b = (f2b-fb)*(f2b+fb);
+        if(f2b <= 0.0) f2b= TINY;
+        ti += fb;
+        tsi += f2b;
+
+        if(mds < 0) {
+            for(size_t iDim = 0; iDim < nDim; iDim++) D[iDim][ia[iDim]] += f2b;
+        }
+
+        for( k = nDim-1; k >= 0; k--) {
+            kg[k] = kg[k]%ng;
+            if(++kg[k] != 1) break;
+        }
+        if(k < 0) break;
+    }
+
+    //calculate the value of the integral for this iteration and the accumulated total value
+    tsi *= dv2g;
+    wgt = 1.0/tsi;
+    si += wgt*ti;
+    schi += wgt*ti*ti;
+    swgt += wgt;
+    avgi = si/swgt;
+    chi2a = std::max((schi-si*avgi)/(it+0.01),0.0);
+    sd = sqrt(1/swgt);
+    tsi = sqrt(tsi);
+    if(nprn>=0){
+        std::cout << std::left << std::setw(12) << it+1 << std::setw(8) << ti << " +/- " << std::setw(11) << tsi << std::setw(8) << avgi << std::setw(5) << " +/-" 
+            << std::setw(13) << sd << std::setw(13) << chi2a << std::setw(23) << elapsedTime.count() << std::endl;
+        if(nprn>0){
+            for(size_t j = 0; j < nDim; j++){
+                for(int i = 0; i < nd; i++){
+                    std::cout << j <<"\t" << i << "\t" <<  xi[j][i] << "\t" << Di[i][j] << "\t" << D[i][j] << std::endl;
                 }
             }
-
-            int threadCalls = npg/nThreads;
-
-            //calculate npg function evaluations over nThreads, and calculate the time it took to preform all the function calls
-            start = std::chrono::system_clock::now();
-            for(int iThread = 0; iThread < nThreads; iThread++){
-                futures[iThread] = std::async(std::launch::async,boundIntegrate,threadCalls,iThread);
-            }
-
-            for(int iThread = 0; iThread < nThreads; iThread++){
-                futures[iThread].get();
-            }
-            end = std::chrono::system_clock::now();
-            elapsedTime = end-start;
-
-            for(size_t iDim = 0; iDim < nDim; iDim++){
-                for(int i = 0; i < static_cast<int>(ndmx); i++){
-                    D[iDim][i] = d[iDim][i].GetSum();
-                    Di[iDim][i] = di[iDim][i].GetSum();
-                }
-            }
-
-            fb = sfun.GetSum();
-            f2b = sqrt(sfun2.GetSum()*npg);
-            f2b = (f2b-fb)*(f2b+fb);
-            if(f2b <= 0.0) f2b= TINY;
-            ti += fb;
-            tsi += f2b;
-
-            if(mds < 0) {
-                for(size_t iDim = 0; iDim < nDim; iDim++) D[iDim][ia[iDim]] += f2b;
-            }
-
-            for( k = nDim-1; k >= 0; k--) {
-                kg[k] = kg[k]%ng;
-                if(++kg[k] != 1) break;
-            }
-            if(k < 0) break;
-        }
-
-        //calculate the value of the integral for this iteration and the accumulated total value
-        tsi *= dv2g;
-        wgt = 1.0/tsi;
-        si += wgt*ti;
-        schi += wgt*ti*ti;
-        swgt += wgt;
-        avgi = si/swgt;
-        chi2a = std::max((schi-si*avgi)/(it+0.01),0.0);
-        sd = sqrt(1/swgt);
-        tsi = sqrt(tsi);
-        if(nprn>=0){
-            std::cout << std::left << std::setw(12) << it+1 << std::setw(8) << ti << " +/- " << std::setw(11) << tsi << std::setw(8) << avgi << std::setw(5) << " +/-" 
-                << std::setw(13) << sd << std::setw(13) << chi2a << std::setw(23) << elapsedTime.count() << std::endl;
-            if(nprn>0){
-                for(size_t j = 0; j < nDim; j++){
-                    for(int i = 0; i < nd; i++){
-                        std::cout << j <<"\t" << i << "\t" <<  xi[j][i] << "\t" << Di[i][j] << "\t" << D[i][j] << std::endl;
-                    }
-                }
-            }
-        }
-
-        //Refine the grid
-        for(size_t j = 0; j < nDim; j++){
-            xo=D[j][0];
-            xn=D[j][1];
-            D[j][0]=(xo+xn)/2.0;
-            dt[j]=D[j][0];
-            for(int i = 2; i < nd; i++){
-                rc=xo+xn;
-                xo=xn;
-                xn=D[j][i];
-                D[j][i-1]=(rc+xn)/3.0;
-                dt[j]+=D[j][i-1];
-            }
-            D[j][nd-1]=(xn+xo)/2.0;
-            dt[j]+=D[j][nd-1];
-        }
-        for(size_t j = 0; j < nDim; j++){
-            rc=0;
-            for(int i = 0; i < nd; i++){
-                if(D[j][i] < TINY) D[j][i] = TINY;
-                r[i]=pow((1.0-D[j][i]/dt[j])/(log(dt[j])-log(D[j][i])),alph);
-                rc+=r[i];
-            }
-            rebin(rc/xnd,j);
         }
     }
 
-    return avgi;
+    //Refine the grid
+    for(size_t j = 0; j < nDim; j++){
+        xo=D[j][0];
+        xn=D[j][1];
+        D[j][0]=(xo+xn)/2.0;
+        dt[j]=D[j][0];
+        for(int i = 2; i < nd; i++){
+            rc=xo+xn;
+            xo=xn;
+            xn=D[j][i];
+            D[j][i-1]=(rc+xn)/3.0;
+            dt[j]+=D[j][i-1];
+        }
+        D[j][nd-1]=(xn+xo)/2.0;
+        dt[j]+=D[j][nd-1];
+    }
+    for(size_t j = 0; j < nDim; j++){
+        rc=0;
+        for(int i = 0; i < nd; i++){
+            if(D[j][i] < TINY) D[j][i] = TINY;
+            r[i]=pow((1.0-D[j][i]/dt[j])/(log(dt[j])-log(D[j][i])),alph);
+            rc+=r[i];
+        }
+        rebin(rc/xnd,j);
+    }
+}
+
+return avgi;
 }
 
 void Vegas::rebin(double ra, int j) noexcept{ ///Refine the grid to improve the accuracy of the integration
@@ -276,7 +622,7 @@ void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the p
             }
         }
     }
-}
+}*/
 
 
 

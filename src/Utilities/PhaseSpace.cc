@@ -22,7 +22,7 @@ PhaseSpace::PhaseSpace(const double& S_, const int& iMonte_, const int& iQt_, co
     nSecondaryPart = 0;
 }
 
-double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {
+double PhaseSpace::PhaseGen(std::vector<double> x, std::vector<FourVector> &p) {
     // Initialize
     static int init=0;
     static double z[200];
@@ -152,7 +152,7 @@ double PhaseSpace::PhaseGen(double *x, std::vector<FourVector> &p) {
 }
 
 // Three body phase space generation, preformed by assuming that it is actually two 1->2 phase spaces 
-double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<FourVector> &p){
+double PhaseSpace::PhaseSpace3(std::vector<double> x, double &x1, double &x2, std::vector<FourVector> &p){
     //Mass[0] is mass of intermediate boson 
     //Mass[1] is mass of p3 
     //Mass[2] is mass of p4
@@ -168,7 +168,7 @@ double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<Fo
     p[0].SetPxPyPzE(0,0,0.5*w*x1,0.5*w*x1);
     p[1].SetPxPyPzE(0,0,-0.5*w*x2,0.5*w*x2);
 
-    double r[5];
+    std::array<double,5> r;
     for(int i=0; i<5; i++){
         r[i]=x[i];
     }
@@ -179,7 +179,7 @@ double PhaseSpace::PhaseSpace3(double *x, double &x1, double &x2, std::vector<Fo
 }
 
 // Fill in the momenta for the three-body decay
-double PhaseSpace::FillMomenta3(double *r, std::vector<FourVector> &p){
+double PhaseSpace::FillMomenta3(std::array<double,5> r, std::vector<FourVector> &p){
     FourVector pLab, pCM1,pCM2;
     pLab=p[0]+p[1];
     double sh = pLab[3]*pLab[3]-pLab[2]*pLab[2];
@@ -251,7 +251,7 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,FourVector &
 }
 
 // Specialized phase space generator for Vector boson resummation
-double PhaseSpace::Wresph(double *x, double Yg, std::vector<double> &phaseSpace, std::vector<FourVector> &p){
+double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> &phaseSpace, std::vector<FourVector> &p){
     double YM = Mass[0];
 //    double YM1 = Mass[1];
 //    double YM2 = Mass[2];

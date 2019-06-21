@@ -28,15 +28,25 @@ set(RESBOS_VERSION_PATCH 0)
 set(RESBOS_VERSION "${RESBOS_VERSION_MAJOR}.${RESBOS_VERSION_MINOR}.${RESBOS_VERSION_PATCH}")
 
 set(RESBOS_CMAKE_DIR "${RESBOS_SOURCE_DIR}/CMake")
-set(CMAKE_MODULE_PATH ${RESBOS_CMAKE_DIR} ${CMAKE_MODULE_PATH})
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake")
 
 set(RESBOS_DOWNLOAD_DIR ${RESBOS_SOURCE_DIR}/Downloads CACHE PATH
     "Directory to download tarballs into.")
+
+# Set default build type if none set
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    MESSAGE(STATUS "No build type selected, defaulting to Release")
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Build type (default Release)" FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
+endif()
 
 # Options
 option(USE-ROOT "Enable histogramming with ROOT" OFF)
 option(USE-YODA "Enable histogramming with YODA" OFF)
 option(USE-GZIP "Enable the use of gzip for reading and writing gzip files" OFF)
+option(USE-MPI "Enable the use of MPI" OFF)
+option(USE-OPENMP "Enable the use of OpenMP" OFF)
+option(USE-FFTW "Enable the use of FFTW for convolutions" OFF)
 option(PROFILING "Enable profiling of the code. Requires gprof" OFF)
 option(FITTING "Enable Nonpert fittings" OFF)
 if(FITTING AND NOT USE-ROOT) 
@@ -117,9 +127,23 @@ else(USE-GIP)
     MESSAGE(STATUS "Building without GZIP support")
 endif(USE-GZIP)
 
+if(USE-MPI)
+    MESSAGE(STATUS "Building ResBos with MPI")
+    find_package(MPI)
+    if(NOT MPI_FOUND)
+        message(FATAL_ERROR "Failed to find MPI"
+            " (use -DUSE-MPI=OFF if you didn't want to build with MPI).")
+    endif(NOT MPI_FOUND)
+    add_definitions(-DUSING_MPI)
+    set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} MPI::MPI_C)
+else(USE-MPI)
+    message(STATUS "Building ResBos without MPI")
+endif(USE-MPI)
+
 if(PROFILING)
     MESSAGE(STATUS "Building with profiling support")
     find_package(Gperftools)
+    set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${GPERFTOOLS_LIBRARIES})
 endif(PROFILING)
 
 if(FITTING)
@@ -133,20 +157,41 @@ if(FITTING)
     set(RESBOS_BAT_LIBRARIES ${RESBOS_BAT_LIBRARIES} ${BAT_LIBRARY} ${ROOT_LIBRARIES})
 endif(FITTING)
 
+# Initialize pthreads information
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-find_package(LHAPDF REQUIRED)
-find_package(Hoppet REQUIRED)
-find_package(FFTW REQUIRED)
+set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} Threads::Threads)
 
+# Initialize LHAPDF information
+find_package(LHAPDF REQUIRED)
+set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY}) 
+
+# Initialize Hoppet information
+find_package(Hoppet REQUIRED)
+
+# FFTW initialization
+if(USE-FFTW)
+    find_package(FFTW REQUIRED)
+endif(USE-FFTW)
+
+
+# Find backtrace libraries
+find_package(Backtrace)
+set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} ${Backtrace_LIBRARIES})
+
+# Logging settings
 add_definitions(-DLOGURU_WITH_STREAMS=1)
+add_definitions(-DLOGURU_UNSAFE_SIGNAL_HANDLER=0)
 
 # Optionally search for OpenMP
-find_package(OpenMP)
-if(OPENMP_FOUND)
-    MESSAGE(STATUS "Building with OpenMP Support")
-    set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} OpenMP::OpenMP_CXX)
-endif(OPENMP_FOUND)
+if(USE-OPENMP)
+    find_package(OpenMP)
+    if(OPENMP_FOUND)
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
+        set(CMAKE_EXE_FLAGS "${CMAKE_EXE_FLAGS} ${OpenMP_EXE_FLAGS}")
+    endif(OPENMP_FOUND)
+endif(USE-OPENMP)
 
 if(NOT RESBOS_BUILD_INSTALL_PREFIX)
     set(RESBOS_BUILD_INSTALL_PREFIX ${CMAKE_CURRENT_BINARY_DIR})
@@ -231,9 +276,6 @@ configure_file(${RESBOS_CONFIG_INPUT} ${RESBOS_CONFIG_OUTPUT} @ONLY)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include/Resbos)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include)
 link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
-
-# Find backtrace libraries
-find_package(Backtrace)
 
 # Create needed directories for storing ConvGrids and Grids
 file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/ConvGrids)

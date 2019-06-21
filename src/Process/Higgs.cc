@@ -111,7 +111,7 @@ double Higgs::CxFCxF(double mu, double x1, double x2, int) const {
     return result;
 }
 
-double Higgs::GetPhaseSpacePoint(double *x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
+double Higgs::GetPhaseSpacePoint(std::vector<double> x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
     return ps -> Wresph(x, GetEW() -> GetGamH(), Point, momenta);
 }
 

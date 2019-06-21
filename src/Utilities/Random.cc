@@ -34,9 +34,18 @@ void Random::Seed(const int& seed) {
     dist = std::uniform_real_distribution<>(0.0,std::nextafter(1.0,std::numeric_limits<double>::max()));
 }
 
-std::vector<double> Random::Get(const unsigned int& n) {
+std::vector<double> Random::Get(const size_t& n) {
     std::vector<double> result(n);
-    for(unsigned int i = 0; i < n; ++i) result[i]=(dist(mt));
+    for(size_t i = 0; i < n; ++i) result[i]=(dist(mt));
+    return result;
+}
+
+std::vector<std::vector<double>> Random::Get(const size_t& dim1, const size_t& dim2) {
+    std::vector<std::vector<double>> result;
+    for(size_t i = 0; i < dim1; ++i) {
+        std::vector<double> tmp(dim2);
+        result.push_back(Get(dim2));
+    }
     return result;
 }
 

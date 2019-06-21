@@ -35,3 +35,4 @@ Grids/
 _*
 build*
 include/ResBos/HiggsBranching.hh
+src/GitSHA1.cc

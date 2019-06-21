@@ -10,7 +10,8 @@ class Random {
         virtual ~Random() {}
 
         virtual void Seed(const int&);
-        virtual std::vector<double> Get(const unsigned int&);
+        virtual std::vector<double> Get(const size_t&);
+        virtual std::vector<std::vector<double>> Get(const size_t&, const size_t&);
         virtual double Get();
 
     private:

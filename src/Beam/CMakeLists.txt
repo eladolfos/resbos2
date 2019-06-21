@@ -1,9 +1,13 @@
 include_directories(${RESBOS_SOURCE_DIR}/include)
 add_library(ResbosBeam "")
+
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
-include_directories(${FFTW_INCLUDE_DIR})
-target_link_libraries(ResbosBeam ${RESBOS_BEAM_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran FFTWPP)
+if(USE-FFTW)
+    include_directories(${FFTW_INCLUDE_DIR})
+endif(USE-FFTW)
+
+target_link_libraries(ResbosBeam ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
 target_sources(ResbosBeam
     PRIVATE
     Beam.cc

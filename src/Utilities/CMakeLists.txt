@@ -9,6 +9,7 @@ target_link_libraries(ResbosUtilities LINK_PUBLIC
     )
 target_sources(ResbosUtilities
     PRIVATE
+    AdaptiveMap.cc
     ConfigParser.cc
     Cuts.cc
     Electroweak.cc
@@ -23,6 +24,7 @@ target_sources(ResbosUtilities
     LHEFResBos.cc
     loguru.cpp
     #    Log.cc
+    MPI.cc
     OgataQuad.cc
     Particle.cc
     PhaseSpace.cc
