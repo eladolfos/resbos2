@@ -6,6 +6,10 @@
  *
  * The code has been modified to use c++11 threads in order to speed up the
  * code for functions that take a lot of time to evaluate.
+ *
+ * Inspiration for the VEGAS code comes from the python version written by:
+ * Peter Lepage, and can be found at: 
+ * https://github.com/gplepage/vegas/blob/master/src/vegas/_vegas.pyx
  **************************************************************************/
 
 #include <algorithm>

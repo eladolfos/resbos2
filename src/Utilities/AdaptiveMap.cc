@@ -1,3 +1,9 @@
+/*
+ * Inspiration for the VEGAS code comes from the python version written by:
+ * Peter Lepage, and can be found at: 
+ * https://github.com/gplepage/vegas/blob/master/src/vegas/_vegas.pyx
+ */
+
 #include <algorithm>
 #include <cmath>
 
@@ -191,6 +197,7 @@ void AdaptiveMap::MPISync() {
             nF[dim][bin] = int(vals[dim*nbins+bin+size]);
         }
     }
+    delete vals;
 #endif
 }
 
