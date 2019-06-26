@@ -66,7 +66,7 @@ namespace Utility {
         std::map<int,double> result;
 
         {
-            std::lock_guard<std::mutex> lock(hoppetMutex);
+//            std::lock_guard<std::mutex> lock(hoppetMutex);
             hoppetEvalSplit(x,Q,nloop,-1,f);
         }
         for(int l = 0; l < 13; l++) result[l-6] = f[l]/x;

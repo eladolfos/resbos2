@@ -60,7 +60,7 @@ namespace Utility {
 
     // Return the alphas value, ensuring that it is accesssed only on one thread
     double PDF::Alphas(double Q) {
-        std::lock_guard<std::mutex> lock(alphasMutex);
+//        std::lock_guard<std::mutex> lock(alphasMutex);
 //        return as.alphasQ2(Q*Q);
         return pdf -> alphasQ(Q);
     }
@@ -69,7 +69,7 @@ namespace Utility {
     double PDF::Apdf(int pid, double x, double Q) {
         if(x > 1) return 0;
 //        if(!pdf->inRangeQ2(Q*Q)) return 0;
-        std::lock_guard<std::mutex> lock(pdfMutex);
+//        std::lock_guard<std::mutex> lock(pdfMutex);
         return pdf->xfxQ2(pid,x,Q*Q)/x;
     }
 
@@ -79,7 +79,7 @@ namespace Utility {
 
     // Return the nf value, ensuring that it is accesssed only on one thread
     int PDF::NF(double Q) {
-        std::lock_guard<std::mutex> lock(nfMutex);
+//        std::lock_guard<std::mutex> lock(nfMutex);
         int nf = as.numFlavorsQ(Q);
         if(nf > 5) nf = 5;
         return nf;
