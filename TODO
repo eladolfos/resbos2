@@ -7,7 +7,6 @@
 - Update GTests for untested code
 - Figure out better way for Pert pieces in matrix element calculation
 - Get the G Terms working correctly for gluon initiated states (Just need testing)
-- Multithread Convolutions and grid generation
 - Allow user to define decay products (electron or muon)
 - Add in the different Higgs decay modes
     - ZZ
@@ -21,6 +20,7 @@
     - Hj
     - etc
 - Add in other EW schemes (ZFitter interface?)
-- Allow user to set perturbative scale (beyond Q and MT)
-- Fitting for Non-Pert function
-- MPI
+- Allow user to set perturbative scale (beyond Q and MT) 
+    - Maybe add in a custom interpreter that can also be used for cuts
+- Fitting for Non-Pert function (Speed improvements, functional forms, scale variations)
+- MPI / OpenMP (Multithread Convolutions and grid generation)
