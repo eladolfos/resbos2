@@ -21,6 +21,14 @@
 #include "gzstream/gzstream.h"
 #endif
 
+#if USING_MPI
+#include "ResBos/MPI.hh"
+
+struct Point {
+    double Q, qT, y;
+};
+#endif
+
 //#include "ResBos/PeakFinder.hh"
 
 namespace ResBos {
@@ -169,8 +177,8 @@ namespace ResBos {
 
     void Calculation::GridGen() {
         if(qTMin == 0) qTMin += 1E-1;
-        int nQT = 10*log(qTMax/qTMin)+3;
-        int nY = (yMax-yMin)/0.1+1;
+        size_t nQT = 10*log(qTMax/qTMin)+3;
+        size_t nY = (yMax-yMin)/0.1+1;
 
         double QVal = qMin;
         while(QVal <= qMax) { 
@@ -180,8 +188,8 @@ namespace ResBos {
             else if(QVal < 1000) QVal += 100;
             else QVal += 500;
         } 
-        for(int i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
-        for(int i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
+        for(size_t i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
+        for(size_t i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
 
 
         std::vector<double> test = GetCalc(qVals[0],qTVals[0],yVals[0]);
@@ -191,7 +199,88 @@ namespace ResBos {
 
         std::cout << "Generating the grid for the calculation: " << std::endl;
         LOG_F(INFO,"Begin generating calculation grid");
-//        std::vector<std::shared_future<void>> futures;
+
+#if USING_MPI
+        // Define point type to ease distribution
+        MPI_Datatype point3d;
+        MPI_Type_contiguous(3,MPI_DOUBLE,&point3d);
+        MPI_Type_commit(&point3d);
+
+        // Create the array of structs to distribute
+        std::vector<Point> points;
+        for(size_t i = 0; i < qVals.size(); ++i) {
+            for(size_t j = 0; j < yVals.size(); ++j) {
+                for(size_t k = 0; k < qTVals.size(); ++k) {
+                    if(std::abs(yVals[j]) > GetYMax(qVals[i],qTVals[k])) {
+                        for(size_t l = 0; l < test.size(); ++l) {
+                            grid[l] -> AddPoint(qVals[i],qTVals[k],yVals[j],0);
+                        }
+                        continue;
+                    }
+                    Point tmp;
+                    tmp.Q = qVals[i];
+                    tmp.qT = qTVals[k];
+                    tmp.y = yVals[j];
+                    points.push_back(tmp);
+                }
+            }
+        }
+
+        size_t count = points.size();
+        const int size = mpi -> Size();
+        const int rank = mpi -> Rank();
+        int locCounts[size];
+        int locDisplace[size];
+        int rem = count % size;
+        int sum = 0;
+
+        for(int i = 0; i < size; ++i) {
+            locCounts[i] = count / size;
+            if(rem > 0) {
+                locCounts[i]++;
+                rem--;
+            }
+
+            locDisplace[i] = sum;
+            sum += locCounts[i];
+        }
+
+
+        // Split up the grid across all the nodes
+        std::vector<Point> localPts(count/size + 1);
+        mpi -> Scatterv(&(points[0]), locCounts, locDisplace, point3d, 
+                                &(localPts[0]), count/size+1, point3d);
+
+        // Generate the grid points
+        size_t resultSize = test.size();
+        std::vector<double> result(resultSize*locCounts[rank]); 
+        for(int i = 0; i < locCounts[rank]; ++i) {
+            std::vector<double> tmp = GetCalc(localPts[i].Q,localPts[i].qT,localPts[i].y);
+            for(size_t j = 0; j < resultSize; ++j) {
+                result[i*resultSize+j] = tmp[j];
+            }
+        }
+
+        // Collect the grid distributed across all the nodes
+        sum = 0;
+        for(int i = 0; i < size; ++i) {
+            locCounts[i] = locCounts[i]*resultSize;
+            locDisplace[i] = sum;
+            sum += locCounts[i];
+        }
+        std::vector<double> resultAll(resultSize*count);
+        std::cout << "Rank[" << rank << "] has finished" << std::endl;
+        mpi -> GatherAllV(&(result[0]), result.size(), MPI_DOUBLE,
+                          &(resultAll[0]), locCounts, locDisplace, MPI_DOUBLE);   
+
+        // Fill in the grid
+        for(size_t i = 0; i < count; ++i) {
+            for(size_t j = 0; j < resultSize; ++j)  {
+                grid[j] -> AddPoint(points[i].Q,points[i].y,points[i].qT,
+                                    resultAll[i*resultSize+j]);
+            }
+        }
+#else
         ProgressBar pb(qVals.size()*qTVals.size()*yVals.size());
         for(auto q : qVals) {
             for(auto y : yVals) {
@@ -207,6 +296,8 @@ namespace ResBos {
         }
         pb.Done();
         LOG_F(INFO,"Finished generating calculation grid");
+#endif
+
     }
 
     // Returns maximum rapidity for qt=0

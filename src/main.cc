@@ -153,13 +153,13 @@ int main(int argc, char* argv[]) {
     LOG_F(INFO,"Initializing PDF");
     Utility::PDF* pdf = new Utility::PDF(&settings);
     std::map<std::thread::id,Utility::PDF*> pdfs;
-    int nThreads = 4;
-    pool = new ThreadPool(nThreads);
-    pool -> GetIDs();
-    std::vector<std::thread::id> ids(nThreads);
-    for(int i = 0; i < nThreads; i++) {
-        pdfs[pool->GetID(i)] = new Utility::PDF(&settings);
-    }
+    //int nThreads = 0;
+    //pool = new ThreadPool(nThreads);
+    //pool -> GetIDs();
+    //std::vector<std::thread::id> ids(nThreads);
+    //for(int i = 0; i < nThreads; i++) {
+    //    pdfs[pool->GetID(i)] = new Utility::PDF(&settings);
+    //}
     pdfs[std::this_thread::get_id()] = pdf;
     LOG_F(INFO,"Initializing Hoppet");
     Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"),
@@ -192,7 +192,8 @@ int main(int argc, char* argv[]) {
     resbos -> SetCalculation(std::move(calc));
 
     // Check if calculation grid exists already and not in fitting mode
-    if((!resbos -> GetCalculation() -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") || settings.GetSetting<std::string>("Mode")=="bSpace" || settings.GetSetting<std::string>("Mode") == "ConvTest") { 
+    if((!resbos -> GetCalculation() -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") 
+        || settings.GetSetting<std::string>("Mode")=="bSpace" || settings.GetSetting<std::string>("Mode") == "ConvTest") { 
 
         // Setup the convolutions
         LOG_F(INFO,"Setting up the Convolutions");
@@ -224,7 +225,14 @@ int main(int argc, char* argv[]) {
             for(auto convEnum : convEnums) {
                 if(!conv -> LoadGrid(convEnum)) {
                     conv -> GenerateGrid(convEnum);
-                    conv -> SaveGrid(convEnum);
+#if USING_MPI
+                    if(ResBos::mpi -> Rank() == 0)
+#endif
+                        conv -> SaveGrid(convEnum);
+#if USING_MPI
+                    ResBos::mpi -> Barrier();
+#endif
+
                 }
             }
         }
@@ -244,7 +252,14 @@ int main(int argc, char* argv[]) {
             // Setup the calculation grid
             LOG_F(INFO,"Setting up the Calculation grid");
             resbos -> GetCalculation() -> GridGen();
-            resbos -> GetCalculation() -> SaveGrid();
+#if USING_MPI
+            if(ResBos::mpi -> Rank() == 0)
+#endif
+                resbos -> GetCalculation() -> SaveGrid();
+#if USING_MPI
+            ResBos::mpi -> Barrier();
+            ResBos::mpi -> Rank();
+#endif
         } else {
             resbos -> GetCalculation() -> BSpacePlot(91.18,0);
             return 0;
@@ -258,7 +273,7 @@ int main(int argc, char* argv[]) {
        settings.GetSetting<std::string>("XSec") == "Total")
         resbos -> GetCalculation() -> MergeGrid();
 
-    delete pool;
+//    delete pool;
 
 
     LOG_F(INFO,"Beginning VEGAS integration");
