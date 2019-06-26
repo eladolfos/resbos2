@@ -2,7 +2,7 @@ include_directories(${RESBOS_SOURCE_DIR}/include)
 add_library(ResbosCalculation "")
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
-target_link_libraries(ResbosCalculation ${RESBOS_CALCULATION_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY})
+target_link_libraries(ResbosCalculation ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY})
 target_sources(ResbosCalculation
     PRIVATE
     Calculation.cc
