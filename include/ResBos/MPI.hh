@@ -45,6 +45,14 @@ class MPI {
                         root, mComm);
         }
 
+        void Scatterv(void* sendbuf, int* sendcount, int* displace, MPI_Datatype sendtype,
+                     void* recvbuf, int recvcount, MPI_Datatype recvtype,
+                     int root=0) {
+            MPI_Scatterv(sendbuf, sendcount, displace, sendtype,
+                         recvbuf, recvcount, recvtype,
+                         root, mComm);
+        }
+
         void Gather(void* sendbuf, int sendcount, MPI_Datatype sendtype,
                     void* recvbuf, int recvcount, MPI_Datatype recvtype,
                     int root=0) {
@@ -61,6 +69,13 @@ class MPI {
                              void *recvbuf, int recvcount, MPI_Datatype recvtype) {
             MPI_Allgather(sendbuf, sendcount, sendtype,
                           recvbuf, recvcount, recvtype, mComm);
+        }
+
+        void GatherAllV(const void *sendbuf, int sendcount, MPI_Datatype sendtype,
+                             void *recvbuf, int *recvcount, int* displace,
+                             MPI_Datatype recvtype) {
+            MPI_Allgatherv(sendbuf, sendcount, sendtype,
+                           recvbuf, recvcount, displace, recvtype, mComm);
         }
 
         void Recv(void *buf, int count, MPI_Datatype datatype, int source, int tag) {
