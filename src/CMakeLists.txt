@@ -1,8 +1,12 @@
 # Let CMake monitor git status to ease bug reporting
 include(GetGitRevisionDescription)
-get_git_head_revision(GIT_REFSPEC GIT_SHA1)
-git_local_changes_file(GIT_CHANGED_FILES)
-configure_file("${CMAKE_CURRENT_SOURCE_DIR}/GitSHA1.cc.in" "${CMAKE_CURRENT_SOURCE_DIR}/GitSHA1.cc" @ONLY)
+if(GIT_REFSPEC STREQUAL "GITDIR-NOTFOUND")
+    add_definitions(-DNO_GIT)
+else(GIT_REFSPEC STREQUAL "GITDIR-NOTFOUND")
+    get_git_head_revision(GIT_REFSPEC GIT_SHA1)
+    git_local_changes_file(GIT_CHANGED_FILES)
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/GitSHA1.cc.in" "${CMAKE_CURRENT_SOURCE_DIR}/GitSHA1.cc" @ONLY)
+endif(GIT_REFSPEC STREQUAL "GITDIR-NOTFOUND")
 
 if(USE-GZIP)
     add_subdirectory(gzstream)

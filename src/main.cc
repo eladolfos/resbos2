@@ -56,6 +56,7 @@ void PrintSplash() {
     std::cout << "****************************************************" << std::endl;
     std::cout << "****************************************************" << std::endl; 
     std::cout << std::endl;
+#ifndef NO_GIT
     std::cout << "GIT SHA INFO: " << GitSHA1 << std::endl << std::endl;
     LOG_S(INFO) << "GIT SHA INFO: " << GitSHA1;
     if(GitModified.size() != 0) {
@@ -67,6 +68,7 @@ void PrintSplash() {
         }
         std::cout << std::endl;
     }
+#endif
 }
 
 // Main function
