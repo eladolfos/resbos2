@@ -47,6 +47,7 @@ option(USE-GZIP "Enable the use of gzip for reading and writing gzip files" OFF)
 option(USE-MPI "Enable the use of MPI" OFF)
 option(USE-OPENMP "Enable the use of OpenMP" OFF)
 option(USE-FFTW "Enable the use of FFTW for convolutions" OFF)
+option(PYEXT "Compile the python extension to ResBos" OFF)
 option(PROFILING "Enable profiling of the code. Requires gprof" OFF)
 option(FITTING "Enable Nonpert fittings" OFF)
 if(FITTING AND NOT USE-ROOT) 
@@ -174,6 +175,13 @@ if(USE-FFTW)
     find_package(FFTW REQUIRED)
 endif(USE-FFTW)
 
+# Check if python extension is asked for
+if(PYEXT)
+    FIND_PACKAGE(SWIG REQUIRED)
+    INCLUDE(UseSWIG)
+
+    FIND_PACKAGE(Python COMPONENTS Development REQUIRED)
+endif(PYEXT)
 
 # Find backtrace libraries
 find_package(Backtrace)
@@ -273,7 +281,6 @@ set(RESBOS_ENABLE_ALL_PACKAGES FALSE CACHE BOOL "" FORCE)
 
 configure_file(${RESBOS_CONFIG_INPUT} ${RESBOS_CONFIG_OUTPUT} @ONLY)
 
-include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include/Resbos)
 include_directories(${RESBOS_BUILD_INSTALL_PREFIX}/include)
 link_directories(${RESBOS_BUILD_INSTALL_PREFIX}/lib)
 

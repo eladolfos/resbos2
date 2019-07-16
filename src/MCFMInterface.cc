@@ -3,6 +3,7 @@
 #include "ResBos/Convolution.hh"
 #include "ResBos/HoppetInterface.hh"
 #include "ResBos/loguru.hpp"
+#include "ResBos/MCFMInterface.hh"
 #include "ResBos/Pdf.hh"
 #include "ResBos/Process.hh"
 #include "ResBos/ResBos.hh"

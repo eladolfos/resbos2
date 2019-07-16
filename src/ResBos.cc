@@ -27,7 +27,7 @@ ResBos::ResBos(IO::Settings* _settings, std::unique_ptr<Process> _process,
         hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
         writeHists_ = false;
         writeEvent_ = false;
-    }
+}
 
 ResBos::~ResBos(){}
 

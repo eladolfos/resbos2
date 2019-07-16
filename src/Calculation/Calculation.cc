@@ -176,6 +176,7 @@ namespace ResBos {
     }
 
     void Calculation::GridGen() {
+        std::cout << "here" << std::endl;
         if(qTMin == 0) qTMin += 1E-1;
         size_t nQT = 10*log(qTMax/qTMin)+3;
         size_t nY = (yMax-yMin)/0.1+1;
