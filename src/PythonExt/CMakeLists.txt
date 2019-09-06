@@ -21,12 +21,11 @@ SWIG_LINK_LIBRARIES(pyResbos PRIVATE
     Python::Python 
     ${RESBOS_LIBRARIES} 
     Resbos
+    ResbosUtilities
     ResbosBeam 
     ResbosCalculation 
     ResbosProcess 
     ResbosUser
-    ResbosUtilities
-    MCFMInterface
     )
 
 set_target_properties(${SWIG_MODULE_pyResbos_REAL_NAME} PROPERTIES SUFFIX .so)

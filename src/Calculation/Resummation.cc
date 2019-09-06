@@ -131,14 +131,29 @@ namespace ResBos {
 
 #ifndef FITTING
         // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
+        auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,qt,x1,x2));
+        std::vector<double> err(resum.size());
+        std::vector<double> resTot(resum.size());
+        resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8);
+        double muR = GetC2()*Q;
+        double HardPart = 1.0;
+        if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
+        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+        for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
+            // Obtain the result in terms of pb instead of 1/GeV^2
+            resum[resumMode] = resTot[resumMode]*coupl*QCD::hbarc2/pow(ecm,2)*HardPart/qt;
+            LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
+        }
+            
+        /*
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
 
             // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-6 precision
             auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
             double err;
-            // Use Ogata Quadrature for Hankel Transform when qt < Q and accelerated series approach for qt > Q
+            // Use Ogata Quadrature for Hankel Transform when qt < 2*Q and accelerated series approach for qt > 2*Q
             double resTot = 0;
-            if(qt < Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
+            if(qt < 2*Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
             // Preform integral over the zeros of the bessel function using an accelerated series approach
             else {
                 Utility::Integrate FTransformInt(FTransformFunc);
@@ -154,7 +169,7 @@ namespace ResBos {
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
             LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
-        }
+        }*/
 #else //FITTING
         // Preform integral over the zeros of the bessel function using an accelerated series approach
         auto FTransformFunc = [this,Q,qt,x1,x2](double b){return Resummation::FTransform(b,Q,qt,x1,x2,0);};
@@ -306,6 +321,7 @@ namespace ResBos {
     // The integrand to be Fourier Transformed
     double Resummation::FTransform(const double eta, const double Q, const double qt, 
             const double x1, const double x2, const int mode) const {
+        //double eta = b*qt;
         double b = eta/qt;
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
@@ -322,6 +338,46 @@ namespace ResBos {
         double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
 
         return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
+#else //FITTING
+        if(mode != 0) return 0;
+        std::vector<double> Point{b,Q,x1,x2};
+        auto it = PertTerms.find(Point);
+        if(it == PertTerms.end()) {
+            double sudcfcf = SudCxFCxFInterp(b,Q,0.5*log(x1/x2));
+            PertTerms[Point] = sudcfcf;
+            return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
+        } else {
+            return eta*it->second*nonPert*Utility::BesJ0(eta);
+        }
+#endif //FITTING
+    }
+
+    // The integrand to be Fourier Transformed
+    std::vector<double> Resummation::FTransformVec(const double eta, const double Q, const double qt, 
+            const double x1, const double x2) const {
+
+        std::vector<double> result(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(),0);
+        //double eta = b*qt;
+        double b = eta/qt;
+        double nonPert = NonPert(b,Q,x1,x2);
+        if(nonPert < 1E-16) return result;
+
+        double mu = GetC3()/GetBStar(b);
+// This is something that needs to be decided on, maybe add a flag to use this option?
+//        if(mu < resbos -> GetBeams().first -> GetQMin()) {
+//            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
+//        }
+
+#ifndef FITTING
+        double sud = Sudakov(b,Q);
+        if(sud < 1E-8) return result;
+        double J0 = Utility::BesJ0(eta);
+        for(size_t i = 0; i < result.size(); ++i) {
+            double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i);
+            result[i] = eta*sud*cfcf*nonPert*J0;
+        }
+
+        return result;
 #else //FITTING
         if(mode != 0) return 0;
         std::vector<double> Point{b,Q,x1,x2};

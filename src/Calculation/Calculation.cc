@@ -54,12 +54,12 @@ namespace ResBos {
         else if(schemeStr.compare("CFG") == 0) scheme = Scheme::CFG;
         else throw std::runtime_error("Process: Invalid scheme choice. Valid options are CSS or CFG");
 
-        if(AOrder == 5) {
-            std::string A5ErrStr = s -> GetSettingString("A5Error");
-            if(A5ErrStr.compare("Central") == 0) A5Err = A5Choice::Central;
-            else if(A5ErrStr.compare("Plus") == 0) A5Err = A5Choice::Plus;
-            else if(A5ErrStr.compare("Minus") == 0) A5Err = A5Choice::Minus;
-        }
+        //if(AOrder == 5) {
+        //    std::string A5ErrStr = s -> GetSettingString("A5Error");
+        //    if(A5ErrStr.compare("Central") == 0) A5Err = A5Choice::Central;
+        //    else if(A5ErrStr.compare("Plus") == 0) A5Err = A5Choice::Plus;
+        //    else if(A5ErrStr.compare("Minus") == 0) A5Err = A5Choice::Minus;
+        //}
 
         // Initialize A and B coefficients
         A2 = {}; A3 = {}; A4 = {}; A5 = {};
@@ -87,21 +87,21 @@ namespace ResBos {
                 A4[i] = (20702 - 5171.9*nf + 195.5722*nf*nf + 3.272344*nf*nf*nf)/pow(4.0,4);
 
                 // From 1812.11818: A5,q = (1.7 +/- 0.5, 1.1 +/- 0.5, 0.7 +/- 0.5) * 10^5 (expansion is alphas/(4pi))
-                if(AOrder == 5) {
-                    if(A5Err == A5Choice::Central) {
-                        if(nf == 3) A5[i] = 1.7e5/pow(4.0,4);
-                        else if(nf == 4) A5[i] = 1.1e5/pow(4.0,4);
-                        else if(nf == 5) A5[i] = 0.7e5/pow(4.0,4);
-                    } else if(A5Err == A5Choice::Plus) {
-                        if(nf == 3) A5[i] = 2.2e5/pow(4.0,4);
-                        else if(nf == 4) A5[i] = 1.6e5/pow(4.0,4);
-                        else if(nf == 5) A5[i] = 1.2e5/pow(4.0,4);
-                    } else if(A5Err == A5Choice::Minus) {
-                        if(nf == 3) A5[i] = 1.2e5/pow(4.0,4);
-                        else if(nf == 4) A5[i] = 0.6e5/pow(4.0,4);
-                        else if(nf == 5) A5[i] = 0.2e5/pow(4.0,4);
-                    }
-                }
+                //if(AOrder == 5) {
+                //    if(A5Err == A5Choice::Central) {
+                //        if(nf == 3) A5[i] = 1.7e5/pow(4.0,4);
+                //        else if(nf == 4) A5[i] = 1.1e5/pow(4.0,4);
+                //        else if(nf == 5) A5[i] = 0.7e5/pow(4.0,4);
+                //    } else if(A5Err == A5Choice::Plus) {
+                //        if(nf == 3) A5[i] = 2.2e5/pow(4.0,4);
+                //        else if(nf == 4) A5[i] = 1.6e5/pow(4.0,4);
+                //        else if(nf == 5) A5[i] = 1.2e5/pow(4.0,4);
+                //    } else if(A5Err == A5Choice::Minus) {
+                //        if(nf == 3) A5[i] = 1.2e5/pow(4.0,4);
+                //        else if(nf == 4) A5[i] = 0.6e5/pow(4.0,4);
+                //        else if(nf == 5) A5[i] = 0.2e5/pow(4.0,4);
+                //    }
+                //}
             } else if(initState == InitialState::gg) {
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
                 B1[i] = -2*beta0(nf);

@@ -111,7 +111,12 @@ namespace ResBos {
             //virtual double XSect(double*,double);
             virtual std::vector<double> GetCalc(double,double,double) = 0;
             virtual void SetupBGrid(std::vector<double>, std::vector<double>) {return;}
-            virtual void BSpacePlot(double,double) {throw std::runtime_error("Calculation: This is only valid for the resummed piece");}
+            virtual void BSpacePlot(double,double) {
+                throw std::runtime_error("Calculation: This is only valid for the resummed piece");
+            }
+            virtual double FTransform(const double,const double,const double,const double,const double,const int) const {
+                throw std::runtime_error("Calculation: This is only valid for the resummed piece");
+            }
 
             // Grid Functions
             void GridSetup(const IO::Settings&);

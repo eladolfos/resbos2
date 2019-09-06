@@ -44,7 +44,7 @@ std::function<double(std::vector<double>, double)> ResBos::GetXSect() {
 
 double ResBos::XSect(std::vector<double> x, double wgt) {
     std::vector<double> Point(process -> GetNDim());
-    std::vector<FourVector> momenta;
+    std::vector<FourVector> momenta(4);
     double PSwt = process -> GetPhaseSpacePoint(x,Point,momenta);
     double Q = Point[0], qt = Point[1], y = Point[2];
     if(PSwt == 0) return 0;
