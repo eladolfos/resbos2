@@ -131,22 +131,22 @@ namespace ResBos {
         if(x1 > 1 || x2 > 1) return resum;
 
 #ifndef FITTING
-        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
-        auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,qt,x1,x2));
-        std::vector<double> err(resum.size());
-        std::vector<double> resTot(resum.size());
-        resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8);
-        double muR = GetC2()*Q;
-        double HardPart = 1.0;
-        if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
-        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
-        for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
-            // Obtain the result in terms of pb instead of 1/GeV^2
-            resum[resumMode] = resTot[resumMode]*coupl*QCD::hbarc2/pow(ecm,2)*HardPart/qt;
-            LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
-        }
+        //// Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
+        //auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,qt,x1,x2));
+        //std::vector<double> err(resum.size());
+        //std::vector<double> resTot(resum.size());
+        //resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8);
+        //double muR = GetC2()*Q;
+        //double HardPart = 1.0;
+        //if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
+        //double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+        //for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
+        //    // Obtain the result in terms of pb instead of 1/GeV^2
+        //    resum[resumMode] = resTot[resumMode]*coupl*QCD::hbarc2/pow(ecm,2)*HardPart/qt;
+        //    LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
+        //}
             
-        /*
+        
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
 
             // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-6 precision
@@ -154,12 +154,12 @@ namespace ResBos {
             double err;
             // Use Ogata Quadrature for Hankel Transform when qt < 2*Q and accelerated series approach for qt > 2*Q
             double resTot = 0;
-            if(qt < 2*Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
-            // Preform integral over the zeros of the bessel function using an accelerated series approach
-            else {
+            //if(qt < 2*Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
+            //// Preform integral over the zeros of the bessel function using an accelerated series approach
+            //else {
                 Utility::Integrate FTransformInt(FTransformFunc);
                 resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
-            }
+            //}
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
@@ -170,7 +170,7 @@ namespace ResBos {
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
             LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
-        }*/
+        }
 #else //FITTING
         // Preform integral over the zeros of the bessel function using an accelerated series approach
         auto FTransformFunc = [this,Q,qt,x1,x2](double b){return Resummation::FTransform(b,Q,qt,x1,x2,0);};
@@ -369,7 +369,6 @@ namespace ResBos {
 //            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
 //        }
 
-#ifndef FITTING
         double sud = Sudakov(b,Q);
         if(sud < 1E-8) return result;
         double J0 = Utility::BesJ0(eta);
@@ -379,18 +378,6 @@ namespace ResBos {
         }
 
         return result;
-#else //FITTING
-        if(mode != 0) return 0;
-        std::vector<double> Point{b,Q,x1,x2};
-        auto it = PertTerms.find(Point);
-        if(it == PertTerms.end()) {
-            double sudcfcf = SudCxFCxFInterp(b,Q,0.5*log(x1/x2));
-            PertTerms[Point] = sudcfcf;
-            return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
-        } else {
-            return eta*it->second*nonPert*Utility::BesJ0(eta);
-        }
-#endif //FITTING
     }
 
     // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh
