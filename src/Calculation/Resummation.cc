@@ -405,6 +405,8 @@ namespace ResBos {
                 return exp(-b2*(g[0]+g[2]*log(100*x1*x2)+g[1]*log(Q/2.0/Q0)));
             case NonPertEnum::SIYY:
                 return exp(-(b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda)))+g[1]*log(b/GetBStar(b))*log(Q/Q0)));
+            case NonPertEnum::None:
+                return 1.0;
             default:
                 throw std::runtime_error("Resummation: Invalid NonPert Function");
         }

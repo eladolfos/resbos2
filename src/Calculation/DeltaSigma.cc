@@ -163,13 +163,13 @@ namespace ResBos {
     // alpha_s Log DeltaSigma function
     double DeltaSigma::V11(int nf, ConvMap cmap1, ConvMap cmap2) const {
         return -GetB1(nf)*cmap1[BDF::PDF]*cmap2[BDF::PDF]
-            - 0.5*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF]);
+               - 0.5*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF]);
     }
 
     // alpha_s Log^0 DeltaSigma function
     double DeltaSigma::V10(int, ConvMap cmap1, ConvMap cmap2) const {
         return cmap1[BDF::C1]*cmap2[BDF::PDF]
-            +cmap2[BDF::C1]*cmap1[BDF::PDF];
+              +cmap2[BDF::C1]*cmap1[BDF::PDF];
     }
 
     // alpha_s^2 Log^4 DeltaSigma function

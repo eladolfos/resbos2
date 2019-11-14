@@ -71,7 +71,7 @@ namespace ResBos {
 
         // Canonical Values
         double H1 = resbos -> GetProcess() -> H1();
-        for(int i = 0; i < 3; i++) {
+        for(size_t i = 0; i < 3; i++) {
             int nf = i+3;
             double K = (67.0/18.0 - M_PI*M_PI/6.0)*CA-5.0/9.0*nf;
             double gamma;
@@ -142,7 +142,7 @@ namespace ResBos {
     void Calculation::SetScheme(Scheme s) {
         if(scheme == s) return;
         scheme = s;
-        for(int i = 0; i < 3; ++i) {
+        for(size_t i = 0; i < 3; ++i) {
             int nf = i+3;
             double H1 = resbos -> GetProcess() -> H1();
             if(scheme == Scheme::CSS) {
