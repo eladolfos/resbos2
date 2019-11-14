@@ -48,6 +48,7 @@ namespace ResBos {
         if(nonPertStr.compare("Gaussian") == 0) iNonPert = NonPertEnum::Gaussian;
         else if(nonPertStr.compare("BLNY") == 0) iNonPert = NonPertEnum::BLNY;
         else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
+        else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
         DLOG_F(INFO,"Resummation A Order: %d", GetAOrder());
