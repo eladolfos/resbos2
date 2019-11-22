@@ -32,7 +32,7 @@ namespace ResBos {
         double ecm = resbos -> GetECM();
 
         // Ensure that the rapidity is in a physically allowed region
-        if(fabs(y)>GetYMax(Q,qt)) return asym;
+        if(std::abs(y) > GetYMax(Q,qt)) return asym;
 
         double x1, x2;
         if(!KinCorr) {

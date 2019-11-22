@@ -58,14 +58,17 @@ namespace ResBos {
             void SetBMax(const double bMax_) {bMax = bMax_;}
             void SetQ0(const double Q0_) {Q0 = Q0_;}
 
+            double FTransform(const double,const double,const double,
+                    const double,const double,const int) const;
+            std::vector<double> FTransformVec(const double eta, const double Q, const double qt, 
+                    const double x1, const double x2) const;
+
         protected:
             Resummation() {ogata = std::unique_ptr<Utility::OgataQuad>(new Utility::OgataQuad(1e-3));}
             static bool registered;
 
         private:
             // Private functions
-            double FTransform(const double,const double,const double,
-                    const double,const double,const int) const;
             double FTransformHigh(const double,const double,const double,
                     const double,const double,const int) const;
             double Sudakov(const double,const double) const;

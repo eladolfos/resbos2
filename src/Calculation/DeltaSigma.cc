@@ -36,7 +36,11 @@ namespace ResBos {
         SetMuF(s->GetSettingDouble("muF"));
         SetMuR(s->GetSettingDouble("muR"));
         Calculation::Initialize(s,resbos);
+        if(s -> GetSettingString("scale") == "Q") scale = CentralScale::Q;
+        else if(s -> GetSettingString("scale") == "MT") scale = CentralScale::MT;
+        else throw std::runtime_error("Delta Sigma: Invalid scale choice: " + s -> GetSettingString("scale"));
         DLOG_F(INFO,"Delta Sigma Order: %d", GetDeltaSigmaOrder());
+        DLOG_F(INFO,"Delta Sigma Scale: %s", s -> GetSettingString("scale").c_str());
     }
 
     std::vector<Conv> DeltaSigma::GetNeededConvs() const{
@@ -55,21 +59,30 @@ namespace ResBos {
 
     // Driver function to get DeltaSigma piece
     std::vector<double> DeltaSigma::GetCalc(double Q, double qt, double y) {
-        std::vector<double> delSig(resbos -> GetProcess() ->GetChannels()*2,0);
+        std::vector<double> delSig(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(), 0);
         double ecm = resbos -> GetECM();
 
         // Ensure that the rapidity is in a physically allowed region
-        if(fabs(y)>GetYMax(Q,qt)) return delSig;
+        if(std::abs(y) > GetYMax(Q,qt)) return delSig;
 
-        double x1 = Q/ecm*exp(y); 
-        double x2 = Q/ecm*exp(-y); 
+        double x1, x2;
+        if(!KinCorr) {
+            x1 = Q/ecm*exp(y);
+            x2 = Q/ecm*exp(-y);
+        } else {
+            x1 = sqrt(Q*Q+qt*qt)/ecm*exp(y);
+            x2 = sqrt(Q*Q+qt*qt)/ecm*exp(-y);
+        }
 
         if(x1 > 1 || x2 > 1) {
             return delSig;
         }
 
+        double mu = Q;
+        if(scale == CentralScale::MT) mu = sqrt(Q*Q+qt*qt);
+        double coupl = resbos -> GetProcess() -> GetCoupling(GetMuR()*mu);
+
         delSig = CalcTerms(x1,x2,Q,qt);
-        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
         for(size_t i = 0; i < delSig.size(); i++) {
             delSig[i] *= hbarc2/pow(ecm,2)*coupl;
             LOG_F(INFO,"DelSig(%d,%f,%f,%f) = %f",i,Q,qt,y,delSig[i]);
@@ -79,38 +92,47 @@ namespace ResBos {
 
     // Calculation of the logarithm dependent terms for DeltaSigma
     std::vector<double> DeltaSigma::CalcTerms(double x1, double x2, double Q, double qt) const {
-        std::vector<double> DelSig;
         double dlnQ = 2*log(Q/qt);
-        int nf = resbos -> GetNF(GetMuR()*Q); 
+        double mu = Q;
+        if(scale == CentralScale::MT) mu = sqrt(Q*Q+qt*qt);
+        int nf = resbos -> GetNF(GetMuR()*mu); 
         double lnMuR, lnMuF;
-        double alpi = resbos->GetAlpi(GetMuR()*Q);
+
+        std::vector<double> DelSig;
+        double alpi = resbos->GetAlpi(GetMuR()*mu);
         int order = GetDeltaSigmaOrder();
         std::pair<Beam::Beam*,Beam::Beam*> beams = resbos -> GetBeams();
+        double symmetric = 0, asymmetric = 0;
         for(int i  = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
-            double q_qb=0, qb_q=0;
-            for(auto parton : resbos -> GetProcess() -> GetPartons()) {
-                ConvMap cMap11 = beams.first -> BeamMap(order,parton.first, x1,GetMuF()*Q),
-                        cMap12 = beams.first -> BeamMap(order,parton.second,x1,GetMuF()*Q),
-                        cMap21 = beams.second -> BeamMap(order,parton.first, x2,GetMuF()*Q),
-                        cMap22 = beams.second -> BeamMap(order,parton.second,x2,GetMuF()*Q);
+            for(auto parton : resbos -> GetProcess() -> GetPartons(i)) {
+                double q_qb=0, qb_q=0;
+                double ckm = 1.0;
+                if(resbos -> GetProcess() -> Name() == "WPlus"
+                || resbos -> GetProcess() -> Name() == "WMinus") {
+                    ckm = resbos -> GetProcess() -> GetEW() -> GetCKM(parton.first, parton.second);
+                }
+                ConvMap cMap11 = beams.first -> BeamMap(order, parton.first, x1, GetMuF()*mu),
+                        cMap12 = beams.first -> BeamMap(order, parton.second, x1, GetMuF()*mu),
+                        cMap21 = beams.second -> BeamMap(order, parton.first, x2, GetMuF()*mu),
+                        cMap22 = beams.second -> BeamMap(order, parton.second, x2, GetMuF()*mu);
 
                 // Leading order contribution to DeltaSigma piece
-                q_qb += cMap11[BDF::PDF]*cMap22[BDF::PDF];
-                qb_q += cMap12[BDF::PDF]*cMap21[BDF::PDF];
+                q_qb += ckm*cMap11[BDF::PDF]*cMap22[BDF::PDF];
+                qb_q += ckm*cMap12[BDF::PDF]*cMap21[BDF::PDF];
                 if(order > 0) {
                     // Alpha_s contribution to DeltaSigm piece
                     q_qb += (V12(nf,cMap11,cMap22)*pow(dlnQ,2)
                            + V11(nf,cMap11,cMap22)*dlnQ
-                           + V10(nf,cMap11,cMap22))*alpi;
+                           + V10(nf,cMap11,cMap22))*alpi*ckm;
                     qb_q += (V12(nf,cMap21,cMap12)*pow(dlnQ,2)
                            + V11(nf,cMap21,cMap12)*dlnQ
-                           + V10(nf,cMap21,cMap12))*alpi;
+                           + V10(nf,cMap21,cMap12))*alpi*ckm;
 
-                    if(GetMuF() != 1 || GetMuR() != 1) {
-                        lnMuR = -2*log(GetMuR());
-                        lnMuF = -2*log(GetMuF());
-                        q_qb += V10log(nf,cMap11,cMap22,lnMuR,lnMuF)*alpi;
-                        qb_q += V10log(nf,cMap21,cMap12,lnMuR,lnMuF)*alpi;
+                    if(GetMuF() != 1 || GetMuR() != 1 || scale == CentralScale::MT) {
+                        lnMuR = -2*log(GetMuR()*mu/Q);
+                        lnMuF = -2*log(GetMuF()*mu/Q);
+                        q_qb += V10log(nf,cMap11,cMap22,lnMuR,lnMuF)*alpi*ckm;
+                        qb_q += V10log(nf,cMap21,cMap12,lnMuR,lnMuF)*alpi*ckm;
                     }
 
                     // Alpha_s^2 contribution to DeltaSigma piece
@@ -119,22 +141,22 @@ namespace ResBos {
                                 +V23(nf,cMap11,cMap22)*pow(dlnQ,3)
                                 +V22(nf,cMap11,cMap22)*pow(dlnQ,2)
                                 +V21(nf,cMap11,cMap22)*dlnQ
-                                +V20(nf,cMap11,cMap22))*pow(alpi,2);
+                                +V20(nf,cMap11,cMap22))*pow(alpi,2)*ckm;
                         qb_q += (V24(nf,cMap21,cMap12)*pow(dlnQ,4)
                                 +V23(nf,cMap21,cMap12)*pow(dlnQ,3)
                                 +V22(nf,cMap21,cMap12)*pow(dlnQ,2)
                                 +V21(nf,cMap21,cMap12)*dlnQ
-                                +V20(nf,cMap21,cMap12))*pow(alpi,2);
+                                +V20(nf,cMap21,cMap12))*pow(alpi,2)*ckm;
 
-                        if(GetMuF() != 1 || GetMuR() != 1) {
-                            lnMuR = -2*log(GetMuR());
-                            lnMuF = -2*log(GetMuF());
+                        if(GetMuF() != 1 || GetMuR() != 1 || scale == CentralScale::MT) {
+                            lnMuR = -2*log(GetMuR()*mu/Q);
+                            lnMuF = -2*log(GetMuF()*mu/Q);
                             q_qb += (V22log(nf,cMap11,cMap22,lnMuR,lnMuF)*pow(dlnQ,2)
                                     +V21log(nf,cMap11,cMap22,lnMuR,lnMuF)*dlnQ
-                                    +V20log(nf,cMap11,cMap22,lnMuR,lnMuF))*pow(alpi,2);
+                                    +V20log(nf,cMap11,cMap22,lnMuR,lnMuF))*pow(alpi,2)*ckm;
                             qb_q += (V22log(nf,cMap21,cMap21,lnMuR,lnMuF)*pow(dlnQ,2)
                                     +V21log(nf,cMap21,cMap21,lnMuR,lnMuF)*dlnQ
-                                    +V20log(nf,cMap21,cMap21,lnMuR,lnMuF))*pow(alpi,2);
+                                    +V20log(nf,cMap21,cMap21,lnMuR,lnMuF))*pow(alpi,2)*ckm;
                         }
                     }
                 }
@@ -142,14 +164,14 @@ namespace ResBos {
                     q_qb /= 2.0;
                     qb_q /= 2.0;
                 }
+
+                symmetric += resbos->GetProcess()->Charge(parton.first,0)*(q_qb+qb_q);
+                asymmetric += resbos->GetProcess()->Charge(parton.first,1)*(q_qb-qb_q);
             }
 
             // Calculate the symmetric and antisymmetric pieces of the DeltaSigma piece
-            double DelSig_1 = q_qb+qb_q;
-            double DelSig_2 = q_qb-qb_q;
-
-            DelSig.push_back(DelSig_1);
-            DelSig.push_back(DelSig_2);
+            DelSig.push_back(symmetric);
+            if(resbos -> GetProcess() -> GetResumAngular() > 1) DelSig.push_back(asymmetric);
         }
 
         return DelSig;
@@ -163,13 +185,13 @@ namespace ResBos {
     // alpha_s Log DeltaSigma function
     double DeltaSigma::V11(int nf, ConvMap cmap1, ConvMap cmap2) const {
         return -GetB1(nf)*cmap1[BDF::PDF]*cmap2[BDF::PDF]
-            - 0.5*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF]);
+               - 0.5*(cmap1[BDF::P1]*cmap2[BDF::PDF]+cmap2[BDF::P1]*cmap1[BDF::PDF]);
     }
 
     // alpha_s Log^0 DeltaSigma function
     double DeltaSigma::V10(int, ConvMap cmap1, ConvMap cmap2) const {
         return cmap1[BDF::C1]*cmap2[BDF::PDF]
-            +cmap2[BDF::C1]*cmap1[BDF::PDF];
+              +cmap2[BDF::C1]*cmap1[BDF::PDF];
     }
 
     // alpha_s^2 Log^4 DeltaSigma function

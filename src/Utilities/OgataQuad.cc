@@ -1,7 +1,7 @@
+#include <functional>
+
 #include "ResBos/Utility.hh"
-
 #include "ResBos/loguru.hpp"
-
 #include "ResBos/BesselZeros.hh"
 
 namespace Utility {
@@ -82,6 +82,36 @@ namespace Utility {
         LOG_IF_F(WARNING,i==N,"OgataQuad: Precision of %e reached, requested rerr = %e, aerr = %e",err,rerr,aerr);
 
         DLOG_F(INFO,"OgataQuad: Result = %e +/- %e", result, err);
+        DLOG_F(INFO,"Number of function evals: %d", i);
+
+        return result;
+    }
+
+    std::vector<double> OgataQuad::Transform(std::function<std::vector<double>(const double&)> func, std::vector<double>& err, const double& rerr, const double& aerr) const {
+        const size_t fsize = func(1.0).size();
+        std::vector<double> result(fsize);
+        size_t i;
+        double max_rerr, max_aerr;
+        for(i = 0; i < N; ++i) {
+            double x = M_PI*psi(h*besselZero[i]/M_PI)/h;
+            LOG_F(9,"x[%d] = %e",i,x);
+            std::vector<double> tmp = func(x);
+            for(size_t j = 0; j < fsize; ++j) {
+                err[j] = M_PI * weights[i] * tmp[j] * psip(h*besselZero[i]/M_PI);
+                result[j] += err[j];
+            }
+
+            max_rerr = *std::max_element(err.begin(),err.end());
+            std::vector<double> aerr_(fsize);
+            std::transform(err.begin(),err.end(),result.begin(),std::back_inserter(aerr_),std::divides<double>());
+            max_aerr = *std::max_element(aerr_.begin(),aerr_.end());
+            LOG_F(7,"Relative Error = %e, Absolute Error = %e",std::abs(max_rerr),std::abs(max_aerr));
+            if(std::abs(max_rerr) < rerr && std::abs(max_aerr) < aerr) break;
+        }
+       
+        LOG_IF_F(WARNING,i==N,"OgataQuad: Precision of %e reached, requested rerr = %e, aerr = %e",max_aerr,rerr,aerr);
+
+        DLOG_F(INFO,"OgataQuad: Result = %e +/- %e", result[0], err[0]);
         DLOG_F(INFO,"Number of function evals: %d", i);
 
         return result;

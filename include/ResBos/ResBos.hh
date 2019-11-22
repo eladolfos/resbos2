@@ -71,7 +71,7 @@ class ResBos {
         virtual Calculation* GetCalculation() const {return calc.get();} 
 
         // MCFM Interface pieces
-        static ResBos& MCFMInstance();
+//        static ResBos& MCFMInstance();
         virtual bool SetupMCFMInterface(std::string);
         virtual double GetMatrixElement(double*) const;
         virtual void InitElectroweak(double mZ, double mW, double GF);
@@ -102,20 +102,6 @@ class ResBos {
         std::mutex LHEWriteMutex;
 };
 
-}
-
-extern "C" {
-    typedef ResBos::ResBos RESBOS;
-
-    // Constructor
-    std::shared_ptr<RESBOS> CreateResbos(char*, size_t);
-
-    // Destructor
-    void DeleteResbos(std::shared_ptr<RESBOS>);
-
-    // Functions
-    double MatrixElement(const std::shared_ptr<RESBOS>, double*);
-    void InitElectroweak(std::shared_ptr<RESBOS>, double, double, double);
 }
 
 #endif

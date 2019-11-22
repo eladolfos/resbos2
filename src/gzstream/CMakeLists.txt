@@ -9,6 +9,8 @@ target_sources(gzstream
 
 target_include_directories(gzstream PUBLIC ${RESBOS_SOURCE_DIR}/include ${GZIP_INCLUDE_DIRS})
 
+set(RESBOS_LIBRARIES ${RESBOS_LIBRARIES} gzstream)
+
 install(TARGETS gzstream
         ARCHIVE DESTINATION lib
         LIBRARY DESTINATION lib

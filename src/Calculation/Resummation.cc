@@ -48,6 +48,7 @@ namespace ResBos {
         if(nonPertStr.compare("Gaussian") == 0) iNonPert = NonPertEnum::Gaussian;
         else if(nonPertStr.compare("BLNY") == 0) iNonPert = NonPertEnum::BLNY;
         else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
+        else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
         DLOG_F(INFO,"Resummation A Order: %d", GetAOrder());
@@ -130,20 +131,35 @@ namespace ResBos {
         if(x1 > 1 || x2 > 1) return resum;
 
 #ifndef FITTING
-        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
+        //// Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
+        //auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,qt,x1,x2));
+        //std::vector<double> err(resum.size());
+        //std::vector<double> resTot(resum.size());
+        //resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8);
+        //double muR = GetC2()*Q;
+        //double HardPart = 1.0;
+        //if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
+        //double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+        //for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
+        //    // Obtain the result in terms of pb instead of 1/GeV^2
+        //    resum[resumMode] = resTot[resumMode]*coupl*QCD::hbarc2/pow(ecm,2)*HardPart/qt;
+        //    LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
+        //}
+            
+        
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
 
             // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-6 precision
             auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
             double err;
-            // Use Ogata Quadrature for Hankel Transform when qt < Q and accelerated series approach for qt > Q
+            // Use Ogata Quadrature for Hankel Transform when qt < 2*Q and accelerated series approach for qt > 2*Q
             double resTot = 0;
-            if(qt < Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
-            // Preform integral over the zeros of the bessel function using an accelerated series approach
-            else {
+            //if(qt < 2*Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
+            //// Preform integral over the zeros of the bessel function using an accelerated series approach
+            //else {
                 Utility::Integrate FTransformInt(FTransformFunc);
                 resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
-            }
+            //}
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
@@ -306,6 +322,7 @@ namespace ResBos {
     // The integrand to be Fourier Transformed
     double Resummation::FTransform(const double eta, const double Q, const double qt, 
             const double x1, const double x2, const int mode) const {
+        //double eta = b*qt;
         double b = eta/qt;
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
@@ -336,6 +353,33 @@ namespace ResBos {
 #endif //FITTING
     }
 
+    // The integrand to be Fourier Transformed
+    std::vector<double> Resummation::FTransformVec(const double eta, const double Q, const double qt, 
+            const double x1, const double x2) const {
+
+        std::vector<double> result(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(),0);
+        //double eta = b*qt;
+        double b = eta/qt;
+        double nonPert = NonPert(b,Q,x1,x2);
+        if(nonPert < 1E-16) return result;
+
+        double mu = GetC3()/GetBStar(b);
+// This is something that needs to be decided on, maybe add a flag to use this option?
+//        if(mu < resbos -> GetBeams().first -> GetQMin()) {
+//            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
+//        }
+
+        double sud = Sudakov(b,Q);
+        if(sud < 1E-8) return result;
+        double J0 = Utility::BesJ0(eta);
+        for(size_t i = 0; i < result.size(); ++i) {
+            double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i);
+            result[i] = eta*sud*cfcf*nonPert*J0;
+        }
+
+        return result;
+    }
+
     // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh
     double Resummation::NonPert(const double b, const double Q, 
             const double x1, const double x2) const {
@@ -348,6 +392,8 @@ namespace ResBos {
                 return exp(-b2*(g[0]+g[2]*log(100*x1*x2)+g[1]*log(Q/2.0/Q0)));
             case NonPertEnum::SIYY:
                 return exp(-(b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda)))+g[1]*log(b/GetBStar(b))*log(Q/Q0)));
+            case NonPertEnum::None:
+                return 1.0;
             default:
                 throw std::runtime_error("Resummation: Invalid NonPert Function");
         }
