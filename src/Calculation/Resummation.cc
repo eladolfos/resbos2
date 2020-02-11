@@ -155,10 +155,11 @@ namespace ResBos {
             // Use Ogata Quadrature for Hankel Transform when qt < 2*Q and accelerated series approach for qt > 2*Q
             double resTot = 0;
             //if(qt < 2*Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
+            resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
             //// Preform integral over the zeros of the bessel function using an accelerated series approach
             //else {
-                Utility::Integrate FTransformInt(FTransformFunc);
-                resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
+            // Utility::Integrate FTransformInt(FTransformFunc);
+            // resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
             //}
 
             // Calculate the Hard factor if CFG scheme at the scale muR
