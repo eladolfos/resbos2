@@ -220,7 +220,6 @@ namespace Utility {
                            const double &rerr, const double &aerr) const noexcept {
         double hu = GetHu(g, q, Q);
         double ht = GetHt(hu);
-        std::cout << hu << " " << ht << " " << q << std::endl;
         auto f = [&](const double &x) { return g(x/q)/q; };
         return OgataT(f, ht, rerr, aerr);
     }
