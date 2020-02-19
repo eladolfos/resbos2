@@ -10,6 +10,7 @@ target_link_libraries(ResbosUtilities LINK_PUBLIC
 target_sources(ResbosUtilities
     PRIVATE
     AdaptiveMap.cc
+    Brent.cc
     ConfigParser.cc
     Cuts.cc
     Electroweak.cc

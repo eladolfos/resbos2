@@ -37,7 +37,7 @@ class PhaseSpaceTest : public ::testing::TestWithParam<int> {
 
         // Clean-up work for each test
         virtual void TearDown() {
-//            delete rand;
+            delete rand;
         }
     
     protected:

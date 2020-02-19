@@ -155,11 +155,17 @@ namespace ResBos {
             // Use Ogata Quadrature for Hankel Transform when qt < 2*Q and accelerated series approach for qt > 2*Q
             double resTot = 0;
             //if(qt < 2*Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
-            resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
+            // for(size_t ib = 0; ib < 100; ++ib) {
+            //     double b = ib*0.01;
+            //     std::cout << b << " " << b*FTransformFunc(b/qt) << std::endl;
+            // }
+            // throw;
+            auto bRange = std::make_pair(0, bMax);
+            resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-8, 1E-8);
             //// Preform integral over the zeros of the bessel function using an accelerated series approach
             //else {
             // Utility::Integrate FTransformInt(FTransformFunc);
-            // resTot = FTransformInt.OscIntegrate(besselZero,1E-6)/(2*qt*qt);
+            // resTot = FTransformInt.OscIntegrate(besselZero,1E-8)/(2*qt*qt);
             //}
 
             // Calculate the Hard factor if CFG scheme at the scale muR
@@ -321,10 +327,10 @@ namespace ResBos {
 //    }
 
     // The integrand to be Fourier Transformed
-    double Resummation::FTransform(const double eta, const double Q, const double qt, 
+    double Resummation::FTransform(const double b, const double Q, const double qt, 
             const double x1, const double x2, const int mode) const {
-        //double eta = b*qt;
-        double b = eta/qt;
+        double eta = b*qt;
+        // double b = eta/qt;
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
 
@@ -339,7 +345,7 @@ namespace ResBos {
         if(sud < 1E-8) return 0;
         double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
 
-        return eta*sud*cfcf*nonPert*Utility::BesJ0(eta);
+        return b*sud*cfcf*nonPert/2.0;
 #else //FITTING
         if(mode != 0) return 0;
         std::vector<double> Point{b,Q,x1,x2};

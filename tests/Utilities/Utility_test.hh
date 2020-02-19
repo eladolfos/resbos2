@@ -27,10 +27,21 @@ class IntegrateTest : public ::testing::TestWithParam<double> {
     protected:
         // Set-up work for each test
         virtual void SetUp() {}
+        static void SetUpTestSuite() {
+            ogata2 = new Utility::OgataQuad2();
+        }
 
         // Clean-up work for each test
         virtual void TearDown() {}
+        static void TearDownTestSuite() {
+            delete ogata2;
+            ogata2 = nullptr;
+        }
+
+        static Utility::OgataQuad2 *ogata2;
 };
+
+Utility::OgataQuad2* IntegrateTest::ogata2 = nullptr;
 
 class UtilityFuncTest : public ::testing::Test {
     protected:

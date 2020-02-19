@@ -3,6 +3,7 @@
 #include "ResBos/Utility.hh"
 #include "ResBos/loguru.hpp"
 #include "ResBos/BesselZeros.hh"
+#include "ResBos/Brent.hh"
 
 namespace Utility {
     inline double psi(const double& t) {
@@ -43,14 +44,12 @@ namespace Utility {
         double res = Transform(func,err,rtol,atol);
         double res2 = 2*res + 10;
 
-        std::cout << res << " " << std::abs((res-res2)/res) << std::endl; 
         while(std::abs((res - res2)/res) > rtol && iter < maxiter) {
             iter++;
             start /= decrement;
             SetStep(start);
             res2 = res;
             res = Transform(func,err,rtol,atol);
-            std::cout << res << " " << std::abs((res-res2)/res) << std::endl;
         }
 
         if(iter == maxiter) 
@@ -115,5 +114,114 @@ namespace Utility {
         DLOG_F(INFO,"Number of function evals: %d", i);
 
         return result;
+    }
+
+    constexpr std::array<double, OgataQuad2::maxN> OgataQuad2::jnZeros;
+
+    void OgataQuad2::init() {
+        for(size_t i = 0; i < maxN; ++i) {
+            xi[i] = jnZeros[i]/M_PI;
+            double jp1 = BesJ1(M_PI*xi[i]);
+            w[i] = BesY0(M_PI*xi[i]) / jp1;
+        }
+    }
+
+    double OgataQuad2::OgataT(const func& f, const double &h, const double &rerr,
+                              const double &aerr) const noexcept {
+
+        double result = 0;
+        size_t i;
+        double err;
+        for(i = 0; i < maxN; ++i) {
+            double knot = M_PI/h*GetPsi(h*xi[i]);
+            double jnu = BesJ0(knot);
+            double psip = GetPsiP(h*xi[i]);
+            if(psip != psip) psip = 1.0;
+            err = M_PI*w[i]*jnu*psip*f(knot);
+            result += err;
+
+            if(std::abs(err/result) < rerr && std::abs(err) < aerr) break;
+
+            if(i > 5 && result == 0) {
+                DLOG_F(INFO,"OgataQuad: Result seems to be zero");
+                err = 0;
+                return 0;
+            }
+        }
+        
+        err = std::abs(err);
+        LOG_IF_F(WARNING, i==N,
+                 "OgataQuad: Precision of %e reached, requested rerr = %e, aerr = %e",
+                 err, rerr, aerr);
+
+        DLOG_F(INFO,"OgataQuad: Result = %e +/- %e", result, err);
+        DLOG_F(INFO,"Number of function evals: %d", i);
+
+        return result;
+    }
+
+    double OgataQuad2::OgataU(const func &f, const double &h, const double &rerr,
+                              const double &aerr) const noexcept {
+        
+        double result = 0;
+        size_t i;
+        double err;
+        for(i = 0; i < maxN; ++i) {
+            double knot = xi[i]*h;
+            err = h*w[i]*f(knot)*BesJ0(knot);
+            result += err;
+
+            if(std::abs(err/result) < rerr && std::abs(err) < aerr) break;
+
+            if(i > 5 && result == 0) {
+                DLOG_F(INFO,"OgataQuad: Result seems to be zero");
+                err = 0;
+                return 0;
+            }
+        }
+        
+        err = std::abs(err);
+        LOG_IF_F(WARNING, i==N,
+                 "OgataQuad: Precision of %e reached, requested rerr = %e, aerr = %e",
+                 err, rerr, aerr);
+
+        DLOG_F(INFO,"OgataQuad: Result = %e +/- %e", result, err);
+        DLOG_F(INFO,"Number of function evals: %d", i);
+
+        return result;
+    }
+
+    double OgataQuad2::GetHu(const func &f, const double &q, const std::pair<double, double> &Q) const noexcept {
+        auto h = [&](const double &x) { return -std::abs(x*f(x/q)); };
+        Brent brent(h);
+        return brent.Minimize(Q.first, Q.second)/jnZeros[0];
+    }
+
+    double OgataQuad2::GetHt(const double& hu) const noexcept {
+        auto f = [&](const double &h) { 
+            return hu - M_PI*tanh(M_PI/2*sinh(h*jnZeros[40]/M_PI)); 
+        };
+        Brent brent(f);
+        try {
+            return brent.CalcRoot(2*hu/M_PI/jnZeros[39], 2*hu/M_PI/jnZeros[41]);
+        } catch (std::exception &e) {
+            return 2*hu/M_PI/jnZeros[40];
+        }
+    }
+
+    double OgataQuad2::FBTU(const func &g, const double &q, const std::pair<double, double> &Q,
+                            const double &rerr, const double &aerr) const noexcept {
+        double hu = GetHu(g, q, Q);
+        auto f = [&](const double &x) { return g(x/q)/q; };
+        return OgataU(f, hu, rerr, aerr);
+    }
+
+    double OgataQuad2::FBT(const func &g, const double &q, const std::pair<double, double> &Q,
+                           const double &rerr, const double &aerr) const noexcept {
+        double hu = GetHu(g, q, Q);
+        double ht = GetHt(hu);
+        std::cout << hu << " " << ht << " " << q << std::endl;
+        auto f = [&](const double &x) { return g(x/q)/q; };
+        return OgataT(f, ht, rerr, aerr);
     }
 }

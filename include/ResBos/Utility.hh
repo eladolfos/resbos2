@@ -10,6 +10,8 @@
 #include <algorithm>
 #include <iterator>
 
+#include "ResBos/BesselZeros.hh"
+
 #define minLevel 10
 #define maxLevel 100
 
@@ -172,6 +174,7 @@ namespace Utility {
             std::vector<double> Transform(std::function<std::vector<double>(const double&)> func, std::vector<double>& err, const double& rerr, const double& aerr) const;
             void SetStep(double _h);
             double GetParams(std::function<double(const double&)>, double start=0.05, const double& decrement = 2, const double& rtol = 1e-3, const double& atol = 1e-8, const size_t& maxiter = 15);
+
         private:
             void init();
             double h;
@@ -179,8 +182,40 @@ namespace Utility {
             size_t N;
     };
 
-    inline double BesJ0(double x){return j0(x);};
-    inline double BesJ1(double x){return j1(x);};
+    class OgataQuad2 {
+        public:
+            using func = std::function<double(const double&)>;
+
+            OgataQuad2(const int& _nu=0) : nu(_nu) { init(); }
+            double OgataT(const func&, const double&, const double& rerr = 1E-16,
+                          const double& aerr = 1E-16) const noexcept;
+            double OgataU(const func&, const double&, const double& rerr = 1E-16,
+                          const double& aerr = 1E-16) const noexcept;
+            double FBTU(const func&, const double&, const std::pair<double, double>&,
+                        const double& rerr = 1E-16, const double& aerr = 1E-16) const noexcept;
+            double FBT(const func&, const double&, const std::pair<double, double>&,
+                       const double& rerr = 1E-16, const double& aerr = 1E-16) const noexcept;
+
+        private:
+            void init();
+            double GetHu(const func&, const double&, const std::pair<double, double>&) const noexcept;
+            double GetHt(const double&) const noexcept;
+            static inline double GetPsi(const double& t) {
+                return t*tanh(M_PI/2*sinh(t));
+            }
+            static inline double GetPsiP(const double& t) {
+                return M_PI*t*(-pow(tanh(M_PI*sinh(t)/2),2) + 1)*cosh(t)/2
+                       + tanh(M_PI*sinh(t)/2);
+            }
+            int nu;
+            static constexpr size_t maxN = 50000;
+            static constexpr std::array<double, maxN> jnZeros = besselZero;
+            std::array<double, maxN> xi, w;
+    };
+
+    inline double BesJ0(double x){return j0(x);}
+    inline double BesJ1(double x){return j1(x);}
+    inline double BesY0(double x){return y0(x);}
 //    double DivDif(double* f, double* a, int n, double x, int m); 
     double zeta(double n);
     double xLi(long n, const double x);

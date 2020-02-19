@@ -11,7 +11,6 @@ target_sources(ResbosCalculation
     Calculation.cc
     CalculationFactory.cc
     Asymptotic.cc
-    Crossing.cc
     DeltaSigma.cc
     Perturbative.cc
     Resummation.cc

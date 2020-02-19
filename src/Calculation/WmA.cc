@@ -1,4 +1,4 @@
-#include "ResBos/Crossing.hh"
+#include "ResBos/Brent.hh"
 #include "ResBos/Grid2D.hh"
 #include "ResBos/Grid3D.hh"
 #include "ResBos/loguru.hpp"
@@ -107,7 +107,7 @@ namespace ResBos{
             past = current;
             qt0 = qti;
         }
-        Brent crossing(func,Q,y);
+        Brent crossing(func);
         LOG_IF_F(INFO, ranges.size() == 0,
                 "No crossing found for Q=%f, y=%f, in range qt=[%f,%f] for mode: %d",
                 Q,y,2.0,qTMax,mode);

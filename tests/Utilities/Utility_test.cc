@@ -310,6 +310,17 @@ TEST_P(IntegrateTest, OgataIntegrate2) {
     EXPECT_NEAR(result/k,kfunc(k),std::max(err,1E-15));
 }
 
+TEST_P(IntegrateTest, Ogata2Integrate2) {
+    double k = GetParam();
+    std::function<double(double)> func = [&] (double const &b) 
+        -> double{ return b*exp(-b); };
+    auto qfunc = [&](const double& qt) { return pow(1+qt*qt,-1.5); };
+    double result = ogata2 -> FBT(func, k, k, 1E-6, 1E-8); 
+    std::cout.precision(6);
+    std::cout << std::scientific << qfunc(k) << " " << result << std::endl;
+    EXPECT_NEAR(result,qfunc(k),1E-6);
+}
+
 INSTANTIATE_TEST_SUITE_P(IntegrateTestKCheck,IntegrateTest,::testing::Range(0.2,10.0,0.2));
 
 TEST(UtilityTest, DivDif) {
