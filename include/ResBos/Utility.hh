@@ -185,8 +185,11 @@ namespace Utility {
     class OgataQuad2 {
         public:
             using func = std::function<double(const double&)>;
+            using funcVec = std::function<std::vector<double>(const double&)>;
 
             OgataQuad2(const int& _nu=0) : nu(_nu) { init(); }
+
+            // Single value integrators
             double OgataT(const func&, const double&, const double& rerr = 1E-16,
                           const double& aerr = 1E-16) const noexcept;
             double OgataU(const func&, const double&, const double& rerr = 1E-16,
@@ -196,8 +199,15 @@ namespace Utility {
             double FBT(const func&, const double&, const std::pair<double, double>&,
                        const double& rerr = 1E-16, const double& aerr = 1E-16) const noexcept;
 
+            // Vector integrators
+            std::vector<double> OgataT(const funcVec&, const double&, const double& rerr= 1E-16,
+                                       const double& aerr = 1E-16) const noexcept;
+            std::vector<double> FBT(const funcVec&, const double&, const std::pair<double, double>&,
+                                    const double& rerr = 1E-16, const double& aerr = 1E-16) const noexcept;
+
         private:
             void init();
+            double GetHu(const funcVec&, const double&, const std::pair<double, double>&) const noexcept;
             double GetHu(const func&, const double&, const std::pair<double, double>&) const noexcept;
             double GetHt(const double&) const noexcept;
             static inline double GetPsi(const double& t) {

@@ -161,6 +161,36 @@ namespace Utility {
         return result;
     }
 
+    std::vector<double> OgataQuad2::OgataT(const funcVec& f, const double &h, const double &rerr,
+                                           const double &aerr) const noexcept {
+        static const size_t fsize = f(1.0).size();
+        static std::vector<double> err(fsize);
+        static std::vector<double> aerr_(fsize);
+
+        std::vector<double> result(fsize, 0.0);
+        for(size_t i = 0; i < int(M_PI/h); ++i) {
+            double knot = M_PI/h*GetPsi(h*xi[i]);
+            double psip = GetPsiP(h*xi[i]);
+            if(psip != psip) psip = 1.0;
+            double wgt = M_PI*w[i]*BesJ0(knot)*psip;
+
+            // Calculate results for the whole vector
+            err = f(knot);
+            for(size_t j = 0; j < fsize; ++j) {
+                err[j] *= wgt;
+                result[j] += err[j];
+            }
+
+            // Find max relative and absolute errors to use
+            double max_rerr = *std::max_element(err.begin(), err.end());
+            std::transform(err.begin(), err.end(), result.begin(), 
+                           aerr_.begin(), std::divides<double>());
+            double max_aerr = *std::max_element(aerr_.begin(),aerr_.end());
+            if(std::abs(max_rerr) < rerr && std::abs(max_aerr) < aerr) break;
+        }
+        return result;
+    }
+
     double OgataQuad2::OgataU(const func &f, const double &h, const double &rerr,
                               const double &aerr) const noexcept {
         
@@ -201,6 +231,19 @@ namespace Utility {
         return b/jnZeros[0];
     }
 
+    double OgataQuad2::GetHu(const funcVec &f, const double &q, const std::pair<double, double> &Q) const noexcept {
+        auto h = [&](const double &x) { 
+            auto tmp = f(x/q); 
+            double max = *std::max_element(tmp.begin(), tmp.end());
+            return -std::abs(x*max);
+        };
+        Brent brent(h);
+        double b = brent.Minimize(Q.first, Q.second);
+        if(b > Q.second) return Q.second/jnZeros[0];
+        if(b < Q.first) return Q.first/jnZeros[0];
+        return b/jnZeros[0];
+    }
+
     double OgataQuad2::GetHt(const double& hu) const noexcept {
         auto f = [&](const double &h) { 
             return hu - M_PI*tanh(M_PI/2*sinh(h*jnZeros[15]/M_PI)); 
@@ -225,11 +268,24 @@ namespace Utility {
 
     double OgataQuad2::FBT(const func &g, const double &q, const std::pair<double, double> &Q,
                            const double &rerr, const double &aerr) const noexcept {
-        // std::cout << q << std::endl;
         double hu = GetHu(g, q, Q);
         double ht = GetHt(hu);
         if(ht > 0.05) ht = 0.05;
         auto f = [&](const double &x) { return g(x/q)/q; };
+        return OgataT(f, ht, rerr, aerr);
+    }
+
+    std::vector<double> OgataQuad2::FBT(const funcVec &g, const double &q,
+                                        const std::pair<double, double> &Q,
+                                        const double &rerr, const double &aerr) const noexcept {
+        double hu = GetHu(g, q, Q);
+        double ht = GetHt(hu);
+        if(ht > 0.05) ht = 0.05;
+        auto f = [&](const double &x) { 
+            auto results = g(x/q);
+            for(auto& result : results) result /= q;
+            return results;
+        };
         return OgataT(f, ht, rerr, aerr);
     }
 }
