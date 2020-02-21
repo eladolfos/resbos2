@@ -46,6 +46,8 @@ namespace ResBos {
         // Check if Kinematic Correction should be used
         if(s->GetSettingBool("KinematicCorrection")) {
             KinCorr = true;
+        } else {
+            KinCorr = false;
         }
 
         // Initialize the scheme

@@ -132,13 +132,14 @@ namespace Utility {
         double result = 0;
         size_t i;
         double err;
-        for(i = 0; i < maxN; ++i) {
+        for(i = 0; i < int(M_PI/h); ++i) {
             double knot = M_PI/h*GetPsi(h*xi[i]);
             double jnu = BesJ0(knot);
             double psip = GetPsiP(h*xi[i]);
             if(psip != psip) psip = 1.0;
             err = M_PI*w[i]*jnu*psip*f(knot);
             result += err;
+            //std::cout << i << " " << err << " " << result << " " << exp(-1.0/h) << std::endl;
 
             if(std::abs(err/result) < rerr && std::abs(err) < aerr) break;
 
@@ -148,7 +149,7 @@ namespace Utility {
                 return 0;
             }
         }
-        
+      
         err = std::abs(err);
         LOG_IF_F(WARNING, i==N,
                  "OgataQuad: Precision of %e reached, requested rerr = %e, aerr = %e",
@@ -194,18 +195,24 @@ namespace Utility {
     double OgataQuad2::GetHu(const func &f, const double &q, const std::pair<double, double> &Q) const noexcept {
         auto h = [&](const double &x) { return -std::abs(x*f(x/q)); };
         Brent brent(h);
-        return brent.Minimize(Q.first, Q.second)/jnZeros[0];
+        double b = brent.Minimize(Q.first, Q.second);
+        if(b > Q.second) return Q.second/jnZeros[0];
+        if(b < Q.first) return Q.first/jnZeros[0];
+        return b/jnZeros[0];
     }
 
     double OgataQuad2::GetHt(const double& hu) const noexcept {
         auto f = [&](const double &h) { 
-            return hu - M_PI*tanh(M_PI/2*sinh(h*jnZeros[40]/M_PI)); 
+            return hu - M_PI*tanh(M_PI/2*sinh(h*jnZeros[15]/M_PI)); 
         };
         Brent brent(f);
         try {
-            return brent.CalcRoot(2*hu/M_PI/jnZeros[39], 2*hu/M_PI/jnZeros[41]);
+            return brent.CalcRoot(2*hu/M_PI/jnZeros[1], 2*hu/M_PI/jnZeros[50]);
         } catch (std::exception &e) {
-            return 2*hu/M_PI/jnZeros[40];
+            //std::cout << hu << std::endl;
+            //for(size_t i = 0; i < 100; ++i)
+            //    std::cout << i << " " << f(2*hu/M_PI/jnZeros[i]) << std::endl;
+            return hu;
         }
     }
 
@@ -218,8 +225,10 @@ namespace Utility {
 
     double OgataQuad2::FBT(const func &g, const double &q, const std::pair<double, double> &Q,
                            const double &rerr, const double &aerr) const noexcept {
+        // std::cout << q << std::endl;
         double hu = GetHu(g, q, Q);
         double ht = GetHt(hu);
+        if(ht > 0.05) ht = 0.05;
         auto f = [&](const double &x) { return g(x/q)/q; };
         return OgataT(f, ht, rerr, aerr);
     }

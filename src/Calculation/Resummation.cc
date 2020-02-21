@@ -160,8 +160,8 @@ namespace ResBos {
             //     std::cout << b << " " << b*FTransformFunc(b/qt) << std::endl;
             // }
             // throw;
-            auto bRange = std::make_pair(0, bMax);
-            resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-8, 1E-8);
+            auto bRange = std::make_pair(0, 10);
+            resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-6, 1E-6);
             //// Preform integral over the zeros of the bessel function using an accelerated series approach
             //else {
             // Utility::Integrate FTransformInt(FTransformFunc);
@@ -175,7 +175,7 @@ namespace ResBos {
             double coupl = resbos -> GetProcess() -> GetCoupling(Q);
 
             // Obtain the result in terms of pb instead of 1/GeV^2
-            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
+            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*qt*HardPart;
             LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
         }
 #else //FITTING
@@ -329,7 +329,7 @@ namespace ResBos {
     // The integrand to be Fourier Transformed
     double Resummation::FTransform(const double b, const double Q, const double qt, 
             const double x1, const double x2, const int mode) const {
-        double eta = b*qt;
+        // double eta = b*qt;
         // double b = eta/qt;
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
@@ -345,7 +345,22 @@ namespace ResBos {
         if(sud < 1E-8) return 0;
         double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
 
-        return b*sud*cfcf*nonPert/2.0;
+        //if(qt > 44 && qt < 45) {
+        //    std::cout << x1 << " " << x2 << std::endl;
+        //    //std::cout << qt << std::endl;
+        //    // std::cout << "b, NonPert, Sud, CfCf" << std::endl;
+        //    // for(size_t ib = 0; ib < 1000; ++ib) {
+        //    //     double btest = 0.01*ib;
+        //    //     double nonPertTest = NonPert(btest,Q,x1,x2);
+        //    //     double muTest = GetC3()/GetBStar(btest);
+        //    //     double sudTest = Sudakov(btest, Q);
+        //    //     double cfcfTest = resbos->GetProcess()->CxFCxF(muTest,x1,x2,mode);
+        //    //     std::cout << btest << "," << nonPertTest << "," << sudTest << "," << cfcfTest << std::endl;
+        //    // }
+        //    throw;
+        //}
+
+        return b*sud*cfcf*nonPert;
 #else //FITTING
         if(mode != 0) return 0;
         std::vector<double> Point{b,Q,x1,x2};
