@@ -131,36 +131,36 @@ namespace ResBos {
 
 #ifndef FITTING
         //// Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
-        //auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,qt,x1,x2));
-        //std::vector<double> err(resum.size());
-        //std::vector<double> resTot(resum.size());
-        //resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8);
-        //double muR = GetC2()*Q;
-        //double HardPart = 1.0;
-        //if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
-        //double coupl = resbos -> GetProcess() -> GetCoupling(Q);
-        //for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
-        //    // Obtain the result in terms of pb instead of 1/GeV^2
-        //    resum[resumMode] = resTot[resumMode]*coupl*QCD::hbarc2/pow(ecm,2)*HardPart/qt;
-        //    LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
-        //}
-            
-        
+        auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,x1,x2));
+        std::vector<double> resTot(resum.size());
+        auto bRange = std::make_pair(0, 10);
+        resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-6, 1E-8);
+        double muR = GetC2()*Q;
+        double HardPart = 1.0;
+        if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
+        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
-            auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,x1,x2,resumMode));
-            auto bRange = std::make_pair(0, 10);
-            double resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-6, 1E-6);
-
-            // Calculate the Hard factor if CFG scheme at the scale muR
-            double muR = GetC2()*Q;
-            double HardPart = 1.0;
-            if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
-            double coupl = resbos -> GetProcess() -> GetCoupling(Q);
-
             // Obtain the result in terms of pb instead of 1/GeV^2
-            resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*qt*HardPart;
+            resum[resumMode] = resTot[resumMode]*coupl*QCD::hbarc2/pow(ecm,2)*HardPart*qt;
             LOG_F(INFO,"Resummed(%zu,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
         }
+            
+        
+        //for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
+        //    auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,x1,x2,resumMode));
+        //    auto bRange = std::make_pair(0, 10);
+        //    double resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-6, 1E-6);
+
+        //    // Calculate the Hard factor if CFG scheme at the scale muR
+        //    double muR = GetC2()*Q;
+        //    double HardPart = 1.0;
+        //    if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
+        //    double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+
+        //    // Obtain the result in terms of pb instead of 1/GeV^2
+        //    resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*qt*HardPart;
+        //    LOG_F(INFO,"Resummed(%zu,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
+        //}
 #else //FITTING
         // Preform integral over the zeros of the bessel function using an accelerated series approach
         auto FTransformFunc = [this,Q,qt,x1,x2](double b){return Resummation::FTransform(b,Q,qt,x1,x2,0);};
@@ -340,12 +340,8 @@ namespace ResBos {
     }
 
     // The integrand to be Fourier Transformed
-    std::vector<double> Resummation::FTransformVec(const double eta, const double Q, const double qt, 
-            const double x1, const double x2) const {
-
+    std::vector<double> Resummation::FTransformVec(const double b, const double Q, const double x1, const double x2) const {
         std::vector<double> result(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(),0);
-        //double eta = b*qt;
-        double b = eta/qt;
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return result;
 
@@ -357,12 +353,10 @@ namespace ResBos {
 
         double sud = Sudakov(b,Q);
         if(sud < 1E-8) return result;
-        double J0 = Utility::BesJ0(eta);
         for(size_t i = 0; i < result.size(); ++i) {
             double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i);
-            result[i] = eta*sud*cfcf*nonPert*J0;
+            result[i] = b*sud*cfcf*nonPert;
         }
-
         return result;
     }
 

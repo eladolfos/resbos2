@@ -60,8 +60,8 @@ namespace ResBos {
 
             double FTransform(const double,const double,const double,
                               const double,const int) const;
-            std::vector<double> FTransformVec(const double eta, const double Q, const double qt, 
-                    const double x1, const double x2) const;
+            std::vector<double> FTransformVec(const double, const double, 
+                    const double, const double) const;
 
         protected:
             Resummation() {ogata = std::unique_ptr<Utility::OgataQuad2>(new Utility::OgataQuad2());}
