@@ -327,45 +327,6 @@ namespace ResBos {
         return sqrt(t1)/(2*ecm*cosh(y));
     }
 
-//    double Calculation::H(const int order, const double Q) { 
-//        if(order == 0) return 1;
-//        else if(order == 1) return 1+resbos->GetAlpi(Q)*resbos->GetH1();
-//        else if(order == 2) return 1+resbos->GetAlpi(Q)*(resbos->GetH1()+resbos->GetAlpi(Q)*resbos->GetH2(Q));
-//    }
-
-//    std::function<double(double*,double)> Calculation::GetXSect() {
-//        auto func = [this](double *x, double wgt) {return XSect(x,wgt); };
-//        return func;
-//    }
-//
-//    std::mutex testing;
-//    double Calculation::XSect(double *x, double wgt) {
-//        std::vector<double> Point(resbos -> GetProcess() -> GetNDim());
-//        std::vector<FourVector> momenta;
-//        double PSwt = resbos->GetProcess()->GetPS()->Wresph(x,2.5,Point,momenta);
-//        double Q = Point[0], qt = Point[1], y = Point[2];
-//        if(2.4 < std::abs(y)) return 0;
-//        if(momenta[1].Pt() < 20 || momenta[2].Pt() < 20) return 0;
-//        if(fabs(momenta[1].Rapidity()) > 2.4 || fabs(momenta[2].Rapidity()) > 2.4) return 0;
-//        if(PSwt == 0) return 0;
-//        std::vector<double> result = GetPoint(Q,y,qt);
-//        double MEwt = resbos -> GetProcess() -> ME(Point,result);
-//        //        if(process -> WriteHist()) {
-//        //            double theta = acos(tanh((momenta[1].Eta()-momenta[2].Eta())/2.0));
-//        //            double phiStar = tan((M_PI-momenta[1].DeltaPhi(momenta[2]))/2.0)*sin(theta);
-//        //            process -> FillHist(0,qt,MEwt*PSwt*wgt*wgtB);
-//        //            process -> FillHist(2,b*qt,MEwt*PSwt*wgt*wgtB/Utility::BesJ0(b*qt));
-//        //            process -> FillHist(3,phiStar,MEwt*PSwt*wgt*wgtB);
-//        //            for(int i = 0; i < process -> GetVariations().size(); i++) {
-//        //                std::vector<double> resumVar = GetResummationVegasVar(Q,qt,y,b,process -> GetVariation(i));
-//        //                double MEwtVar = process -> ME(MEPoint, resumVar);
-//        //                process -> FillHist(i+4,qt,MEwtVar*PSwt*wgt*wgtB);
-//        //            }
-//        //        }
-//        
-//        return MEwt*PSwt;
-//    }
-
     std::vector<double> Calculation::GetPoint(double Q, double qt, double y) {
         std::vector<double> result;
         for(size_t i = 0; i < grid.size(); ++i) {

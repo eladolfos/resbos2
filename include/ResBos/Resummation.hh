@@ -59,7 +59,7 @@ namespace ResBos {
             void SetQ0(const double Q0_) {Q0 = Q0_;}
 
             double FTransform(const double,const double,const double,
-                    const double,const double,const int) const;
+                              const double,const int) const;
             std::vector<double> FTransformVec(const double eta, const double Q, const double qt, 
                     const double x1, const double x2) const;
 

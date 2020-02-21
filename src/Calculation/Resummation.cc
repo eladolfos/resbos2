@@ -98,9 +98,8 @@ namespace ResBos {
 
         for(size_t i = 0; i < binEdges.size()-1; ++i) {
             double binCenter = binEdges[i] + (binEdges[i+1]-binEdges[i])/2.0;
-            double eta = binCenter;
-            double bspaceZU = FTransform(eta, Q, 1.0, x1, x2, 0);
-            double bspaceZD = FTransform(eta, Q, 1.0, x1, x2, 2);
+            double bspaceZU = FTransform(binCenter, Q, x1, x2, 0);
+            double bspaceZD = FTransform(binCenter, Q, x1, x2, 2);
 
             double bspace = bspaceZU*(QL_Z1*QL_Z1+QR_Z1*QR_Z1)
                           + bspaceZD*(QL_Z2*QL_Z2+QR_Z2*QR_Z2);
@@ -148,25 +147,9 @@ namespace ResBos {
             
         
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
-
-            // NOTE: There is no need for the asymptotic form anymore, since we do not care about getting better than 10^-6 precision
-            auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,qt,x1,x2,resumMode));
-            double err;
-            // Use Ogata Quadrature for Hankel Transform when qt < 2*Q and accelerated series approach for qt > 2*Q
-            double resTot = 0;
-            //if(qt < 2*Q) resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
-            // for(size_t ib = 0; ib < 100; ++ib) {
-            //     double b = ib*0.01;
-            //     std::cout << b << " " << b*FTransformFunc(b/qt) << std::endl;
-            // }
-            // throw;
+            auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,x1,x2,resumMode));
             auto bRange = std::make_pair(0, 10);
-            resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-6, 1E-6);
-            //// Preform integral over the zeros of the bessel function using an accelerated series approach
-            //else {
-            // Utility::Integrate FTransformInt(FTransformFunc);
-            // resTot = FTransformInt.OscIntegrate(besselZero,1E-8)/(2*qt*qt);
-            //}
+            double resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-6, 1E-6);
 
             // Calculate the Hard factor if CFG scheme at the scale muR
             double muR = GetC2()*Q;
@@ -176,7 +159,7 @@ namespace ResBos {
 
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*qt*HardPart;
-            LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
+            LOG_F(INFO,"Resummed(%zu,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
         }
 #else //FITTING
         // Preform integral over the zeros of the bessel function using an accelerated series approach
@@ -192,8 +175,6 @@ namespace ResBos {
         // Obtain the result in terms of pb instead of 1/GeV^2
         resum[0] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
         LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", 0,Q,qt,y,resum[0]);
-
-
 #endif //FITTING
 
         return resum;
@@ -327,15 +308,14 @@ namespace ResBos {
 //    }
 
     // The integrand to be Fourier Transformed
-    double Resummation::FTransform(const double b, const double Q, const double qt, 
+    double Resummation::FTransform(const double b, const double Q, 
             const double x1, const double x2, const int mode) const {
-        // double eta = b*qt;
-        // double b = eta/qt;
+
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
 
         double mu = GetC3()/GetBStar(b);
-// This is something that needs to be decided on, maybe add a flag to use this option?
+// TODO: This is something that needs to be decided on, maybe add a flag to use this option?
 //        if(mu < resbos -> GetBeams().first -> GetQMin()) {
 //            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
 //        }
@@ -344,22 +324,6 @@ namespace ResBos {
         double sud = Sudakov(b,Q);
         if(sud < 1E-8) return 0;
         double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
-
-        //if(qt > 44 && qt < 45) {
-        //    std::cout << x1 << " " << x2 << std::endl;
-        //    //std::cout << qt << std::endl;
-        //    // std::cout << "b, NonPert, Sud, CfCf" << std::endl;
-        //    // for(size_t ib = 0; ib < 1000; ++ib) {
-        //    //     double btest = 0.01*ib;
-        //    //     double nonPertTest = NonPert(btest,Q,x1,x2);
-        //    //     double muTest = GetC3()/GetBStar(btest);
-        //    //     double sudTest = Sudakov(btest, Q);
-        //    //     double cfcfTest = resbos->GetProcess()->CxFCxF(muTest,x1,x2,mode);
-        //    //     std::cout << btest << "," << nonPertTest << "," << sudTest << "," << cfcfTest << std::endl;
-        //    // }
-        //    throw;
-        //}
-
         return b*sud*cfcf*nonPert;
 #else //FITTING
         if(mode != 0) return 0;
@@ -386,7 +350,7 @@ namespace ResBos {
         if(nonPert < 1E-16) return result;
 
         double mu = GetC3()/GetBStar(b);
-// This is something that needs to be decided on, maybe add a flag to use this option?
+// TODO: This is something that needs to be decided on, maybe add a flag to use this option?
 //        if(mu < resbos -> GetBeams().first -> GetQMin()) {
 //            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
 //        }
@@ -406,7 +370,7 @@ namespace ResBos {
     double Resummation::NonPert(const double b, const double Q, 
             const double x1, const double x2) const {
         double b2 = b*b;
-        double x0 = 0.01, lambda = 0.2;
+        static constexpr double x0 = 0.01, lambda = 0.2;
         switch(iNonPert) {
             case NonPertEnum::Gaussian:
                 return exp(-b2*g[0]);
