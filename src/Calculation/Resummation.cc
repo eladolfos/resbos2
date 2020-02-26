@@ -116,7 +116,7 @@ namespace ResBos {
         if(fabs(y)>GetYMax(Q,qt)) return resum;
 
         // Calculate the partonic fractions
-        double ecm = resbos -> GetECM();
+        const double ecm = resbos -> GetECM();
         double x1, x2;
         if(!KinCorr) {
             x1 = Q/ecm*exp(y);
@@ -130,41 +130,23 @@ namespace ResBos {
         if(x1 > 1 || x2 > 1) return resum;
 
 #ifndef FITTING
-        //// Loop over the different resummation Modes, for example symmetric vs asymmetric piece (could be parallelized)
+        // Perform Hankel Transform using Ogata integration
         auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,x1,x2));
         std::vector<double> resTot(resum.size());
         auto bRange = std::make_pair(0, 10);
-        resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-6, 1E-8);
-        double muR = GetC2()*Q;
+        resTot = ogata.FBT(FTransformFunc, qt, bRange, 1E-6, 1E-8);
         double HardPart = 1.0;
-        if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
-        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
+        if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,GetC2()*Q);
+        const double coupl = resbos -> GetProcess() -> GetCoupling(Q);
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot[resumMode]*coupl*QCD::hbarc2/pow(ecm,2)*HardPart*qt;
             LOG_F(INFO,"Resummed(%zu,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
         }
-            
-        
-        //for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
-        //    auto FTransformFunc = std::function<double(double)>(std::bind(&Resummation::FTransform,this,_1,Q,x1,x2,resumMode));
-        //    auto bRange = std::make_pair(0, 10);
-        //    double resTot = ogata -> FBT(FTransformFunc, qt, bRange, 1E-6, 1E-6);
-
-        //    // Calculate the Hard factor if CFG scheme at the scale muR
-        //    double muR = GetC2()*Q;
-        //    double HardPart = 1.0;
-        //    if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,muR);
-        //    double coupl = resbos -> GetProcess() -> GetCoupling(Q);
-
-        //    // Obtain the result in terms of pb instead of 1/GeV^2
-        //    resum[resumMode] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*qt*HardPart;
-        //    LOG_F(INFO,"Resummed(%zu,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
-        //}
 #else //FITTING
         // Preform integral over the zeros of the bessel function using an accelerated series approach
         auto FTransformFunc = [this,Q,qt,x1,x2](double b){return Resummation::FTransform(b,Q,qt,x1,x2,0);};
-        double resTot = ogata -> Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
+        double resTot = ogata.Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
 
         // Calculate the Hard factor if CFG scheme at the scale muR
         double muR = GetC2()*Q;
@@ -340,29 +322,29 @@ namespace ResBos {
     }
 
     // The integrand to be Fourier Transformed
-    std::vector<double> Resummation::FTransformVec(const double b, const double Q, const double x1, const double x2) const {
+    std::vector<double> Resummation::FTransformVec(const double &b, const double &Q, const double &x1, const double &x2) const {
         std::vector<double> result(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(),0);
-        double nonPert = NonPert(b,Q,x1,x2);
+        const double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return result;
 
-        double mu = GetC3()/GetBStar(b);
+        const double mu = GetC3()/GetBStar(b);
 // TODO: This is something that needs to be decided on, maybe add a flag to use this option?
 //        if(mu < resbos -> GetBeams().first -> GetQMin()) {
 //            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
 //        }
 
-        double sud = Sudakov(b,Q);
+        const double sud = Sudakov(b,Q);
         if(sud < 1E-8) return result;
         for(size_t i = 0; i < result.size(); ++i) {
-            double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i);
+            const double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i);
             result[i] = b*sud*cfcf*nonPert;
         }
         return result;
     }
 
     // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh
-    double Resummation::NonPert(const double b, const double Q, 
-            const double x1, const double x2) const {
+    double Resummation::NonPert(const double &b, const double &Q, 
+            const double &x1, const double &x2) const {
         double b2 = b*b;
         static constexpr double x0 = 0.01, lambda = 0.2;
         switch(iNonPert) {
@@ -381,11 +363,11 @@ namespace ResBos {
     }
 
     // Calculation of the perturbative Sudakov factor
-    double Resummation::Sudakov(const double b, const double Q) const {
-        double bStar = GetBStar(b);
+    double Resummation::Sudakov(const double &b, const double &Q) const {
+        const double bStar = GetBStar(b);
 
-        double uplim = 2*log(GetC2()*Q);
-        double dnlim = 2*log(GetC1()/bStar);
+        const double uplim = 2*log(GetC2()*Q);
+        const double dnlim = 2*log(GetC1()/bStar);
 
         auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
         Utility::Integrate SudIntegral(SudFunc);
@@ -407,13 +389,13 @@ namespace ResBos {
 //    }
 
     // Calculation of the perturbative Sudakov integrand
-    double Resummation::SudInt(const double logMu2, const double Q) const {
-        double mu = sqrt(exp(logMu2));
-        double alpi = resbos -> GetAlpi(mu);
-        int nf = resbos -> GetNF(mu);
+    double Resummation::SudInt(const double &logMu2, const double &Q) const {
+        const double mu = sqrt(exp(logMu2));
+        const double alpi = resbos -> GetAlpi(mu);
+        const int nf = resbos -> GetNF(mu);
 
-        double sQ = GetC2()*Q;
-        double dlQ = log(sQ*sQ)-logMu2;
+        const double sQ = GetC2()*Q;
+        const double dlQ = log(sQ*sQ)-logMu2;
         return GetA(nf,alpi,GetC1())*dlQ+GetB(nf,alpi,GetC1(),GetC2());
     }
 

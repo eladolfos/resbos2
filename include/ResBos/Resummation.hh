@@ -60,21 +60,21 @@ namespace ResBos {
 
             double FTransform(const double,const double,const double,
                               const double,const int) const;
-            std::vector<double> FTransformVec(const double, const double, 
-                    const double, const double) const;
+            std::vector<double> FTransformVec(const double&, const double&, 
+                    const double&, const double&) const;
 
         protected:
-            Resummation() {ogata = std::unique_ptr<Utility::OgataQuad2>(new Utility::OgataQuad2());}
+            Resummation() {ogata = Utility::OgataQuad2();}
             static bool registered;
 
         private:
             // Private functions
             double FTransformHigh(const double,const double,const double,
                     const double,const double,const int) const;
-            double Sudakov(const double,const double) const;
-            double SudInt(const double,const double) const;
+            double Sudakov(const double&,const double&) const;
+            double SudInt(const double&,const double&) const;
             double CxFCxF(const double,const double,const double,const int) const;
-            double NonPert(const double,const double,const double,const double) const;
+            double NonPert(const double&,const double&,const double&,const double&) const;
             double FTAsym(double,double,double,double,double,int) const;
             std::vector<double> FICIS(double,double,double,double,double,int) const;
             double FIC(double,double,double,double,double,int) const;
@@ -88,7 +88,7 @@ namespace ResBos {
             static constexpr double p00=1.0,p02=-1.0/9.0/2.0/(8.0*8.0),p04=9.0*25.0*49.0/24.0/pow(8.0,4);
             static constexpr double q01=-1.0/8.0,q03=9.0*25.0/6.0/pow(8.0,3);
             static constexpr double sudErr=1E-4;
-            std::unique_ptr<Utility::OgataQuad2> ogata;
+            Utility::OgataQuad2 ogata;
 
         protected:
             // Protected variables

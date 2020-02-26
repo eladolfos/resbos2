@@ -50,20 +50,27 @@ namespace ResBos {
             virtual inline int GetHOrder() const {return HOrder;}
 
             virtual inline double GetA1() const {return A1;}
-            virtual inline double GetA2(int nf, double C1_ = QCD::B0) const {return A2[nf-3]-2*QCD::beta0(nf)*A1*log(QCD::B0/C1_);}
+            virtual inline double GetA2(int nf, double C1_ = QCD::B0) const {
+                if(C1_ == QCD::B0) return A2[nf-3];
+                return A2[nf-3]-2*QCD::beta0(nf)*A1*log(QCD::B0/C1_);
+            }
             virtual inline double GetA3(int nf, double C1_ = QCD::B0) const {
+                if(C1_ == QCD::B0) return A3[nf-3];
                 return A3[nf-3]+pow(2*QCD::beta0(nf)*log(QCD::B0/C1_),2)*A1-2*log(QCD::B0/C1_)*(QCD::beta1(nf)*A1+2*QCD::beta0(nf)*A2[nf-3]);
             }
             virtual inline double GetA4(int nf, double /*C1_ = 1.0/QCD::B0*/) const {return A4[nf-3];}
             virtual inline double GetA5(int nf, double /*C1_ = 1.0/QCD::B0*/) const {return A5[nf-3];}
 
             virtual inline double GetB1(int nf, double C1_ = QCD::B0, double C2_ = 1.0) const {
+                if(C1_ == QCD::B0 && C2_ == 1.0) return B1[nf-3];
                 return B1[nf-3]-2*A1*log(QCD::B0*C2_/C1_);
             }
             virtual inline double GetB2(int nf, double C1_ = QCD::B0, double C2_ = 1.0) const {
+                if(C1_ == QCD::B0 && C2_ == 1.0) return B2[nf-3];
                 return B2[nf-3]-2*A2[nf-3]*log(QCD::B0*C2_/C1_)+QCD::beta0(nf)*(2*A1*pow(log(QCD::B0/C1_),2)-2*A1*pow(log(C2_),2)+2*B1[nf-3]*log(C2_));
             }
             virtual inline double GetB3(int nf, double C1_ = QCD::B0, double C2_ = 1.0) const {
+                if(C1_ == QCD::B0 && C2_ == 1.0) return B3[nf-3];
                 return B3[nf-3]-2*A3[nf-3]*log(QCD::B0*C2_/C1_)+2*QCD::beta1(nf)*(A1*pow(log(QCD::B0/C1_),2)+log(C2_)*(B1[nf-3]-A1*log(C2_)))
                     -4.0/3.0*pow(QCD::beta0(nf),2)*(2*A1*pow(log(QCD::B0/C1_),3)+pow(log(C2_),2)*(2*A1*log(C2_)-3*B1[nf-3]))
                     +4.0*QCD::beta0(nf)*(A2[nf-3]*pow(log(QCD::B0/C1_),2)+log(C2_)*(B2[nf-3]-A2[nf-3]*log(C2_)));
@@ -85,15 +92,15 @@ namespace ResBos {
             virtual inline void SetAsymOrder(int order) {AsymOrder = order;}
             virtual inline void SetPertOrder(int order) {PertOrder = order;}
             virtual inline void SetDeltaSigmaOrder(int order) {DeltaSigmaOrder = order;}
-            virtual inline void SetAOrder(int AOrder) {this -> AOrder = AOrder;}
-            virtual inline void SetBOrder(int BOrder) {this -> BOrder = BOrder;}
-            virtual inline void SetCOrder(int COrder) {this -> COrder = COrder;}
-            virtual inline void SetHOrder(int HOrder) {this -> HOrder = HOrder;}
-            virtual inline void SetC1(double C1) {this -> C1 = C1;}
-            virtual inline void SetC2(double C2) {this -> C2 = C2;}
-            virtual inline void SetC3(double C3) {this -> C3 = C3;}
-            virtual inline void SetMuR(double muR) {this -> muR = muR;}
-            virtual inline void SetMuF(double muF) {this -> muF = muF;}
+            virtual inline void SetAOrder(int AOrder_) {AOrder = AOrder_;}
+            virtual inline void SetBOrder(int BOrder_) {BOrder = BOrder_;}
+            virtual inline void SetCOrder(int COrder_) {COrder = COrder_;}
+            virtual inline void SetHOrder(int HOrder_) {HOrder = HOrder_;}
+            virtual inline void SetC1(double C1_) {C1 = C1_;}
+            virtual inline void SetC2(double C2_) {C2 = C2_;}
+            virtual inline void SetC3(double C3_) {C3 = C3_;}
+            virtual inline void SetMuR(double muR_) {muR = muR_;}
+            virtual inline void SetMuF(double muF_) {muF = muF_;}
             virtual inline void SetResumScales(double C1, double C2, double C3) {
                 SetC1(C1); SetC2(C2); SetC3(C3);
             }
