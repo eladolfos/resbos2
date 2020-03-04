@@ -134,7 +134,7 @@ namespace ResBos {
         auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,x1,x2));
         std::vector<double> resTot(resum.size());
         auto bRange = std::make_pair(0, 10);
-        resTot = ogata.FBT(FTransformFunc, qt, bRange, 1E-6, 1E-8);
+        resTot = ogata.FBT(FTransformFunc, qt, bRange, 1E-8, 1E-8);
         double HardPart = 1.0;
         if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,GetC2()*Q);
         const double coupl = resbos -> GetProcess() -> GetCoupling(Q);

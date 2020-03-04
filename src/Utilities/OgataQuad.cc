@@ -168,8 +168,11 @@ namespace Utility {
         static std::vector<double> aerr_(fsize);
 
         std::vector<double> result(fsize, 0.0);
-        for(size_t i = 0; i < int(M_PI/h); ++i) {
-            double knot = M_PI/h*GetPsi(h*xi[i]);
+        size_t i;
+        const size_t N = M_PI/h;
+        double max_rerr, max_aerr;
+        for(i = 0; i < N; ++i) {
+            double knot = N*GetPsi(h*xi[i]);
             double psip = GetPsiP(h*xi[i]);
             if(psip != psip) psip = 1.0;
             double wgt = M_PI*w[i]*BesJ0(knot)*psip;
@@ -182,12 +185,18 @@ namespace Utility {
             }
 
             // Find max relative and absolute errors to use
-            double max_rerr = *std::max_element(err.begin(), err.end());
+            max_rerr = *std::max_element(err.begin(), err.end(), AbsCompare);
             std::transform(err.begin(), err.end(), result.begin(), 
                            aerr_.begin(), std::divides<double>());
-            double max_aerr = *std::max_element(aerr_.begin(),aerr_.end());
+            max_aerr = *std::max_element(aerr_.begin(),aerr_.end(), AbsCompare);
             if(std::abs(max_rerr) < rerr && std::abs(max_aerr) < aerr) break;
         }
+
+        max_aerr = std::abs(max_aerr);
+        max_rerr = std::abs(max_rerr);
+        LOG_IF_F(WARNING, i == N,
+                 "OgataQuad %i %e: Precision of %e and %e reached, requested rerr = %e, aerr = %e",
+                 i, h, max_rerr, max_aerr, rerr, aerr);
         return result;
     }
 
@@ -252,9 +261,6 @@ namespace Utility {
         try {
             return brent.CalcRoot(2*hu/M_PI/jnZeros[1], 2*hu/M_PI/jnZeros[50]);
         } catch (std::exception &e) {
-            //std::cout << hu << std::endl;
-            //for(size_t i = 0; i < 100; ++i)
-            //    std::cout << i << " " << f(2*hu/M_PI/jnZeros[i]) << std::endl;
             return hu;
         }
     }
@@ -270,7 +276,7 @@ namespace Utility {
                            const double &rerr, const double &aerr) const noexcept {
         double hu = GetHu(g, q, Q);
         double ht = GetHt(hu);
-        if(ht > 0.05) ht = 0.05;
+        if(ht > 0.01) ht = 0.01;
         auto f = [&](const double &x) { return g(x/q)/q; };
         return OgataT(f, ht, rerr, aerr);
     }
@@ -280,7 +286,7 @@ namespace Utility {
                                         const double &rerr, const double &aerr) const noexcept {
         double hu = GetHu(g, q, Q);
         double ht = GetHt(hu);
-        if(ht > 0.05) ht = 0.05;
+        if(ht > 0.01) ht = 0.01;
         auto f = [&](const double &x) { 
             auto results = g(x/q);
             for(auto& result : results) result /= q;

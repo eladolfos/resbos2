@@ -210,6 +210,9 @@ namespace Utility {
             double GetHu(const funcVec&, const double&, const std::pair<double, double>&) const noexcept;
             double GetHu(const func&, const double&, const std::pair<double, double>&) const noexcept;
             double GetHt(const double&) const noexcept;
+            static inline bool AbsCompare(const double& a, const double& b) noexcept {
+                return (std::abs(a) < std::abs(b));
+            }
             static inline double GetPsi(const double& t) {
                 return t*tanh(M_PI/2*sinh(t));
             }

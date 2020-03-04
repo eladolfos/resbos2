@@ -52,7 +52,7 @@ install(TARGETS MCFMInterface
         LIBRARY DESTINATION lib
         RUNTIME DESTINATION bin)
 
-    add_executable(resbos main.cc ResBos.cc GitSHA1.cc)
+    add_executable(resbos main.cc ResBos.cc) #GitSHA1.cc)
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
 #add_compile_definitions(DEBUG)
