@@ -27,49 +27,53 @@ namespace ResBos {
             }
             void Initialize(IO::Settings*,std::shared_ptr<ResBos>);
 
-            static std::string GetName() {return "DeltaSigma";}
+            static std::string GetName() { return "DeltaSigma"; }
             std::vector<Conv> GetNeededConvs() const;
-            bool IsRegistered() {return registered;}
+            bool IsRegistered() { return registered; }
 
             // Calculate Asymptotic piece
-            virtual std::vector<double> GetCalc(double,double,double);
-//            virtual Grid3D GridGen();
+            virtual std::vector<double> GetCalc(const double&, const double&, const double&);
 
         private:
             DeltaSigma() {};
             static bool registered;
 
-            virtual std::vector<double> CalcTerms(double,double,double,double) const; 
+            virtual std::vector<double> CalcTerms(const double&, const double&,
+                                                  const double&, const double&) const; 
 
             // alpha_s DeltaSigma functions
-            double V12(int,ConvMap,ConvMap) const;
-            double V11(int,ConvMap,ConvMap) const;
-            double V10(int,ConvMap,ConvMap) const;
+            double V12(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V11(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V10(const size_t&, const ConvMap&, const ConvMap&) const;
             
             // alpha_s^2 DeltaSigma functions
-            double V24(int,ConvMap,ConvMap) const;
-            double V23(int,ConvMap,ConvMap) const;
-            double V22(int,ConvMap,ConvMap) const;
-            double V21(int,ConvMap,ConvMap) const;
-            double V20(int,ConvMap,ConvMap) const;
+            double V24(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V23(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V22(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V21(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V20(const size_t&, const ConvMap&, const ConvMap&) const;
 
             // alpha_s^3 DeltaSigma functions
-            double V36(int,ConvMap,ConvMap) const;
-            double V35(int,ConvMap,ConvMap) const;
-            double V34(int,ConvMap,ConvMap) const;
-            double V33(int,ConvMap,ConvMap) const;
-            double V32(int,ConvMap,ConvMap) const;
-            double V31(int,double,ConvMap,ConvMap) const;
-            double V30(int,double,ConvMap,ConvMap) const;
+            double V36(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V35(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V34(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V33(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V32(const size_t&, const ConvMap&, const ConvMap&) const;
+            double V31(const size_t&, const double&, const ConvMap&, const ConvMap&) const;
+            double V30(const size_t&, const double&, const ConvMap&, const ConvMap&) const;
 
             // Scale Dependent functions
             //   alpha_s terms
-            double V10log(int,ConvMap,ConvMap,double,double) const;
+            double V10log(const size_t&, const ConvMap&, const ConvMap&,
+                          const double&, const double&) const;
 
             //   alpha_s^2 terms
-            double V22log(int,ConvMap,ConvMap,double,double) const;
-            double V21log(int,ConvMap,ConvMap,double,double) const;
-            double V20log(int,ConvMap,ConvMap,double,double) const;
+            double V22log(const size_t&, const ConvMap&, const ConvMap&,
+                          const double&, const double&) const;
+            double V21log(const size_t&, const ConvMap&, const ConvMap&,
+                          const double&, const double&) const;
+            double V20log(const size_t&, const ConvMap&, const ConvMap&,
+                          const double&, const double&) const;
     };
 }
 
