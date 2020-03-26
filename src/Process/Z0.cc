@@ -12,7 +12,7 @@
 
 namespace ResBos {
 
-REGISTER(Z0);
+REGISTER(Z0)
 
 Z0::Z0(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(resbos_,settings) {
     name = "Z0";
@@ -58,7 +58,7 @@ void Z0::Initialize(const IO::Settings &settings) {
     ZFFV[5] = -0.5 + 2.0/3.0 * std::abs(GetEW() -> GetSW2());
 }
 
-double Z0::Charge(int pid, int mode) const {
+double Z0::Charge(const int &pid, const size_t &mode) const {
     if(mode % 2 == 0) {
         return pow(ZFFV.at(pid),2) + pow(ZFFA.at(pid),2);
     } else {
@@ -66,7 +66,7 @@ double Z0::Charge(int pid, int mode) const {
     }
 }
 
-double Z0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
+double Z0::ME(const std::vector<double> &psPoint, const std::vector<double> &wgt) const {
     // psPoint[0] = Q
     // psPoint[1] = q_T
     // psPoint[2] = y
@@ -103,37 +103,42 @@ double Z0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
             ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
 }
 
-double Z0::GetCoupling(const double) const {
+double Z0::GetCoupling(const double&) const {
     return M_PI*std::abs(GetEW() -> GetZCoupl())/3.0;
 }
 
-Partons Z0::GetPartons(int) const {
-    Partons partons;
-    partons.push_back(std::make_pair(2,-2));
-    partons.push_back(std::make_pair(4,-4));
-    partons.push_back(std::make_pair(1,-1));
-    partons.push_back(std::make_pair(3,-3));
-    partons.push_back(std::make_pair(5,-5));
+Partons Z0::GetPartons(const size_t&) const {
+    static Partons partons;
+    if(partons.empty()) {
+        partons.push_back(std::make_pair(2,-2));
+        partons.push_back(std::make_pair(4,-4));
+        partons.push_back(std::make_pair(1,-1));
+        partons.push_back(std::make_pair(3,-3));
+        partons.push_back(std::make_pair(5,-5));
+    }
     return partons;
 }
 
-double Z0::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total1 = 0, total2 = 0;
-    Partons partons = GetPartons(mode/2);
-    for(auto parton : partons) {
-        total1 += Charge(parton.first,mode)
-               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
-               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
-        total2 += Charge(parton.first,mode)
-               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
-               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
+double Z0::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode) const {
+    static double total1, total2;
+    if(mode % 2 == 0) {
+        total1 = 0; total2 = 0;
+        Partons partons = GetPartons(mode/2);
+        for(auto parton : partons) {
+            total1 += Charge(parton.first, mode)
+                   * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
+                   * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
+            total2 += Charge(parton.first, mode)
+                   * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
+                   * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
+        }
+        return total1 + total2;
     }
-
-    if(mode % 2 == 0) return total1+total2;
     return total1 - total2;
 }
 
-double Z0::GetPhaseSpacePoint(std::vector<double> x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
+double Z0::GetPhaseSpacePoint(const std::vector<double> &x, std::vector<double>& Point,
+                              std::vector<FourVector>& momenta) const {
     return ps -> Wresph(x, GetEW() -> GetGamZ(), Point, momenta);
 }
 
@@ -141,21 +146,22 @@ double Z0::H1() const {
     return QCD::CF*(QCD::pi2/2.0-4); 
 }
 
-double Z0::H2(const double Q) const {
-    const int nf = resbos -> GetNF(Q);
+double Z0::H2(const double &Q) const {
+    const size_t nf = resbos -> GetNF(Q);
     return H2(nf);
 }
 
-double Z0::H2(const int nf) const {
+double Z0::H2(const size_t &nf) const {
     return QCD::CF*QCD::CA*(59.0*QCD::ZETA3/18.0-1535.0/192.0+215.0*QCD::pi2/216.0
             -pow(QCD::pi2,2)/240.0)
         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0
                 +17*pow(QCD::pi2,2)/45.0)
-        + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
+        + QCD::CF*static_cast<double>(nf)/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }
 
-double Z0::GetPert(double x1, double x2, double sh, double th, double uh, double mu,
-        double Q, double qt, int mode) const {
+double Z0::GetPert(const double &x1, const double &x2, const double &sh, const double &th,
+                   const double &uh, const double &mu, const double &Q, const double &qt,
+                   const size_t &mode) const {
     double qqb = 0, qg = 0, gq = 0, qbg = 0, gqb = 0;
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
@@ -175,11 +181,11 @@ double Z0::GetPert(double x1, double x2, double sh, double th, double uh, double
     Partons partons = GetPartons(mode/nAngular);
     for(auto parton : partons) {
         qqb +=  1.0/sh*(
-                Charge(parton.first,mode) *
+                Charge(parton.first, mode) *
                 resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.first,x1,mu)*
                 resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.second,x2,mu)*
                 Amp2QQ(sh,th,uh,Q,qt,mode) + signQQB*
-                Charge(parton.first,mode) *
+                Charge(parton.first, mode) *
                 resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,parton.second,x1,mu)*
                 resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,parton.first,x2,mu)*
                 Amp2QQ(sh,uh,th,Q,qt,mode));
@@ -202,7 +208,8 @@ double Z0::GetPert(double x1, double x2, double sh, double th, double uh, double
     return qqb + gContrib;
 }
 
-double Z0::Amp2QQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+double Z0::Amp2QQ(const double &sh, const double &th, const double &uh, const double &Q,
+                  const double &qt, const size_t &mode) const {
     double result = (pow(sh+uh,2) + pow(sh+th,2))/uh/th; // = t/u + u/t + 2sQ^2/(ut)
     double mt = sqrt(Q*Q + qt*qt);
 
@@ -220,7 +227,8 @@ double Z0::Amp2QQ(double sh, double th, double uh, double Q, double qt, int mode
     return factor*result*2.0/3.0/M_PI;
 }
 
-double Z0::Amp2GQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+double Z0::Amp2GQ(const double &sh, const double &th, const double &uh, const double &Q,
+                  const double &qt, const size_t &mode) const {
     double result = -(pow(sh+th,2)+pow(uh+th,2))/uh/sh/4.0/M_PI;
     double mt = sqrt(Q*Q + qt*qt);
 
