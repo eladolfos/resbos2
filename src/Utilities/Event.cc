@@ -28,9 +28,11 @@ void Event::AddParticle(const int& pid, const FourVector& mom, const int& status
     particles.push_back(p);
 }
 
-void Event::AddScales(const Scales& scales) {
+void Event::AddScales(const Scales& scales_) {
     // Validate that the scales are all positive and non-zero
-    for(auto scale : scales) {
-        if(scale <= 0) throw std::runtime_error("Scales must be greater than 0. Given " + std::to_string(scale) + " as a scale.");
+    for(auto scale_ : scales_) {
+        if(scale_ <= 0) 
+            throw std::runtime_error("Scales must be greater than 0. Given " 
+                                     + std::to_string(scale_) + " as a scale.");
     }
 }
