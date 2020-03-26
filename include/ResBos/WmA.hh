@@ -18,8 +18,8 @@ namespace Utility {
 }
 
 namespace ResBos {
-    typedef std::map<int,Utility::Grid3D*> MapGrid3D;
-    typedef std::map<int,Utility::Grid2D*> MapGrid2D;
+    typedef std::map<size_t,Utility::Grid3D*> MapGrid3D;
+    typedef std::map<size_t,Utility::Grid2D*> MapGrid2D;
     class ResBos;
 
     class WmA : public Resummation, public Asymptotic {
@@ -32,12 +32,12 @@ namespace ResBos {
             static std::string GetName() {return "WmA";}
             bool IsRegistered() {return registered;}
 
-            double CalcCrossing(int, double, double);
-            double GetCalcCrossing(double,double,double) const;
-            virtual std::vector<double> GetCalc(double,double,double);
+            double CalcCrossing(const size_t&,  const double&,  const double&);
+            double GetCalcCrossing(const double&, const double&, const double&) const;
+            virtual std::vector<double> GetCalc(const double&, const double&, const double&);
             std::vector<Conv> GetNeededConvs() const;
-            std::vector<double> GetPoint(double,double,double);
-            double GetPointMode(double,double,double,int);
+            std::vector<double> GetPoint(const double&, const double&, const double&);
+            double GetPointMode(const double&, const double&, const double&, const size_t&);
 
             void GridGen();
 
@@ -50,8 +50,9 @@ namespace ResBos {
             static bool registered;
 
         private:
-            virtual std::vector<double> GetResummation(double,double,double);
-            virtual std::vector<double> GetAsymptotic(double,double,double);
+            virtual std::vector<double> GetResummation(const double&, const double&,
+                                                       const double&);
+            virtual std::vector<double> GetAsymptotic(const double&, const double&, const double&);
             bool needResum, needAsym;
             MapGrid3D gridResum, gridAsym;
             MapGrid2D gridCrossing;
