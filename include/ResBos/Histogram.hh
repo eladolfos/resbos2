@@ -30,7 +30,8 @@ namespace ResBos {
 class Histogram {
     public:
         Histogram() = default;
-        Histogram(const size_t&, const double& lower, const double& upper, const std::string&, const std::string& path="");
+        Histogram(const size_t&, const double& lower, const double& upper,
+                  const std::string&, const std::string& path="");
         Histogram(const std::vector<double>&, const std::string&, const std::string& path="");
         virtual ~Histogram() {}
 
@@ -51,7 +52,7 @@ class Histogram {
         std::string name, path; 
         std::vector<double> binedges;
         std::vector<double> binvals;
-        int FindBin(const double&) const;
+        size_t FindBin(const double&) const;
         std::mutex fillHist;
 };
 

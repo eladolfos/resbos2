@@ -8,17 +8,19 @@
 
 namespace ResBos {
 
-Histogram::Histogram(const size_t& nbins, const double& lower, const double& upper, const std::string& name_, const std::string& path_) :
+Histogram::Histogram(const size_t& nbins, const double& lower, const double& upper,
+                     const std::string& name_, const std::string& path_) :
                     name{name_}, path{path_} {
     binvals = std::vector<double>();
     binvals.resize(nbins,0);
-    double binsize = (upper-lower)/nbins;
+    double binsize = (upper-lower)/static_cast<double>(nbins);
     for(size_t i = 0; i <= nbins; ++i) {
-        binedges.push_back(lower+i*binsize);
+        binedges.push_back(lower+static_cast<double>(i)*binsize);
     }
 }
 
-Histogram::Histogram(const std::vector<double>& binedges_, const std::string& name_, const std::string& path_) : 
+Histogram::Histogram(const std::vector<double>& binedges_, const std::string& name_,
+                     const std::string& path_) : 
                     name{name_}, path{path_}, binedges{binedges_} {
     binvals = std::vector<double>();
     binvals.resize(binedges.size()-1,0);
@@ -28,17 +30,17 @@ Histogram::Histogram(const std::vector<double>& binedges_, const std::string& na
     }
 }
 
-int Histogram::FindBin(const double& x) const {
+size_t Histogram::FindBin(const double& x) const {
     auto it = std::lower_bound(binedges.begin(),binedges.end(), x);
-    if(it == binedges.end()) return -1;
+    if(it == binedges.end()) return static_cast<size_t>(-1);
 
-    return std::distance(binedges.begin(),it);
+    return static_cast<size_t>(std::distance(binedges.begin(),it));
 }
 
 void Histogram::Fill(const double& x, const double& wgt) {
     std::lock_guard<std::mutex> lock(fillHist);
-    const int loc = FindBin(x);
-    if(loc > 0) {
+    const size_t loc = FindBin(x);
+    if(loc != static_cast<size_t>(-1)) {
         binvals[loc-1] += wgt/(binedges[loc]-binedges[loc-1]);
     }
 }
@@ -54,25 +56,30 @@ void Histogram::Normalize(const double& norm) {
 }
 
 double Histogram::Integral() const {
-    double integral = 0;
+    double result = 0;
     for(size_t i = 0; i < binvals.size(); ++i) {
-        integral += binvals[i]*(binedges[i+1]-binedges[i]);
+        result += binvals[i]*(binedges[i+1]-binedges[i]);
     }
 
-    return integral;
+    return result;
 }
 
 double Histogram::Integral(const size_t& lower, const size_t& upper) const {
-    double integral = 0;
-    if(lower < binedges[0] || lower > upper) 
+    double result = 0;
+    double sign = 1;
+    if(lower > upper)
+        sign = -1;
+
+    if(lower > binedges.size())
         throw std::runtime_error("Invalid range for histogram integration");
-    if(upper > binedges[binedges.size()-1]) 
+    if(upper > binedges.size())
         throw std::runtime_error("Invalid range for histogram integration");
+
     for(size_t i = lower; i < upper; ++i) {
-        integral += binvals[i]*(binedges[i+1]-binedges[i]);
+        result += binvals[i]*(binedges[i+1]-binedges[i]);
     }
 
-    return integral;
+    return sign*result;
 }
 
 void Histogram::Save() const {
