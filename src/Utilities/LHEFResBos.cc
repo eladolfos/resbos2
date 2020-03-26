@@ -99,22 +99,22 @@ bool LHEF3FromResBos::SetInit() {
     return true;
 }
 
-bool LHEF3FromResBos::SetEvent(const Event& event) {
+bool LHEF3FromResBos::SetEvent(const Event& newEvent) {
     // Begin filling Les Houches blocks
     hepeup.clear();
     hepeup.resize(0);
 
     // The number of particle entries in the current event
     hepeup.NUP = 0;
-    for(auto particle : event.Particles()) {
+    for(auto particle : newEvent.Particles()) {
         ++hepeup.NUP;
     }
 
-    // The subprocess code for this event (as given in LPRUP)
+    // The subprocess code for this newEvent (as given in LPRUP)
     hepeup.IDPRUP = 9999999;
 
-    // The weight for this event
-    hepeup.XWGTUP = event.XSec();
+    // The weight for this newEvent
+    hepeup.XWGTUP = newEvent.XSec();
 
     // The PDF weights for the two incoming partons. Note that this
     // variable is not present in the current LesHouches accord
@@ -122,23 +122,23 @@ bool LHEF3FromResBos::SetEvent(const Event& event) {
     // hopefully it will be present in a future accord.
     hepeup.XPDWUP = std::make_pair(0,0);
 
-    // The scale in GeV used in the calculation of the PDF's in this event
-    hepeup.SCALUP = event.Scale();
+    // The scale in GeV used in the calculation of the PDF's in this newEvent
+    hepeup.SCALUP = newEvent.Scale();
 
-    // The value of the QED coupling used in this event
-    hepeup.AQEDUP = event.AlphaEM(); 
+    // The value of the QED coupling used in this newEvent
+    hepeup.AQEDUP = newEvent.AlphaEM(); 
 
-    // The value of the QCD coupling used in this event
-    hepeup.AQCDUP = event.AlphaS();
+    // The value of the QCD coupling used in this newEvent
+    hepeup.AQCDUP = newEvent.AlphaS();
 
-    // Add all particles to the event
+    // Add all particles to the newEvent
     std::vector<double> p;
-    for(size_t i = 0; i < event.size(); ++i) {  
-        hepeup.IDUP.push_back(event[i].PID());
+    for(size_t i = 0; i < newEvent.size(); ++i) {  
+        hepeup.IDUP.push_back(newEvent[i].PID());
         hepeup.ISTUP.push_back(1);
-        hepeup.MOTHUP.push_back(std::make_pair(event[i].Mother1(),event[i].Mother2()));
-        hepeup.ICOLUP.push_back(event[i].Cols());
-        p = {event[i].Px(),event[i].Py(),event[i].Pz(),event[i].E(),event[i].M()};
+        hepeup.MOTHUP.push_back(std::make_pair(newEvent[i].Mother1(),newEvent[i].Mother2()));
+        hepeup.ICOLUP.push_back(newEvent[i].Cols());
+        p = {newEvent[i].Px(),newEvent[i].Py(),newEvent[i].Pz(),newEvent[i].E(),newEvent[i].M()};
         hepeup.PUP.push_back(p);
         hepeup.VTIMUP.push_back(0);
         hepeup.SPINUP.push_back(9);
@@ -147,25 +147,25 @@ bool LHEF3FromResBos::SetEvent(const Event& event) {
     // A pointer to the current HEPRUP object
     hepeup.heprup = &heprup;
 
-    // The weights associated with this event, as given by the LHAwgt tags
-    if(event.WgtDetails()) hepeup.weights_detailed = *(event.WgtDetails());
+    // The weights associated with this newEvent, as given by the LHAwgt tags
+    if(newEvent.WgtDetails()) hepeup.weights_detailed = *(newEvent.WgtDetails());
 
-    // The weights associated with this event, as given by the LHAweights tags
-    if(event.WgtCompressed()) hepeup.weights_compressed = *(event.WgtCompressed());
+    // The weights associated with this newEvent, as given by the LHAweights tags
+    if(newEvent.WgtCompressed()) hepeup.weights_compressed = *(newEvent.WgtCompressed());
 
     // Contents of the LHAscales tag
-    if(event.LHAScales()) hepeup.scales = *(event.LHAScales());
+    if(newEvent.LHAScales()) hepeup.scales = *(newEvent.LHAScales());
 
     // Contents of the LHAweights tag (compressed format)
-    if(event.Weights()) hepeup.weights = *(event.Weights());
+    if(newEvent.Weights()) hepeup.weights = *(newEvent.Weights());
 
     // Contents of the LHArwgt tag (detailed format)
-    if(event.RWeights()) hepeup.rwgt = *(event.RWeights());
+    if(newEvent.RWeights()) hepeup.rwgt = *(newEvent.RWeights());
 
     // Any other attributes
-    if(event.EventAttributes()) hepeup.attributes = *(event.EventAttributes());
+    if(newEvent.EventAttributes()) hepeup.attributes = *(newEvent.EventAttributes());
 
-    // Write the event
+    // Write the newEvent
     writer.hepeup = hepeup;
     writer.writeEvent(&hepeup);
 
