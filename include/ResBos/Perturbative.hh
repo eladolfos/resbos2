@@ -31,15 +31,17 @@ namespace ResBos {
             bool IsRegistered() {return registered;}
 
             // Calculate Perturbative piece
-            virtual std::vector<double> GetCalc(double,double,double);
+            virtual std::vector<double> GetCalc(const double&, const double&, const double&);
 
         protected:
             Perturbative() {};
             static bool registered;
 
         private:
-            double X1Integral(double,double,double,double,double,double,int) const;
-            double X2Integral(double,double,double,double,double,double,int) const;
+            double X1Integral(const double&, const double&, const double&, const double&,
+                              const double&, const double&, const size_t&) const;
+            double X2Integral(const double&, const double&, const double&, const double&,
+                              const double&, const double&, const size_t&) const;
 
     };
 }
