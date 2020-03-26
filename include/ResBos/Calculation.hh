@@ -27,7 +27,7 @@ namespace Utility {
 class PhaseSpace;
 
 namespace ResBos {
-    typedef std::map<int,Utility::Grid3D*> MapGrid3D;
+    typedef std::map<size_t,Utility::Grid3D*> MapGrid3D;
     class ResBos;
     
     class Calculation {
@@ -41,89 +41,94 @@ namespace ResBos {
             virtual bool IsRegistered() = 0;
 
             // Getters
-            virtual inline int GetAsymOrder() const {return AsymOrder;}
-            virtual inline int GetPertOrder() const {return PertOrder;}
-            virtual inline int GetDeltaSigmaOrder() const {return DeltaSigmaOrder;}
-            virtual inline int GetAOrder() const {return AOrder;}
-            virtual inline int GetBOrder() const {return BOrder;}
-            virtual inline int GetCOrder() const {return COrder;}
-            virtual inline int GetHOrder() const {return HOrder;}
+            virtual inline size_t GetAsymOrder() const {return AsymOrder;}
+            virtual inline size_t GetPertOrder() const {return PertOrder;}
+            virtual inline size_t GetDeltaSigmaOrder() const {return DeltaSigmaOrder;}
+            virtual inline size_t GetAOrder() const {return AOrder;}
+            virtual inline size_t GetBOrder() const {return BOrder;}
+            virtual inline size_t GetCOrder() const {return COrder;}
+            virtual inline size_t GetHOrder() const {return HOrder;}
 
-            virtual inline double GetA1() const {return A1;}
-            virtual inline double GetA2(int nf, double C1_ = QCD::B0) const {
-                if(C1_ == QCD::B0) return A2[nf-3];
-                return A2[nf-3]-2*QCD::beta0(nf)*A1*log(QCD::B0/C1_);
+            virtual inline double GetA1() const {return m_A1;}
+            virtual inline double GetA2(const size_t &nf, const double &C1_=QCD::B0) const {
+                if(C1_ == QCD::B0) return m_A2[nf-3];
+                return m_A2[nf-3]-2*QCD::beta0(nf)*m_A1*log(QCD::B0/C1_);
             }
-            virtual inline double GetA3(int nf, double C1_ = QCD::B0) const {
-                if(C1_ == QCD::B0) return A3[nf-3];
-                return A3[nf-3]+pow(2*QCD::beta0(nf)*log(QCD::B0/C1_),2)*A1-2*log(QCD::B0/C1_)*(QCD::beta1(nf)*A1+2*QCD::beta0(nf)*A2[nf-3]);
+            virtual inline double GetA3(const size_t &nf, const double &C1_=QCD::B0) const {
+                if(C1_ == QCD::B0) return m_A3[nf-3];
+                return m_A3[nf-3]+pow(2*QCD::beta0(nf)*log(QCD::B0/C1_),2)*m_A1
+                     - 2*log(QCD::B0/C1_)*(QCD::beta1(nf)*m_A1+2*QCD::beta0(nf)*m_A2[nf-3]);
             }
-            virtual inline double GetA4(int nf, double /*C1_ = 1.0/QCD::B0*/) const {return A4[nf-3];}
-            virtual inline double GetA5(int nf, double /*C1_ = 1.0/QCD::B0*/) const {return A5[nf-3];}
-
-            virtual inline double GetB1(int nf, double C1_ = QCD::B0, double C2_ = 1.0) const {
-                if(C1_ == QCD::B0 && C2_ == 1.0) return B1[nf-3];
-                return B1[nf-3]-2*A1*log(QCD::B0*C2_/C1_);
+            virtual inline double GetA4(const size_t &nf, const double& /*C1_=QCD::B0*/) const {
+                return m_A4[nf-3];
             }
-            virtual inline double GetB2(int nf, double C1_ = QCD::B0, double C2_ = 1.0) const {
-                if(C1_ == QCD::B0 && C2_ == 1.0) return B2[nf-3];
-                return B2[nf-3]-2*A2[nf-3]*log(QCD::B0*C2_/C1_)+QCD::beta0(nf)*(2*A1*pow(log(QCD::B0/C1_),2)-2*A1*pow(log(C2_),2)+2*B1[nf-3]*log(C2_));
-            }
-            virtual inline double GetB3(int nf, double C1_ = QCD::B0, double C2_ = 1.0) const {
-                if(C1_ == QCD::B0 && C2_ == 1.0) return B3[nf-3];
-                return B3[nf-3]-2*A3[nf-3]*log(QCD::B0*C2_/C1_)+2*QCD::beta1(nf)*(A1*pow(log(QCD::B0/C1_),2)+log(C2_)*(B1[nf-3]-A1*log(C2_)))
-                    -4.0/3.0*pow(QCD::beta0(nf),2)*(2*A1*pow(log(QCD::B0/C1_),3)+pow(log(C2_),2)*(2*A1*log(C2_)-3*B1[nf-3]))
-                    +4.0*QCD::beta0(nf)*(A2[nf-3]*pow(log(QCD::B0/C1_),2)+log(C2_)*(B2[nf-3]-A2[nf-3]*log(C2_)));
+            virtual inline double GetA5(const size_t &nf, const double& /*C1_=QCD::B0*/) const {
+                return m_A5[nf-3];
             }
 
-            virtual inline double GetC1() const {return C1;}
-            virtual inline double GetC2() const {return C2;}
-            virtual inline double GetC3() const {return C3;}
-            virtual inline double GetMuR() const {return muR;}
-            virtual inline double GetMuF() const {return muR;}
+            virtual inline double GetB1(const size_t &nf, const double& C1_=QCD::B0,
+                                        const double &C2_=1.0) const {
+                if(C1_ == QCD::B0 && C2_ == 1.0) return m_B1[nf-3];
+                return m_B1[nf-3]-2*m_A1*log(QCD::B0*C2_/C1_);
+            }
+            virtual inline double GetB2(const size_t &nf, const double& C1_=QCD::B0,
+                                        const double &C2_=1.0) const {
+                if(C1_ == QCD::B0 && C2_ == 1.0) return m_B2[nf-3];
+                return m_B2[nf-3]-2*m_A2[nf-3]*log(QCD::B0*C2_/C1_)
+                       +QCD::beta0(nf)*(2*m_A1*pow(log(QCD::B0/C1_),2)
+                                       -2*m_A1*pow(log(C2_),2)+2*m_B1[nf-3]*log(C2_));
+            }
+            virtual inline double GetB3(const size_t &nf, const double& C1_=QCD::B0,
+                                        const double &C2_=1.0) const {
+                if(C1_ == QCD::B0 && C2_ == 1.0) return m_B3[nf-3];
+                return m_B3[nf-3]-2*m_A3[nf-3]*log(QCD::B0*C2_/C1_)
+                    +2*QCD::beta1(nf)*(m_A1*pow(log(QCD::B0/C1_),2)+log(C2_)
+                            *(m_B1[nf-3]-m_A1*log(C2_)))
+                    -4.0/3.0*pow(QCD::beta0(nf),2)*(2*m_A1*pow(log(QCD::B0/C1_),3)
+                            +pow(log(C2_),2)*(2*m_A1*log(C2_)-3*m_B1[nf-3]))
+                    +4.0*QCD::beta0(nf)*(m_A2[nf-3]*pow(log(QCD::B0/C1_),2)
+                            +log(C2_)*(m_B2[nf-3]-m_A2[nf-3]*log(C2_)));
+            }
 
-            virtual inline Scheme GetScheme() const {return scheme;}
+            virtual inline double GetC1() const { return C1; }
+            virtual inline double GetC2() const { return C2; }
+            virtual inline double GetC3() const { return C3; }
+            virtual inline double GetMuR() const { return muR; }
+            virtual inline double GetMuF() const { return muR; }
+
+            virtual inline Scheme GetScheme() const { return scheme; }
             virtual std::vector<Conv> GetNeededConvs() const = 0;
-            virtual std::vector<double> GetPoint(double,double,double);
-//            virtual std::pair<Beam::BDFMap,Beam::BDFMap> CalcMap(int, int, double, double, double) const;
-//            virtual double GetConvolution(int hadron, int pid, double x, double Q, Conv c) const;
+            virtual std::vector<double> GetPoint(const double&, const double&, const double&);
 
             // Setters
-            virtual inline void SetAsymOrder(int order) {AsymOrder = order;}
-            virtual inline void SetPertOrder(int order) {PertOrder = order;}
-            virtual inline void SetDeltaSigmaOrder(int order) {DeltaSigmaOrder = order;}
-            virtual inline void SetAOrder(int AOrder_) {AOrder = AOrder_;}
-            virtual inline void SetBOrder(int BOrder_) {BOrder = BOrder_;}
-            virtual inline void SetCOrder(int COrder_) {COrder = COrder_;}
-            virtual inline void SetHOrder(int HOrder_) {HOrder = HOrder_;}
-            virtual inline void SetC1(double C1_) {C1 = C1_;}
-            virtual inline void SetC2(double C2_) {C2 = C2_;}
-            virtual inline void SetC3(double C3_) {C3 = C3_;}
-            virtual inline void SetMuR(double muR_) {muR = muR_;}
-            virtual inline void SetMuF(double muF_) {muF = muF_;}
-            virtual inline void SetResumScales(double C1, double C2, double C3) {
-                SetC1(C1); SetC2(C2); SetC3(C3);
+            virtual inline void SetAsymOrder(const size_t &order){ AsymOrder = order; }
+            virtual inline void SetPertOrder(const size_t &order){ PertOrder = order; }
+            virtual inline void SetDeltaSigmaOrder(const size_t &order){ DeltaSigmaOrder = order; }
+            virtual inline void SetAOrder(const size_t &AOrder_) { AOrder = AOrder_; }
+            virtual inline void SetBOrder(const size_t &BOrder_) { BOrder = BOrder_; }
+            virtual inline void SetCOrder(const size_t &COrder_) { COrder = COrder_; }
+            virtual inline void SetHOrder(const size_t &HOrder_) { HOrder = HOrder_; }
+            virtual inline void SetC1(const double &C1_) { C1 = C1_; }
+            virtual inline void SetC2(const double &C2_) { C2 = C2_; }
+            virtual inline void SetC3(const double &C3_) { C3 = C3_; }
+            virtual inline void SetMuR(const double &muR_) { muR = muR_; }
+            virtual inline void SetMuF(const double &muF_) { muF = muF_; }
+            virtual inline void SetResumScales(const double &C1_, const double &C2_,
+                                               const double &C3_) {
+                SetC1(C1_); SetC2(C2_); SetC3(C3_);
             }
-            virtual inline void SetScales(double C1, double C2, double C3, double muR, double muF) {
-                SetResumScales(C1,C2,C3); SetMuR(muR); SetMuF(muF);
+            virtual inline void SetScales(const double &C1_, const double &C2_, const double &C3_,
+                                          const double &muR_, const double &muF_) {
+                SetResumScales(C1_, C2_, C3_); SetMuR(muR_); SetMuF(muF_);
             }
             virtual void SetScheme(Scheme s);
-            virtual void SetNonPertCoefficients(std::vector<double>) {}      
+            virtual void SetNonPertCoefficients(const std::vector<double>&) {}      
 
             // Other
-            virtual double GetYMax(double,double);
-            virtual double GetYMax(double);
-            virtual double GetQTMax(double,double);
-            //virtual std::function<double(double*,double)> GetXSect();
-            //virtual double XSect(double*,double);
-            virtual std::vector<double> GetCalc(double,double,double) = 0;
-            virtual void SetupBGrid(std::vector<double>, std::vector<double>) {return;}
-            virtual void BSpacePlot(double,double) {
-                throw std::runtime_error("Calculation: This is only valid for the resummed piece");
-            }
-            virtual double FTransform(const double,const double,const double,const double,const double,const int) const {
-                throw std::runtime_error("Calculation: This is only valid for the resummed piece");
-            }
+            virtual double GetYMax(const double&, const double&);
+            virtual double GetYMax(const double&);
+            virtual double GetQTMax(const double&, const double&);
+            virtual std::vector<double> GetCalc(const double&, const double&, const double&) = 0;
 
             // Grid Functions
             void GridSetup(const IO::Settings&);
@@ -136,7 +141,6 @@ namespace ResBos {
 
         protected:
             CentralScale scale;
-            //double H(const int, const double);
             std::vector<double> qVals, qTVals, yVals;
             GridType gType; 
             MapGrid3D grid;
@@ -147,12 +151,12 @@ namespace ResBos {
         private:
             A5Choice A5Err;
             Scheme scheme;
-            int AsymOrder, PertOrder, DeltaSigmaOrder;
+            size_t AsymOrder, PertOrder, DeltaSigmaOrder;
             double C1, C2, C3, muR, muF;
-            int AOrder, BOrder, COrder, HOrder;
-            double A1;
-            std::array<double,3> A2, A3, A4, A5;
-            std::array<double,3> B1, B2, B3;
+            size_t AOrder, BOrder, COrder, HOrder;
+            double m_A1;
+            std::array<double,3> m_A2, m_A3, m_A4, m_A5;
+            std::array<double,3> m_B1, m_B2, m_B3;
     };
 
     class CalculationFactory {

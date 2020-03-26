@@ -64,29 +64,31 @@ namespace ResBos {
         //}
 
         // Initialize A and B coefficients
-        A2 = {}; A3 = {}; A4 = {}; A5 = {};
-        B1 = {}; B2 = {}; B3 = {};
+        m_A2 = {}; m_A3 = {}; m_A4 = {}; m_A5 = {};
+        m_B1 = {}; m_B2 = {}; m_B3 = {};
         InitialState initState = resbos -> GetProcess() -> GetInitState();
-        if(initState == InitialState::qq) A1 = CF;
-        else if(initState == InitialState::gg) A1 = CA;
+        if(initState == InitialState::qq) m_A1 = CF;
+        else if(initState == InitialState::gg) m_A1 = CA;
         else throw std::runtime_error("Process: Currently only qq and gg initial states are supported");
 
         // Canonical Values
         double H1 = resbos -> GetProcess() -> H1();
         for(size_t i = 0; i < 3; i++) {
-            int nf = i+3;
+            double nf = static_cast<double>(i+3);
             double K = (67.0/18.0 - M_PI*M_PI/6.0)*CA-5.0/9.0*nf;
             double gamma;
             if(initState == InitialState::qq) {
                 gamma = (-3+24*M_PI*M_PI/6.0-48*ZETA3)*CF*CF
                     +(-17.0/3.0-88.0/3.0*M_PI*M_PI/6.0+24*ZETA3)*CF*CA
                     +(2.0/3.0+16.0/3.0*M_PI*M_PI/6.0)*CF*nf;
-                B1[i] = CF*(-3.0/2.0);
-                B3[i] = (7358.86-721.516*nf+20.5951*nf*nf)/pow(4.0,3)
-                    -(beta1(nf)*H1
-                            +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2)));
+                m_B1[i] = CF*(-3.0/2.0);
+                m_B3[i] = (7358.86-721.516*nf+20.5951*nf*nf)/pow(4.0,3)
+                    -(beta1(static_cast<size_t>(nf))*H1
+                    +2*beta0(static_cast<size_t>(nf))
+                    *(resbos -> GetProcess() -> H2(static_cast<size_t>(nf))
+                    -0.5*pow(H1,2)));
                 // From 1808.08981: A4,q = 20702(2) - 5171.9(2) nf + 195.5722 nf^2 + 3.272344 nf^3 (expansion is alphas/(4pi))
-                A4[i] = (20702 - 5171.9*nf + 195.5722*nf*nf + 3.272344*nf*nf*nf)/pow(4.0,4);
+                m_A4[i] = (20702 - 5171.9*nf + 195.5722*nf*nf + 3.272344*nf*nf*nf)/pow(4.,4);
 
                 // From 1812.11818: A5,q = (1.7 +/- 0.5, 1.1 +/- 0.5, 0.7 +/- 0.5) * 10^5 (expansion is alphas/(4pi))
                 //if(AOrder == 5) {
@@ -106,66 +108,71 @@ namespace ResBos {
                 //}
             } else if(initState == InitialState::gg) {
                 gamma = (-64.0/3.0-24*ZETA3)*CA*CA+16.0/3.0*CA*nf+4*CF*nf;
-                B1[i] = -2*beta0(nf);
-                B3[i] = (35134.6-7311.10*nf+293.017*nf*nf-(836+184*nf-14.2222*nf*nf)
+                m_B1[i] = -2*beta0(static_cast<size_t>(nf));
+                m_B3[i] = (35134.6-7311.10*nf+293.017*nf*nf-(836+184*nf-14.2222*nf*nf)
                         *log(pow(resbos->GetProcess()->GetEW()->GetMtReal()
                                 /resbos->GetProcess()->GetEW()->GetMhReal(),2)))/pow(4.0,3)
-                        -(beta1(nf)*H1
-                                +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2)));
+                        -(beta1(static_cast<size_t>(nf))*H1
+                            +2*beta0(static_cast<size_t>(nf))
+                            *(resbos -> GetProcess() -> H2(static_cast<size_t>(nf))
+                            -0.5*pow(H1,2)));
                 // From 1808.08981: A4,g = 40880(30) - 11714(2) nf + 440.0488 nf^2 + 7.362774 nf^3 (expansion is alphas/(4pi))
-                A4[i] = (40880 - 11714*nf + 440.0488*nf*nf + 7.362774*nf*nf*nf)/pow(4.0,4);
+                m_A4[i] = (40880 - 11714*nf + 440.0488*nf*nf + 7.362774*nf*nf*nf)/pow(4.0,4);
             } else {
                 throw std::runtime_error("Process: Currently only qq and gg initial states are supported");
             }
-            A2[i] = 0.5*K*A1;
-            A3[i] = A1*(CF*nf*0.5*(ZETA3-55.0/48.0)-nf*nf/108.0
+            m_A2[i] = 0.5*K*m_A1;
+            m_A3[i] = m_A1*(CF*nf*0.5*(ZETA3-55.0/48.0)-nf*nf/108.0
                     +CA*CA*(11*ZETA3/24.0+11*pow(M_PI,4)/720.0-67.0*M_PI*M_PI/216.0+245.0/96.0)
                     + CA*nf*(-7.0*ZETA3/12.0+5.0*M_PI*M_PI/108.0-209.0/432.0));
-            B2[i] = gamma/16.0+beta0(nf)*A1*M_PI*M_PI/6.0;
+            m_B2[i] = gamma/16.0+beta0(static_cast<size_t>(nf))*m_A1*M_PI*M_PI/6.0;
 
             // Adjust B2 and B3 based on the scheme choice
             if(scheme==Scheme::CSS) {
-                B2[i] += beta0(nf)*H1;
-                B3[i] += beta1(nf)*H1
-                        +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
+                m_B2[i] += beta0(static_cast<size_t>(nf))*H1;
+                m_B3[i] += beta1(static_cast<size_t>(nf))*H1
+                        +2*beta0(static_cast<size_t>(nf))
+                        *(resbos -> GetProcess() -> H2(static_cast<size_t>(nf))-0.5*pow(H1,2));
             }
         }
         LOG_S(INFO) << "Scheme: " << schemeStr;
-        LOG_F(INFO,"A[1] = %f", A1);
-        LOG_F(INFO,"A[2](nf = 3,4,5) = %f, %f, %f",A2[0],A2[1],A2[2]);
-        LOG_F(INFO,"A[3](nf = 3,4,5) = %f, %f, %f",A3[0],A3[1],A3[2]);
-        LOG_F(INFO,"A[4](nf = 3,4,5) = %f, %f, %f",A4[0],A4[1],A4[2]);
-        LOG_F(INFO,"A[5](nf = 3,4,5) = %f, %f, %f",A5[0],A5[1],A5[2]);
-        LOG_F(INFO,"B[1](nf = 3,4,5) = %f, %f, %f",B1[0],B1[1],B1[2]);
-        LOG_F(INFO,"B[2](nf = 3,4,5) = %f, %f, %f",B2[0],B2[1],B2[2]);
-        LOG_F(INFO,"B[3](nf = 3,4,5) = %f, %f, %f",B3[0],B3[1],B3[2]);
+        LOG_F(INFO,"A[1] = %f", m_A1);
+        LOG_F(INFO,"A[2](nf = 3,4,5) = %f, %f, %f",m_A2[0],m_A2[1],m_A2[2]);
+        LOG_F(INFO,"A[3](nf = 3,4,5) = %f, %f, %f",m_A3[0],m_A3[1],m_A3[2]);
+        LOG_F(INFO,"A[4](nf = 3,4,5) = %f, %f, %f",m_A4[0],m_A4[1],m_A4[2]);
+        LOG_F(INFO,"A[5](nf = 3,4,5) = %f, %f, %f",m_A5[0],m_A5[1],m_A5[2]);
+        LOG_F(INFO,"B[1](nf = 3,4,5) = %f, %f, %f",m_B1[0],m_B1[1],m_B1[2]);
+        LOG_F(INFO,"B[2](nf = 3,4,5) = %f, %f, %f",m_B2[0],m_B2[1],m_B2[2]);
+        LOG_F(INFO,"B[3](nf = 3,4,5) = %f, %f, %f",m_B3[0],m_B3[1],m_B3[2]);
     }
 
     void Calculation::SetScheme(Scheme s) {
         if(scheme == s) return;
         scheme = s;
         for(size_t i = 0; i < 3; ++i) {
-            int nf = i+3;
+            double nf = static_cast<double>(i+3);
             double H1 = resbos -> GetProcess() -> H1();
             if(scheme == Scheme::CSS) {
-                B2[i] += beta0(nf)*H1;
-                B3[i] += beta1(nf)*H1
-                        +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
+                m_B2[i] += beta0(static_cast<size_t>(nf))*H1;
+                m_B3[i] += beta1(static_cast<size_t>(nf))*H1
+                        +2*beta0(static_cast<size_t>(nf))
+                        *(resbos -> GetProcess() -> H2(static_cast<size_t>(nf))-0.5*pow(H1,2));
             } else {
-                B2[i] -= beta0(nf)*H1;
-                B3[i] -= beta1(nf)*H1
-                        +2*beta0(nf)*(resbos -> GetProcess() -> H2(nf)-0.5*pow(H1,2));
+                m_B2[i] -= beta0(static_cast<size_t>(nf))*H1;
+                m_B3[i] -= beta1(static_cast<size_t>(nf))*H1
+                        +2*beta0(static_cast<size_t>(nf))
+                        *(resbos -> GetProcess() -> H2(static_cast<size_t>(nf))-0.5*pow(H1,2));
             }
         }
         LOG_F(INFO, "Updating scheme parameters");
-        LOG_F(INFO,"A[1] = %f", A1);
-        LOG_F(INFO,"A[2](nf = 3,4,5) = %f, %f, %f",A2[0],A2[1],A2[2]);
-        LOG_F(INFO,"A[3](nf = 3,4,5) = %f, %f, %f",A3[0],A3[1],A3[2]);
-        LOG_F(INFO,"A[4](nf = 3,4,5) = %f, %f, %f",A4[0],A4[1],A4[2]);
-        LOG_F(INFO,"A[5](nf = 3,4,5) = %f, %f, %f",A5[0],A5[1],A5[2]);
-        LOG_F(INFO,"B[1](nf = 3,4,5) = %f, %f, %f",B1[0],B1[1],B1[2]);
-        LOG_F(INFO,"B[2](nf = 3,4,5) = %f, %f, %f",B2[0],B2[1],B2[2]);
-        LOG_F(INFO,"B[3](nf = 3,4,5) = %f, %f, %f",B3[0],B3[1],B3[2]);
+        LOG_F(INFO,"A[1] = %f", m_A1);
+        LOG_F(INFO,"A[2](nf = 3,4,5) = %f, %f, %f",m_A2[0],m_A2[1],m_A2[2]);
+        LOG_F(INFO,"A[3](nf = 3,4,5) = %f, %f, %f",m_A3[0],m_A3[1],m_A3[2]);
+        LOG_F(INFO,"A[4](nf = 3,4,5) = %f, %f, %f",m_A4[0],m_A4[1],m_A4[2]);
+        LOG_F(INFO,"A[5](nf = 3,4,5) = %f, %f, %f",m_A5[0],m_A5[1],m_A5[2]);
+        LOG_F(INFO,"B[1](nf = 3,4,5) = %f, %f, %f",m_B1[0],m_B1[1],m_B1[2]);
+        LOG_F(INFO,"B[2](nf = 3,4,5) = %f, %f, %f",m_B2[0],m_B2[1],m_B2[2]);
+        LOG_F(INFO,"B[3](nf = 3,4,5) = %f, %f, %f",m_B3[0],m_B3[1],m_B3[2]);
     }
 
     void Calculation::GridSetup(const IO::Settings &s) {
@@ -178,10 +185,9 @@ namespace ResBos {
     }
 
     void Calculation::GridGen() {
-        std::cout << "here" << std::endl;
         if(qTMin == 0) qTMin += 1E-1;
-        size_t nQT = 10*log(qTMax/qTMin)+3;
-        size_t nY = (yMax-yMin)/0.1+1;
+        size_t nQT = static_cast<size_t>(10*log(qTMax/qTMin)+3);
+        size_t nY = static_cast<size_t>((yMax-yMin)/0.1+1);
 
         double QVal = qMin;
         while(QVal <= qMax) { 
@@ -191,8 +197,10 @@ namespace ResBos {
             else if(QVal < 1000) QVal += 100;
             else QVal += 500;
         } 
-        for(size_t i = 0; i < nQT; i++) qTVals.push_back(qTMax*exp(-0.1*(nQT-i-1)));
-        for(size_t i = 0; i < nY; i++) yVals.push_back(yMin+i*0.1);
+        for(size_t i = 0; i < nQT; i++) 
+            qTVals.push_back(qTMax*exp(-0.1*(static_cast<double>(nQT-i)-1)));
+        for(size_t i = 0; i < nY; i++) 
+            yVals.push_back(yMin+static_cast<double>(i)*0.1);
 
 
         std::vector<double> test = GetCalc(qVals[0],qTVals[0],yVals[0]);
@@ -304,12 +312,12 @@ namespace ResBos {
     }
 
     // Returns maximum rapidity for qt=0
-    double Calculation::GetYMax(double Q) {
+    double Calculation::GetYMax(const double &Q) {
         return log(resbos->GetECM()/Q); 
     }
 
     // Returns maximum rapidity for given qt
-    double Calculation::GetYMax(double Q, double qt) {
+    double Calculation::GetYMax(const double &Q, const double &qt) {
         double t1 = pow(resbos->GetECM(),2)+Q*Q;
         double t2 = sqrt(qt*qt+Q*Q);
         double t3 = 2*resbos->GetECM()*t2;
@@ -320,14 +328,14 @@ namespace ResBos {
     }
 
     // Return maximum qt for a given qt and Q
-    double Calculation::GetQTMax(double Q, double y) {
+    double Calculation::GetQTMax(const double &Q, const double &y) {
         if(std::abs(y) >= GetYMax(Q)) return 0;
         double ecm = resbos->GetECM();
         double t1 = pow(ecm,4)+pow(Q,4)-2*pow(ecm*Q,2)*cosh(2*y);
         return sqrt(t1)/(2*ecm*cosh(y));
     }
 
-    std::vector<double> Calculation::GetPoint(double Q, double qt, double y) {
+    std::vector<double> Calculation::GetPoint(const double &Q, const double &qt, const double &y) {
         std::vector<double> result;
         for(size_t i = 0; i < grid.size(); ++i) {
             size_t QOrder = 4;
@@ -351,7 +359,7 @@ namespace ResBos {
         // Open up info file of all grids, and find the last used number
         std::fstream gridKeys("Grids/gridlist.txt", 
                 std::ios::in | std::ios::out | std::ios::app);
-        int gridFileNum;
+        int gridFileNum = 0;
 
         // Ensure the file is found and open and get the last key
         if(gridKeys.is_open()) {
@@ -360,7 +368,7 @@ namespace ResBos {
             gridKeys.seekg(-1, std::ios_base::end);
             if(gridKeys.peek() == '\n') {
                 gridKeys.seekg(-1, std::ios_base::cur);
-                for(int i = gridKeys.tellg(); i > 0; --i) {
+                for(long int i = gridKeys.tellg(); i > 0; --i) {
                     if(gridKeys.peek() == '\n') {
                         gridKeys.get();
                         break;
@@ -387,7 +395,7 @@ namespace ResBos {
             gridKeys << std::setw(9) << "C2(muF)" << std::setw(9) << "C3";
             gridKeys << std::setw(9) << "qMin" << std::setw(9) << "qMax";
             gridKeys << std::setw(9) << "qTMin" << std::setw(9) << "qTMax";
-            gridKeys << std::setw(9) << "yMin" << std::setw(9) << "yMax" << std::endl;
+            gridKeys << std::setw(9) << "yMin" << std::setw(9) << "yMax" << '\n';
         }
 
         // Add information line to the gridlist file
@@ -429,7 +437,7 @@ namespace ResBos {
         gridKeys << std::setw(9) << scale2 << std::setw(9) << scale3;
         gridKeys << std::setw(9) << qMin << std::setw(9) << qMax;
         gridKeys << std::setw(9) << qTMin << std::setw(9) << qTMax;
-        gridKeys << std::setw(9) << yMin << std::setw(9) << yMax << std::endl;
+        gridKeys << std::setw(9) << yMin << std::setw(9) << yMax << '\n';
 
         // Create file
 #ifdef HAVE_GZIP
@@ -448,55 +456,55 @@ namespace ResBos {
 
         // Write header of the file
         gridOut << std::setprecision(5) << std::fixed << std::left;
-        gridOut << std::setw(20) << "Process: " << processName << std::endl;
-        gridOut << std::setw(20) << "PDF: " << pdfName << std::endl;
-        gridOut << std::setw(20) << "iSet: " << iset << std::endl;
-        gridOut << std::setw(20) << "ECM: " << ecm << std::endl;
+        gridOut << std::setw(20) << "Process: " << processName << '\n';
+        gridOut << std::setw(20) << "PDF: " << pdfName << '\n';
+        gridOut << std::setw(20) << "iSet: " << iset << '\n';
+        gridOut << std::setw(20) << "ECM: " << ecm << '\n';
         if(gType == GridType::Resum) {
-            gridOut << std::setw(20) << "GridType:" << "Resum" << std::endl;
+            gridOut << std::setw(20) << "GridType:" << "Resum" << '\n';
             gridOut << std::setw(20) << "Scheme: ";
-            if(scheme == Scheme::CSS) gridOut << "CSS" << std::endl;
-            else gridOut << "CFG" << std::endl;
-            gridOut << std::setw(20) << "A Order: " << AOrder << std::endl;
-            gridOut << std::setw(20) << "B Order: " << BOrder << std::endl;
-            gridOut << std::setw(20) << "C Order: " << COrder << std::endl;
+            if(scheme == Scheme::CSS) gridOut << "CSS" << '\n';
+            else gridOut << "CFG" << '\n';
+            gridOut << std::setw(20) << "A Order: " << AOrder << '\n';
+            gridOut << std::setw(20) << "B Order: " << BOrder << '\n';
+            gridOut << std::setw(20) << "C Order: " << COrder << '\n';
             if(scheme == Scheme::CFG) 
-                gridOut << std::setw(20) << "H Order: " << HOrder << std::endl;
+                gridOut << std::setw(20) << "H Order: " << HOrder << '\n';
             gridOut << std::setw(20) << "C1, C2, C3: " 
-                << C1 << ", " << C2 << ", " << C3 << std::endl;
+                << C1 << ", " << C2 << ", " << C3 << '\n';
         } else if(gType == GridType::DelSig) {
-            gridOut << std::setw(20) << "GridType:" << "Delta Sigma" << std::endl;
-            gridOut << std::setw(20) << "Delta Sigma Order: " << DeltaSigmaOrder << std::endl;
+            gridOut << std::setw(20) << "GridType:" << "Delta Sigma" << '\n';
+            gridOut << std::setw(20) << "Delta Sigma Order: " << DeltaSigmaOrder << '\n';
             gridOut << std::setw(20) << "Central, muR, muF: ";
             if(scale == CentralScale::Q) gridOut << "Q, ";
             else if(scale == CentralScale::MT) gridOut << "MT, ";
-            gridOut << muR << ", " << muF << std::endl;
+            gridOut << muR << ", " << muF << '\n';
         } else if(gType == GridType::Asym) {
-            gridOut << std::setw(20) << "GridType:" << "Asymptotic" << std::endl;
-            gridOut << std::setw(20) << "Asymptotic Order: " << AsymOrder << std::endl;
+            gridOut << std::setw(20) << "GridType:" << "Asymptotic" << '\n';
+            gridOut << std::setw(20) << "Asymptotic Order: " << AsymOrder << '\n';
             gridOut << std::setw(20) << "Central, muR, muF: ";
             if(scale == CentralScale::Q) gridOut << "Q, ";
             else if(scale == CentralScale::MT) gridOut << "MT, ";
-            gridOut << muR << ", " << muF << std::endl;
+            gridOut << muR << ", " << muF << '\n';
         } else if(gType == GridType::Pert) {
-            gridOut << std::setw(20) << "GridType:" << "Perturbative" << std::endl;
-            gridOut << std::setw(20) << "Perturbative Order: " << PertOrder << std::endl;
+            gridOut << std::setw(20) << "GridType:" << "Perturbative" << '\n';
+            gridOut << std::setw(20) << "Perturbative Order: " << PertOrder << '\n';
             gridOut << std::setw(20) << "Central, muR, muF: ";
             if(scale == CentralScale::Q) gridOut << "Q, ";
             else if(scale == CentralScale::MT) gridOut << "MT, ";
-            gridOut << muR << ", " << muF << std::endl;
+            gridOut << muR << ", " << muF << '\n';
         } else {
             throw std::runtime_error("Invalid grid type");
         }
-        gridOut << std::setw(20) << "Q Min/Max: " << qMin << ", " << qMax << std::endl;
-        gridOut << std::setw(20) << "Qt Min/Max: " << qTMin << ", " << qTMax << std::endl;
-        gridOut << std::setw(20) << "y Min/Max: " << yMin << ", " << yMax << std::endl;
-        gridOut << "----------------------------------" << std::endl;
+        gridOut << std::setw(20) << "Q Min/Max: " << qMin << ", " << qMax << '\n';
+        gridOut << std::setw(20) << "Qt Min/Max: " << qTMin << ", " << qTMax << '\n';
+        gridOut << std::setw(20) << "y Min/Max: " << yMin << ", " << yMax << '\n';
+        gridOut << "----------------------------------" << '\n';
         gridOut << std::scientific << std::setprecision(8); 
         gridOut << std::setw(17) << "Q" << std::setw(17) << "Qt" << std::setw(17) << "y";
 
-        int nChannels = grid.size();
-        for(int i = 0; i < nChannels; ++i) {
+        size_t nChannels = grid.size();
+        for(size_t i = 0; i < nChannels; ++i) {
             if(gType == GridType::Resum)
                 gridOut << std::setw(17) << "Resum" + std::to_string(i);
             else if(gType == GridType::DelSig)
@@ -506,19 +514,19 @@ namespace ResBos {
             else if(gType == GridType::Pert)
                 gridOut << std::setw(17) << "Pert" + std::to_string(i);
         }
-        gridOut << std::endl;
+        gridOut << '\n';
 
         // Write out contents of the grid
-        for(unsigned int iQ = 0; iQ < grid.at(0) -> GetXDim(); ++iQ) {
-            for(unsigned int iY = 0; iY < grid.at(0) -> GetYDim(); ++iY) {
-                for(unsigned int iQt = 0; iQt < grid.at(0) -> GetZDim(); ++iQt) {
+        for(size_t iQ = 0; iQ < grid.at(0) -> GetXDim(); ++iQ) {
+            for(size_t iY = 0; iY < grid.at(0) -> GetYDim(); ++iY) {
+                for(size_t iQt = 0; iQt < grid.at(0) -> GetZDim(); ++iQt) {
                     gridOut << std::setw(17) << grid.at(0) -> GetX(iQ);
                     gridOut << std::setw(17) << grid.at(0) -> GetZ(iQt);
                     gridOut << std::setw(17) << grid.at(0) -> GetY(iY);
-                    for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+                    for(size_t iChannel = 0; iChannel < nChannels; ++iChannel) {
                         gridOut << std::setw(17) << grid.at(iChannel) -> FindPoint(iQ,iY,iQt);
                     }
-                    gridOut << std::endl;
+                    gridOut << '\n';
                 }
             }
         }
@@ -609,10 +617,13 @@ namespace ResBos {
         if(!found) return false;
 
         // Initialize variables for readin
-        int nChannels = resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular();
-        if(gType == GridType::Pert) nChannels = resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetNAngular();
+        size_t nChannels = resbos -> GetProcess() -> GetChannels() 
+                         * resbos -> GetProcess() -> GetResumAngular();
+        if(gType == GridType::Pert) 
+            nChannels = resbos -> GetProcess() -> GetChannels() 
+                      * resbos -> GetProcess() -> GetNAngular();
         std::vector<double> QGrid, QTGrid, YGrid;
-        std::map<int,std::vector<double>> values;
+        std::map<size_t,std::vector<double>> values;
         std::string token;
 
         // If the file is found, we know its key and can construct the name
@@ -644,7 +655,7 @@ namespace ResBos {
                 QTGrid.push_back(std::stod(token));
                 gridIn >> token;
                 YGrid.push_back(std::stod(token));
-                for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+                for(size_t iChannel = 0; iChannel < nChannels; ++iChannel) {
                     gridIn >> token;
                     values[iChannel].push_back(std::stod(token));
                 }
@@ -676,7 +687,7 @@ namespace ResBos {
                 QTGrid.push_back(std::stod(token));
                 gridIn >> token;
                 YGrid.push_back(std::stod(token));
-                for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+                for(size_t iChannel = 0; iChannel < nChannels; ++iChannel) {
                     gridIn >> token;
                     values[iChannel].push_back(std::stod(token));
                 }
@@ -707,7 +718,7 @@ namespace ResBos {
             QTGrid.push_back(std::stod(token));
             gridIn >> token;
             YGrid.push_back(std::stod(token));
-            for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+            for(size_t iChannel = 0; iChannel < nChannels; ++iChannel) {
                 gridIn >> token;
                 values[iChannel].push_back(std::stod(token));
             }
@@ -720,26 +731,26 @@ namespace ResBos {
         // Find unique values for Q
         std::sort(uQGrid.begin(), uQGrid.end());
         auto itQ = std::unique(uQGrid.begin(), uQGrid.end());
-        uQGrid.resize(std::distance(uQGrid.begin(),itQ));
+        uQGrid.resize(static_cast<size_t>(std::distance(uQGrid.begin(),itQ)));
 
         // Find unique values for QT
         std::sort(uQTGrid.begin(), uQTGrid.end());
         auto itQT = std::unique(uQTGrid.begin(), uQTGrid.end());
-        uQTGrid.resize(std::distance(uQTGrid.begin(),itQT));
+        uQTGrid.resize(static_cast<size_t>(std::distance(uQTGrid.begin(),itQT)));
 
         // Find unique values for Y
         std::sort(uYGrid.begin(), uYGrid.end());
         auto itY = std::unique(uYGrid.begin(), uYGrid.end());
-        uYGrid.resize(std::distance(uYGrid.begin(),itY));
+        uYGrid.resize(static_cast<size_t>(std::distance(uYGrid.begin(),itY)));
 
         // Create grid
-        for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+        for(size_t iChannel = 0; iChannel < nChannels; ++iChannel) {
             grid[iChannel] = new Utility::Grid3D(uQGrid, uYGrid, uQTGrid);
         }
 
         // Fill in the grid
         for(size_t i = 0; i < QGrid.size(); ++i) {
-            for(int iChannel = 0; iChannel < nChannels; ++iChannel) {
+            for(size_t iChannel = 0; iChannel < (nChannels); ++iChannel) {
                 grid[iChannel] -> AddPoint(QGrid[i], YGrid[i], QTGrid[i], values[iChannel][i]);
             }
         }
