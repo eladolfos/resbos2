@@ -1,7 +1,7 @@
 include_directories(${RESBOS_SOURCE_DIR}/include)
 include_directories(${FITTING_INCLUDE_DIR})
 add_executable(NonPertFit)
-target_link_libraries(NonPertFit ${RESBOS_FITTING_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} ${BAT_LIBRARY} ${ROOT_LIBRARIES} ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser gzstream Threads::Threads OpenMP::OpenMP_CXX)
+target_link_libraries(NonPertFit ${RESBOS_FITTING_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} ${BAT_LIBRARY} ${ROOT_LIBRARIES} ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities ResbosUser Threads::Threads)
 target_sources(NonPertFit
     PRIVATE
     ../ResBos.cc
