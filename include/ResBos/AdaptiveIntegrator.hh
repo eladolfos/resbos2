@@ -1,0 +1,32 @@
+#ifndef ADAPTIVEINTEGRATOR_HH
+#define ADAPTIVEINTEGRATOR_HH
+
+#include <memory>
+
+#include "ResBos/BaseIntegrator.hh"
+
+namespace Utility {
+
+class AdaptiveIntegrator : public BaseIntegrator {
+    public:
+        AdaptiveIntegrator(std::unique_ptr<BaseIntegrator>, const size_t&, bool cache=true);
+        AdaptiveIntegrator(std::unique_ptr<BaseIntegrator>, const size_t&,
+                           const FunctionD&, bool cache=true);
+        AdaptiveIntegrator(std::unique_ptr<BaseIntegrator>, const size_t&,
+                           const FunctionVD&, bool cache=true);
+
+        double Integrate(const double&, const double&, double&, double&);
+        std::vector<double> IntegrateVec(const double&, const double&, double&, double&);
+
+    private:
+        void Resize();
+
+        // Variables
+        size_t m_maxSteps;
+        std::unique_ptr<BaseIntegrator> m_integrator;
+        std::vector<double> error, lowerList, upperList, resultList;
+};
+
+}
+
+#endif
