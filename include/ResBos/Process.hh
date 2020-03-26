@@ -42,27 +42,30 @@ namespace ResBos {
 //            virtual inline const Electroweak GetEW() const {return *ew;}
             virtual inline Electroweak* GetEW() const {return ew.get();}
             virtual inline PhaseSpace* GetPS() const {return ps.get();}
-            virtual Partons GetPartons(int i = 0) const = 0;
-            virtual int GetChannels() const = 0;
-            virtual int GetNAngular() const = 0;
-            virtual int GetResumAngular() const = 0;
+            virtual Partons GetPartons(const size_t &i = 0) const = 0;
+            virtual size_t GetChannels() const = 0;
+            virtual size_t GetNAngular() const = 0;
+            virtual size_t GetResumAngular() const = 0;
             virtual InitialState GetInitState() const = 0;
             virtual const std::vector<int>& PIDs() const = 0;
             std::string Name() const {return name;}
-            virtual double Charge(int,int) const {return 1;}
+            virtual double Charge(const int&, const size_t&) const { return 1; }
             virtual int GetAlphasCoupling() const = 0;
 
             // Information pertaining to the hard part and matrix element
-            virtual int GetNDim() const = 0;
+            virtual size_t GetNDim() const = 0;
             virtual double H1() const = 0;
-            virtual double H2(const double Q) const = 0;
-            virtual double H2(const int nf = 5) const = 0;
-            virtual double ME(std::vector<double>,std::vector<double>) const = 0;
-            virtual double GetCoupling(const double) const = 0;
-            virtual double CxFCxF(double,double,double,int) const = 0;
-            virtual double GetPhaseSpacePoint(std::vector<double> x, std::vector<double>&,
+            virtual double H2(const double &Q) const = 0;
+            virtual double H2(const size_t &nf = 5) const = 0;
+            virtual double ME(const std::vector<double>&, const std::vector<double>&) const = 0;
+            virtual double GetCoupling(const double&) const = 0;
+            virtual double CxFCxF(const double&, const double&,
+                                  const double&, const size_t&) const = 0;
+            virtual double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
                                               std::vector<FourVector>&) const = 0;
-            virtual double GetPert(double,double,double,double,double,double,double,double,int) const = 0;
+            virtual double GetPert(const double&, const double&, const double&,
+                                   const double&, const double&, const double&,
+                                   const double&, const double&, const size_t&) const = 0;
 
             // Function to generate an event to be passed to LHE
             virtual void MakeEvent(Event&, const std::vector<FourVector>&) = 0;
@@ -70,7 +73,7 @@ namespace ResBos {
         protected:
             std::shared_ptr<ResBos> resbos;
             std::unique_ptr<PhaseSpace> ps;
-            Partons partons;
+            // Partons partons;
             std::unique_ptr<Electroweak> ew;
             std::string name;
     };
@@ -82,8 +85,8 @@ namespace ResBos {
 
             static ProcessFactory& Instance();
 
-            bool Register(const std::string, TCreateMethod);
-            std::unique_ptr<Process> Create(const std::string&,std::shared_ptr<ResBos>,const IO::Settings&);
+            bool Register(const std::string&, TCreateMethod);
+            std::unique_ptr<Process> Create(const std::string&, std::shared_ptr<ResBos>, const IO::Settings&);
 
         private:
             ProcessFactory() : methods() {};
