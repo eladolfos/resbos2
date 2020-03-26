@@ -17,9 +17,8 @@ namespace IO {
         else throw std::runtime_error("ConfigParser: Config File has an invalid type. Please check the Config File format");
     }
 
-    ConfigParser::ConfigParser(const std::string &fName) {
+    ConfigParser::ConfigParser(const std::string &fName_) : fName(fName_) {
         // Class initializer for configuration file parser
-        this -> fName = fName;
         ExtractKeys();
     }
 

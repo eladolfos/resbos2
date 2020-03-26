@@ -27,7 +27,7 @@ namespace IO {
                     ostr << val;
 
                     return ostr.str();
-                };
+                }
 
             //Convert a std::string to primitive type T
             template <typename T>
@@ -37,7 +37,7 @@ namespace IO {
                     if(!(istr >> returnVal)) throw std::runtime_error("ConfigParser: Config File has an invalid type. Please check the Config File format");
 
                     return returnVal;
-                };
+                }
     };
 
     template <> std::string Convert::StringtoT<std::string>(std::string const &val);
