@@ -37,12 +37,12 @@ void ResBos::SetSettings(IO::Settings *s) {
     hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
 }
 
-std::function<double(std::vector<double>, double)> ResBos::GetXSect() {
-    auto func = [this](std::vector<double> x, double wgt) {return XSect(x,wgt);};
+std::function<double(const std::vector<double>&, const double&)> ResBos::GetXSect() {
+    auto func = [this](const std::vector<double> &x, const double &wgt) {return XSect(x,wgt);};
     return func;
 }
 
-double ResBos::XSect(std::vector<double> x, double wgt) {
+double ResBos::XSect(const std::vector<double> &x, const double &wgt) {
     std::vector<double> Point(process -> GetNDim());
     std::vector<FourVector> momenta(4);
     double PSwt = process -> GetPhaseSpacePoint(x,Point,momenta);
@@ -128,15 +128,12 @@ bool ResBos::SaveHists() const {
 //    return true;
 //}
 
-// Prevent fallthrough warning, since the fallthrough is intentional.
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wimplicit-fallthrough="
-double ResBos::H(const int& order, const double& Q, const double& muR) const {
+double ResBos::H(const size_t& order, const double& Q, const double&) const {
     using namespace QCD;
     double value = 0;
-    int db = GetProcess() -> GetAlphasCoupling();
-    double logMuR = 2.0*log(muR/Q);
-    int nf = GetNF(Q);
+    // int db = GetProcess() -> GetAlphasCoupling();
+    // double logMuR = 2.0*log(muR/Q);
+    // size_t nf = GetNF(Q);
     switch(order) {
         case 2:
             value += process -> H2(Q);
@@ -147,6 +144,12 @@ double ResBos::H(const int& order, const double& Q, const double& muR) const {
 //                      +  2*(1+db)*M_PI*beta0(nf)*logMuR*process->H1();
 //            }
             value *= GetAlpi(Q);
+            value += process -> H1();
+// Need to check if this is correct
+//            // Taken from 1705.09127 Eq. 3.31
+//            if(Q != muR) value += 2*db*M_PI*beta0(nf)*logMuR;
+            value *= GetAlpi(Q);
+            break;
         case 1:
             value += process -> H1();
 // Need to check if this is correct
@@ -158,7 +161,6 @@ double ResBos::H(const int& order, const double& Q, const double& muR) const {
 
     return value + 1;
 }
-#pragma GCC diagnostic pop
 
 double ResBos::GetECM() const { 
     if(beams.first -> Energy() != beams.second -> Energy()) 
@@ -167,11 +169,11 @@ double ResBos::GetECM() const {
     return 2*beams.first -> Energy();
 }
 
-double ResBos::GetAlpi(double Q) const {
+double ResBos::GetAlpi(const double &Q) const {
     return beams.first -> GetPDF() -> Alpi(Q);
 }
 
-int ResBos::GetNF(const double& Q) const {
+size_t ResBos::GetNF(const double &Q) const {
     return beams.first -> GetPDF() -> NF(Q);
 }
 
