@@ -4,7 +4,6 @@ add_executable(testCalculation test.cc
     DeltaSigma_test.cc
     Resummation_test.cc
     )
-add_dependencies(testCalculation GTest)
 if(USE-GZIP)
 target_link_libraries(testCalculation LINK_PUBLIC 
     gtestd 

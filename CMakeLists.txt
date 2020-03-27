@@ -136,7 +136,7 @@ mark_as_advanced(BUILD_SHARED_LIBS)
 add_subdirectory(external)
 
 include(Resbos-tarballs)
-include(ExternalProject)
+# include(ExternalProject)
 
 # set(COMMON_CMAKE_ARGS
 #     -DCMAKE_INSTALL_PREFIX:PATH=${RESBOS_BUILD_INSTALL_PREFIX}
@@ -174,8 +174,24 @@ include(ExternalProject)
 #     remove_file_before(TARGET RESBOS-build-install FILE ${install_stamp_file})
 # endforeach()
 
-# SET(CMAKE_INSTALL_RPATH "$ORIGIN/../lib")
-# SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+# use, i.e. don't skip the full RPATH for the build tree
+SET(CMAKE_SKIP_BUILD_RPATH FALSE)
+
+# when building, don't use the install RPATH already
+# (but later on when installing)
+SET(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
+
+SET(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+
+# add the automatically determined parts of the RPATH
+# which point to directories outside the build tree to the install RPATH
+SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+
+# the RPATH to be used when installing, but only if it's not a system directory
+list(FIND CMAKE_PLATFORM_IMPLICIT_LINK_DIRECTORIES "${CMAKE_INSTALL_PREFIX}/lib" isSystemDir)
+if("${isSystemDir}" STREQUAL "-1")
+    set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+endif()
 
 # set(RESBOS_ENABLE_ALL_PACKAGES FALSE CACHE BOOL "" FORCE)
 

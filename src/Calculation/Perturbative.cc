@@ -21,7 +21,7 @@ namespace ResBos {
         SetMuF(s -> GetSettingDouble("muF"));
         SetMuR(s -> GetSettingDouble("muR"));
         Calculation::Initialize(s,r);
-        DLOG_F(INFO,"Perturbative Order: %d", GetPertOrder());
+        DLOG_F(INFO,"Perturbative Order: %zu", GetPertOrder());
     }
 
     // Driver function to get Perturbative piece

@@ -5,7 +5,6 @@ add_executable(IntegrationTest test.cc
     ProcessCalculation.cc
     ResBosIntegration.cc
     )
-add_dependencies(IntegrationTest GTest)
 include_directories(${LHAPDF_INCLUDE_DIR})
 include_directories(${Hoppet_INCLUDE_DIR})
 if(USE-GZIP)

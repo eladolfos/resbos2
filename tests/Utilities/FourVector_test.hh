@@ -32,7 +32,7 @@ class MockFourVector : public FourVector {
         // Mock Functions
         MOCK_METHOD1(Boost,void(const ThreeVector&));
         MOCK_METHOD3(Boost,void(const double&, const double&, const double&));
-        MOCK_METHOD0(BoostVector,ThreeVector());
+        MOCK_CONST_METHOD0(BoostVector,ThreeVector());
         MOCK_CONST_METHOD1(Dot,double(const FourVector&));
 };
 

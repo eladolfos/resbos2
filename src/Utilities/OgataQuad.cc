@@ -42,7 +42,7 @@ namespace Utility {
                  err, rerr, aerr);
 
         DLOG_F(INFO,"OgataQuad: Result = %e +/- %e", result, err);
-        DLOG_F(INFO,"Number of function evals: %d", i);
+        DLOG_F(INFO,"Number of function evals: %zu", i);
 
         return result;
     }
@@ -112,7 +112,7 @@ namespace Utility {
                  err, rerr, aerr);
 
         DLOG_F(INFO,"OgataQuad: Result = %e +/- %e", result, err);
-        DLOG_F(INFO,"Number of function evals: %d", i);
+        DLOG_F(INFO,"Number of function evals: %zu", i);
 
         return result;
     }

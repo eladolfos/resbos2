@@ -54,11 +54,11 @@ namespace ResBos {
         else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
-        DLOG_F(INFO,"Resummation A Order: %d", GetAOrder());
-        DLOG_F(INFO,"Resummation B Order: %d", GetBOrder());
-        DLOG_F(INFO,"Resummation C Order: %d", GetCOrder());
+        DLOG_F(INFO,"Resummation A Order: %zu", GetAOrder());
+        DLOG_F(INFO,"Resummation B Order: %zu", GetBOrder());
+        DLOG_F(INFO,"Resummation C Order: %zu", GetCOrder());
         if(GetScheme() == Scheme::CFG) {
-            DLOG_F(INFO,"Resummation H Order: %d", GetHOrder());
+            DLOG_F(INFO,"Resummation H Order: %zu", GetHOrder());
         }
         DLOG_F(INFO,"Resummation NonPert: %s", nonPertStr.c_str());
     }

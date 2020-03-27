@@ -26,7 +26,7 @@ TEST_F(ElectroweakTest, Couplings) {
     EXPECT_DOUBLE_EQ(std::abs(ewOnShell->GetWCoupl()),0.05325775073926699);
     EXPECT_DOUBLE_EQ(std::abs(ewPole->GetWCoupl()),0.05325775073926699);
     EXPECT_DOUBLE_EQ(std::abs(ewComplex->GetWCoupl()),0.05329190567003856);
-};
+}
 
 TEST_F(ElectroweakTest, CKM) {
     double CKM11 = ewOnShell -> GetCKM(1,2);
@@ -41,4 +41,4 @@ TEST_F(ElectroweakTest, CKM) {
 
     // Check second column unitarity
     EXPECT_NEAR(1.0,CKM12+CKM22+CKM32,3E-5);
-};
+}

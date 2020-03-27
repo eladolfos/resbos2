@@ -22,7 +22,8 @@ std::vector<double> Adzint::IntegrateVec(const double&, const double&, double&, 
     throw std::runtime_error("Not implemented!");
 }
 
-double Adzint::Integrate(const double &a, const double &b, double &aerr, double &rerr) {
+double Adzint::Integrate(const double &a, const double &b, double &rerr, double &aerr) {
+    res = 0; ers = 0;
     double ddx = b -a;
 
     if(ddx == 0) return 0;

@@ -22,7 +22,7 @@ namespace ResBos {
         if(s -> GetSettingString("scale") == "Q") scale = CentralScale::Q;
         else if(s -> GetSettingString("scale") == "MT") scale = CentralScale::MT;
         else throw std::runtime_error("Asymptotic: Invalid scale choice: " + s -> GetSettingString("scale"));
-        DLOG_F(INFO,"Asymptotic Order: %d", GetAsymOrder());
+        DLOG_F(INFO,"Asymptotic Order: %zu", GetAsymOrder());
         DLOG_F(INFO,"Asymptotic Scale: %s", s -> GetSettingString("scale").c_str());
     }
 

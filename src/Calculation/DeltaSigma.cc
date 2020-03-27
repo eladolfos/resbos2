@@ -22,7 +22,7 @@ namespace ResBos {
         if(s -> GetSettingString("scale") == "Q") scale = CentralScale::Q;
         else if(s -> GetSettingString("scale") == "MT") scale = CentralScale::MT;
         else throw std::runtime_error("Delta Sigma: Invalid scale choice: " + s -> GetSettingString("scale"));
-        DLOG_F(INFO,"Delta Sigma Order: %d", GetDeltaSigmaOrder());
+        DLOG_F(INFO,"Delta Sigma Order: %zu", GetDeltaSigmaOrder());
         DLOG_F(INFO,"Delta Sigma Scale: %s", s -> GetSettingString("scale").c_str());
     }
 

@@ -7,7 +7,7 @@
 class MockLHEF3FromResBos : public LHEF3FromResBos {
     public:
         MOCK_METHOD1(OpenLHEF,bool(std::string));
-        MOCK_METHOD1(SetInit,bool(const Event&));
+        MOCK_METHOD0(SetInit,bool());
         MOCK_METHOD1(SetEvent,bool(const Event&));
         MOCK_METHOD1(CloseLHEF,bool(bool));
 };

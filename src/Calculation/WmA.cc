@@ -227,7 +227,7 @@ namespace ResBos{
             for(auto q : qVals) {
                 for(auto y : yVals) {
                     double crossing = CalcCrossing(i,q,y);
-                    DLOG_F(3,"Crossing(%d,%f,%f)=%e",i,q,y,crossing);
+                    DLOG_F(3,"Crossing(%zu,%f,%f)=%e",i,q,y,crossing);
                     gridCrossing[i] -> AddPoint(q,y,crossing);
                 }
             }

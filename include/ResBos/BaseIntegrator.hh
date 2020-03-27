@@ -17,11 +17,11 @@ class BaseIntegrator {
         BaseIntegrator(const FunctionVD&, bool cache=true);
         virtual ~BaseIntegrator() {}
 
-        void SetFunction(const FunctionD &f) {
+        virtual void SetFunction(const FunctionD &f) {
             m_func = f;
             ClearCache();
         }
-        void SetFunctionVec(const FunctionVD &fVec) {
+        virtual void SetFunctionVec(const FunctionVD &fVec) {
             m_funcVec = fVec;
             ClearCache();
         }

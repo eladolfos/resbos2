@@ -25,7 +25,10 @@
 #endif
 
 #ifdef HAVE_GZIP
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wshadow"
 #include "gzstream/gzstream.h"
+#pragma GCC diagnostic pop
 #endif
 
 // Store information about the ThreadPool

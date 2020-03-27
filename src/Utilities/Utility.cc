@@ -202,30 +202,32 @@ namespace Utility {
     double Polint(const std::vector<double> &x_, const std::vector<double> &y_,
                   const size_t &n, const double &x) {
         // Function to preform a polynomial interpolation of order n
-        size_t ns=0;
+        int ns=0;
         double dift, dif = std::abs(x-x_[0]);
         std::vector<double> c(n), d(n);
-        for(size_t i = 0; i < n; i++) {
-            if((dift=fabs(x-x_[i])) < dif) {
-                ns=i;
+        for(size_t i = 0; i < n; ++i) {
+            if((dift=std::abs(x-x_[i])) < dif) {
+                ns=static_cast<int>(i);
                 dif=dift;
             }
             c[i] = y_[i];
             d[i] = y_[i];
         }
-        double y = y_[ns--];
+        double y = y_[static_cast<size_t>(ns--)];
         double ho,hp,w,den;
         for(size_t m = 0; m < n-1; m++) {
             for(size_t i = 0; i <  n-m-1; i++) {
                 ho = x_[i]-x;
                 hp = x_[i+m+1]-x;
                 w = c[i+1]-d[i];
-                if((den=ho-hp) == 0) throw std::runtime_error("Polint: Error in interpolation routine");
+                if((den=ho-hp) == 0) 
+                    throw std::runtime_error("Polint: Error in interpolation routine");
                 den = w/den;
                 d[i] = hp*den;
                 c[i] = ho*den;
             }
-            y += (2*ns+1 < (n-m-1) ? c[ns+1] : d[ns--]);
+            y += (2*ns+1 < static_cast<int>(n-m-1)
+                    ? c[static_cast<size_t>(ns+1)] : d[static_cast<size_t>(ns--)]);
         }
         return y;
     }

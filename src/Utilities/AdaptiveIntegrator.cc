@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <numeric>
 
+#include <iostream>
+
 #include "ResBos/AdaptiveIntegrator.hh"
 #include "ResBos/loguru.hpp"
 
@@ -45,7 +47,7 @@ std::vector<double> AdaptiveIntegrator::IntegrateVec(const double&, const double
 }
 
 double AdaptiveIntegrator::Integrate(const double &a, const double &b,
-                                     double &aerr, double &rerr) {
+                                     double &rerr, double &aerr) {
     double err, dummy;
     double result = m_integrator -> Integrate(a, b, err, dummy);
     error[0] = err;
@@ -55,7 +57,7 @@ double AdaptiveIntegrator::Integrate(const double &a, const double &b,
 
     double errorBound = std::max(aerr, rerr*std::abs(result));
 
-    DLOG_F(3, "Iteration 1 (lower, upper, value, error): %e, %e, %e, %e",
+    DLOG_F(INFO, "Iteration 1 (lower, upper, value, error): %e, %e, %e, %e",
            lowerList[0], upperList[0], result, error[0]);
 
     if(err < errorBound) return result;
@@ -79,9 +81,9 @@ double AdaptiveIntegrator::Integrate(const double &a, const double &b,
         double area1 = m_integrator -> Integrate(lower1, upper1, error1, dummy);
         double area2 = m_integrator -> Integrate(lower2, upper2, error2, dummy);
 
-        DLOG_F(3,"Iteration %d (lower1, upper1, value1, error1): %e, %e, %e, %e",
+        DLOG_F(INFO,"Iteration %zu (lower1, upper1, value1, error1): %e, %e, %e, %e",
                 nSubintervals,lower1,upper1,area1,error1);
-        DLOG_F(3,"Iteration %d (lower2, upper2, value2, error2): %e, %e, %e, %e",
+        DLOG_F(INFO,"Iteration %zu (lower2, upper2, value2, error2): %e, %e, %e, %e",
                 nSubintervals,lower2,upper2,area2,error2);
 
         double area12 = area1 + area2;
@@ -115,7 +117,9 @@ double AdaptiveIntegrator::Integrate(const double &a, const double &b,
         if(errorSum <= errorBound) break;
     }
 
+    DLOG_F(INFO, "%zu", nSubintervals);
+    std::cout << std::endl;
     return std::accumulate(resultList.begin(),
-                           resultList.begin()+static_cast<int>(nSubintervals), 0);
+                           resultList.end(), 0.0);
 }
 
