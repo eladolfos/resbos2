@@ -14,11 +14,12 @@ class MockBaseIntegrator : public Utility::BaseIntegrator {
        
 };
 
-class IntegratorTest : public testing::TestWithParam<Utility::BaseIntegrator*> {
+class IntegratorTest : public testing::TestWithParam<std::tuple<Utility::BaseIntegrator*, bool>> {
     public:
         // Set-up work for each test
         virtual void SetUp() {
-            integrator = GetParam();
+            integrator = std::get<0>(GetParam());
+            mode = std::get<1>(GetParam()); 
         }
 
         virtual void TearDown() {
@@ -27,6 +28,7 @@ class IntegratorTest : public testing::TestWithParam<Utility::BaseIntegrator*> {
 
     protected:
         Utility::BaseIntegrator* integrator;
+        bool mode;
 };
 
 #endif
