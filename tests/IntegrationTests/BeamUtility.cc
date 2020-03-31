@@ -32,7 +32,7 @@ const std::vector<double> C2qqMathematica = {1.012587854187173E8,
 
 double C2CFGInt_q(double x) {
     using namespace QCD;
-    return C2qqMathematica[8+(int)log10(x)] 
+    return C2qqMathematica[static_cast<size_t>(8+static_cast<int>(log10(x)))] 
         + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*5)*PlusFunc(x);
 }
 
@@ -44,7 +44,7 @@ const std::vector<double> C2ggMathematica = {4.230937896835231E8,
 
 double C2CFGInt_g(double x) {
     using namespace QCD;
-    return C2ggMathematica[8+(int)log10(x)]
+    return C2ggMathematica[static_cast<size_t>(8+static_cast<int>(log10(x)))]
         + ((-101.0/27.0+7.0/2.0*ZETA3)*CA*CA+14.0/27.0*CA*5)*PlusFunc(x);
 }
 
