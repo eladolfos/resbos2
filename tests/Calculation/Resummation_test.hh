@@ -79,9 +79,9 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(ReturnArg<0>());
             EXPECT_CALL(*processCSS,H1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*processCSS,H2(An<int>()))
+            EXPECT_CALL(*processCSS,H2(An<const size_t&>()))
                 .WillRepeatedly(Return(19.98827381748085));
-            EXPECT_CALL(*processCSS,H2(An<double>()))
+            EXPECT_CALL(*processCSS,H2(An<const double&>()))
                 .WillRepeatedly(Return(19.98827381748085));
             EXPECT_CALL(*processCSS,GetAlphasCoupling())
                 .WillRepeatedly(Return(0));
@@ -124,9 +124,9 @@ class ResummationTest : public ::testing::Test {
                 .WillRepeatedly(ReturnArg<0>());
             EXPECT_CALL(*processCFG,H1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*processCFG,H2(An<int>()))
+            EXPECT_CALL(*processCFG,H2(An<const size_t&>()))
                 .WillRepeatedly(Return(19.98827381748085));
-            EXPECT_CALL(*processCFG,H2(An<double>()))
+            EXPECT_CALL(*processCFG,H2(An<const double&>()))
                 .WillRepeatedly(Return(19.98827381748085));
             EXPECT_CALL(*processCFG,GetAlphasCoupling())
                 .WillRepeatedly(Return(0));
