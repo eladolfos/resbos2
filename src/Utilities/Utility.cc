@@ -77,13 +77,13 @@ namespace Utility {
         return (1.0 - std::pow(2.,1-n))*zeta(static_cast<double>(n));
     }
 
-    std::vector<std::array<double,N>> Xn(long p) {
-        using TArray = std::array<double,N>;
+    std::vector<std::array<double,Npts>> Xn(long p) {
+        using TArray = std::array<double,Npts>;
         std::vector<TArray> xn(static_cast<size_t>(p+1));
 
         {
             TArray ar;
-            for(long ni = 0; ni < N; ++ni) {
+            for(long ni = 0; ni < Npts; ++ni) {
                 ar[static_cast<size_t>(ni)] = bernoulli[ni];
             }
             xn[0] = ar;
@@ -91,7 +91,7 @@ namespace Utility {
 
         for(long pi = 1; pi <= p; ++pi) {
             TArray ar;
-            for(long ni = 0; ni < N; ++ni) {
+            for(long ni = 0; ni < Npts; ++ni) {
                 double sum = 0.0;
                 for(long k = 0; k <= ni; ++k) {
                     sum += binomial(ni,k)*bernoulli[ni-k]/static_cast<double>(k+1)
@@ -189,7 +189,7 @@ namespace Utility {
                 double u = -log(1-x);
                 double p = 1., sum = 0;
                 const auto xn = Xn(n-2);
-                for(long k = 0; k < N; ++k) {
+                for(long k = 0; k < Npts; ++k) {
                     p *= u;
                     sum += xn[static_cast<size_t>(n-2)][static_cast<size_t>(k)]*p*fac_inv[k];
                 }

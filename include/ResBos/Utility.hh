@@ -17,8 +17,12 @@ const double inf = std::numeric_limits<double>::infinity();
 
 namespace Utility {
 
-    static const long N = 50;
-    const double bernoulli[N] = {
+    inline double BesJ0(const double &x){return j0(x);}
+    inline double BesJ1(const double &x){return j1(x);}
+    inline double BesY0(const double &x){return y0(x);}
+
+    static const long Npts = 50;
+    const double bernoulli[Npts] = {
         1, -0.5               , 0.16666666666666666     , 0,
         -0.03333333333333333  , 0, 0.023809523809523808 , 0,
         -0.03333333333333333  , 0, 0.07575757575757576  , 0,
@@ -33,7 +37,7 @@ namespace Utility {
         -4.0338071854059454e19, 0, 2.1150748638081993e21, 0,
         -1.2086626522296526e23, 0  
     };
-    const double fac_inv[N] = {
+    const double fac_inv[Npts] = {
         1                     , 0.5                   , 0.16666666666666666   ,
         0.041666666666666664  , 0.008333333333333333  , 0.001388888888888889  ,
         0.0001984126984126984 , 0.0000248015873015873 , 2.7557319223985893e-6 ,
@@ -56,7 +60,7 @@ namespace Utility {
     // constexpr version of pow for integer powers
     template<typename T>
     constexpr T ipow(T num, size_t pow) {
-        return (pow >= sizeof(size_t)*8) ? 0 : pow == 0 ? 1 : num * ipow(num, pow-1);
+        return pow == 0 ? 1 : num * ipow(num, pow-1);
     }
 
     // constexpr factorial
@@ -69,6 +73,7 @@ namespace Utility {
     double xLi(const long &n, const double &x);
     double Polint(const std::vector<double> &x_, const std::vector<double> &y_,
                   const size_t &n, const double &x);
+
     inline void PrintProgBar(const size_t &percent) {
         static std::string bar;
         static double percentOld;
