@@ -1,8 +1,6 @@
 #include <algorithm>
 #include <numeric>
 
-#include <iostream>
-
 #include "ResBos/AdaptiveIntegrator.hh"
 #include "ResBos/loguru.hpp"
 
@@ -41,6 +39,13 @@ void AdaptiveIntegrator::Resize() {
     resultList.resize(m_maxSteps, 0);
 }
 
+void AdaptiveIntegrator::Clear() {
+    std::fill(error.begin(), error.end(), 0);
+    std::fill(lowerList.begin(), lowerList.end(), 0);
+    std::fill(upperList.begin(), upperList.end(), 0);
+    std::fill(resultList.begin(), resultList.end(), 0);
+}
+
 std::vector<double> AdaptiveIntegrator::IntegrateVec(const double&, const double&,
                                                      double&, double&) {
     throw std::runtime_error("Not implemented!");
@@ -57,16 +62,16 @@ double AdaptiveIntegrator::Integrate(const double &a, const double &b,
 
     double errorBound = std::max(aerr, rerr*std::abs(result));
 
-    DLOG_F(INFO, "Iteration 1 (lower, upper, value, error): %e, %e, %e, %e",
+    DLOG_F(3, "Iteration 1 (lower, upper, value, error): %e, %e, %e, %e",
            lowerList[0], upperList[0], result, error[0]);
 
     if(err < errorBound) return result;
 
+    size_t maxError = 0;
     double area = result;
     double errorSum = err;
-    double errorMax = err;
+    error[maxError] = err;
 
-    size_t maxError = 0;
     size_t nSubintervals;
 
     for(nSubintervals = 2; nSubintervals <= m_maxSteps; ++nSubintervals) {
@@ -81,19 +86,20 @@ double AdaptiveIntegrator::Integrate(const double &a, const double &b,
         double area1 = m_integrator -> Integrate(lower1, upper1, error1, dummy);
         double area2 = m_integrator -> Integrate(lower2, upper2, error2, dummy);
 
-        DLOG_F(INFO,"Iteration %zu (lower1, upper1, value1, error1): %e, %e, %e, %e",
+        DLOG_F(3,"Iteration %zu (lower1, upper1, value1, error1): %e, %e, %e, %e",
                 nSubintervals,lower1,upper1,area1,error1);
-        DLOG_F(INFO,"Iteration %zu (lower2, upper2, value2, error2): %e, %e, %e, %e",
+        DLOG_F(3,"Iteration %zu (lower2, upper2, value2, error2): %e, %e, %e, %e",
                 nSubintervals,lower2,upper2,area2,error2);
 
         double area12 = area1 + area2;
         double error12 = error1 + error2;
-        errorSum += error12 - errorMax;
+        errorSum += error12 - error[maxError];
         area += area12 - resultList[maxError];
 
         if(error2 > error1) {
-            lowerList[nSubintervals-1] = lower1;
             lowerList[maxError] = lower2;
+            lowerList[nSubintervals-1] = lower1;
+            upperList[maxError] = upper2;
             upperList[nSubintervals-1] = upper1;
             resultList[maxError] = area2;
             resultList[nSubintervals-1] = area1;
@@ -103,10 +109,11 @@ double AdaptiveIntegrator::Integrate(const double &a, const double &b,
             lowerList[nSubintervals-1] = lower2;
             upperList[maxError] = upper1;
             upperList[nSubintervals-1] = upper2;
-            resultList[maxError] = area1;
+            upperList[maxError] = upper1;
             resultList[nSubintervals-1] = area2;
-            error[maxError] = error1;
+            resultList[maxError] = area1;
             error[nSubintervals-1] = error2;
+            error[maxError] = error1;
         }
 
         maxError = static_cast<size_t>(std::distance(error.begin(),
@@ -117,9 +124,7 @@ double AdaptiveIntegrator::Integrate(const double &a, const double &b,
         if(errorSum <= errorBound) break;
     }
 
-    DLOG_F(INFO, "%zu", nSubintervals);
-    std::cout << std::endl;
+    DLOG_F(3, "%zu", nSubintervals);
     return std::accumulate(resultList.begin(),
-                           resultList.end(), 0.0);
+                           resultList.begin()+static_cast<int>(nSubintervals), 0.0);
 }
-

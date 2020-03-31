@@ -15,14 +15,18 @@ class AdaptiveIntegrator : public BaseIntegrator {
         AdaptiveIntegrator(std::unique_ptr<BaseIntegrator>, const size_t&,
                            const FunctionVD&, bool cache=true);
 
-        void SetFunction(const FunctionD &f) { m_integrator -> SetFunction(f); }
-        void SetFunctionVec(const FunctionVD &fVec) { m_integrator -> SetFunctionVec(fVec); }
+        void SetFunction(const FunctionD &f) { m_integrator -> SetFunction(f); Clear(); }
+        void SetFunctionVec(const FunctionVD &fVec) { 
+            m_integrator -> SetFunctionVec(fVec); 
+            Clear() ;
+        }
 
         double Integrate(const double&, const double&, double&, double&);
         std::vector<double> IntegrateVec(const double&, const double&, double&, double&);
 
     private:
         void Resize();
+        void Clear();
 
         // Variables
         size_t m_maxSteps;
