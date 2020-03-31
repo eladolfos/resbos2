@@ -87,9 +87,10 @@ void NewtonCotes::SetupOpen() {
 
 double NewtonCotes::Integrate(const double &a, const double &b, double &err, double&) {
     double h = (b-a)/static_cast<double>(m_order);
+    double hErr = (b-a)/static_cast<double>(m_order-1);
 
     double result = baseFunc(a, h);
-    err = std::abs(result - errFunc(a, h));
+    err = std::abs(result - errFunc(a, hErr));
 
     return result;
 }
