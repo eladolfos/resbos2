@@ -1,6 +1,6 @@
 #include "gtest/gtest.h"
 #include "Pdf_test.hh"
-#include "ResBos/Utility.hh"
+#include "ResBos/DoubleExponential.hh"
 
 TEST_F(PdfTest, Constructors) {
     IO::MockSettings settings;
@@ -58,21 +58,22 @@ TEST_F(PdfTest, ValenceCheck) {
         return (this -> pdf -> Apdf(5,x,91.18) - this -> pdf -> Apdf(-5,x,91.18));
     };
 
-    Utility::Integrate integral1(func1);
-    Utility::Integrate integral2(func2);
-    Utility::Integrate integral3(func3);
-    Utility::Integrate integral4(func4);
-    Utility::Integrate integral5(func5);
+    Utility::DoubleExponential integral1(func1);
+    Utility::DoubleExponential integral2(func2);
+    Utility::DoubleExponential integral3(func3);
+    Utility::DoubleExponential integral4(func4);
+    Utility::DoubleExponential integral5(func5);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double dVal = 0, uVal = 0, sVal = 0, cVal = 0, bVal = 0;
 
+    double rerr = 1E-8, aerr=1E-16;
     for(size_t i = 0; i < xBins.size()-1; ++i) {
-        dVal += integral1.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
-        uVal += integral2.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
-        sVal += integral3.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
-        cVal += integral4.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
-        bVal += integral5.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
+        dVal += integral1.Integrate(xBins[i],xBins[i+1],rerr,aerr);
+        uVal += integral2.Integrate(xBins[i],xBins[i+1],rerr,aerr);
+        sVal += integral3.Integrate(xBins[i],xBins[i+1],rerr,aerr);
+        cVal += integral4.Integrate(xBins[i],xBins[i+1],rerr,aerr);
+        bVal += integral5.Integrate(xBins[i],xBins[i+1],rerr,aerr);
     }
     
     EXPECT_LT(fabs(dVal-1),1E-3);
@@ -91,12 +92,13 @@ TEST_F(PdfTest, MomentumSum) {
         return x*result;
     };
 
-    Utility::Integrate integral(func);
+    Utility::DoubleExponential integral(func);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
+    double rerr = 1E-8, aerr=1E-16;
     for(size_t i = 0; i < xBins.size()-1; ++i) {
-        momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
+        momSum += integral.Integrate(xBins[i],xBins[i+1],rerr,aerr);
     }
 
     EXPECT_LT(fabs(momSum-1),1E-4);

@@ -11,9 +11,12 @@ using ::testing::_;
 
 class MockHoppet : public Utility::Hoppet {
     public:
-        MOCK_METHOD6(GetConvolution,double(int,double,double,int,int,int));
-        MOCK_METHOD4(GetConvolution,double(int,double,double,Splitting));
-        MOCK_METHOD5(GetConvolution,std::map<int,double>(double,double,int,int,int));
+        MOCK_METHOD6(GetConvolution,double(const int&, const double&, const double&,
+                                           const int&, const int&, const int&));
+        MOCK_METHOD4(GetConvolution,double(const int&, const double&, const double&,
+                                           const Splitting&));
+        MOCK_METHOD5(GetConvolution,std::map<int,double>(const double&, const double&,
+                                                         const int&, const int&, const int&));
 };
 
 class HoppetTest : public ::testing::Test {
