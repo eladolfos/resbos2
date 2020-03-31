@@ -94,7 +94,7 @@ double DoubleExponential::Integrate(const double &x1, const double &x2,
             err = pow(10.0, static_cast<int>(std::min(0.0, max)));
         }
 
-        DLOG_F(3, "Iteration %zu (value, error): %e, %e", _phases-k, s1, err);
+        DLOG_F(3, "Iteration %zu (value, error): %e, %e", k, s1, err);
         DLOG_F(3, "Number of evaluations = %zu", evals);
 
         if(k > 3 && err < eps1) return s1;

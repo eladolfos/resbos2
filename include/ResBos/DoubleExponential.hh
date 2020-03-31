@@ -34,13 +34,28 @@ constexpr auto generate_array(Generator g)
 
 // constexpr for exp using a Taylor series expansion
 constexpr double cexp(const double &x) {
-    return 1  + x + ipow(x, 2)/factorial<size_t>(2) + ipow(x, 3)/factorial<size_t>(3)
-        + ipow(x, 4)/factorial<size_t>(4) + ipow(x, 5)/factorial<size_t>(5)
-        + ipow(x, 6)/factorial<size_t>(6) + ipow(x, 7)/factorial<size_t>(7)
-        + ipow(x, 8)/factorial<size_t>(8) + ipow(x, 9)/factorial<size_t>(9)
-        + ipow(x, 10)/factorial<size_t>(10) + ipow(x, 11)/factorial<size_t>(11)
-        + ipow(x, 12)/factorial<size_t>(12) + ipow(x, 13)/factorial<size_t>(13)
-        + ipow(x, 14)/factorial<size_t>(14) + ipow(x, 15)/factorial<size_t>(15);
+    return 1  + x + ipow(x, 2)/factorial<double>(2) + ipow(x, 3)/factorial<double>(3)
+        + ipow(x, 4)/factorial<double>(4) + ipow(x, 5)/factorial<double>(5)
+        + ipow(x, 6)/factorial<double>(6) + ipow(x, 7)/factorial<double>(7)
+        + ipow(x, 8)/factorial<double>(8) + ipow(x, 9)/factorial<double>(9)
+        + ipow(x, 10)/factorial<double>(10) + ipow(x, 11)/factorial<double>(11)
+        + ipow(x, 12)/factorial<double>(12) + ipow(x, 13)/factorial<double>(13)
+        + ipow(x, 14)/factorial<double>(14) + ipow(x, 15)/factorial<double>(15)
+        + ipow(x, 16)/factorial<double>(16) + ipow(x, 17)/factorial<double>(17)
+        + ipow(x, 18)/factorial<double>(18) + ipow(x, 19)/factorial<double>(19)
+        + ipow(x, 20)/factorial<double>(20) + ipow(x, 21)/factorial<double>(21)
+        + ipow(x, 22)/factorial<double>(22) + ipow(x, 23)/factorial<double>(23)
+        + ipow(x, 24)/factorial<double>(24) + ipow(x, 25)/factorial<double>(25)
+        + ipow(x, 26)/factorial<double>(26) + ipow(x, 27)/factorial<double>(27)
+        + ipow(x, 28)/factorial<double>(28) + ipow(x, 29)/factorial<double>(29)
+        + ipow(x, 30)/factorial<double>(30) + ipow(x, 31)/factorial<double>(31)
+        + ipow(x, 32)/factorial<double>(32) + ipow(x, 33)/factorial<double>(33)
+        + ipow(x, 34)/factorial<double>(34) + ipow(x, 35)/factorial<double>(35)
+        + ipow(x, 36)/factorial<double>(36) + ipow(x, 37)/factorial<double>(37)
+        + ipow(x, 38)/factorial<double>(38) + ipow(x, 39)/factorial<double>(39)
+        + ipow(x, 40)/factorial<double>(40) + ipow(x, 41)/factorial<double>(41)
+        + ipow(x, 42)/factorial<double>(42) + ipow(x, 43)/factorial<double>(43)
+        + ipow(x, 44)/factorial<double>(44) + ipow(x, 45)/factorial<double>(45);
 }
 
 // Setup abscissa and weights for Double Exponential integration
