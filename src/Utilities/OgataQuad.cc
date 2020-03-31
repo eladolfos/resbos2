@@ -1,3 +1,4 @@
+#include "ResBos/Utility.hh"
 #include "ResBos/OgataQuad.hh"
 #include "ResBos/loguru.hpp"
 #include "ResBos/Brent.hh"

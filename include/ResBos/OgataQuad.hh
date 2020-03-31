@@ -10,10 +10,6 @@
 
 namespace Utility {
 
-inline double BesJ0(const double &x){return j0(x);}
-inline double BesJ1(const double &x){return j1(x);}
-inline double BesY0(const double &x){return y0(x);}
-
 class OgataQuad {
     public:
         using func = std::function<double(const double&)>;
