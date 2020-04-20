@@ -35,4 +35,4 @@ target_sources(ResbosUtilities
     Vegas.cc
     )
 target_link_libraries(ResbosUtilities PRIVATE project_options project_warnings project_addons
-                                      PUBLIC  Threads::Threads fmt::fmt gzstream dl)
+                                      PUBLIC  Threads::Threads fmt::fmt dl)
