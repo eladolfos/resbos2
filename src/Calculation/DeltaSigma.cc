@@ -86,8 +86,8 @@ namespace ResBos {
         double alpi = resbos->GetAlpi(GetMuR()*mu);
         size_t order = GetDeltaSigmaOrder();
         std::pair<Beam::Beam*, Beam::Beam*> beams = resbos -> GetBeams();
-        double symmetric = 0, asymmetric = 0;
         for(size_t i  = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
+            double symmetric = 0, asymmetric = 0;
             for(auto parton : resbos -> GetProcess() -> GetPartons(i)) {
                 double q_qb=0, qb_q=0;
                 double ckm = 1.0;
