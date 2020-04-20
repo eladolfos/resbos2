@@ -97,10 +97,18 @@ double DoubleExponential::Integrate(const double &x1, const double &x2,
         DLOG_F(3, "Iteration %zu (value, error): %e, %e", k, s1, err);
         DLOG_F(3, "Number of evaluations = %zu", evals);
 
-        if(k > 3 && err < eps1) return s1;
-        if(k >= 3 && err < eps2) return s1;
+        if(k > 3 && err < eps1) {
+            LOG_F(INFO, "Result (value, error): %e, %e", s1, err);
+            return s1;
+        }
+        if(k >= 3 && err < eps2) {
+            LOG_F(INFO, "Result (value, error): %e, %e", s1, err);
+            return s1;
+        }
     }
 
+    LOG_F(WARNING, "Failed to converge");
+    LOG_F(INFO, "Result (value, error): %e, %e", s1, err);
     return s1;
 }
 
