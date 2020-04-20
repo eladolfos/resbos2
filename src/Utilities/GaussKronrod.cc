@@ -3,6 +3,7 @@
 #include <limits>
 
 #include "ResBos/GaussKronrod.hh"
+#include "ResBos/loguru.hpp"
 
 using namespace Utility;
 
@@ -77,6 +78,7 @@ double GaussKronrod::Integrate(const double &a, const double &b, double &err, do
     if(absIntegral > (std::numeric_limits<double>::min)() / (1E-12 * 50.))
         err = std::max(1E-12*50*absIntegral, err);
 
+    DLOG_F(INFO, "Result (value, error) = %e, %e", resultKronrod*halfLength, err);
     return resultKronrod*halfLength;
 }
 
