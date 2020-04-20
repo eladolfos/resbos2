@@ -28,7 +28,8 @@ namespace ResBos {
 
     // Driver function to get Asymptotic piece
     std::vector<double> Asymptotic::GetCalc(const double &Q, const double &qt, const double &y) {
-        std::vector<double> asym(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(), 0);
+        std::vector<double> asym(resbos -> GetProcess() -> GetChannels() 
+                               * resbos -> GetProcess() -> GetResumAngular(), 0);
         double ecm = resbos -> GetECM();
 
         // Ensure that the rapidity is in a physically allowed region
@@ -74,8 +75,8 @@ namespace ResBos {
         std::vector<double> Asym;
         double alpi = resbos -> GetAlpi(GetMuR()*mu);
         std::pair<Beam::Beam*,Beam::Beam*> beams = resbos -> GetBeams();
-        double symmetric = 0, asymmetric = 0;
         for(size_t i = 0; i < resbos -> GetProcess() -> GetChannels(); i++) {
+            double symmetric = 0, asymmetric = 0;
             for(auto parton : resbos -> GetProcess() -> GetPartons(i)) {
                 double q_qb=0, qb_q=0;
                 double ckm = 1.0;
@@ -83,10 +84,10 @@ namespace ResBos {
                 || resbos -> GetProcess() -> Name() == "WMinus") {
                     ckm = resbos -> GetProcess() -> GetEW() -> GetCKM(parton.first, parton.second);
                 }
-                ConvMap cMap11=beams.first->BeamMap(GetAsymOrder(),parton.first,x1,GetMuF()*mu),
-                        cMap12=beams.first->BeamMap(GetAsymOrder(),parton.second,x1,GetMuF()*mu),
-                        cMap21=beams.second->BeamMap(GetAsymOrder(),parton.first,x2,GetMuF()*mu),
-                        cMap22=beams.second->BeamMap(GetAsymOrder(),parton.second,x2,GetMuF()*mu);
+                ConvMap cMap11=beams.first->BeamMap(GetAsymOrder()-1,parton.first,x1,GetMuF()*mu),
+                        cMap12=beams.first->BeamMap(GetAsymOrder()-1,parton.second,x1,GetMuF()*mu),
+                        cMap21=beams.second->BeamMap(GetAsymOrder()-1,parton.first,x2,GetMuF()*mu),
+                        cMap22=beams.second->BeamMap(GetAsymOrder()-1,parton.second,x2,GetMuF()*mu);
 
                 // Alpha_s contribution to asymptotic piece
                 q_qb += ckm*(C11(nf,cMap11,cMap22)*dlnQ+C10(nf,cMap11,cMap22));
