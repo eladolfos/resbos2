@@ -25,9 +25,7 @@ std::shared_ptr<RESBOS> CreateResbos(char* fname, size_t len) {
     Utility::PDF* pdf = new Utility::PDF(&settings);
     std::map<std::thread::id, Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
-    Utility::Hoppet *hoppet = new Utility::Hoppet(pdf -> GetPDF(), 
-            settings.GetSetting<double>("mc"), settings.GetSetting<double>("mb"),
-            settings.GetSetting<double>("mt"));
+    Utility::Hoppet *hoppet = new Utility::Hoppet(pdf -> GetPDF());
 
     std::pair<Beam::Beam*, Beam::Beam*> beams = Beam::Beam::MakeBeams(
             settings.GetSetting<std::string>("beam"), settings.GetSetting<double>("ecm"));

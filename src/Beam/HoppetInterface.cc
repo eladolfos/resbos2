@@ -23,37 +23,39 @@ namespace Utility {
 
     // Initialize Hoppet
     //      Input: PDF, charm mass, bottom mass, top mass
-    Hoppet::Hoppet(LHAPDF::PDF *p, const double& mc, const double& mb, const double& mt) {
-        const double ymax = log(1E8);
-        const double dy = 0.1;
-        const double Qmin = 1.2;
-        const double Qmax = 2E10;
-        const double dlnlnQ = dy/4;
-        const int nloop = 3;
-        const int order = -6;
-        const int factscheme = 1;
-        hoppetStartExtended(ymax,dy,Qmin,Qmax,dlnlnQ,nloop,order,factscheme);
-        hoppetSetPoleMassVFN(mc,mb,mt);
+    Hoppet::Hoppet(LHAPDF::PDF *p) {
         Instance = p;
-        hoppetPreEvolve(Instance -> alphasQ(91.18),91.18,3,1,1.3); 
+
+        const double ymax = 12.0;
+        constexpr double dy = 0.1;
+        const double Qmin = Instance -> qMin();
+        const double Qmax = Instance -> qMax();
+        constexpr double dlnlnQ = dy/4;
+        constexpr int nloop = 3;
+        constexpr int order = -6;
+        constexpr int factscheme = 1;
+        hoppetStartExtended(ymax,dy,Qmin,Qmax,dlnlnQ,nloop,order,factscheme);
+
+        const double mc = Instance -> info().get_entry_as<double>("MCharm");
+        const double mb = Instance -> info().get_entry_as<double>("MBottom");
+        const double mt = 1E99; // Instance -> info().get_entry_as<double>("MTop");
+        hoppetSetPoleMassVFN(mc,mb,mt);
+
+        const double asQ0 = Instance -> info().get_entry_as<double>("AlphaS_MZ");
+        const double Q0alphas = Instance -> info().get_entry_as<double>("MZ"); 
+        const int asOrder = Instance -> info().get_entry_as<int>("AlphaS_OrderQCD");
+        hoppetPreEvolve(asQ0, Q0alphas, asOrder+1, 1, Instance -> qMin()); 
         hoppetCachedEvolve(LHAsub);
-        //double f[13];
-        //hoppetEval(0.01,91.18,f);
-        //for(int i = 0; i < 13; i++) {
-        //    std::cout << f[i] << "  " << Instance -> xfxQ(i-6,0.01,91.18) << std::endl;
-        //}
     }
 
     // Function to switch the PDF set and restart the internal Hoppet grid to allow for PDF error sets
     void Hoppet::SwitchSet(LHAPDF::PDF *p) {
         Instance = p;
-        hoppetPreEvolve(Instance -> alphasQ(91.18),91.18,3,1,1.3); 
+        const double asQ0 = Instance -> info().get_entry_as<double>("AlphaS_MZ");
+        const double Q0alphas = Instance -> info().get_entry_as<double>("MZ"); 
+        const int asOrder = Instance -> info().get_entry_as<int>("AlphaS_OrderQCD");
+        hoppetPreEvolve(asQ0, Q0alphas, asOrder+1, 1, Instance -> qMin()); 
         hoppetCachedEvolve(LHAsub);
-        //double f[13];
-        //hoppetEval(0.01,91.18,f);
-        //for(int i = 0; i < 13; i++) {
-        //    std::cout << f[i] << "  " << Instance -> xfxQ(i-6,0.01,91.18) << std::endl;
-        //}
     }
 
     // Function that interfaces between using 3 one digit numbers to a 3 digit number needed by Hoppet to obtain the different convolutions

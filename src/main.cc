@@ -164,8 +164,7 @@ int main(int argc, char* argv[]) {
     //}
     pdfs[std::this_thread::get_id()] = pdf;
     LOG_F(INFO,"Initializing Hoppet");
-    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"),
-            settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"));
+    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF());
 
     // Setup the beams
     LOG_F(INFO,"Setting up the Beams");
