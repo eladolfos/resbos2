@@ -23,7 +23,7 @@ std::vector<double> Adzint::IntegrateVec(const double&, const double&, double&, 
 }
 
 double Adzint::Integrate(const double &a, const double &b, double &rerr, double &aerr) {
-    res = 0; ers = 0;
+    res = 0; ers = 0; ier = 0;
     double ddx = b -a;
 
     if(ddx == 0) return 0;
@@ -73,9 +73,11 @@ double Adzint::Integrate(const double &a, const double &b, double &rerr, double 
             if(facnum > facMax) { numltmax=false; break; }
         } while(numold==numint && static_cast<bool>(facnum*=fac0));
         target = std::abs(aerr) + std::abs(rerr*res);
+        DLOG_F(INFO, "target = %e, aerr = %e, rerr = %e, res = %e", target, aerr, rerr, res);
     }
 
     LOG_IF_F(WARNING, ier==1, "Maxint reached (target, error): %e, %e", target, ers);
+    DLOG_F(INFO, "Result (value, target, error): %e, %e, %e", res, target, ers);
 
     return res;
 }
