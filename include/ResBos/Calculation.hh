@@ -80,7 +80,7 @@ namespace ResBos {
             virtual inline double GetC2() const {return C2;}
             virtual inline double GetC3() const {return C3;}
             virtual inline double GetMuR() const {return muR;}
-            virtual inline double GetMuF() const {return muR;}
+            virtual inline double GetMuF() const {return muF;}
 
             virtual inline Scheme GetScheme() const {return scheme;}
             virtual std::vector<Conv> GetNeededConvs() const = 0;
