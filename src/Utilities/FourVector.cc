@@ -167,26 +167,6 @@ FourVector FourVector::operator-(const FourVector& other) const {
     return FourVector(*this)-=other;
 }
 
-bool FourVector::operator==(const FourVector& other) const {
-    return p==other.p;
-}
-
-double FourVector::operator()(const int& i) const {
-    return p[i];
-}
-
-double FourVector::operator[](const int& i) const {
-    return p[i];
-}
-
-double& FourVector::operator()(const int& i) {
-    return p[i];
-}
-
-double& FourVector::operator[](const int& i) {
-    return p[i];
-}
-
 std::ostream& operator<<(std::ostream& os, const FourVector& vec) {
     os << "FourVector( " << vec.Px() << ", " << vec.Py() << ", " << vec.Pz() << ", " << vec.E() << ")";
     return os;

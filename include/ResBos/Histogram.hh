@@ -15,8 +15,16 @@
 #endif
 
 #ifdef HAVE_ROOT
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wold-style-cast"
+#pragma GCC diagnostic ignored "-Wuseless-cast"
+#pragma GCC diagnostic ignored "-Wsign-conversion"
+#pragma GCC diagnostic ignored "-Wconversion"
+#pragma GCC diagnostic ignored "-Wfloat-conversion"
+#pragma GCC diagnostic ignored "-Wdouble-promotion"
 #include "TH1.h"
 #include "TFile.h"
+#pragma GCC diagnostic pop
 #endif
 
 class FourVector;
@@ -30,7 +38,8 @@ namespace ResBos {
 class Histogram {
     public:
         Histogram() = default;
-        Histogram(const size_t&, const double& lower, const double& upper, const std::string&, const std::string& path="");
+        Histogram(const size_t&, const double&, const double&,
+                  const std::string&, const std::string& path="");
         Histogram(const std::vector<double>&, const std::string&, const std::string& path="");
         virtual ~Histogram() {}
 
@@ -51,14 +60,14 @@ class Histogram {
         std::string name, path; 
         std::vector<double> binedges;
         std::vector<double> binvals;
-        int FindBin(const double&) const;
+        size_t FindBin(const double&) const;
         std::mutex fillHist;
 };
 
 #ifdef HAVE_YODA
 class YODAHistogram : public Histogram {
     public:
-        YODAHistogram(const size_t&, const double& lower, const double& upper, const std::string&, const std::string& path="");
+        YODAHistogram(const size_t&, const double&, const double&, const std::string&, const std::string& path="");
         YODAHistogram(const std::vector<double>&, const std::string&, const std::string& path="");
         void Fill(const double& x, const double& wgt=1.0);
         void Scale(const double&);
@@ -76,9 +85,9 @@ class YODAHistogram : public Histogram {
 
 class ROOTHistogram : public Histogram {
     public:
-        ROOTHistogram(const size_t&, const double& lower, const double& upper, const std::string&, const std::string& path="");
+        ROOTHistogram(const size_t&, const double&, const double&, const std::string&, const std::string& path="");
         ROOTHistogram(const std::vector<double>&, const std::string&, const std::string& path="");
-        void Fill(const double& x, const double& wgt=1.0);
+        void Fill(const double&, const double& wgt=1.0);
         void Scale(const double&);
         void Normalize(const double& norm=1.0);
         double Integral() const;

@@ -39,7 +39,7 @@ namespace LHEF {
 
         // The destructor also destroys any sub-tags.
         ~XMLTag() {
-            for ( int i = 0, N = tags.size(); i < N; ++i )
+            for ( size_t i = 0, N = tags.size(); i < N; ++i )
                 if (tags[i]) delete tags[i];
         }
 
@@ -87,7 +87,7 @@ namespace LHEF {
         bool getattr(std::string n, int & v) const {
             std::map<std::string,std::string>::const_iterator it = attr.find(n);
             if ( it == attr.end() ) return false;
-            v = int(std::atoi(it->second.c_str()));
+            v = std::atoi(it->second.c_str());
             return true;
         }
 
@@ -199,7 +199,7 @@ namespace LHEF {
                 return;
             }
             os << ">" << std::endl;
-            for ( int i = 0, N = tags.size(); i < N; ++i )
+            for ( size_t i = 0, N = tags.size(); i < N; ++i )
                 tags[i]->print(os);
 
             os << "````" << contents << "''''</" << name << ">" << std::endl;
@@ -541,7 +541,7 @@ namespace LHEF {
             // Set the NPRUP variable, corresponding to the number of
             // sub-processes, to \a nrup, and resize all relevant vectors
             // accordingly.
-            void resize(int nrup) {
+            void resize(size_t nrup) {
                 NPRUP = nrup;
                 resize();
             }
@@ -576,7 +576,7 @@ namespace LHEF {
             int IDWTUP;
 
             // The number of different subprocesses in this file.
-            int NPRUP;
+            size_t NPRUP;
 
             // The cross sections for the different subprocesses in pb.
             std::vector<double> XSECUP;
@@ -655,7 +655,7 @@ namespace LHEF {
             // Set the NUP variable, corresponding to the number of particles in
             // the current event, to \a nup, and resize all relevant vectors
             // accordingly.
-            void resize(int nup) {
+            void resize(size_t nup) {
                 NUP = nup;
                 resize();
             }
@@ -671,7 +671,7 @@ namespace LHEF {
             void resize();
 
             // The number of particle entries in the current event.
-            int NUP;
+            size_t NUP;
 
             // The subprocess code for this event (as given in LPRUP).
             int IDPRUP;

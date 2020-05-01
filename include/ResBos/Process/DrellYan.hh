@@ -11,31 +11,32 @@ class DrellYan : public Process {
             return std::unique_ptr<DrellYan>(new DrellYan(resbos_,settings));
         }
 
-        static inline std::string GetName() {return "DrellYan";}
-        bool inline IsRegistered() {return registered;}
+        static inline std::string GetName() { return "DrellYan"; }
+        bool inline IsRegistered() { return registered; }
         void Initialize(const IO::Settings&);
         void InitializeMCFM();
 
         // Information about the calculation
-        virtual Partons GetPartons(int i = 0) const;
-        virtual inline int GetChannels() const {return nChannels;}
-        inline int GetNAngular() const {return nAngular;}
-        inline int GetResumAngular() const {return nResumAngular;}
-        inline InitialState GetInitState() const {return initState;}
-        inline const std::vector<int>& PIDs() const {return pids;}
+        virtual Partons GetPartons(const size_t &i = 0) const;
+        virtual inline size_t GetChannels() const { return nChannels; }
+        inline size_t GetNAngular() const { return nAngular;}
+        inline size_t GetResumAngular() const { return nResumAngular; }
+        inline InitialState GetInitState() const { return initState; }
+        inline const std::vector<int>& PIDs() const { return pids; }
 
         // Information pertaining to the hard part and matrix element
-        inline int GetNDim() const {return nDim;}
-        inline int GetAlphasCoupling() const {return 0;}
+        inline size_t GetNDim() const { return nDim; }
+        inline int GetAlphasCoupling() const { return 0; }
         double H1() const;
-        double H2(const double Q) const;
-        double H2(const int nf = 5) const;
-        double ME(std::vector<double>,std::vector<double>) const;
-        inline double GetCoupling(const double) const {return coupling;}
-        virtual double CxFCxF(double,double,double,int) const;
-        double GetPhaseSpacePoint(std::vector<double> x, std::vector<double>&,
-                                          std::vector<FourVector>&) const;
-        double GetPert(double,double,double,double,double,double,double,double,int) const;
+        double H2(const double &Q) const;
+        double H2(const size_t &nf = 5) const;
+        double ME(const std::vector<double>&, const std::vector<double>&) const;
+        inline double GetCoupling(const double&) const { return coupling; }
+        virtual double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
+                                  std::vector<FourVector>&) const;
+        double GetPert(const double&, const double&, const double&, const double&, const double&,
+                       const double&, const double&, const double&, const size_t&) const;
 
         // Function to generate an event to be passed to LHE
         void MakeEvent(Event&, const std::vector<FourVector>&);
@@ -46,10 +47,12 @@ class DrellYan : public Process {
         static bool registered;
 
         // Perturbative functions
-        double Amp2QQ(double,double,double,double,double,int) const;
-        double Amp2GQ(double,double,double,double,double,int) const;
+        double Amp2QQ(const double&, const double&, const double&, const double&,
+                      const double&, const size_t&) const;
+        double Amp2GQ(const double&, const double&, const double&, const double&,
+                      const double&, const size_t&) const;
 
-        const int nChannels = 2, nDim = 5, nAngular = 5, nResumAngular = 2;
+        const size_t nChannels = 2, nDim = 5, nAngular = 5, nResumAngular = 2;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 
@@ -65,15 +68,15 @@ class ZU : public DrellYan {
             return std::unique_ptr<ZU>(new ZU(resbos_,settings));
         }
 
-        static inline std::string GetName() {return "ZU";}
-        bool inline IsRegistered() {return registered;}
+        static inline std::string GetName() { return "ZU"; }
+        bool inline IsRegistered() { return registered; }
 
         // Information about the calculation
-        Partons GetPartons(int i = 0) const;
-        inline int GetChannels() const {return nChannels;}
+        Partons GetPartons(const size_t &i = 0) const;
+        inline size_t GetChannels() const { return nChannels; }
 
         // Information pertaining to the hard part and matrix element
-        virtual double CxFCxF(double,double,double,int) const;
+        virtual double CxFCxF(const double&, const double&, const double&, const size_t&) const;
 
     private:
         // Factory variables
@@ -82,7 +85,7 @@ class ZU : public DrellYan {
         };
         static bool registered;
 
-        const int nChannels = 1;
+        const size_t nChannels = 1;
 };
 
 class ZD : public DrellYan {
@@ -91,15 +94,15 @@ class ZD : public DrellYan {
             return std::unique_ptr<ZD>(new ZD(resbos_,settings));
         }
 
-        inline static std::string GetName() {return "ZD";}
-        inline bool IsRegistered() {return registered;}
+        inline static std::string GetName() { return "ZD"; }
+        inline bool IsRegistered() { return registered; }
 
         // Information about the calculation
-        Partons GetPartons(int i = 0) const;
-        inline int GetChannels() const {return nChannels;}
+        Partons GetPartons(const size_t &i = 0) const;
+        inline size_t GetChannels() const { return nChannels; }
 
         // Information pertaining to the hard part and matrix element
-        virtual double CxFCxF(double,double,double,int) const;
+        virtual double CxFCxF(const double&, const double&, const double&, const size_t&) const;
 
     private:
         // Factory variables
@@ -108,7 +111,7 @@ class ZD : public DrellYan {
         };
         static bool registered;
 
-        const int nChannels = 1;
+        const size_t nChannels = 1;
 };
 
 class A0 : public Process {
@@ -117,31 +120,32 @@ class A0 : public Process {
             return std::unique_ptr<A0>(new A0(resbos_,settings));
         }
 
-        static std::string GetName() {return "A0";}
-        bool IsRegistered() {return registered;}
+        static std::string GetName() { return "A0"; }
+        bool IsRegistered() { return registered; }
         void Initialize(const IO::Settings&);
-        void InitializeMCFM() {return;};
+        void InitializeMCFM() { return; }
 
         // Information about the calculation
-        int GetAlphasCoupling() const {return 0;}
-        Partons GetPartons(int i = 0) const;
-        int GetChannels() const {return nChannels;}
-        int GetNAngular() const {return nAngular;}
-        int GetResumAngular() const {return nResumAngular;}
-        InitialState GetInitState() const {return initState;}
-        const std::vector<int>& PIDs() const {return pids;}
+        int GetAlphasCoupling() const { return 0; }
+        Partons GetPartons(const size_t &i = 0) const;
+        size_t GetChannels() const { return nChannels; }
+        size_t GetNAngular() const { return nAngular; }
+        size_t GetResumAngular() const { return nResumAngular; }
+        InitialState GetInitState() const { return initState; }
+        const std::vector<int>& PIDs() const { return pids; }
 
         // Information pertaining to the hard part and matrix element
-        int GetNDim() const {return nDim;}
+        size_t GetNDim() const { return nDim; }
         double H1() const;
-        double H2(const double Q) const;
-        double H2(const int nf = 5) const;
-        double ME(std::vector<double>,std::vector<double>) const;
-        double GetCoupling(const double) const;
-        double CxFCxF(double,double,double,int) const;
-        double GetPhaseSpacePoint(std::vector<double> x, std::vector<double>&,
+        double H2(const double &Q) const;
+        double H2(const size_t &nf = 5) const;
+        double ME(const std::vector<double>&, const std::vector<double>&) const;
+        double GetCoupling(const double&) const;
+        double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
                                           std::vector<FourVector>&) const;
-        double GetPert(double,double,double,double,double,double,double,double,int) const;
+        double GetPert(const double&, const double&, const double&, const double&, const double&,
+                       const double&, const double&, const double&, const size_t&) const;
 
         // Function to generate an event to be passed to LHE
         void MakeEvent(Event&, const std::vector<FourVector>&);
@@ -152,15 +156,17 @@ class A0 : public Process {
         static bool registered;
 
         // Perturbative functions
-        double Amp2QQ(double,double,double,double,double,int) const;
-        double Amp2GQ(double,double,double,double,double,int) const;
+        double Amp2QQ(const double&, const double&, const double&, const double&,
+                      const double&, const size_t&) const;
+        double Amp2GQ(const double&, const double&, const double&, const double&,
+                      const double&, const size_t&) const;
 
-        const int nChannels = 1, nDim = 5, nAngular = 5, nResumAngular = 2;
+        const size_t nChannels = 1, nDim = 5, nAngular = 5, nResumAngular = 2;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 
         double C_E[2],C_O[2];
-        double alpha(double) const; 
+        double alpha(const double&) const; 
         const std::map<int,double> charge = {
             {1,1.0/9.0},
             {2,4.0/9.0},
@@ -179,32 +185,33 @@ class Z0 : public Process {
             return std::unique_ptr<Z0>(new Z0(resbos_,settings));
         }
 
-        inline static std::string GetName() {return "Z0";}
-        inline bool IsRegistered() {return registered;}
+        inline static std::string GetName() { return "Z0"; }
+        inline bool IsRegistered() { return registered; }
         void Initialize(const IO::Settings&);
-        void InitializeMCFM() {return;};
+        void InitializeMCFM() { return; };
 
         // Information about the calculation
-        inline int GetAlphasCoupling() const {return 0;}
-        Partons GetPartons(int i = 0) const;
-        inline int GetChannels() const {return nChannels;}
-        inline int GetNAngular() const {return nAngular;}
-        inline int GetResumAngular() const {return nResumAngular;}
-        inline InitialState GetInitState() const {return initState;}
-        inline const std::vector<int>& PIDs() const {return pids;}
-        double Charge(int,int) const;
+        inline int GetAlphasCoupling() const { return 0; }
+        Partons GetPartons(const size_t &i = 0) const;
+        inline size_t GetChannels() const { return nChannels; }
+        inline size_t GetNAngular() const { return nAngular; }
+        inline size_t GetResumAngular() const { return nResumAngular; }
+        inline InitialState GetInitState() const { return initState; }
+        inline const std::vector<int>& PIDs() const { return pids; }
+        double Charge(const int&, const size_t&) const;
 
         // Information pertaining to the hard part and matrix element
-        inline int GetNDim() const {return nDim;}
+        inline size_t GetNDim() const { return nDim; }
         double H1() const;
-        double H2(const double Q) const;
-        double H2(const int nf = 5) const;
-        double ME(std::vector<double>,std::vector<double>) const;
-        double GetCoupling(const double) const;
-        double CxFCxF(double,double,double,int) const;
-        double GetPhaseSpacePoint(std::vector<double> x, std::vector<double>&,
-                                          std::vector<FourVector>&) const;
-        double GetPert(double,double,double,double,double,double,double,double,int) const;
+        double H2(const double &Q) const;
+        double H2(const size_t &nf = 5) const;
+        double ME(const std::vector<double>&, const std::vector<double>&) const;
+        double GetCoupling(const double&) const;
+        double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
+                                  std::vector<FourVector>&) const;
+        double GetPert(const double&, const double&, const double&, const double&, const double&,
+                       const double&, const double&, const double&, const size_t&) const;
 
         // Function to generate an event to be passed to LHE
         void MakeEvent(Event&, const std::vector<FourVector>&);
@@ -215,10 +222,12 @@ class Z0 : public Process {
         static bool registered;
 
         // Perturbative functions
-        double Amp2QQ(double,double,double,double,double,int) const;
-        double Amp2GQ(double,double,double,double,double,int) const;
+        double Amp2QQ(const double&, const double&, const double&, const double&,
+                      const double&, const size_t&) const;
+        double Amp2GQ(const double&, const double&, const double&, const double&,
+                      const double&, const size_t&) const;
 
-        const int nChannels = 1, nDim = 5, nAngular = 5, nResumAngular = 2;
+        const size_t nChannels = 1, nDim = 5, nAngular = 5, nResumAngular = 2;
         const double coupling = 0.5;
         const InitialState initState = InitialState::qq;
 

@@ -2,9 +2,12 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <fstream>
+#include <memory>
 
+#include "ResBos/BaseIntegrator.hh"
 #include "ResBos/Calculation.hh"
 #include "ResBos/Convolution.hh"
+#include "ResBos/DoubleExponential.hh"
 #include "ResBos/Grid2D.hh"
 #include "ResBos/HoppetInterface.hh"
 #include "ResBos/loguru.hpp"
@@ -22,7 +25,10 @@
 #endif
 
 #ifdef HAVE_GZIP
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wshadow"
 #include "gzstream/gzstream.h"
+#pragma GCC diagnostic pop
 #endif
 
 // Store information about the ThreadPool
@@ -32,31 +38,34 @@ namespace Beam {
     // Convolution class constructor
     Convolution::Convolution(std::shared_ptr<ResBos::ResBos> resbos_, Utility::PDF* pdf_, 
             Utility::Hoppet* hoppet_,
-            const bool gridGen_, const int COrder_, const Scheme scheme_,
-            const double C1_, const double C2_, const double C3_) :
+            const bool &gridGen_, const size_t &COrder_, const Scheme &scheme_,
+            const double &C1_, const double &C2_, const double &C3_) :
         gridGen(gridGen_), COrder(COrder_),
         scheme(scheme_) {
 
-            // Initialize class objects
-            resbos = resbos_; 
-            pdf = pdf_;
-            hoppet = hoppet_;
+        // Initialize class objects
+        resbos = resbos_; 
+        pdf = pdf_;
+        hoppet = hoppet_;
 
-            // Initialize C values for scale dependence
-            C1 = C1_;
-            C2 = C2_;
-            C3 = C3_;
+        // Initialize C values for scale dependence
+        C1 = C1_;
+        C2 = C2_;
+        C3 = C3_;
 
-            // Initialize the vectors for the grids in x and Q space
-            for(int i = N; i >= 0; --i) {
-                xVec.push_back(exp(-uMin-i*uStep));
-            }
-
-            qVec.push_back(pdf -> qMin());
-            for(unsigned int j = 0; j < nQ-1; ++j) {
-                qVec.push_back(qBase*exp(exp(t0+j*dtt)));
-            }
+        // Initialize the vectors for the grids in x and Q space
+        for(int i = N; i >= 0; --i) {
+            xVec.push_back(exp(-uMin-i*uStep));
         }
+
+        qVec.push_back(pdf -> qMin());
+        for(unsigned int j = 0; j < nQ-1; ++j) {
+            qVec.push_back(qBase*exp(exp(t0+j*dtt)));
+        }
+
+        m_integrator = std::unique_ptr<Utility::BaseIntegrator>(
+                new Utility::DoubleExponential());
+    }
 
     // Destructor
     Convolution::~Convolution() {}
@@ -64,8 +73,8 @@ namespace Beam {
 
     // Get the Convolution (conv) for a given pid, x and Q value
     // Process is passed to calculate scheme dependence
-    double Convolution::GetConv(const int pid, const double x, 
-            const double Q, const Conv conv) {
+    double Convolution::GetConv(const int &pid, const double &x, 
+                                const double &Q, const Conv &conv) {
         double schemeDep = 0;
         switch(conv) {
             case Conv::C:
@@ -107,8 +116,8 @@ namespace Beam {
 
     // Get the Convolution (conv) for a given pid, x and Q value
     // Process is passed to calculate scheme dependence
-    std::map<int,double> Convolution::GetConv(const double x, 
-            const double Q, const Conv conv) {
+    std::map<int,double> Convolution::GetConv(const double &x, const double &Q,
+                                              const Conv &conv) {
         std::map<int,double> result;
         for(int i = -5; i < 6; ++i) {
             result[i] = GetConv(i,x,Q,conv);
@@ -127,7 +136,7 @@ namespace Beam {
     }
 
     // Calculate the requested convolution
-    void Convolution::GenerateGrid(Conv conv) {
+    void Convolution::GenerateGrid(const Conv &conv) {
         if(hoppet==NULL) 
             throw std::runtime_error("Convolution: Called grid generation without first setting Hoppet");
         if(pdf==NULL) 
@@ -186,21 +195,21 @@ namespace Beam {
         ProgressBar pb(N*nQ*6);
 
         //Calculate the convolutions
-        for(unsigned int iX = 0; iX <= N; iX++) {
+        for(size_t iX = 0; iX <= N; iX++) {
             const double x = Cf.at(1) -> GetX(iX);
             DLOG_F(INFO,"Evaluating for x = %f",x);
-            for(unsigned int iQ = 0; iQ < nQ; iQ++) {
+            for(size_t iQ = 0; iQ < nQ; iQ++) {
                 const double mu = Cf.at(1) -> GetY(iQ);
-                const int nf = pdf -> NF(mu);
+                const size_t nf = pdf -> NF(mu);
                 for(int pid = 0; pid < 6; pid++) {
-                    if(pid > nf || x == 1) {
+                    if(pid > static_cast<int>(nf) || x == 1) {
                         Cf.at(pid) -> AddPoint(x,mu,0);
                         Cf.at(-pid) -> AddPoint(x,mu,0);
                         continue;
                     }
                     const double fpdf = pdf -> Apdf(pid,x,mu);
                     double conv = fpdf*x;
-                    const double alpi = pdf->Alpi(mu);
+                    const double alpi = pdf -> Alpi(mu);
                     if(COrder>0) {
                         conv += alpi*C1f[pid] -> FindPoint(iX,iQ);
                         if(scheme == Scheme::CSS) conv += alpi*SchemeDependence(pid,x,mu,Conv::C1)*x;
@@ -212,7 +221,7 @@ namespace Beam {
                         }
                     }
                     Cf.at(pid) -> AddPoint(x,mu,conv);
-                    if(fabs(pid) == 1 || fabs(pid) == 2) {
+                    if(pid == 1 || pid == 2) {
                         double fpdf2 = pdf -> Apdf(-pid,x,mu);
                         double conv2 = fpdf2*x;
                         if(COrder>0) {
@@ -244,7 +253,7 @@ namespace Beam {
         using namespace QCD;
         double conv=0;
         static double fpdf, logB0C2C1, A1c, B1c, alpi; 
-        static int nf; 
+        static size_t nf; 
         if(C2*B0 == C1 && C3 == B0) return 0;
         if(scaleOrder==1) {
             fpdf = pdf->Apdf(pid,x,mu);
@@ -284,7 +293,7 @@ namespace Beam {
                 std::map<int,double> P1f = hoppet->GetConvolution(x,mu,1);
                 std::map<int,double> P1P1f = hoppet->GetConvolution(x,mu,1,1);
                 std::map<int,double> P2f = hoppet->GetConvolution(x,mu,2);
-                double C1Val = C1Conv(pid,x,mu)+0.5*H1*fpdf;
+                C1Val = C1Conv(pid,x,mu)+0.5*H1*fpdf;
                 double C1P1Val = C1Conv(pid,x,mu,1)+0.5*H1*P1f[pid];
                 conv += (beta0(nf)*C1Val-0.5*C1P1Val-0.25*P2f[pid])*logC3B0
                     + 1.0/8.0*P1P1f[pid]*pow(logC3B0,2)-0.25*B1c*P1f[pid]*logB0C2C1*logC3B0
@@ -297,221 +306,9 @@ namespace Beam {
         }
         return 0;
     }
-    // Testing Convolution calculation for C1xF using FFTs
-    void Convolution::CalcC1GridFFTTest(int mode) {
-#ifdef USING_FFTW
-        switch(mode) {
-            case 0:
-                std::cout << "Initializing C1xF... ";
-                LOG_F(INFO,"Begin initializing C1xF");
-                break;
-            case 1:
-                std::cout << "Initializing C1xP1xF... ";
-                LOG_F(INFO,"Begin initializing C1xP1xF");
-                break;
-            case 2:
-                std::cout << "Initializing C1xP2xF... ";
-                LOG_F(INFO,"Begin initializing C1xP2xF");
-                break;
-            case 11:
-                std::cout << "Initializing C1xP1xP1xF... ";
-                LOG_F(INFO,"Begin initializing C1xP1xP1xF");
-                break;
-        }
-        std::cout << std::endl;
-
-        size_t N = pow(2,18);
-        size_t sampleDistance = N/pow(2,8);
-        double Q = 91.18;
-        int nf = pdf -> NF(Q);
-        double uMax = -log(1e-8);
-        double uMin = -log(0.999999);
-        double uStep = (uMax-uMin)/N;
-        std::vector<double> uVals = Utility::Linspace(uMin,uMax,N);
-
-        fftwpp::ImplicitConvolution C(N);
-
-        Complex* PDFComplex = utils::ComplexAlign(N);
-        Complex* PDFComplexGluon = utils::ComplexAlign(N);
-        Complex* C1qqVec = utils::ComplexAlign(N);
-        Complex* C1qgVec = utils::ComplexAlign(N);
-
-        auto t1 = std::chrono::high_resolution_clock::now();
-        int pid = 1;
-        for(int i = 0; i < N; ++i) {
-            double x = exp(-uVals[i]);
-
-            C1qqVec[i] = C1qq(x);
-            C1qgVec[i] = C1qg(x);
-
-            if(mode == 0) {
-                PDFComplex[i] = pdf -> Apdf(pid,x,Q);
-                PDFComplexGluon[i] = pdf -> Apdf(0,x,Q);
-            } else if(mode == 1 || mode == 2 || mode == 11) {
-                std::map<int, double> hoppetPDF = hoppet -> GetConvolution(x,Q,mode%10,mode/10);
-                PDFComplex[i] = hoppetPDF[pid];
-                PDFComplexGluon[i] = hoppetPDF[0];
-            } else {
-                throw std::runtime_error("Invalid C1 convolution mode");
-            }
-        }
-
-        auto t2 = std::chrono::high_resolution_clock::now();
-
-        C.convolve(PDFComplex,C1qqVec);
-        C.convolve(PDFComplexGluon,C1qgVec);
-
-        auto t3 = std::chrono::high_resolution_clock::now();
-        double rerr_avg = 0, aerr_avg = 0;
-        for(int i = N-1; i >= 0; --i) {
-            double x = exp(-uVals[i]);
-            double gluon = PDFComplexGluon[i].real()*uStep;
-            double quark = PDFComplex[i].real()*uStep;
-
-            if((i+1)%sampleDistance == 0) {
-                double test_quark = C1Conv(pid, x, Q, mode, mainThread);
-                double rerr = std::abs(test_quark-(quark+gluon));
-                double aerr = rerr/std::abs(test_quark);
-                LOG_F(INFO,"Conv(%e) = %e, %e: Absolute Error = %e, Relative Error = %e", x, test_quark,quark+gluon, aerr, rerr);
-            }
-        }
-        auto t4 = std::chrono::high_resolution_clock::now();
-        auto pidTime = t4-t1;
-        auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
-        LOG_F(INFO,"Duration = %e",duration);
-
-        utils::deleteAlign(PDFComplex);
-        utils::deleteAlign(PDFComplexGluon);
-        utils::deleteAlign(C1qqVec);
-        utils::deleteAlign(C1qgVec);
-#endif
-    }
-
-    // Testing Convolution calculation for C2xF using FFTs
-    void Convolution::CalcC2GridFFTTest(int mode) {
-#ifdef USING_FFTW
-        switch(mode) {
-            case 0:
-                std::cout << "Initializing C2xF... ";
-                LOG_F(INFO,"Begin initializing C2xF");
-                break;
-            case 1:
-                std::cout << "Initializing C2xP1xF... ";
-                LOG_F(INFO,"Begin initializing C2xP1xF");
-                break;
-        }
-        std::cout << std::endl;
-
-        size_t N = pow(2,20);
-        size_t sampleDistance = N/pow(2,8);
-        double Q = 91.18;
-        int nf = pdf -> NF(Q);
-        double uMax = -log(1e-8);
-        double uMin = -log(0.999999);
-        double uStep = (uMax-uMin)/N;
-        std::vector<double> uVals = Utility::Linspace(uMin,uMax,N);
-
-        fftwpp::ImplicitConvolution C(N);
-
-        Complex* PDFComplex = utils::ComplexAlign(N);
-        Complex* PDFComplexQBar = utils::ComplexAlign(N);
-        Complex* PDFComplexQPrime = utils::ComplexAlign(N);
-        Complex* PDFComplexGluon = utils::ComplexAlign(N);
-        Complex* C2qqVec = utils::ComplexAlign(N);
-        Complex* C2qgVec = utils::ComplexAlign(N);
-        Complex* C2qqbVec = utils::ComplexAlign(N);
-        Complex* C2qqpVec = utils::ComplexAlign(N);
-
-        auto t1 = std::chrono::high_resolution_clock::now();
-        int pid = 1;
-        for(int i = 0; i < N; ++i) {
-            double x = exp(-uVals[i]);
-
-            C2qqVec[i] = C2qq(x);
-            C2qqbVec[i] = C2qqb(x);
-            C2qqpVec[i] = C2qqp(x);
-            C2qgVec[i] = C2qg(x);
-
-            if(mode == 0) {
-                PDFComplex[i] = pdf -> Apdf(pid,x,Q);
-                PDFComplexQBar[i] = pdf -> Apdf(-pid,x,Q);
-                double tmp = 0;
-                for(int i = -5; i < 6; ++i) {
-                    if(i == 0 || std::abs(i) == std::abs(pid)) continue;
-                    tmp += pdf -> Apdf(i,x,Q);
-                }
-                PDFComplexQPrime[i] = tmp;
-                PDFComplexGluon[i] = pdf -> Apdf(0,x,Q);
-            } else if(mode == 1) {
-                std::map<int, double> hoppetPDF = hoppet -> GetConvolution(x,Q,mode%10,mode/10);
-                PDFComplex[i] = hoppetPDF[pid];
-                PDFComplexQBar[i] = hoppetPDF[-pid];
-                double tmp = 0;
-                for(int i = -5; i < 6; ++i) {
-                    if(i == 0 || std::abs(i) == std::abs(pid)) continue;
-                    tmp += hoppetPDF[i];
-                }
-                PDFComplexQPrime[i] = tmp;
-                PDFComplexGluon[i] = hoppetPDF[0];
-            } else {
-                throw std::runtime_error("Invalid C2 convolution mode");
-            }
-
-            if(i%(sampleDistance*4) == 0) LOG_F(INFO,"Finished %d of %d loops",i,N);
-        }
-
-        LOG_F(INFO,"Finished filling functions to convolute");
-
-        auto t2 = std::chrono::high_resolution_clock::now();
-
-        C.convolve(PDFComplex,C2qqVec);
-        LOG_F(INFO,"Finished convolution 1");
-        C.convolve(PDFComplexQBar,C2qqbVec);
-        LOG_F(INFO,"Finished convolution 2");
-        C.convolve(PDFComplexQPrime,C2qqpVec);
-        LOG_F(INFO,"Finished convolution 3");
-        C.convolve(PDFComplexGluon,C2qgVec);
-        LOG_F(INFO,"Finished convolution 4");
-
-        auto t3 = std::chrono::high_resolution_clock::now();
-        double rerr_avg = 0, aerr_avg = 0;
-        for(int i = N-1; i >= 0; --i) {
-            double x = exp(-uVals[i]);
-            double gluon = PDFComplexGluon[i].real()*uStep;
-            double quark = PDFComplex[i].real()*uStep;
-            double quarkb = PDFComplexQBar[i].real()*uStep;
-            double quarkp = PDFComplexQPrime[i].real()*uStep;
-
-            if((i+1)%sampleDistance == 0) {
-                double total = gluon+quark+quarkb+quarkp;
-                auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, Q, _1, mode, mainThread);
-                total += 0.5*((7.0*QCD::ZETA3/2.0-101.0/27.0)
-                        *QCD::CA*QCD::CF+14.0/27.0*QCD::CF*nf)
-                        *(Convolve(x,plusFunc)+log(1-x)*pdf->Apdf(pid,x,Q));
-                double test_quark = C2Conv(pid, x, Q, mode, mainThread);
-                double rerr = std::abs(test_quark-total);
-                double aerr = rerr/std::abs(test_quark);
-                LOG_F(INFO,"Conv(%e) = %e, %e: Absolute Error = %e, Relative Error = %e", x, test_quark,total, aerr, rerr);
-            }
-        }
-        auto t4 = std::chrono::high_resolution_clock::now();
-        auto pidTime = t4-t1;
-        auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
-        LOG_F(INFO,"Duration = %e",duration);
-
-        utils::deleteAlign(PDFComplex);
-        utils::deleteAlign(PDFComplexQBar);
-        utils::deleteAlign(PDFComplexQPrime);
-        utils::deleteAlign(PDFComplexGluon);
-        utils::deleteAlign(C2qqVec);
-        utils::deleteAlign(C2qgVec);
-        utils::deleteAlign(C2qqbVec);
-        utils::deleteAlign(C2qqpVec);
-#endif
-    }
     
     // Convolution calculation for C1xF using default integration techniques
-    std::map<int,Utility::Grid2D*> Convolution::CalcC1Grid(int mode) {
+    std::map<int,Utility::Grid2D*> Convolution::CalcC1Grid(const int &mode) {
         switch(mode) {
             case 0:
                 std::cout << "Initializing C1xF... ";
@@ -537,131 +334,15 @@ namespace Beam {
             PDFMap[pid] = new Utility::Grid2D(xVec,qVec);
         }
 
-//        fftwpp::ImplicitConvolution C(N);
-//
-//        std::map<int,Complex*> PDFComplex1;
-//        std::map<int,Complex*> PDFComplex2;
-//        for(int pid = 0; pid <= 5; ++pid) {
-//            PDFComplex1[pid] = utils::ComplexAlign(N);
-//            PDFComplex2[pid] = utils::ComplexAlign(N);
-//            if(pid != 0) {
-//                PDFComplex1[-pid] = utils::ComplexAlign(N);
-//                PDFComplex2[-pid] = utils::ComplexAlign(N);
-//            }
-//        }
-//
-//        for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
-//            Complex* C1qqVecPos = utils::ComplexAlign(N);
-//            Complex* C1qqVecNeg = utils::ComplexAlign(N);
-//            Complex* C1gqVecPos = utils::ComplexAlign(N);
-//            Complex* C1gqVecNeg = utils::ComplexAlign(N);
-//            Complex* C1qgVec = utils::ComplexAlign(N);
-//
-//            auto t1 = std::chrono::high_resolution_clock::now();
-//            double Q = qVec[iQ];
-//            int nf = pdf -> NF(Q);
-//            for(int pid = 0; pid <= 5; ++pid) {
-//                if(pid <= nf){
-//                    for(int i = 0; i < N; ++i) {
-//                        double x = xVec[i];
-//                        C1qqVecPos[i] = C1qq(x);
-//                        C1qqVecNeg[i] = C1qq(x);
-//                        C1gqVecPos[i] = C1gq(x);
-//                        C1gqVecNeg[i] = C1gq(x);
-//                        if(mode == 0) {
-//                            PDFComplex1[pid][i] = pdf -> Apdf(pid,x,Q);
-//                            if(pid != 0) {
-//                                PDFComplex2[pid][i] = pdf -> Apdf(pid,x,Q);
-//                                PDFComplex1[-pid][i] = pdf -> Apdf(-pid,x,Q);
-//                                PDFComplex2[-pid][i] = pdf -> Apdf(-pid,x,Q);
-//                            } else {
-//                                C1qgVec[i] = C1qg(x);
-//                            }
-//                        } else if(mode == 1 || mode == 2 || mode == 11) {
-//                            if(pid == 0) {
-//                                std::map<int, double> hoppetPDF = hoppet -> GetConvolution(x,Q,mode%10,mode/10);
-//                                for(int pid2 = -5; pid2 <= 5; ++pid2) {
-//                                    PDFComplex1[pid2][i] = hoppetPDF[pid2];
-//                                    if(pid2 != 0) {
-//                                        PDFComplex2[pid2][i] = hoppetPDF[pid2];
-//                                    } else {
-//                                        C1qgVec[i] = C1qg(x);
-//                                    }
-//                                }
-//                            }
-//                        } else {
-//                            throw std::runtime_error("Invalid C1 convolution mode");
-//                        }
-//                    }
-//                    auto t2 = std::chrono::high_resolution_clock::now();
-//
-//                    if(pid != 0) {
-//                        C.convolve(PDFComplex1[pid],C1qqVecPos);
-//                        C.convolve(PDFComplex1[-pid],C1qqVecNeg);
-//                        C.convolve(PDFComplex2[pid],C1gqVecPos);
-//                        C.convolve(PDFComplex2[-pid],C1gqVecNeg);
-//                    } else {
-//                        C.convolve(C1qgVec,PDFComplex1[0]);
-//                    }
-//
-//                    auto t3 = std::chrono::high_resolution_clock::now();
-//                    double xCheck = 1E-8;
-//                    bool FFT = true;
-//                    for(int i = N-1; i >= 0; --i) {
-//                        if(pid != 0) {
-//                            double x = exp(-(uMin+i*uStep));
-//                            double gluon = C1qgVec[i].real()*uStep;
-//                            double quark = PDFComplex1[pid][i].real()*uStep;
-//                            double aquark = PDFComplex1[-pid][i].real()*uStep;
-//                            double quark2 = PDFComplex2[pid][i].real()*uStep;
-//                            double aquark2 = PDFComplex2[-pid][i].real()*uStep;
-//
-//                            if(FFT) {
-//                                PDFMap[pid] -> AddPoint(iQ,i,quark+gluon);
-//                                PDFMap[-pid] -> AddPoint(iQ,i,aquark+gluon);
-//                                PDFMap[0] -> AddPoint(iQ,i,PDFMap[0]->FindPoint(iQ,i)+quark2+aquark2);
-//                            }
-//
-//                            if(x > xCheck) {
-//                                double test_quark = C1Conv(pid, x, Q, 0, mainThread);
-//                                double test_aquark = C1Conv(-pid, x, Q, 0, mainThread);
-//
-//                                if(FFT) {
-//                                    if(fabs(test_quark/(quark+gluon)-1)>0.005) {
-//                                        std::cout << x << " " << test_quark << " " << quark+gluon << std::endl;
-//                                        LOG("Accuracy not met for x = " + std::to_string(x) + " for pid = " + std::to_string(pid));
-//                                        FFT = false;
-//                                    } else {
-//                                        xCheck += 1E-3;
-//                                    }
-//                                } else {
-//                                    PDFMap[pid] -> AddPoint(iQ,i,test_quark);
-//                                    PDFMap[-pid] -> AddPoint(iQ,i,test_aquark);
-//                                }
-//                            }
-//                        } 
-//                    }
-//                } else {
-//                    for(int i = N-1; i >= 0; --i) {
-//                        PDFMap[pid] -> AddPoint(iQ,i,0);
-//                        PDFMap[-pid] -> AddPoint(iQ,i,0);
-//                    }
-//                }
-//            }
-//            auto t4 = std::chrono::high_resolution_clock::now();
-//            auto pidTime = t4-t1;
-//            auto duration = std::chrono::duration<double,std::milli>(pidTime).count();
-//            LOG("Total time for Q="+std::to_string(Q)+": "+std::to_string(duration)+ " ms");
-//        }
         ProgressBar pb(N*nQ*6);
-        for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
+        for(size_t iQ = 0; iQ < nQ; ++iQ) {
             auto t1 = std::chrono::high_resolution_clock::now();
             const double Q = qVec[iQ];
-            const int nf = pdf -> NF(Q);
+            const size_t nf = pdf -> NF(Q);
             for(int pid = 0; pid <= 5; ++pid) {
-                for(unsigned int i = 0; i < N; ++i) {
+                for(size_t i = 0; i < N; ++i) {
                     double x = xVec[i];
-                    if(pid <= nf) {
+                    if(pid <= static_cast<int>(nf)) {
                         double test_quark = C1Conv(pid, x, Q, mode, mainThread);
                         PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
                         if(pid == 1 || pid == 2) {
@@ -795,7 +476,7 @@ namespace Beam {
     }
 
     // Convolution calculation for C2xF using FFTs
-    std::map<int, Utility::Grid2D*> Convolution::CalcC2Grid(int mode) {
+    std::map<int, Utility::Grid2D*> Convolution::CalcC2Grid(const int &mode) {
         if(mode == 0) {
             std::cout << "Initializing C2xF...";
             LOG_F(INFO,"Begin initializing C2xF");
@@ -813,14 +494,14 @@ namespace Beam {
         }
 
         ProgressBar pb(N*nQ*6);
-        for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
+        for(size_t iQ = 0; iQ < nQ; ++iQ) {
             auto t1 = std::chrono::high_resolution_clock::now();
             const double Q = qVec[iQ];
-            const int nf = pdf -> NF(Q);
+            const size_t nf = pdf -> NF(Q);
             for(int pid = 0; pid <= 5; ++pid) {
-                for(unsigned int i = 0; i < N; ++i) {
+                for(size_t i = 0; i < N; ++i) {
                     double x = xVec[i];
-                    if(pid <= nf) {
+                    if(pid <= static_cast<int>(nf)) {
                         double test_quark = C2Conv(pid, x, Q, mode, mainThread);
                         PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
                         if(pid == 1 || pid == 2) {
@@ -854,7 +535,7 @@ namespace Beam {
     }
 
     // Convolution calculation for G1xF using FFTs
-    std::map<int, Utility::Grid2D*> Convolution::CalcG1Grid(int mode) {
+    std::map<int, Utility::Grid2D*> Convolution::CalcG1Grid(const int &mode) {
         if(mode == 0) {
             std::cout << "Initializing G1xF...";
             LOG_F(INFO,"Begin initializing G1xF");
@@ -872,12 +553,11 @@ namespace Beam {
         }
 
         ProgressBar pb(N*nQ);
-        for(unsigned int iQ = 0; iQ < nQ; ++iQ) {
+        for(size_t iQ = 0; iQ < nQ; ++iQ) {
             auto t1 = std::chrono::high_resolution_clock::now();
             const double Q = qVec[iQ];
-            const int nf = pdf -> NF(Q);
             const int pid = 0;
-            for(unsigned int i = 0; i < N; ++i) {
+            for(size_t i = 0; i < N; ++i) {
                 double x = xVec[i];
                 double test_quark = G1Conv(pid, x, Q, mode, mainThread);
                 PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
@@ -901,13 +581,17 @@ namespace Beam {
     }
 
     // Function to preform the convolution integral
-    double Convolution::Convolve(double x, std::function<double(double)> func) const {
-        Utility::Integrate IntFp(func);
-        return IntFp.DEIntegrate(x, 1.0, 1E-16, 1E-8);
+    double Convolution::Convolve(const double &x,
+                                 const std::function<double(const double&)> &func) const {
+        m_integrator -> SetFunction(func);
+        double rerr = 1E-16;
+        double aerr = 1E-8;
+        return m_integrator -> Integrate(x, 1.0, rerr, aerr);
     }
 
     // Function to calculate CxF at a given x and mu
-    double Convolution::CConv(int pid, double x, double mu, std::thread::id id) {
+    double Convolution::CConv(const int &pid, const double &x, const double &mu,
+                              const std::thread::id &id) {
         using namespace QCD;
 
         double conv = pdfs.at(id) -> Apdf(pid,x,mu);
@@ -925,13 +609,15 @@ namespace Beam {
     }
 
     // Function to calculate C1xF in CFG 
-    double Convolution::C1Conv(int pid, double x, double mu, int mode, std::thread::id id) {
+    double Convolution::C1Conv(const int &pid, const double &x, const double &mu,
+                               const int &mode, const std::thread::id &id) {
         auto fp = std::bind(&Convolution::C1xF, this, pid, x, mu, _1, mode, id);
         return Convolve(x,fp);
     }
 
     // Function to calculate C2xF in CFG
-    double Convolution::C2Conv(int pid, double x, double mu, int mode, std::thread::id id) {
+    double Convolution::C2Conv(const int &pid, const double &x, const double &mu,
+                               const int &mode, const std::thread::id &id) {
         using namespace QCD;
 
         auto fp = std::bind(&Convolution::C2xF, this, pid, x, mu, _1, mode, id);
@@ -943,23 +629,27 @@ namespace Beam {
             std::map<int, double> hoppetOut = hoppet -> GetConvolution(x, mu, 1);
             fpdf = hoppetOut[pid];
         }
-        int nf = pdfs.at(id) -> NF(mu);
+        const double nf = static_cast<double>(pdfs.at(id) -> NF(mu));
         auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, mu, _1, mode, id);
         if(pid != 0) {
-            return c + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)*(Convolve(x,plusFunc)+log(1-x)*fpdf);
+            return c + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)
+                     * (Convolve(x,plusFunc)+log(1-x)*fpdf);
         } else {
-            return c + ((-101.0/27.0+7.0/2.0*ZETA3)*CA*CA+14.0/27.0*CA*nf)*(Convolve(x,plusFunc)+log(1-x)*fpdf);
+            return c + ((-101.0/27.0+7.0/2.0*ZETA3)*CA*CA+14.0/27.0*CA*nf)
+                     * (Convolve(x,plusFunc)+log(1-x)*fpdf);
         }
     }
 
     // Function to calculate G1xF in CFG
-    double Convolution::G1Conv(int pid, double x, double mu, int mode, std::thread::id id) {
+    double Convolution::G1Conv(const int &pid, const double &x, const double &mu,
+                               const int &mode, const std::thread::id &id) {
         auto fp = std::bind(&Convolution::G1xF, this, pid, x, mu, _1, mode, id);
         return Convolve(x,fp);
     }
 
     // Function to calculate the terms needed for CSS
-    double Convolution::SchemeDependence(int pid, double x, double mu, Conv conv) const {
+    double Convolution::SchemeDependence(const int &pid, const double &x,
+                                         const double &mu, const Conv &conv) const {
         double fpdf = 0, result = 0;
         std::map<int, double> hoppetOut;
         int mode = -1;
@@ -1009,7 +699,8 @@ namespace Beam {
     }
 
     // Convolution of the pdf with the hard function
-    double Convolution::HCxF(int pid, double x, double mu, double z, int mode) const {
+    double Convolution::HCxF(const int &pid, const double &x, const double &mu,
+                             const double &z, const int &mode) const {
         double y = x/z, fpdf = 0, fpdfg = 0;
 
         // Choose whether to convolute with PDF or with Splitting Function and PDF
@@ -1091,7 +782,7 @@ namespace Beam {
         using namespace QCD;
         using namespace Utility;
         double fpdf=0, fpdfg=0, fpdfqb=0, fpdfqp=0;
-        int nfEff = pdfs.at(id) -> NF(mu);
+        const int nfEff = static_cast<int>(pdfs.at(id) -> NF(mu));
         double y = x/z;
         if(y >= 1) return 0;
         if(z >= 1) return 0;
@@ -1114,7 +805,7 @@ namespace Beam {
                 fpdfg = pdfs.at(id) -> Apdf(0,y,mu);
                 fpdfqb = pdfs.at(id) -> Apdf(-pid, y, mu);
                 for(int i = 1; i <= nfEff; i++) {
-                    if(abs(i) != abs(pid)) {
+                    if(std::abs(i) != std::abs(pid)) {
                         fpdfqp += pdfs.at(id) -> Apdf(i, y, mu);
                         fpdfqp += pdfs.at(id) -> Apdf(-i, y, mu);
                     }
@@ -1349,7 +1040,7 @@ namespace Beam {
         return QCD::CF*(1-y)/y*fpdf/z+QCD::CA*(1-y)/y*fpdfg/z;
     }
 
-    ConvGrid Convolution::GetGrid(const Conv conv) const {
+    ConvGrid Convolution::GetGrid(const Conv &conv) const {
         switch(conv) {
             case Conv::C1:
                 return C1f;
@@ -1372,7 +1063,7 @@ namespace Beam {
         }
     }
 
-    bool Convolution::SaveGrid(const Conv conv) const {
+    bool Convolution::SaveGrid(const Conv &conv) const {
         // Get the data needed to save the grid
         std::map<int, Utility::Grid2D*> grid;
         std::string gridString;
@@ -1415,7 +1106,7 @@ namespace Beam {
         
         // Get remaining needed metadata
         std::string pdfName = pdf -> GetName();
-        int iset = pdf -> GetISet();
+        const int iset = pdf -> GetISet();
 
         // Create unique filename
         std::string filename = pdfName + "_" + std::to_string(iset) + "_Conv_" + gridString + ".out";
@@ -1434,36 +1125,36 @@ namespace Beam {
 
         // Write metadata
         gridOut << std::setprecision(8) << std::scientific << std::left;
-        gridOut << std::setw(20) << "PDF Name: " << pdfName << std::endl;
-        gridOut << std::setw(20) << "Member Set: " << iset << std::endl;
-        gridOut << std::setw(20) << "Convolution Order: " << gridString << std::endl;
-        gridOut << "------------------" << std::endl;
+        gridOut << std::setw(20) << "PDF Name: " << pdfName << '\n';
+        gridOut << std::setw(20) << "Member Set: " << iset << '\n';
+        gridOut << std::setw(20) << "Convolution Order: " << gridString << '\n';
+        gridOut << "------------------" << '\n';
         for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i)
             gridOut << std::setw(16) << grid[0] -> GetX(i);
-        gridOut << std::endl;
+        gridOut << '\n';
         for(unsigned int i = 0; i < grid[0] -> GetYDim(); ++i)
             gridOut << std::setw(16) << grid[0] -> GetY(i);
-        gridOut << std::endl;
-        gridOut << "------------------" << std::endl;
+        gridOut << '\n';
+        gridOut << "------------------" << '\n';
         gridOut << std::setw(16) << "-5" << std::setw(16) << "-4" << std::setw(16) << "-3";
         gridOut << std::setw(16) << "-2" << std::setw(16) << "-1" << std::setw(16) << " 0";
         gridOut << std::setw(16) << " 1" << std::setw(16) << " 2" << std::setw(16) << " 3";
-        gridOut << std::setw(16) << " 4" << std::setw(16) << " 5" << std::endl;
+        gridOut << std::setw(16) << " 4" << std::setw(16) << " 5" << '\n';
 
         // Write out values for the grid
-        for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i) {
-            for(unsigned int j = 0; j < grid[0] -> GetYDim(); ++j) {
+        for(size_t i = 0; i < grid[0] -> GetXDim(); ++i) {
+            for(size_t j = 0; j < grid[0] -> GetYDim(); ++j) {
                 for(int k = -5; k < 6; ++k) {
                     gridOut << std::setw(16) << grid[k] -> FindPoint(i, j);
                 }
-                gridOut << std::endl;
+                gridOut << '\n';
             }
         }
 
         return true;
     }
 
-    bool Convolution::LoadGrid(const Conv conv) {
+    bool Convolution::LoadGrid(const Conv &conv) {
         // Setup needed metadata
         std::string pdfName = pdf -> GetName();
         int iset = pdf -> GetISet();
@@ -1521,8 +1212,8 @@ namespace Beam {
     
             // Read lines in
             double value;
-            for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i) {
-                for(unsigned int j = 0; j < grid[0] -> GetYDim(); ++j) {
+            for(size_t i = 0; i < grid[0] -> GetXDim(); ++i) {
+                for(size_t j = 0; j < grid[0] -> GetYDim(); ++j) {
                     for(int pid = -5; pid < 6; ++pid) {
                         gridIn >> value;
                         grid[pid] -> AddPoint(i, j, value);
@@ -1541,13 +1232,13 @@ namespace Beam {
 
             // Skip over the header since it is not needed
             std::string line;
-            for(unsigned int i = 0; i < 8; ++i) 
+            for(size_t i = 0; i < 8; ++i) 
                 std::getline(gridIn, line);
     
             // Read lines in
             double value;
-            for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i) {
-                for(unsigned int j = 0; j < grid[0] -> GetYDim(); ++j) {
+            for(size_t i = 0; i < grid[0] -> GetXDim(); ++i) {
+                for(size_t j = 0; j < grid[0] -> GetYDim(); ++j) {
                     for(int pid = -5; pid < 6; ++pid) {
                         gridIn >> value;
                         grid[pid] -> AddPoint(i, j, value);
@@ -1566,13 +1257,13 @@ namespace Beam {
 
         // Skip over the header since it is not needed
         std::string line;
-        for(unsigned int i = 0; i < 8; ++i) 
+        for(size_t i = 0; i < 8; ++i) 
             std::getline(gridIn, line);
 
         // Read lines in
         double value;
-        for(unsigned int i = 0; i < grid[0] -> GetXDim(); ++i) {
-            for(unsigned int j = 0; j < grid[0] -> GetYDim(); ++j) {
+        for(size_t i = 0; i < grid[0] -> GetXDim(); ++i) {
+            for(size_t j = 0; j < grid[0] -> GetYDim(); ++j) {
                 for(int pid = -5; pid < 6; ++pid) {
                     gridIn >> value;
                     grid[pid] -> AddPoint(i, j, value);

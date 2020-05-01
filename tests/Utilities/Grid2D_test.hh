@@ -13,24 +13,25 @@ namespace Utility {
 class MockGrid2D : public Grid2D {
     public:
         // Mock Add point
-        MOCK_METHOD3(AddPoint,void(unsigned int, unsigned int, double));
-        MOCK_METHOD3(AddPoint,void(double, double, double));
+        MOCK_METHOD3(AddPoint,void(const size_t&, const size_t&, const double&));
+        MOCK_METHOD3(AddPoint,void(const double&, const double&, const double&));
        
         // Mock Finders
-        MOCK_CONST_METHOD1(FindX,std::vector<double>::const_iterator(double));
-        MOCK_CONST_METHOD1(FindY,std::vector<double>::const_iterator(double));
-        MOCK_CONST_METHOD2(FindPoint, double(unsigned int, unsigned int));
-        MOCK_CONST_METHOD2(FindPoint, double(double, double));
-        MOCK_CONST_METHOD2(FindPointLocation, unsigned int(double, double));
+        MOCK_CONST_METHOD1(FindX,std::vector<double>::const_iterator(const double&));
+        MOCK_CONST_METHOD1(FindY,std::vector<double>::const_iterator(const double&));
+        MOCK_CONST_METHOD2(FindPoint, double(const size_t&, const size_t&));
+        MOCK_CONST_METHOD2(FindPoint, double(const double&, const double&));
+        MOCK_CONST_METHOD2(FindPointLocation, size_t(const double&, const double&));
 
         // Mock Getters
-        MOCK_CONST_METHOD1(GetX, double(int));
-        MOCK_CONST_METHOD1(GetY, double(int));
-        MOCK_CONST_METHOD0(GetXDim, unsigned int());
-        MOCK_CONST_METHOD0(GetYDim, unsigned int());
+        MOCK_CONST_METHOD1(GetX, double(const size_t&));
+        MOCK_CONST_METHOD1(GetY, double(const size_t&));
+        MOCK_CONST_METHOD0(GetXDim, size_t());
+        MOCK_CONST_METHOD0(GetYDim, size_t());
 
         // Mock Interpolation
-        MOCK_CONST_METHOD4(Interpolate, double(double,double,int,int));
+        MOCK_METHOD4(Interpolate, double(const double&, const double&,
+                                         const size_t&, const size_t&));
 };
 }
 

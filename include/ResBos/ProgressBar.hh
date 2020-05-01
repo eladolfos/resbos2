@@ -6,15 +6,15 @@
 class ProgressBar {
     public:
         ProgressBar() = delete;
-        ProgressBar(int);
+        ProgressBar(size_t);
         virtual ~ProgressBar() {};
-        void Update(int);
+        void Update(size_t);
         void Display();
         void Done();
 
     private:
         static constexpr double width = 50.0;
-        int nTasks, nTasksRemaining, nTasksComplete;
+        size_t nTasks, nTasksRemaining, nTasksComplete;
         double GetETA();
         double timeLeft, lastTimeLeft;
         std::chrono::system_clock::time_point start, current;

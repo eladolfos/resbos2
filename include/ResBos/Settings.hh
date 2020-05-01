@@ -20,7 +20,7 @@ namespace IO {
                 SetMandatory();
                 SetDefaults();
             }
-            Settings(std::string fName);
+            Settings(const std::string&);
             virtual ~Settings();
 
             // Get Settings
@@ -47,6 +47,10 @@ namespace IO {
 
             virtual int GetSettingInt(const std::string& key) const {
                 return GetSetting<int>(key);
+            }
+
+            virtual size_t GetSettingSizet(const std::string& key) const {
+                return GetSetting<size_t>(key);
             }
 
             virtual bool GetSettingBool(const std::string& key) const;

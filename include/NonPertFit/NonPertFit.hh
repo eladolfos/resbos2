@@ -44,15 +44,15 @@ public:
     // double LogAPrioriProbability(const std::vector<double> & pars);
 
     // Overload CalculateObservables if using observables
-    void CalculateObservables(const std::vector<double> & pars) {};
+    void CalculateObservables(const std::vector<double>&) {};
     
     // ResBos calculation tools
     void InitResBos();
 
     // Tools for calculating LogLikelihood
-    double Simpson(const int& nx, const double& dx, const std::vector<double>& f, double& err);
-    double GetValueDSigmaE288(const int&, const double&, const double&, const double&);
-    double GetValueDSigmaDPT(const int&, const double&, const double&, const double&);
+    double Simpson(const size_t& nx, const double& dx, const std::vector<double>& f, double& err);
+    double GetValueDSigmaE288(const size_t&, const double&, const double&, const double&);
+    double GetValueDSigmaDPT(const size_t&, const double&, const double&, const double&);
 
     // Vector to hold experiments
     std::vector<Experiment*> experiments;

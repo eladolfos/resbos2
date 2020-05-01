@@ -11,12 +11,11 @@ ProcessFactory& ProcessFactory::Instance() {
     return factory;
 }
 
-bool ProcessFactory::Register(const std::string name, 
+bool ProcessFactory::Register(const std::string& name, 
                               ProcessFactory::TCreateMethod funcCreate) {
     auto it = methods.find(name);
     if(it == methods.end()) {
         methods[name] = funcCreate;
-//        LOG_F(INFO,"Registered Process: %s", name);
         return true;
     }
     return false;

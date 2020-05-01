@@ -10,21 +10,15 @@ using ::testing::_;
 
 class MockPDF : public Utility::PDF {
     public:
-        double Alphas(double) {return 0.118;}
-        double Alpi(double) {return 0.118/M_PI;}
-        double Apdf(int pid, double x, double) {
+        double Alphas(const double&) { return 0.118; }
+        double Alpi(const double&) { return 0.118/M_PI; }
+        double Apdf(const int& pid, const double& x, const double&) {
             if(pid != 0) 
                 return x;
             return x;
         }
-        int NF(double) {return 5;}
-        double qMin() const {return 1.3;}
-
-//        MOCK_CONST_METHOD1(Alphas,double(double));
-//        MOCK_CONST_METHOD1(Alpi,double(double));
-//        MOCK_CONST_METHOD3(Apdf,double(int,double,double));
-//        MOCK_CONST_METHOD1(NF,int(double));
-//        MOCK_CONST_METHOD0(nPDFs,int());
+        size_t NF(const double&) { return 5; }
+        double qMin() const { return 1.3; }
 };
 
 class PdfTest : public ::testing::Test {

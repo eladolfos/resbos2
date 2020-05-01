@@ -6,6 +6,7 @@
 #include "ResBos/Settings.hh"
 #include "ResBos/ThreadPool.hh"
 #include "ResBos/Utility.hh"
+#include "ResBos/DoubleExponential.hh"
 
 #include "ResBos/loguru.hpp"
 
@@ -17,19 +18,21 @@
 
 namespace ResBos {
     using namespace std::placeholders;
-    REGISTER_CALC(Resummation);
+    REGISTER_CALC(Resummation)
 
     // Give initial values to bMax and Q0
-    double Resummation::bMax = 1.5;
+    double Resummation::bMax = 0.5;
     double Resummation::Q0 = 1.6;
+    double Resummation::aerr = 1e-8;
+    double Resummation::rerr = 1e-16;
 
     // Initialize the Resummation class
     void Resummation::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
         gType = GridType::Resum;
-        SetAOrder(s->GetSettingInt("AOrder"));
-        SetBOrder(s->GetSettingInt("BOrder"));
-        SetCOrder(s->GetSettingInt("COrder"));
-        SetHOrder(s->GetSettingInt("HOrder"));
+        SetAOrder(s->GetSettingSizet("AOrder"));
+        SetBOrder(s->GetSettingSizet("BOrder"));
+        SetCOrder(s->GetSettingSizet("COrder"));
+        SetHOrder(s->GetSettingSizet("HOrder"));
         Q0 = s->GetSettingDouble("Q0");
         bMax = s->GetSettingDouble("bMax");
         SetC1(s->GetSettingDouble("C1")*QCD::B0);
@@ -51,17 +54,17 @@ namespace ResBos {
         else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
-        DLOG_F(INFO,"Resummation A Order: %d", GetAOrder());
-        DLOG_F(INFO,"Resummation B Order: %d", GetBOrder());
-        DLOG_F(INFO,"Resummation C Order: %d", GetCOrder());
+        DLOG_F(INFO,"Resummation A Order: %zu", GetAOrder());
+        DLOG_F(INFO,"Resummation B Order: %zu", GetBOrder());
+        DLOG_F(INFO,"Resummation C Order: %zu", GetCOrder());
         if(GetScheme() == Scheme::CFG) {
-            DLOG_F(INFO,"Resummation H Order: %d", GetHOrder());
+            DLOG_F(INFO,"Resummation H Order: %zu", GetHOrder());
         }
         DLOG_F(INFO,"Resummation NonPert: %s", nonPertStr.c_str());
     }
 
     // Test function for obtaining b-space
-    void Resummation::BSpacePlot(const double Q, const double y) {
+    void Resummation::BSpacePlot(const double &Q, const double &y) {
         double ecm = resbos -> GetECM();
 
         double x1, x2;
@@ -109,7 +112,7 @@ namespace ResBos {
     }
 
     // Driver function to get Resummation piece
-    std::vector<double> Resummation::GetCalc(double Q, double qt, double y) {
+    std::vector<double> Resummation::GetCalc(const double &Q, const double &qt, const double &y) {
         std::vector<double> resum(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular());
 
         // Ensure that the rapidity is in a physically allowed region
@@ -129,12 +132,18 @@ namespace ResBos {
         // Ensure that the partonic fractions are in a physically allowed region
         if(x1 > 1 || x2 > 1) return resum;
 
-#ifndef FITTING
         // Perform Hankel Transform using Ogata integration
         auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,x1,x2));
         std::vector<double> resTot(resum.size());
         auto bRange = std::make_pair(0, 10);
-        resTot = ogata.FBT(FTransformFunc, qt, bRange, 1E-8, 1E-8);
+#ifdef FITTING
+        constexpr double ogata_rerr = 1e-4;
+        constexpr double ogata_aerr = 1e-4;
+#else
+        constexpr double ogata_rerr = 1e-8;
+        constexpr double ogata_aerr = 1e-8;
+#endif
+        resTot = ogata.FBT(FTransformFunc, qt, bRange, ogata_rerr, ogata_aerr);
         double HardPart = 1.0;
         if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,GetC2()*Q);
         const double coupl = resbos -> GetProcess() -> GetCoupling(Q);
@@ -143,21 +152,6 @@ namespace ResBos {
             resum[resumMode] = resTot[resumMode]*coupl*QCD::hbarc2/pow(ecm,2)*HardPart*qt;
             LOG_F(INFO,"Resummed(%zu,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
         }
-#else //FITTING
-        // Preform integral over the zeros of the bessel function using an accelerated series approach
-        auto FTransformFunc = [this,Q,qt,x1,x2](double b){return Resummation::FTransform(b,Q,qt,x1,x2,0);};
-        double resTot = ogata.Transform(FTransformFunc,err,1E-6,1E-8)/(2*qt*qt);
-
-        // Calculate the Hard factor if CFG scheme at the scale muR
-        double muR = GetC2()*Q;
-        double HardPart = 1.0;
-        if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),muR);
-        double coupl = resbos -> GetProcess() -> GetCoupling(Q);
-
-        // Obtain the result in terms of pb instead of 1/GeV^2
-        resum[0] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
-        LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", 0,Q,qt,y,resum[0]);
-#endif //FITTING
 
         return resum;
     }
@@ -173,109 +167,6 @@ namespace ResBos {
         return neededGrids;
     }
 
-//    // Similar to above but for use in Vegas to also do b-space
-//    std::vector<double> Resummation::GetResummationVegas(double Q, double qt, double y, double b) {
-//        std::vector<double> resum = {0,0,0,0};
-//
-//        // Ensure that the rapidity is in a physically allowed region
-//        if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
-//
-//        // Calculate the partonic fractions
-//        double x1 = Q/process->ECM()*exp(y);
-//        double x2 = Q/process->ECM()*exp(-y);
-//
-//        // Ensure that the partonic fractions are in a physically allowed region
-//        if(x1 > 1 || x2 > 1) return resum;
-//
-//        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
-//        std::vector<double> resTot = FTransformVec(qt*b,Q,qt,x1,x2);
-//
-//        // Calculate the Hard factor if CFG scheme at the scale muR
-//        double muR = C2*Q;
-//        double HardPart = 1.0;
-//        if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(HOrder,muR);
-//        double coupl = process -> GetCoupling(Q);
-//
-//        // Obtain the result in terms of pb instead of 1/GeV^2
-//        for(int i = 0; i < resum.size(); i++) resum[i] = resTot[i]*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart;
-//
-//        return resum;
-//    }
-//
-//    // Similar to above but for the variations
-//    std::vector<double> Resummation::GetResummationVegasVar(double Q, double qt, double y, double b,Variation* var) {
-//        std::vector<double> resum = {0,0,0,0};
-//
-//        // Ensure that the rapidity is in a physically allowed region
-//        if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
-//
-//        // Calculate the partonic fractions
-//        double x1 = Q/process->ECM()*exp(y);
-//        double x2 = Q/process->ECM()*exp(-y);
-//
-//        // Ensure that the partonic fractions are in a physically allowed region
-//        if(x1 > 1 || x2 > 1) return resum;
-//
-//        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
-//        std::vector<double> resTot = FTransformVecVar(qt*b,Q,qt,x1,x2,var);
-//
-//        // Calculate the Hard factor if CFG scheme at the scale muR
-//        double muR = C2*Q;
-//        double HardPart = 1.0;
-//        if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(HOrder,muR);
-//        double coupl = process -> GetCoupling(Q);
-//
-//        // Obtain the result in terms of pb instead of 1/GeV^2
-//        for(int i = 0; i < resum.size(); i++) resum[i] = resTot[i]*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart;
-//
-//        return resum;
-//    }
-//
-//    // Similar to above but for use in Vegas to also do b-space
-//    double Resummation::GetResummationVegasTest(double Q, double qt, double y, double b) {
-//        double resum = 0;
-//
-//        // Ensure that the rapidity is in a physically allowed region
-//        if(fabs(y)>process -> GetYMax(Q,qt)) return resum;
-//
-//        // Calculate the partonic fractions
-//        double x1 = Q/process->ECM()*exp(y);
-//        double x2 = Q/process->ECM()*exp(-y);
-//
-//        // Ensure that the partonic fractions are in a physically allowed region
-//        if(x1 > 1 || x2 > 1) return resum;
-//
-//        // Loop over the different resummation Modes, for example symmetric vs asymmetric piece
-//        for(int resumMode = 0; resumMode < 1; resumMode++) {
-//            double resTot = FTransform(b*qt,Q,qt,x1,x2,resumMode)/qt;
-//
-//            // Calculate the Hard factor if CFG scheme at the scale muR
-//            double muR = C2*Q;
-//            double HardPart = 1.0;
-//            if(process->GetScheme() == Scheme::CFG) HardPart = process -> H(HOrder,muR);
-//            double coupl = process -> GetCoupling(Q);
-//
-//            // Obtain the result in terms of pb instead of 1/GeV^2
-//            resum = resTot*coupl*QCD::hbarc2/pow(process->ECM(),2)*HardPart;
-//        }
-//
-//        return resum;
-//    }
-//
-//    // The integrand to be Fourier Transformed returning a vector
-//    std::vector<double> Resummation::FTransformVec(double eta, double Q, double qt, double x1, double x2) {
-//        std::vector<double> result = {0,0,0,0};
-//        double b = eta/qt;
-//        double nonPert = NonPert(b,Q,x1,x2);
-//        if(nonPert < 1E-16) return result;
-//
-//        double sud = Sudakov(b,Q);
-//        std::vector<double> cfcf = CxFCxFVec(b,x1,x2);
-//        for(int i = 0; i < result.size(); i++) result[i] = eta*sud*cfcf[i]*nonPert*Utility::BesJ0(eta);
-//
-//        return result;
-//    }
-//
 //    // The integrand to be Fourier Transformed returning a vector for scale or PDF variation
 //    std::vector<double> Resummation::FTransformVecVar(double eta, double Q, double qt, double x1, double x2, Variation* var) {
 //        std::vector<double> result = {0,0,0,0};
@@ -290,8 +181,8 @@ namespace ResBos {
 //    }
 
     // The integrand to be Fourier Transformed
-    double Resummation::FTransform(const double b, const double Q, 
-            const double x1, const double x2, const int mode) const {
+    double Resummation::FTransform(const double &b, const double &Q, const double &x1,
+                                   const double &x2, const size_t &mode) const {
 
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
@@ -302,28 +193,17 @@ namespace ResBos {
 //            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
 //        }
 
-#ifndef FITTING
         double sud = Sudakov(b,Q);
         if(sud < 1E-8) return 0;
         double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
         return b*sud*cfcf*nonPert;
-#else //FITTING
-        if(mode != 0) return 0;
-        std::vector<double> Point{b,Q,x1,x2};
-        auto it = PertTerms.find(Point);
-        if(it == PertTerms.end()) {
-            double sudcfcf = SudCxFCxFInterp(b,Q,0.5*log(x1/x2));
-            PertTerms[Point] = sudcfcf;
-            return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
-        } else {
-            return eta*it->second*nonPert*Utility::BesJ0(eta);
-        }
-#endif //FITTING
     }
 
     // The integrand to be Fourier Transformed
-    std::vector<double> Resummation::FTransformVec(const double &b, const double &Q, const double &x1, const double &x2) const {
-        std::vector<double> result(resbos -> GetProcess() -> GetChannels() * resbos -> GetProcess() -> GetResumAngular(),0);
+    std::vector<double> Resummation::FTransformVec(const double &b, const double &Q,
+                                                   const double &x1, const double &x2) const {
+        std::vector<double> result(resbos -> GetProcess() -> GetChannels() 
+                                 * resbos -> GetProcess() -> GetResumAngular(),0);
         const double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return result;
 
@@ -370,9 +250,9 @@ namespace ResBos {
         const double dnlim = 2*log(GetC1()/bStar);
 
         auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
-        Utility::Integrate SudIntegral(SudFunc);
-        if(uplim > dnlim) return exp(-SudIntegral.DEIntegrate(dnlim,uplim,1E-6,1E-6));
-        else return exp(SudIntegral.DEIntegrate(uplim,dnlim,1E-6,1E-6));
+        Utility::DoubleExponential SudIntegral(SudFunc);
+        if(uplim > dnlim) return exp(-SudIntegral.Integrate(dnlim,uplim,aerr,rerr));
+        else return exp(SudIntegral.Integrate(uplim,dnlim,aerr,rerr));
     }
 
 //    // Calculation of the perturbative Sudakov factor
@@ -392,7 +272,7 @@ namespace ResBos {
     double Resummation::SudInt(const double &logMu2, const double &Q) const {
         const double mu = sqrt(exp(logMu2));
         const double alpi = resbos -> GetAlpi(mu);
-        const int nf = resbos -> GetNF(mu);
+        const size_t nf = resbos -> GetNF(mu);
 
         const double sQ = GetC2()*Q;
         const double dlQ = log(sQ*sQ)-logMu2;
@@ -410,26 +290,27 @@ namespace ResBos {
 //        return GetA(nf,alpi,var -> GetC1())*dlQ+GetB(nf,alpi,var -> GetC1(), var -> GetC2());
 //    }
 
-    double Resummation::GetA(const int nf, const double alpi, const double C1) const {
+    double Resummation::GetA(const size_t &nf, const double &alpi, const double &C1_) const {
         if(GetAOrder()==1) return alpi*GetA1();
-        if(GetAOrder()==2) return alpi*(GetA1()+alpi*GetA2(nf,C1));
-        if(GetAOrder()==3) return alpi*(GetA1()+alpi*(GetA2(nf,C1)+alpi*GetA3(nf,C1)));
-        if(GetAOrder()==4) return alpi*(GetA1()+alpi*(GetA2(nf,C1)+alpi*(GetA3(nf,C1)+alpi*GetA4(nf,C1))));
+        if(GetAOrder()==2) return alpi*(GetA1()+alpi*GetA2(nf,C1_));
+        if(GetAOrder()==3) return alpi*(GetA1()+alpi*(GetA2(nf,C1_)+alpi*GetA3(nf,C1_)));
+        if(GetAOrder()==4) return alpi*(GetA1()+alpi*(GetA2(nf,C1_)+alpi*(GetA3(nf,C1_)+alpi*GetA4(nf,C1_))));
         if(GetAOrder()==5) 
-            return alpi*(GetA1()+alpi*(GetA2(nf,C1)+alpi*(GetA3(nf,C1)
-                            +alpi*(GetA4(nf,C1)+alpi*GetA5(nf,C1)))));
+            return alpi*(GetA1()+alpi*(GetA2(nf,C1_)+alpi*(GetA3(nf,C1_)
+                            +alpi*(GetA4(nf,C1_)+alpi*GetA5(nf,C1_)))));
         return 0;
     }
 
-    double Resummation::GetB(const int nf, const double alpi, const double C1,
-            const double C2) const {
-        if(GetBOrder()==1) return alpi*GetB1(nf,C1,C2);
-        if(GetBOrder()==2) return alpi*(GetB1(nf,C1,C2)+alpi*GetB2(nf,C1,C2));
-        if(GetBOrder()==3) return alpi*(GetB1(nf,C1,C2)+alpi*(GetB2(nf,C1,C2)+alpi*GetB3(nf,C1,C2)));
+    double Resummation::GetB(const size_t &nf, const double &alpi,
+                             const double &C1_, const double &C2_) const {
+        if(GetBOrder()==1) return alpi*GetB1(nf,C1_,C2_);
+        if(GetBOrder()==2) return alpi*(GetB1(nf,C1_,C2_)+alpi*GetB2(nf,C1_,C2_));
+        if(GetBOrder()==3) return alpi*(GetB1(nf,C1_,C2_)+alpi*(GetB2(nf,C1_,C2_)
+                                       +alpi*GetB3(nf,C1_,C2_)));
         return 0;
     }
 
-    // Asymptotic calculation for the Fourier Transform
+/*    // Asymptotic calculation for the Fourier Transform
     double Resummation::FTAsym(double b, double x1, double x2, double s, double qt, int mode) const {
         double dbe = 1.0/(b*qt*qt);
 
@@ -457,12 +338,12 @@ namespace ResBos {
 
         results[0] = 1.0/(b*qt);
         results[1] = sqrt(2*b/M_PI/qt);
-        #ifndef FITTING
+        // #ifndef FITTING
         results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
-        #else
-        double y = 0.5*log(x1/x2);
-        results[2] = NonPert(b,sqrt(s),x1,x2)*SudCxFCxFInterp(b,sqrt(s),y);
-        #endif
+        // #else
+        // double y = 0.5*log(x1/x2);
+        // results[2] = NonPert(b,sqrt(s),x1,x2)*SudCxFCxFInterp(b,sqrt(s),y);
+        // #endif
         
         return results;
     }
@@ -479,75 +360,6 @@ namespace ResBos {
         std::vector<double> results =FICIS(b,x1,x2,s,qt,mode);
         double t3 = q01*results[0]+q03*pow(results[0],3);
         return results[1]*t3*results[2];
-    }
-
-    // Fitting functions
-    #ifdef FITTING
-    void Resummation::SetupBGrid(std::vector<double> qVec, std::vector<double> yVec) {
-        std::vector<double> bVec = Utility::Logspace(-5,2.2,100);
-        GenerateBGrid(bVec, qVec, yVec); 
-    }
-
-    void Resummation::GenerateBGrid(std::vector<double> bVec, std::vector<double> qVec, std::vector<double> yVec) {
-        std::cout << "Generating b-space grid..." << std::endl;
-        sudCxFCxFGrid = new Utility::Grid3D(bVec,qVec,yVec);
-
-        ProgressBar pb(bVec.size()*qVec.size()*yVec.size());
-
-        for(auto b : bVec) {
-            for(auto q : qVec) {
-                for(auto y : yVec) {
-                    double sud = Sudakov(b,q);
-                    double x1 = q/resbos->GetECM()*exp(y);
-                    double x2 = q/resbos->GetECM()*exp(-y);
-                    double bStar = GetBStar(b);
-                    double mu = GetC3()/bStar;
-                    if(mu < resbos -> GetBeams().first -> GetQMin()) {
-                        mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
-                    }
-                    sudCxFCxFGrid->AddPoint(b,q,y,sud*resbos -> GetProcess() -> CxFCxF(mu,x1,x2,0));
-                    pb.Update(1);
-                    pb.Display();
-                }
-            }
-        }
-        pb.Done();
-        std::cout << "Finished generating b-space grid." << std::endl;
-    }
-
-    double Resummation::FTransformFit(double eta, double Q, double qt, double x1, double x2) {
-        double b = eta/qt;
-        double nonPert = NonPert(b,Q,x1,x2);
-        if(nonPert < 1E-16) return 0;
-
-        std::vector<double> Point{b,Q,x1,x2};
-        auto it = PertTerms.find(Point);
-        if(it == PertTerms.end()) {
-            double y = 0.5*log(x1/x2); 
-            double sudcfcf = SudCxFCxFInterp(b,Q,y);
-            PertTerms[Point] = sudcfcf;
-            return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
-        } else {
-            return eta*it->second*nonPert*Utility::BesJ0(eta);
-        }
-    }
-
-    double Resummation::SudCxFCxFInterp(double b, double Q, double y) {
-        double sudcfcf = sudCxFCxFGrid -> Interpolate(b,Q,y);
-        if(sudcfcf != sudcfcf || b < 1E-5) {
-            double ecm = resbos -> GetECM();
-            double x1 = Q/ecm*exp(y);
-            double x2 = Q/ecm*exp(-y);
-            double mu = GetC3()/GetBStar(b);
-            if(mu < resbos -> GetBeams().first -> GetQMin()) {
-                mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
-            }
-            sudcfcf = Sudakov(b,Q)*resbos->GetProcess()->CxFCxF(mu,x1,x2,0);
-        }
-        return sudcfcf;
-    }
-
-
-    #endif
+    } */
 }
 

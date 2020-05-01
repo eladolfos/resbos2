@@ -48,8 +48,8 @@ void VegasResult::Update(double mean_, double var_) {
         sum2 += mean_ * mean_;
         sumVar += var_ + lim::min();
         n += 1;
-        mean = sum/n;
-        var = sumVar/n/n;
+        mean = sum/static_cast<double>(n);
+        var = sumVar/static_cast<double>(n*n);
     }
 }
 
@@ -60,7 +60,7 @@ bool VegasResult::Converged(const double& rtol, const double& atol) const {
 double VegasResult::chi2() const {
     if(sMean.size() == 1) return 1;
     if(weighted) return mean2DivVar - meanDivVar * meanDivVar / OneDivVar;
-    else return (sum2 - mean*mean * n) * n / var;
+    else return (sum2 - mean*mean * static_cast<double>(n)) * static_cast<double>(n) / var;
 }
 
 std::string VegasResult::Summary() const {
@@ -71,9 +71,8 @@ std::string VegasResult::Summary() const {
         chi2Dof = 0.0;
     }
 
-    static const std::string format = "%3d   %-5.3e +/- %-5.3e    %-5.3e +/- %-5.3e   %8.2f";
-
-    return string_format(format,sMean.size(),sMean.back(),std::sqrt(sVar.back()),
+    return fmt::format("{:3d}   {:^5.3e} +/- {:^5.3e}    {:^5.3e} +/- {:^5.3e}   {:^8.2f}",
+            sMean.size(),sMean.back(),std::sqrt(sVar.back()),
             mean,std::sqrt(var), chi2Dof);
 }
 
@@ -91,12 +90,12 @@ Vegas::Vegas(const Utility::AdaptiveMap& map_, const IO::Settings& settings) : m
 }
 
 void Vegas::Set(const IO::Settings& settings) {
-    neval = settings.GetSetting<double>("evaluations");
-    maxinc = settings.GetSetting<double>("maxinc");
-    nCubeBatch = settings.GetSetting<double>("nCubeBatch");
-    maxCube = settings.GetSetting<double>("maxCube");
-    maxEvalCube = settings.GetSetting<double>("maxEvalCube");
-    nitn = settings.GetSetting<double>("iterations");
+    neval = settings.GetSetting<size_t>("evaluations");
+    maxinc = settings.GetSetting<size_t>("maxinc");
+    nCubeBatch = settings.GetSetting<size_t>("nCubeBatch");
+    maxCube = settings.GetSetting<size_t>("maxCube");
+    maxEvalCube = settings.GetSetting<size_t>("maxEvalCube");
+    nitn = settings.GetSetting<size_t>("iterations");
     alpha = settings.GetSetting<double>("alpha");
     beta = settings.GetSetting<double>("beta");
     adapt = settings.GetSetting<bool>("adapt");
@@ -110,17 +109,17 @@ void Vegas::Set(const IO::Settings& settings) {
 
 void Vegas::Set(const std::map<std::string,std::string>& args) {
     if(args.find("evaluations") != args.end()) 
-        neval = std::stod(args.at("evaluations"));    
+        neval = std::stoul(args.at("evaluations"));    
     if(args.find("maxinc") != args.end())
-        maxinc = std::stod(args.at("maxinc"));
+        maxinc = std::stoul(args.at("maxinc"));
     if(args.find("nCubeBatch") != args.end())
-        nCubeBatch = std::stod(args.at("nCubeBatch"));
+        nCubeBatch = std::stoul(args.at("nCubeBatch"));
     if(args.find("maxCube") != args.end())
-        maxCube = std::stod(args.at("maxCube"));
+        maxCube = std::stoul(args.at("maxCube"));
     if(args.find("maxEvalCube") != args.end())
-        maxEvalCube = std::stod(args.at("maxEvalCube"));
+        maxEvalCube = std::stoul(args.at("maxEvalCube"));
     if(args.find("iterations") != args.end())
-        nitn = std::stod(args.at("iterations"));
+        nitn = std::stoul(args.at("iterations"));
     if(args.find("alpha") != args.end())
         alpha = std::stod(args.at("alpha"));
     if(args.find("beta") != args.end())
@@ -141,12 +140,15 @@ void Vegas::Set(const std::map<std::string,std::string>& args) {
 
 void Vegas::Setup() {
     ndims = map.GetDims();
-    double nEvalEff = beta > 0 ? (neval / 2.0) : neval;
-    size_t ns = pow(nEvalEff/2.0,1.0/ndims); // Stratifications / axis
-    size_t ni = neval / 10.0;                // Increments / axis
+    double nevalD = static_cast<double>(neval);
+    double ndimsD = static_cast<double>(ndims);
+    double nEvalEff = beta > 0 ? (nevalD / 2.0) : nevalD;
+    size_t ns = static_cast<size_t>(pow(nEvalEff/2.0,1.0/ndimsD)); // Stratifications / axis
+    size_t ni = static_cast<size_t>(nevalD / 10.0);                // Increments / axis
 
     if(ns < 1) ns = 1;
-    else if(beta > 0 && pow(ns,ndims) > maxCube) ns = pow(maxCube,1.0/ndims);
+    else if(beta > 0 && static_cast<size_t>(pow(static_cast<double>(ns),ndimsD)) > maxCube) 
+        ns = static_cast<size_t>(pow(static_cast<double>(maxCube),1.0/ndimsD));
 
     if(ni < 1) ni = 1;
     else if(ni > maxinc) ni = maxinc;
@@ -154,8 +156,8 @@ void Vegas::Setup() {
     // Want integer number of increments in each stratification and vice versa
     if(ns > ni) {
         if(ns < maxinc) ni = ns;
-        else ns = size_t(ns / ni) * ni;
-    } else ni = size_t(ni / ns) * ns;
+        else ns = ns / ni * ni;
+    } else ni = ni / ns * ns;
 
     if(adaptErrors) {
         // ni > ns makes no sense with this mode
@@ -171,12 +173,12 @@ void Vegas::Setup() {
         sumSigF = lim::max();
 
     nstrats = ns;
-    nCube = pow(nstrats, ndims);
-    minEvalCube = size_t(nEvalEff / nCube);
+    nCube = static_cast<size_t>(pow(static_cast<double>(nstrats), ndimsD));
+    minEvalCube = static_cast<size_t>(nEvalEff / static_cast<double>(nCube));
     if(minEvalCube < 2) minEvalCube = 2;
 
     if(beta > 0 && sigF.size() != nCube)
-        sigF = Batch(nCube,sumSigF/nCube);
+        sigF = Batch(nCube,sumSigF/static_cast<double>(nCube));
 
     nEvalCube = std::vector<size_t>(nCubeBatch,minEvalCube);
 }
@@ -191,14 +193,15 @@ void Vegas::SynchronizeMPI() {
 void Vegas::RandomBatch(size_t cubeBase, size_t nCubeBatch_, 
         Batch2D& x_, Batch2D& y_, Batch& jac_, BatchInt& cube_) {
 
-    const double dY = 1.0/nCube;
-    const double nEvalSigF = beta > 0 && sumSigF > 0 ? neval/2.0/sumSigF : 0.0;
-    Batch y0(ndims);
+    const double dY = 1.0/static_cast<double>(nCube);
+    const double nEvalSigF = beta > 0 && sumSigF > 0
+        ? static_cast<double>(neval)/2.0/sumSigF : 0.0;
+    BatchInt y0(ndims);
 
     // Determine number of evaluations per cube
     size_t nEvalBatch = 0;
     if(beta > 0) {
-        Batch sigF_ = Batch(sigF.begin() + cubeBase, sigF.end());
+        Batch sigF_ = Batch(sigF.begin() + static_cast<int>(cubeBase), sigF.end());
         for(size_t iCube = 0; iCube < nCubeBatch_; ++iCube) {
             nEvalCube[iCube] = size_t(sigF_[iCube]*nEvalSigF);
             if(nEvalCube[iCube] < minEvalCube) 
@@ -237,7 +240,8 @@ void Vegas::RandomBatch(size_t cubeBase, size_t nCubeBatch_,
         }
         for(size_t dim = 0; dim < ndims; ++dim) {
             for(size_t i = iStart; i < iStart + nEvalCube[iCube]; ++i) {
-                y_[i][dim] = (y0[dim] + yran[i][dim]) / nstrats;
+                y_[i][dim] = (static_cast<double>(y0[dim]) + yran[i][dim]) 
+                           / static_cast<double>(nstrats);
             }
         }
         iStart += nEvalCube[iCube];
@@ -248,27 +252,27 @@ void Vegas::RandomBatch(size_t cubeBase, size_t nCubeBatch_,
     iStart = 0;
     for(size_t iCube = 0; iCube < nCubeBatch_; ++iCube) {
         for(size_t i = iStart; i < iStart + nEvalCube[iCube]; ++i) {
-            jac_[i] *= dY / nEvalCube[iCube];
+            jac_[i] *= dY / static_cast<double>(nEvalCube[iCube]);
             cube_[i] = cubeBase + iCube;
         }
         iStart += nEvalCube[iCube];
     }
 }
 
-Batch Vegas::MakeBatch(const std::function<double(std::vector<double>,double)>& fcn,
-        Batch2D x, Batch wgt) {
+Batch Vegas::MakeBatch(const Func& fcn, Batch2D x_, Batch wgt) {
     Batch res;
-    for(size_t i = 0; i < x.size(); ++i) res.push_back(fcn(x[i],wgt[i]));
+    for(size_t i = 0; i < x_.size(); ++i) res.push_back(fcn(x_[i],wgt[i]));
     return res;
 }
 
-VegasPt Vegas::operator() (const std::function<double(std::vector<double>,double)>& fcn) {
-    static const std::string format = "%3s   %-23s    %-23s   %8s";
-    static const std::string header = string_format(format,"itn","integral","wgt average","chi2/dof");
+VegasPt Vegas::operator() (const Func& fcn) {
+    static const std::string header = fmt::format("{:^3s}   {:^23s}    {:^23s}   {:^8s}\n",
+                                                  "itn","integral",
+                                                  "wgt average","chi2/dof");
 #if USING_MPI
     if(ResBos::mpi -> Rank() == 0) {
 #endif
-        std::cout << header << std::endl;
+        fmt::print(header);
         std::cout << std::string(header.size(), '-') << std::endl;
 #if USING_MPI
     }
@@ -295,18 +299,19 @@ VegasPt Vegas::operator() (const std::function<double(std::vector<double>,double
             size_t j = 0;
             for(auto iCube : cube) {
                 double sumWF = 0, sumWF2 = 0;
-                int neval = 0;
+                //int neval = 0;
                 while(j < cube.size() && cube[j] == iCube) {
                     double wf = wgt[j]*fx[j];
                     sumWF += wf;
                     sumWF2 += wf*wf;
-                    fdv2_[j] = pow(wf*nEvalCube[iCube - cube[0]],2);
+                    fdv2_[j] = pow(wf*static_cast<double>(nEvalCube[iCube - cube[0]]),2);
                     j++; neval++;
                 }
                 mean += sumWF;
-                var += (sumWF2*neval - sumWF*sumWF) / (neval - 1);
+                double nevalD = static_cast<double>(neval);
+                var += (sumWF2*nevalD - sumWF*sumWF) / (nevalD - 1);
                 if(var <= 0) var = mean*mean * lim::min()*10 + lim::min();
-                double  sigF2 = std::abs(sumWF2*neval - sumWF*sumWF);
+                double  sigF2 = std::abs(sumWF2*nevalD - sumWF*sumWF);
 
                 if(beta > 0 && adapt) sumSigF_ += pow(sigF2, beta/2.0);
                 if(adaptErrors && adapt) {
@@ -628,8 +633,6 @@ void Vegas::threadIntegrate(int nCubes, int iThread) noexcept{ ///Preforms the p
     }
 }*/
 
-
-
 //Below are functions for preforming the modified Kahan Summation, to ensure that the number of threads does
 //not effect the result for a fixed random seed
 void KBNSummation::AddTerm(double value) noexcept { ///Function to add a value to the sum that is being calculated and keep the correction term
@@ -641,4 +644,5 @@ void KBNSummation::AddTerm(double value) noexcept { ///Function to add a value t
     }
     sum = t;
 }
+
 

@@ -110,11 +110,11 @@ int main()
     double N15 = pars[10];
     double N16 = pars[11];
     for(auto experiment : m.experiments) experiment -> SetGees(g);
-    for(size_t i = 0; i < m.GetNDataPoints(); ++i) {
+    for(unsigned int i = 0; i < m.GetNDataPoints(); ++i) {
         // get data point
         std::vector<double>& x = m.GetDataSet()->GetDataPoint(i).GetValues();
 
-        int type = x[0];
+        size_t type = static_cast<size_t>(x[0]);
         double Qmin = x[1];
         double Qmax = x[2];
         double pT = x[3];

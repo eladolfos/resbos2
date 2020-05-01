@@ -16,17 +16,9 @@
 #include "ResBos/AdaptiveMap.hh"
 #include "ResBos/Random.hh"
 
-using lim = std::numeric_limits<double>;
+#include "fmt/format.h"
 
-// Code to format a string: 
-// taken from https://stackoverflow.com/questions/2342162/stdstring-formatting-like-sprintf
-template<typename ... Args>
-std::string string_format(const std::string& format, Args ... args) {
-    size_t size = snprintf(nullptr, 0, format.c_str(), args ...) + 1; // Extra space for '\0'
-    std::unique_ptr<char[]> buf(new char[size]);
-    snprintf(buf.get(), size, format.c_str(), args...);
-    return std::string(buf.get(), buf.get() + size - 1); // We don't want the '\0' inside
-}
+using lim = std::numeric_limits<double>;
 
 namespace IO {
     class Settings;
@@ -44,8 +36,9 @@ class KBNSummation{
 
 using VegasPt = std::array<double,2>;
 using Batch = std::vector<double>;
-using BatchInt = std::vector<int>;
+using BatchInt = std::vector<size_t>;
 using Batch2D = std::vector<std::vector<double>>;
+using Func = std::function<double(const std::vector<double>&, const double&)>;
 
 class VegasResult {
     public:
@@ -63,7 +56,7 @@ class VegasResult {
         size_t size, n;
         bool weighted;
         double chi2() const;
-        double dof() const {return sMean.size() - 1;}
+        double dof() const { return static_cast<double>(sMean.size() - 1); }
 };
 
 class Vegas {
@@ -74,7 +67,7 @@ class Vegas {
         void Clear() {result = VegasResult(adapt);}
         std::string Settings(const size_t& ngrid=0);
         void RandomBatch(size_t, size_t, Batch2D&, Batch2D&, Batch&, BatchInt&);
-        VegasPt operator ()(const std::function<double(std::vector<double>,double)>&);
+        VegasPt operator ()(const Func&);
         
     private:
         static void SynchronizeMPI();
@@ -82,12 +75,11 @@ class Vegas {
         void Setup();
 //        void FillSigF(const std::function<double(std::vector<double>,double)>&,
 //                      size_t cubeBase, size_t cubeBatch);
-        Batch MakeBatch(const std::function<double(std::vector<double>,double)>&, Batch2D, Batch);
+        Batch MakeBatch(const Func&, Batch2D, Batch);
         int GetMPIRank();
         int mpiRank;
         std::vector<double> sigF;
         Batch jac, fdv2;
-        Batch2D x, y; 
         std::vector<size_t> nEvalCube;
         double sumSigF;
         Utility::AdaptiveMap map;
@@ -96,7 +88,6 @@ class Vegas {
         double alpha, beta, rtol, atol;
         bool adapt, adaptErrors, sync;
         VegasResult result;
-        std::function<double(std::vector<double>,double)> fcn;
         Random* rand;
 };
 

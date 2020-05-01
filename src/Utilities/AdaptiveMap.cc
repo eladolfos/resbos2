@@ -69,7 +69,7 @@ std::vector<std::array<double,2>> AdaptiveMap::AllRegion() const {
 std::string AdaptiveMap::Settings(const size_t& ngrid) const {
     std::string ans = "";
     if(ngrid > 0) { 
-        size_t nskip = size_t(nbins/ngrid);
+        size_t nskip = nbins/ngrid;
         if(nskip < 1) nskip = 1;
         size_t start = nskip/2;
         for(size_t d = 0; d <  grid.size(); ++d) {
@@ -91,15 +91,15 @@ std::vector<double> AdaptiveMap::operator()(const std::vector<double>& y) {
     jacobian = 1.0;
     std::vector<double> x(y.size(),0);
     for(size_t d = 0; d < grid.size(); ++d) {
-        double yNbins = y[d]*nbins;
-        size_t iY = size_t(yNbins);
-        double dY = yNbins - iY;
+        double yNbins = y[d]*static_cast<double>(nbins);
+        size_t iY = static_cast<size_t>(yNbins);
+        double dY = yNbins - static_cast<double>(iY);
         if(iY < nbins) {
             x[d] = grid[d][iY] + bins[d][iY]*dY;
-            jacobian *= bins[d][iY]*nbins;
+            jacobian *= bins[d][iY]*static_cast<double>(nbins);
         } else {
             x[d] = grid[d][nbins];
-            jacobian *= bins[d][nbins-1]*nbins;
+            jacobian *= bins[d][nbins-1]*static_cast<double>(nbins);
         }
     }
 
@@ -143,7 +143,7 @@ void AdaptiveMap::AddTrainingData(const Vector2D& y, const Vector& f) {
     }
     for(size_t dim = 0; dim < ndims; ++dim) {
         for(size_t i = 0; i < y.size(); ++i) {
-            int iY = y[i][dim]*nbins;
+            size_t iY = static_cast<size_t>(y[i][dim]*static_cast<double>(nbins));
             sumF[dim][iY] += std::abs(f[i]);
             nF[dim][iY] += 1;
         }
@@ -156,7 +156,7 @@ void AdaptiveMap::AddTrainingData(const Vector& y, const double& f) {
         for(auto &i : nF) i.resize(nbins);
     }
     for(size_t dim = 0; dim < ndims; ++dim) {
-        size_t iY = y[dim]*nbins;
+        size_t iY = static_cast<size_t>(y[dim]*static_cast<double>(nbins));
         sumF[dim][iY] += std::abs(f);
         nF[dim][iY] += 1;
     }
@@ -166,15 +166,15 @@ void AdaptiveMap::Map(Vector2D& y, Vector2D& x, Vector& jac) {
     for(size_t i = 0; i < x.size(); ++i) {
         jac[i] = 1.0;
         for(size_t dim = 0; dim < ndims; ++dim) {
-            double yInc = y[i][dim] * nbins;
-            int iY = std::floor(yInc);
-            double dy = yInc - iY;
+            double yInc = y[i][dim] * static_cast<double>(nbins);
+            size_t iY = static_cast<size_t>(std::floor(yInc));
+            double dy = yInc - static_cast<double>(iY);
             if(iY < nbins) {
                 x[i][dim] = grid[dim][iY] + bins[dim][iY]*dy;
-                jac[i] *= bins[dim][iY] * nbins;
+                jac[i] *= bins[dim][iY] * static_cast<double>(nbins);
             } else {
                 x[i][dim] = grid[dim][nbins];
-                jac[i] *= bins[dim][nbins-1]*nbins;
+                jac[i] *= bins[dim][nbins-1]*static_cast<double>(nbins);
             }
         }
     }
@@ -252,14 +252,14 @@ void AdaptiveMap::Adapt(const double& alpha, const size_t& nbins_) {
 
         newGrid[dim][0] = grid[dim][0];
         newGrid[dim][newGrid[0].size()-1] = grid[dim][grid[0].size()-1];
-        int j = -1;
+        size_t j = static_cast<size_t>(-1);
         double accumF = 0, fBins = 0;
         for(size_t i = 0; i < oldBins; ++i) fBins += averageF[i];
-        fBins /= newBins;
+        fBins /= static_cast<double>(newBins);
         for(size_t i = 1; i < newBins; ++i) {
             while(accumF < fBins) {
                 j++;
-                if(size_t(j) < oldBins) accumF += averageF[j];
+                if(j < oldBins) accumF += averageF[j];
                 else break;
             }
             if(accumF >= fBins) {

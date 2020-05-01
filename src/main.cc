@@ -6,7 +6,10 @@
 
 
 #include "ResBos/loguru.hpp"
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wsign-conversion"
 #include "CLI/CLI.hpp"
+#pragma GCC diagnostic pop
 
 #ifdef HAVE_ROOT
 #ifdef ROOT6
@@ -193,31 +196,23 @@ int main(int argc, char* argv[]) {
     resbos -> SetCalculation(std::move(calc));
 
     // Check if calculation grid exists already and not in fitting mode
-    if((!resbos -> GetCalculation() -> LoadGrid() && settings.GetSetting<std::string>("Mode") != "Fit") 
-        || settings.GetSetting<std::string>("Mode")=="bSpace" || settings.GetSetting<std::string>("Mode") == "ConvTest") { 
+    if((!resbos -> GetCalculation() -> LoadGrid() 
+        && settings.GetSetting<std::string>("Mode") != "Fit")) { 
 
         // Setup the convolutions
         LOG_F(INFO,"Setting up the Convolutions");
-        bool gridGen;
         if(settings.GetSetting<std::string>("GridGen") == "true") gridGen = true;
         else gridGen = false;
         Beam::Convolution *conv = new Beam::Convolution(resbos, pdf, hoppet, gridGen,
-                resbos -> GetCalculation() -> GetCOrder(), resbos -> GetCalculation() -> GetScheme(), resbos -> GetCalculation() -> GetC1(),
+                resbos -> GetCalculation() -> GetCOrder(),
+                resbos -> GetCalculation() -> GetScheme(),
+                resbos -> GetCalculation() -> GetC1(),
                 resbos -> GetCalculation() -> GetC2(), resbos -> GetCalculation() -> GetC3());
         conv -> SetPDFs(pdfs);
         // TODO: Add in so only need ones are generated (improve speed for lower orders, especially not including C2P1)
         std::vector<Conv> convEnums = {
             Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1, Conv::G1, Conv::G1P1
         };
-
-        if(settings.GetSetting<std::string>("Mode") == "ConvTest") {
-            conv -> CalcC1GridFFTTest(0);
-            conv -> CalcC1GridFFTTest(1);
-            conv -> CalcC1GridFFTTest(2);
-            conv -> CalcC1GridFFTTest(11);
-            conv -> CalcC2GridFFTTest(0);
-            return 0;
-        }
         
         // If using Convolution interpolation grids, then try to load.
         // If it fails to load, it means it doesn't exist and needs to be generated
@@ -245,26 +240,20 @@ int main(int argc, char* argv[]) {
             conv -> GenerateGrid(Conv::C);
 
         // Add convolution results to the beam class
-        beams.first -> SetConvolution(conv);
-        beams.second -> SetConvolution(conv);
+        resbos -> GetBeams().first -> SetConvolution(conv);
+        resbos -> GetBeams().second -> SetConvolution(conv);
 
-        // Don't generate grid if we are only looking at bspace
-        if(settings.GetSetting<std::string>("Mode")!="bSpace") {
-            // Setup the calculation grid
-            LOG_F(INFO,"Setting up the Calculation grid");
-            resbos -> GetCalculation() -> GridGen();
+        // Setup the calculation grid
+        LOG_F(INFO,"Setting up the Calculation grid");
+        resbos -> GetCalculation() -> GridGen();
 #if USING_MPI
-            if(ResBos::mpi -> Rank() == 0)
+        if(ResBos::mpi -> Rank() == 0)
 #endif
-                resbos -> GetCalculation() -> SaveGrid();
+            resbos -> GetCalculation() -> SaveGrid();
 #if USING_MPI
-            ResBos::mpi -> Barrier();
-            ResBos::mpi -> Rank();
+        ResBos::mpi -> Barrier();
+        ResBos::mpi -> Rank();
 #endif
-        } else {
-            resbos -> GetCalculation() -> BSpacePlot(91.18,0);
-            return 0;
-        }
 
         delete conv;
     }
@@ -274,21 +263,12 @@ int main(int argc, char* argv[]) {
        settings.GetSetting<std::string>("XSec") == "Total")
         resbos -> GetCalculation() -> MergeGrid();
 
-//    delete pool;
-
-
     LOG_F(INFO,"Beginning VEGAS integration");
     Utility::AdaptiveMap map(resbos -> GetProcess() -> GetNDim());
     settings.AddSetting("iterations",settings.GetSetting<std::string>("itmax1"));
     settings.AddSetting("evaluations",settings.GetSetting<std::string>("ncall1"));
     Vegas vegas(map, settings);
     vegas(resbos->GetXSect());
-//    int iseed = settings.GetSetting<int>("iseed");
-//    Vegas vegas(resbos -> GetProcess() ->GetNDim(), iseed, settings.GetSetting<int>("itmax1"), settings.GetSetting<int>("ncall1"),settings.GetSetting<int>("nThreads"));
-//    std::vector<double> low(resbos -> GetProcess() -> GetNDim(),0), high(resbos -> GetProcess() -> GetNDim(),1);
-//    vegas.SetRange(low,high);
-//    vegas.VEGAS(resbos->GetXSect());
-//    vegas.SetInit(1);
     resbos -> ToggleWrite();
     if(settings.GetSetting<bool>("WriteEvent")) {
         LOG_F(INFO,"Writing events to LHEF");
@@ -298,10 +278,6 @@ int main(int argc, char* argv[]) {
                {"evaluations",settings.GetSetting<std::string>("ncall2")}});
     vegas.Clear();
     std::array<double,2> results = vegas(resbos->GetXSect());
-//    vegas.SetItmx(settings.GetSetting<int>("itmax2"));
-//    vegas.SetNCalls(settings.GetSetting<int>("ncall2"));
-//    double xsec = vegas.VEGAS(resbos->GetXSect());
-//    double error = vegas.GetError();
 
     resbos -> FinalizeHist();
     resbos -> SaveHists();

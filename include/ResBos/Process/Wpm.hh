@@ -8,27 +8,28 @@ namespace ResBos {
 class Wpm : public Process {
     public:
         void Initialize(const IO::Settings&);
-        void InitializeMCFM() {return;};
+        void InitializeMCFM() { return; }
 
         // Information about the calculation
-        inline int GetChannels() const {return nChannels;}
-        inline InitialState GetInitState() const {return initState;}
-        inline int GetNAngular() const {return nAngular;}
-        inline int GetResumAngular() const {return nResumAngular;}
-        inline virtual const std::vector<int>& PIDs() const {return pids;}
+        inline InitialState GetInitState() const { return initState; }
+        inline size_t GetChannels() const { return nChannels; }
+        inline size_t GetNAngular() const { return nAngular; }
+        inline size_t GetResumAngular() const { return nResumAngular; }
+        inline virtual const std::vector<int>& PIDs() const { return pids; }
 
         // Information pertaining to the hard part and matrix element
-        inline int GetNDim() const {return nDim;}
-        inline int GetAlphasCoupling() const {return 0;}
+        inline size_t GetNDim() const { return nDim; }
+        inline int GetAlphasCoupling() const { return 0; }
         double H1() const;
-        double H2(const double Q) const;
-        double H2(const int nf = 5) const;
-        double ME(std::vector<double>,std::vector<double>) const;
-        inline double GetCoupling(const double) const {return coupling;}
-        double CxFCxF(double,double,double,int) const;
-        double GetPhaseSpacePoint(std::vector<double> x, std::vector<double>&,
-                                          std::vector<FourVector>&) const;
-        double GetPert(double,double,double,double,double,double,double,double,int) const;
+        double H2(const double &Q) const;
+        double H2(const size_t &nf = 5) const;
+        double ME(const std::vector<double>&, const std::vector<double>&) const;
+        inline double GetCoupling(const double&) const { return coupling; }
+        double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
+                                  std::vector<FourVector>&) const;
+        double GetPert(const double&, const double&, const double&, const double&, const double&,
+                       const double&, const double&, const double&, const size_t&) const;
 
         // Function to generate an event to be passed to LHE
         void MakeEvent(Event&, const std::vector<FourVector>&);
@@ -38,10 +39,12 @@ class Wpm : public Process {
         Wpm(std::shared_ptr<ResBos>,const IO::Settings&);
 
         // Perturbative functions
-        double Amp2QQ(double,double,double,double,double,int) const;
-        double Amp2GQ(double,double,double,double,double,int) const;
+        double Amp2QQ(const double&, const double&, const double&, const double&, const double&,
+                      const size_t&) const;
+        double Amp2GQ(const double&, const double&, const double&, const double&, const double&,
+                      const size_t&) const;
 
-        const int nChannels = 1, nDim = 5, nAngular = 5, nResumAngular = 2;
+        const size_t nChannels = 1, nDim = 5, nAngular = 5, nResumAngular = 2;
         double coupling;
         const InitialState initState = InitialState::qq;
 
@@ -56,11 +59,11 @@ class WPlus : public Wpm {
             return std::unique_ptr<WPlus>(new WPlus(resbos_,settings));
         }
 
-        inline static std::string GetName() {return "WPlus";}
-        inline bool IsRegistered() {return registered;}
+        inline static std::string GetName() { return "WPlus"; }
+        inline bool IsRegistered() { return registered; }
 
         // Information about the calculation
-        Partons GetPartons(int i = 0) const;
+        Partons GetPartons(const size_t &i = 0) const;
 
     private:
         // Factory variables
@@ -80,11 +83,11 @@ class WMinus : public Wpm {
             return std::unique_ptr<WMinus>(new WMinus(resbos_,settings));
         }
 
-        inline static std::string GetName() {return "WMinus";}
-        inline bool IsRegistered() {return registered;}
+        inline static std::string GetName() { return "WMinus"; }
+        inline bool IsRegistered() { return registered; }
 
         // Information about the calculation
-        Partons GetPartons(int i = 0) const;
+        Partons GetPartons(const size_t &i = 0) const;
 
     private:
         // Factory variables

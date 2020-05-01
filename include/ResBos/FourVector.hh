@@ -64,14 +64,24 @@ class FourVector {
         FourVector operator-(const FourVector&) const;
 
         // Comparison Operators
-        bool operator==(const FourVector&) const;
-        bool operator!=(const FourVector& other) const {return !(*this == other);}
+        inline bool operator==(const FourVector &other) const {
+            return p == other.p;
+        }
+        inline bool operator!=(const FourVector& other) const {return !(*this == other);}
 
         // Access Operators
-        double operator()(const int&) const; 
-        double operator[](const int&) const;
-        double& operator()(const int&); 
-        double& operator[](const int&);
+        inline double operator()(const size_t &i) const {
+            return p[i]; 
+        }
+        inline double operator[](const size_t &i) const {
+            return p[i];
+        }
+        inline double& operator()(const size_t &i) {
+            return p[i];
+        }
+        inline double& operator[](const size_t &i) {
+            return p[i];
+        }
 
         // Stream Operators
         friend std::ostream& operator<<(std::ostream&, const FourVector&); 

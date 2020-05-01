@@ -4,7 +4,7 @@
 
 #include "ResBos/ProgressBar.hh"
 
-ProgressBar::ProgressBar(int tasks): nTasks(tasks) {
+ProgressBar::ProgressBar(size_t tasks): nTasks(tasks) {
     nTasksRemaining = nTasks;
     nTasksComplete = 0;
     start = std::chrono::system_clock::now();
@@ -13,7 +13,7 @@ ProgressBar::ProgressBar(int tasks): nTasks(tasks) {
     lastTimeLeft = 0;
 }
 
-void ProgressBar::Update(int completed) {
+void ProgressBar::Update(size_t completed) {
     // Update tasks
     nTasksRemaining -= completed;
     nTasksComplete += completed;
@@ -27,7 +27,8 @@ void ProgressBar::Display() {
     current = current_;
 
     // Estimate remaining time
-    timeLeft = nTasksRemaining / (double)nTasksComplete * std::chrono::duration<double>(current-start).count();
+    timeLeft = static_cast<double>(nTasksRemaining) / static_cast<double>(nTasksComplete) 
+             * std::chrono::duration<double>(current-start).count();
 
     // Apply smoothing if the time change isn't too great
     if(lastTimeLeft == 0) lastTimeLeft = std::numeric_limits<double>::infinity();
@@ -61,7 +62,7 @@ void ProgressBar::Display() {
     }
 
     // Display progress bar
-    double progress = nTasksComplete / (double)nTasks;
+    double progress = static_cast<double>(nTasksComplete) / static_cast<double>(nTasks);
     int loc = static_cast<int>(width * progress);
     std::cout << "[";
     for(int i = 0; i < width; ++i) {
@@ -70,7 +71,7 @@ void ProgressBar::Display() {
         else std::cout << " ";
     }
     std::cout << "] " << static_cast<int>(progress*100);
-    std::cout << "\% ETA: " << time1 << " " << unit1 << " ";
+    std::cout << "% ETA: " << time1 << " " << unit1 << " ";
     if(unit2 != "") std::cout << time2 << " " << unit2;
     else std::cout << std::setw(20) << " ";
     std::cout << std::setw(10) << " \r";
@@ -85,7 +86,7 @@ void ProgressBar::Done() {
     for(int i = 0; i < width; ++i) {
         std::cout << "=";
     }
-    std::cout << "] " << static_cast<int>(100);
-    std::cout << "\%" << std::setw(50) << " \n";
+    std::cout << "] " << 100;
+    std::cout << "%" << std::setw(50) << " \n";
     std::cout.flush();
 }

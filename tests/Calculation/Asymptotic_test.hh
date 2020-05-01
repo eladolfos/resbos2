@@ -48,12 +48,12 @@ class AsymptoticTest : public ::testing::Test {
             EXPECT_CALL(*process,GetCoupling(_))
                 .WillRepeatedly(Return(0.5));
             EXPECT_CALL(*process,GetPartons(0))
-                .WillRepeatedly(Return(::ResBos::Partons({{1,-1},{3,-3},{5,-5}})));
+                .WillRepeatedly(Return(ResBos::Partons({{1,-1},{3,-3},{5,-5}})));
             EXPECT_CALL(*process,H1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*process,H2(An<int>()))
+            EXPECT_CALL(*process,H2(An<const size_t&>()))
                 .WillRepeatedly(Return(19.98827381748085));
-            EXPECT_CALL(*process,H2(An<double>()))
+            EXPECT_CALL(*process,H2(An<const double&>()))
                 .WillRepeatedly(Return(19.98827381748085));
 
             double x = Q/8000.0;

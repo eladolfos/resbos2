@@ -27,17 +27,16 @@ namespace ResBos {
 class Experiment {
     public:
         Experiment();
-        Experiment(ExpType,std::string,double,std::vector<double>, std::vector<double>, std::vector<double>, int id_ = 0, double yPz = 0);
-        virtual ~Experiment() {
-            delete resbos; 
-        };
-        double GetPrediction(double,double,double,double);
-        void SetGees(std::vector<double> g) {resum -> SetNonPertCoefficients(g);}
+        Experiment(const ExpType&, const std::string&, const double&,
+                   const std::vector<double>&, const int &id_ = 0, const double &yPz = 0);
+        virtual ~Experiment() = default;
+        double GetPrediction(const double&, const double&, const double&, const double&);
+        void SetGees(std::vector<double> g) { resbos -> GetCalculation() -> SetNonPertCoefficients(g); }
 
     private:
         ExpType experiment;
-        ResBos::ResBos* resbos;
-        std::shared_ptr<ResBos::Calculation> resum, yTerm;
+        std::shared_ptr<ResBos::ResBos> resbos;
+        std::unique_ptr<ResBos::Calculation> asym, pert;
         std::map<std::pair<double,double>,double> yResults;
         int id;
         double yPz;

@@ -15,11 +15,11 @@
 
 namespace ResBos {
 
-REGISTER(Higgs);
+REGISTER(Higgs)
 
 Higgs::Higgs(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
     name = "Higgs";
-};
+}
 
 // Process specific initialization
 void Higgs::Initialize(const IO::Settings &settings) {
@@ -35,19 +35,19 @@ void Higgs::Initialize(const IO::Settings &settings) {
         mass1 = GetEW() -> GetMwReal();
         mass2 = GetEW() -> GetMwReal();
         nDim = 11;
-        decay = HiggsDecay::WW;
+        higgsDecay = HiggsDecay::WW;
         LOG_F(INFO,"Higgs decay mode set to WW");
     } else if(settings.GetSettingString("HiggsDecay") == "ZZ") {
         mass1 = GetEW() -> GetMzReal();
         mass2 = GetEW() -> GetMzReal();
         nDim = 11;
-        decay = HiggsDecay::ZZ;
+        higgsDecay = HiggsDecay::ZZ;
         LOG_F(INFO,"Higgs decay mode set to ZZ");
     } else if(settings.GetSettingString("HiggsDecay") == "AA") {
         mass1 = 0;
         mass2 = 0;
         nDim = 5;
-        decay = HiggsDecay::AA;
+        higgsDecay = HiggsDecay::AA;
         pids = {25,22,22};
         LOG_F(INFO,"Higgs decay mode set to AA");
     } else {
@@ -65,8 +65,8 @@ void Higgs::InitializeMCFM() {
 
 }
 
-double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
-    if(decay == HiggsDecay::AA) {
+double Higgs::ME(const std::vector<double> &psPoint, const std::vector<double> &wgt) const {
+    if(higgsDecay == HiggsDecay::AA) {
         // Input array for HiggsDecay::AA
         // psPoint[0] = Q
         // psPoint[1] = q_T
@@ -80,27 +80,27 @@ double Higgs::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
 
         double wt = MassCorrections(Q)*wgt[0]/propagator*32.0*M_PI*pow(Q,3)*gH;
         return wt*BrH2AA(Q);
-    } else if(decay == HiggsDecay::WW || decay == HiggsDecay::ZZ) {
+    } else if(higgsDecay == HiggsDecay::WW || higgsDecay == HiggsDecay::ZZ) {
 
     } else throw std::runtime_error("Higgs: Decay mode not implemented");
     
     return 0;
 }
         
-double Higgs::GetCoupling(const double Q) const {
+double Higgs::GetCoupling(const double &Q) const {
     double result = sqrt(2.0)*GetEW() -> GetGF()*M_PI/576.0;
     result *= pow(resbos -> GetAlpi(Q)*Q,2);
     //TODO Add in scale dependence here
     return result;
 }
 
-Partons Higgs::GetPartons(int) const {
+Partons Higgs::GetPartons(const size_t&) const {
     Partons partons;
     partons.push_back(std::make_pair(0,0));
     return partons;
 }
 
-double Higgs::CxFCxF(double mu, double x1, double x2, int) const {
+double Higgs::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t&) const {
     double result = resbos -> GetBeams().first -> PDF(Beam::BDF::C,0,x1,mu)
                   * resbos -> GetBeams().second -> PDF(Beam::BDF::C,0,x2,mu);
     if(resbos -> GetCalculation() -> GetCOrder() > 1) {
@@ -111,7 +111,8 @@ double Higgs::CxFCxF(double mu, double x1, double x2, int) const {
     return result;
 }
 
-double Higgs::GetPhaseSpacePoint(std::vector<double> x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
+double Higgs::GetPhaseSpacePoint(const std::vector<double> &x, std::vector<double>& Point,
+                                 std::vector<FourVector>& momenta) const {
     return ps -> Wresph(x, GetEW() -> GetGamH(), Point, momenta);
 }
 
@@ -120,11 +121,11 @@ double Higgs::H1() const {
     return QCD::CA*M_PI*M_PI/2 + 11.0/2.0;
 }
 
-double Higgs::H2(const double Q) const {
+double Higgs::H2(const double &Q) const {
     // This is the value in the limit mt->infinity
     using namespace QCD;
     const double LQ = 2.0*log(Q/GetEW() -> GetMtReal());
-    const int nf = resbos -> GetNF(Q);
+    const double nf = static_cast<double>(resbos -> GetNF(Q));
     return CA*CA*(3187.0/288.0+7.0/8.0*LQ+157.0/72.0*pi2+13.0/144.0*pi2*pi2-55.0/18.0*ZETA3)
          + CA*CF*(-145.0/24.0-11.0/8.0*LQ-3.0/4.0*pi2)
          + 9.0/4.0*CF*CF-5.0/96.0*CA-1.0/12.0*CF
@@ -132,8 +133,9 @@ double Higgs::H2(const double Q) const {
          + CF*nf*(-41.0/24.0-0.5*LQ+ZETA3);
 }
 
-double Higgs::GetPert(double x1, double x2, double sh, double th, double uh, double mu,
-        double Q, double, int) const {
+double Higgs::GetPert(const double &x1, const double &x2, const double &sh, const double &th,
+                      const double &uh, const double &mu, const double &Q,
+                      const double&, const size_t&) const {
     double qg = 0, gq = 0, qqb = 0, qbq = 0;
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
@@ -157,22 +159,22 @@ double Higgs::GetPert(double x1, double x2, double sh, double th, double uh, dou
             + (qqb+qbq)*Amp2QQ(sh,th,uh,Q));
 }
 
-double Higgs::Amp2GG(double sh, double th, double uh, double Q) const {
+double Higgs::Amp2GG(const double &sh, const double &th, const double &uh, const double &Q) const {
     double result = (pow(Q,8)+pow(sh,4)+pow(th,4)+pow(uh,4))/sh/th/uh;
     return result*3.0/2.0/M_PI/Q/Q;
 }
 
-double Higgs::Amp2GQ(double sh, double th, double uh, double Q) const {
+double Higgs::Amp2GQ(const double &sh, const double &th, const double &uh, const double &Q) const {
     double result = -(sh*sh+uh*uh)/th;
     return result*2.0/3.0/M_PI/Q/Q;
 }
 
-double Higgs::Amp2QQ(double sh, double th, double uh, double Q) const {
+double Higgs::Amp2QQ(const double &sh, const double &th, const double &uh, const double &Q) const {
     double result = (th*th+uh*uh)/sh;
     return result*16.0/9.0/M_PI/Q/Q;
 }
 
-double Higgs::MassCorrections(double Q) const {
+double Higgs::MassCorrections(const double &Q) const {
     const std::complex<double> i(0,1);
     std::complex<double> A(0,0);
     std::vector<double> masses = {resbos -> GetSetting<double>("mc"),
@@ -188,13 +190,13 @@ double Higgs::MassCorrections(double Q) const {
     return std::norm(3.0/4.0*A);
 }
 
-double Higgs::BrH2AA(double Q) const {
+double Higgs::BrH2AA(const double &Q) const {
     return BrHGrid.at(HiggsDecay::AA).Interpolate(Q)/BrHGrid.at(HiggsDecay::Width).Interpolate(Q);
 }
 
 void Higgs::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
     std::vector<Particle> particles;
-    switch(decay) {
+    switch(higgsDecay) {
         case HiggsDecay::AA:
             particles.push_back(Particle(25,momenta[0],0));
             particles.push_back(Particle(22,momenta[1],2));

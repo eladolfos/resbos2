@@ -106,22 +106,6 @@ bool ThreeVector::operator==(const ThreeVector& other) const {
     return p==other.p;
 }
 
-double ThreeVector::operator()(const int& i) const {
-    return p[i];
-}
-
-double ThreeVector::operator[](const int& i) const {
-    return p[i];
-}
-
-double& ThreeVector::operator()(const int& i) {
-    return p[i];
-}
-
-double& ThreeVector::operator[](const int& i) {
-    return p[i];
-}
-
 std::ostream& operator<<(std::ostream& os, const ThreeVector& vec) {
     os << "ThreeVector( " << vec.Px() << ", " << vec.Py() << ", " << vec.Pz() << ")";
     return os;

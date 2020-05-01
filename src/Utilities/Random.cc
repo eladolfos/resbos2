@@ -24,12 +24,12 @@ Random::Random() {
     dist = std::uniform_real_distribution<>(0.0,std::nextafter(1.0,std::numeric_limits<double>::max()));
 }
 
-Random::Random(const int& seed) {
+Random::Random(const size_t& seed) {
     mt.seed(seed);
     dist = std::uniform_real_distribution<>(0.0,std::nextafter(1.0,std::numeric_limits<double>::max()));
 }
 
-void Random::Seed(const int& seed) {
+void Random::Seed(const size_t& seed) {
     mt.seed(seed);
     dist = std::uniform_real_distribution<>(0.0,std::nextafter(1.0,std::numeric_limits<double>::max()));
 }

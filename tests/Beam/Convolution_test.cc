@@ -38,7 +38,7 @@ const std::vector<double> C2qqMathematica = {
 
 double C2CFGInt_q(double x) {
     using namespace QCD;
-    return C2qqMathematica[14+(int)(2*log10(x))] 
+    return C2qqMathematica[static_cast<size_t>(14+static_cast<int>(2*log10(x)))] 
         + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*5)*PlusFunc(x);
 }
 
@@ -54,7 +54,7 @@ const std::vector<double> C2ggMathematica = {
 
 double C2CFGInt_g(double x) {
     using namespace QCD;
-    return C2ggMathematica[14+(int)(2*log10(x))]
+    return C2ggMathematica[static_cast<size_t>(14+static_cast<int>(2*log10(x)))]
         + ((-101.0/27.0+7.0/2.0*ZETA3)*CA*CA+14.0/27.0*CA*5)*PlusFunc(x);
 }
 
@@ -89,9 +89,10 @@ TEST_P(ConvolutionTest, GetConvC) {
     pdfs[std::this_thread::get_id()] = &pdf;
     conv.SetPDFs(pdfs);
 
-    EXPECT_FLOAT_EQ(conv.GetConv(1,x,91.18,Conv::C),pdf.Apdf(1,x,91.18)+pdf.Alpi(91.18)*(C1CFGInt_q(x)+pdf.Alpi(91.18)*(C2CFGInt_q(x))));
-
-//    EXPECT_LT(fabs(conv.GetConv(0,x,91.18,Conv::C1)-C1CFGInt_g(x)),1E-8);
+    EXPECT_NEAR(conv.GetConv(1,x,91.18,Conv::C),
+                pdf.Apdf(1,x,91.18)
+                    +pdf.Alpi(91.18)*(C1CFGInt_q(x)+pdf.Alpi(91.18)*(C2CFGInt_q(x))),
+                1E-8);
 }
 
 
@@ -108,9 +109,9 @@ TEST_P(ConvolutionTest, GetConvC1) {
     pdfs[std::this_thread::get_id()] = &pdf;
     conv.SetPDFs(pdfs);
 
-    EXPECT_FLOAT_EQ(conv.GetConv(1,x,91.18,Conv::C1),C1CFGInt_q(x));
+    EXPECT_NEAR(conv.GetConv(1,x,91.18,Conv::C1),C1CFGInt_q(x), 1E-8);
 
-    EXPECT_FLOAT_EQ(conv.GetConv(0,x,91.18,Conv::C1),C1CFGInt_g(x));
+    EXPECT_NEAR(conv.GetConv(0,x,91.18,Conv::C1),C1CFGInt_g(x), 1E-8);
 }
 
 TEST_P(ConvolutionTest, GetConvC2CFG) {
@@ -126,9 +127,9 @@ TEST_P(ConvolutionTest, GetConvC2CFG) {
     pdfs[std::this_thread::get_id()] = &pdf;
     conv.SetPDFs(pdfs);
 
-    EXPECT_FLOAT_EQ(conv.GetConv(1,x,91.18,Conv::C2),C2CFGInt_q(x));
+    EXPECT_NEAR(conv.GetConv(1,x,91.18,Conv::C2),C2CFGInt_q(x), 1E-8);
 
-    EXPECT_FLOAT_EQ(conv.GetConv(0,x,91.18,Conv::C2),C2CFGInt_g(x));
+    EXPECT_NEAR(conv.GetConv(0,x,91.18,Conv::C2),C2CFGInt_g(x), 1E-8);
 }
 
 TEST_P(ConvolutionTest, GetConvG1) {
@@ -144,7 +145,7 @@ TEST_P(ConvolutionTest, GetConvG1) {
     pdfs[std::this_thread::get_id()] = &pdf;
     conv.SetPDFs(pdfs);
 
-    EXPECT_FLOAT_EQ(conv.GetConv(0,x,91.18,Conv::G1),G1Int(x));
+    EXPECT_NEAR(conv.GetConv(0,x,91.18,Conv::G1),G1Int(x), 1E-8);
 }
 
 INSTANTIATE_TEST_SUITE_P(ConvolutionTestXCheck,ConvolutionTest,::testing::Range(-7.0,0.0,0.5));

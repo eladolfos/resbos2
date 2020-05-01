@@ -1,11 +1,4 @@
-include_directories(${RESBOS_SOURCE_DIR}/include)
-add_library(ResbosCalculation "")
-target_include_directories(ResbosCalculation
-    PRIVATE
-    ${Hoppet_INCLUDE_DIR}
-    ${LHAPDF_INCLUDE_DIR}
-    )
-target_link_libraries(ResbosCalculation ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY})
+add_library(ResbosCalculation)
 target_sources(ResbosCalculation
     PRIVATE
     Calculation.cc
@@ -14,14 +7,10 @@ target_sources(ResbosCalculation
     DeltaSigma.cc
     Perturbative.cc
     Resummation.cc
-    Total.cc
+    # Total.cc
     WmA.cc
-    YPiece.cc
+    # YPiece.cc
     )
 
-target_include_directories(ResbosCalculation PUBLIC ${RESBOS_SOURCE_DIR}/include)
-
-install(TARGETS ResbosCalculation
-        ARCHIVE DESTINATION lib
-        LIBRARY DESTINATION lib
-        RUNTIME DESTINATION bin)
+target_link_libraries(ResbosCalculation PRIVATE project_options project_warnings project_addons
+                                        PUBLIC ResbosUtilities)

@@ -12,14 +12,14 @@
 
 namespace ResBos {
 
-REGISTER(A0);
+REGISTER(A0)
 
 A0::A0(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(resbos_,settings) {
     name = "A0";
 }
 
 // Process specific initialization
-void A0::Initialize(const IO::Settings &settings) {
+void A0::Initialize([[maybe_unused]]const IO::Settings &settings) {
 #ifndef FITTING
     ps = std::unique_ptr<PhaseSpace>(new PhaseSpace(pow(resbos -> GetECM(),2)));
     std::vector<double> Mass = {0,0,0};
@@ -46,7 +46,7 @@ void A0::Initialize(const IO::Settings &settings) {
     DLOG_F(INFO,"Photon Coupling to down quarks and electrons: %f,%f",C_E[1],C_O[1]);
 }
 
-double A0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
+double A0::ME(const std::vector<double> &psPoint, const std::vector<double> &wgt) const {
     // psPoint[0] = Q
     // psPoint[1] = q_T
     // psPoint[2] = y
@@ -82,11 +82,11 @@ double A0::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
             ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
 }
 
-double A0::GetCoupling(const double Q) const {
+double A0::GetCoupling(const double &Q) const {
     return M_PI*pow(alpha(Q*Q),2)*4.0/9.0/Q/Q;
 }
 
-Partons A0::GetPartons(int) const {
+Partons A0::GetPartons(const size_t&) const {
     Partons partons;
     partons.push_back(std::make_pair(2,-2));
     partons.push_back(std::make_pair(4,-4));
@@ -96,7 +96,7 @@ Partons A0::GetPartons(int) const {
     return partons;
 }
 
-double A0::CxFCxF(double mu, double x1, double x2, int mode) const {
+double A0::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode) const {
     double total1 = 0, total2 = 0;
     Partons partons = GetPartons(mode/2);
     for(auto parton : partons) {
@@ -112,7 +112,8 @@ double A0::CxFCxF(double mu, double x1, double x2, int mode) const {
     return total1 - total2;
 }
 
-double A0::GetPhaseSpacePoint(std::vector<double> x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
+double A0::GetPhaseSpacePoint(const std::vector<double> &x, std::vector<double>& Point,
+                              std::vector<FourVector>& momenta) const {
     return ps -> Wresph(x, 0.0, Point, momenta);
 }
 
@@ -120,21 +121,22 @@ double A0::H1() const {
     return QCD::CF*(QCD::pi2/2.0-4); 
 }
 
-double A0::H2(const double Q) const {
-    const int nf = resbos -> GetNF(Q);
+double A0::H2(const double &Q) const {
+    const size_t nf = resbos -> GetNF(Q);
     return H2(nf);
 }
 
-double A0::H2(const int nf) const {
+double A0::H2(const size_t &nf) const {
     return QCD::CF*QCD::CA*(59.0*QCD::ZETA3/18.0-1535.0/192.0+215.0*QCD::pi2/216.0
             -pow(QCD::pi2,2)/240.0)
         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0
                 +17*pow(QCD::pi2,2)/45.0)
-        + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
+        + QCD::CF*static_cast<double>(nf)/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }
 
-double A0::GetPert(double x1, double x2, double sh, double th, double uh, double mu,
-        double Q, double qt, int mode) const {
+double A0::GetPert(const double &x1, const double &x2, const double &sh, const double &th,
+                   const double &uh, const double &mu, const double &Q,
+                   const double &qt, const size_t &mode) const {
     double qqb = 0, qg = 0, gq = 0, qbg = 0, gqb = 0;
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
@@ -180,7 +182,8 @@ double A0::GetPert(double x1, double x2, double sh, double th, double uh, double
     return qqb + gContrib;
 }
 
-double A0::Amp2QQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+double A0::Amp2QQ(const double &sh, const double &th, const double &uh,
+                  const double &Q, const double &qt, const size_t &mode) const {
     double result = (pow(sh+uh,2) + pow(sh+th,2))/uh/th; // = t/u + u/t + 2sQ^2/(ut)
     double mt = sqrt(Q*Q + qt*qt);
 
@@ -197,7 +200,8 @@ double A0::Amp2QQ(double sh, double th, double uh, double Q, double qt, int mode
     return factor*result*2.0/3.0/M_PI;
 }
 
-double A0::Amp2GQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+double A0::Amp2GQ(const double &sh, const double &th, const double &uh,
+                  const double &Q, const double &qt, const size_t &mode) const {
     double result = -(pow(sh+th,2)+pow(uh+th,2))/uh/sh/4.0/M_PI;
     double mt = sqrt(Q*Q + qt*qt);
 
@@ -228,7 +232,7 @@ void A0::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
     event.AddParticle(alepton);
 }
 
-double A0::alpha(double Q) const {
+double A0::alpha(const double &Q) const {
     return GetEW() -> GetAlphaEM(Q*Q);
 }
 

@@ -1,6 +1,6 @@
 #include "gtest/gtest.h"
 #include "HoppetInterface_test.hh"
-#include "ResBos/Utility.hh"
+#include "ResBos/DoubleExponential.hh"
 
 TEST_F(HoppetTest, P1) {
     std::function<double(double)> func = [this](double x) {
@@ -12,12 +12,13 @@ TEST_F(HoppetTest, P1) {
         return x*result;
     };
 
-    Utility::Integrate integral(func);
+    Utility::DoubleExponential integral(func);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
+    double rerr=1E-8, aerr=1E-16;
     for(size_t i = 0; i < xBins.size()-1; ++i) {
-        momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
+        momSum += integral.Integrate(xBins[i],xBins[i+1],rerr,aerr);
         std::cout << momSum << std::endl;
     }
 
@@ -33,12 +34,13 @@ TEST_F(HoppetTest, P1P1) {
         return x*result;
     };
 
-    Utility::Integrate integral(func);
+    Utility::DoubleExponential integral(func);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
+    double rerr=1E-8, aerr=1E-16;
     for(size_t i = 0; i < xBins.size()-1; ++i) {
-        momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
+        momSum += integral.Integrate(xBins[i],xBins[i+1],rerr,aerr);
     }
 
     EXPECT_LT(fabs(momSum),1E-4*pow(0.118/(2*M_PI),-2));
@@ -53,12 +55,13 @@ TEST_F(HoppetTest, P1P1P1) {
         return x*result;
     };
 
-    Utility::Integrate integral(func);
+    Utility::DoubleExponential integral(func);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
+    double rerr=1E-8, aerr=1E-16;
     for(size_t i = 0; i < xBins.size()-1; ++i) {
-        momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
+        momSum += integral.Integrate(xBins[i],xBins[i+1],rerr,aerr);
     }
 
     EXPECT_LT(fabs(momSum),1E-4*pow(0.118/(2*M_PI),-3));
@@ -73,12 +76,13 @@ TEST_F(HoppetTest, P2) {
         return x*result;
     };
 
-    Utility::Integrate integral(func);
+    Utility::DoubleExponential integral(func);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
+    double rerr=1E-8, aerr=1E-16;
     for(size_t i = 0; i < xBins.size()-1; ++i) {
-        momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
+        momSum += integral.Integrate(xBins[i],xBins[i+1],rerr,aerr);
     }
 
     EXPECT_LT(fabs(momSum),1E-4*pow(0.118/(2*M_PI),-2));
@@ -93,12 +97,13 @@ TEST_F(HoppetTest, P2P1) {
         return x*result;
     };
 
-    Utility::Integrate integral(func);
+    Utility::DoubleExponential integral(func);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
+    double rerr=1E-8, aerr=1E-16;
     for(size_t i = 0; i < xBins.size()-1; ++i) {
-        momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
+        momSum += integral.Integrate(xBins[i],xBins[i+1],rerr,aerr);
     }
 
     EXPECT_LT(fabs(momSum),1E-4*pow(0.118/(2*M_PI),-3));
@@ -113,12 +118,13 @@ TEST_F(HoppetTest, P1P2) {
         return x*result;
     };
 
-    Utility::Integrate integral(func);
+    Utility::DoubleExponential integral(func);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
+    double rerr=1E-8, aerr=1E-16;
     for(size_t i = 0; i < xBins.size()-1; ++i) {
-        momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
+        momSum += integral.Integrate(xBins[i],xBins[i+1],rerr,aerr);
     }
 
     EXPECT_LT(fabs(momSum),1E-4*pow(0.118/(2*M_PI),-3));
@@ -133,12 +139,13 @@ TEST_F(HoppetTest, P3) {
         return x*result;
     };
 
-    Utility::Integrate integral(func);
+    Utility::DoubleExponential integral(func);
 
     std::vector<double> xBins = {1E-8,1E-7,1E-6,1E-5,1E-4,1E-3,1E-2,1E-1,1};
     double momSum = 0;
+    double rerr=1E-8, aerr=1E-16;
     for(size_t i = 0; i < xBins.size()-1; ++i) {
-        momSum += integral.DEIntegrate(xBins[i],xBins[i+1],1E-16,1E-8);
+        momSum += integral.Integrate(xBins[i],xBins[i+1],rerr,aerr);
     }
 
     EXPECT_LT(fabs(momSum),1E-4*pow(0.118/(2*M_PI),-3));

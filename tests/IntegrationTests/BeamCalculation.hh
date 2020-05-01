@@ -65,9 +65,9 @@ class BeamCalculation : public ::testing::Test {
                 .WillRepeatedly(Return(InitialState::qq));
             EXPECT_CALL(*process,H1())
                 .WillRepeatedly(Return(4.0/3.0*(M_PI*M_PI-4)));
-            EXPECT_CALL(*process,H2(An<int>()))
+            EXPECT_CALL(*process,H2(An<const size_t&>()))
                 .WillRepeatedly(Return(19.98827381748085));
-            EXPECT_CALL(*process,H2(An<double>()))
+            EXPECT_CALL(*process,H2(An<const double&>()))
                 .WillRepeatedly(Return(19.98827381748085));
 
             resbos = std::make_shared<MockResBos>();

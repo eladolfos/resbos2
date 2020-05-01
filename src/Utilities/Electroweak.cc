@@ -200,7 +200,7 @@ double Electroweak::GetAlphaEM(double Q2) const {
     if(alphaEMOrder < 0) return alphaEMMz;
 
     // Running alpha_EM
-    for(int i = 4; i >= 0; --i)
+    for(size_t i = 4; i != static_cast<size_t>(-1); --i)
         if(Q2 > Q2Step[i])
             return alphaEMStep[i] / (1. - betaEM[i] * alphaEMStep[i] * log(Q2/Q2Step[i]));
 
