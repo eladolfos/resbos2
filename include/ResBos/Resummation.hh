@@ -91,20 +91,6 @@ namespace ResBos {
             NonPertEnum iNonPert;
             std::vector<double> g;
             static double bMax, Q0, rerr, aerr;
-
-        // Functions and variables for Non-pert fitting only
-        #ifdef FITTING
-        public:
-            void GenerateBGrid(std::vector<double>,std::vector<double>,std::vector<double>);    
-            Utility::Grid3D* GetBGrid() const {return sudCxFCxFGrid;}
-            void SetBGrid(Utility::Grid3D* grid) {sudCxFCxFGrid = grid;}
-            void SetupBGrid(std::vector<double>,std::vector<double>);
-        private:
-            double FTransformFit(double,double,double,double,double);
-            double SudCxFCxFInterp(double,double,double);
-            Utility::Grid3D* sudCxFCxFGrid;
-            std::map<std::vector<double>,double> PertTerms;
-        #endif
     };
 
 }

@@ -111,8 +111,7 @@ function(add_mpi project_name)
 endfunction()
 
 function(add_openmp project_name)
-    MESSAGE(STATUS "Building ResBos with OpenMP"
-        " (use -DUSE-OPENMP=OFF if you didn't want to build with OPENMP).")
+    MESSAGE(STATUS "Building ResBos with OpenMP")
     find_package(OpenMP)
     if(NOT OPENMP_FOUND)
         message(FATAL_ERROR "Failed to find OPENMP"

@@ -21,7 +21,7 @@ namespace ResBos {
     REGISTER_CALC(Resummation)
 
     // Give initial values to bMax and Q0
-    double Resummation::bMax = 1.5;
+    double Resummation::bMax = 0.5;
     double Resummation::Q0 = 1.6;
     double Resummation::aerr = 1e-8;
     double Resummation::rerr = 1e-16;
@@ -361,74 +361,5 @@ namespace ResBos {
         double t3 = q01*results[0]+q03*pow(results[0],3);
         return results[1]*t3*results[2];
     } */
-
-    // Fitting functions
-    #ifdef FITTING
-    void Resummation::SetupBGrid(std::vector<double> qVec, std::vector<double> yVec) {
-        std::vector<double> bVec = Utility::Logspace(-5,2.2,100);
-        GenerateBGrid(bVec, qVec, yVec); 
-    }
-
-    void Resummation::GenerateBGrid(std::vector<double> bVec, std::vector<double> qVec, std::vector<double> yVec) {
-        std::cout << "Generating b-space grid..." << std::endl;
-        sudCxFCxFGrid = new Utility::Grid3D(bVec,qVec,yVec);
-
-        ProgressBar pb(bVec.size()*qVec.size()*yVec.size());
-
-        for(auto b : bVec) {
-            for(auto q : qVec) {
-                for(auto y : yVec) {
-                    double sud = Sudakov(b,q);
-                    double x1 = q/resbos->GetECM()*exp(y);
-                    double x2 = q/resbos->GetECM()*exp(-y);
-                    double bStar = GetBStar(b);
-                    double mu = GetC3()/bStar;
-                    if(mu < resbos -> GetBeams().first -> GetQMin()) {
-                        mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
-                    }
-                    sudCxFCxFGrid->AddPoint(b,q,y,sud*resbos -> GetProcess() -> CxFCxF(mu,x1,x2,0));
-                    pb.Update(1);
-                    pb.Display();
-                }
-            }
-        }
-        pb.Done();
-        std::cout << "Finished generating b-space grid." << std::endl;
-    }
-
-    double Resummation::FTransformFit(double eta, double Q, double qt, double x1, double x2) {
-        double b = eta/qt;
-        double nonPert = NonPert(b,Q,x1,x2);
-        if(nonPert < 1E-16) return 0;
-
-        std::vector<double> Point{b,Q,x1,x2};
-        auto it = PertTerms.find(Point);
-        if(it == PertTerms.end()) {
-            double y = 0.5*log(x1/x2); 
-            double sudcfcf = SudCxFCxFInterp(b,Q,y);
-            PertTerms[Point] = sudcfcf;
-            return eta*sudcfcf*nonPert*Utility::BesJ0(eta);
-        } else {
-            return eta*it->second*nonPert*Utility::BesJ0(eta);
-        }
-    }
-
-    double Resummation::SudCxFCxFInterp(double b, double Q, double y) {
-        double sudcfcf = sudCxFCxFGrid -> Interpolate(b,Q,y);
-        if(sudcfcf != sudcfcf || b < 1E-5) {
-            double ecm = resbos -> GetECM();
-            double x1 = Q/ecm*exp(y);
-            double x2 = Q/ecm*exp(-y);
-            double mu = GetC3()/GetBStar(b);
-            if(mu < resbos -> GetBeams().first -> GetQMin()) {
-                mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
-            }
-            sudcfcf = Sudakov(b,Q)*resbos->GetProcess()->CxFCxF(mu,x1,x2,0);
-        }
-        return sudcfcf;
-    }
-
-
-    #endif
 }
 

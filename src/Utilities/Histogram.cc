@@ -148,15 +148,15 @@ void YODAHistogram::Save(const std::string& filename) const {
 
 #ifdef HAVE_ROOT
 
-ROOTHistogram::ROOTHistogram(const size_t& nbins, const double& lower, const double& upper, const std::string& name, const std::string&) {
-    histogram = new TH1D(name.c_str(),"",nbins,lower,upper);
+ROOTHistogram::ROOTHistogram(const size_t& nbins, const double& lower, const double& upper, const std::string& _name, const std::string&) {
+    histogram = new TH1D(_name.c_str(), "", static_cast<int>(nbins), lower, upper);
 }
 
-ROOTHistogram::ROOTHistogram(const std::vector<double>& binedges, const std::string& name, const std::string&) {
-    const size_t nbins = binedges.size()-1;
-    double bins[nbins];
-    for(size_t i = 0; i <= nbins; ++i) bins[i] = binedges[i];
-    histogram = new TH1D(name.c_str(),"",nbins,bins);
+ROOTHistogram::ROOTHistogram(const std::vector<double>& _binedges, const std::string& _name, const std::string&) {
+    const size_t nbins = _binedges.size()-1;
+    std::vector<double> bins(nbins);
+    for(size_t i = 0; i <= nbins; ++i) bins[i] = _binedges[i];
+    histogram = new TH1D(_name.c_str(), "", static_cast<int>(nbins), bins.data());
 }
 
 void ROOTHistogram::Fill(const double& x, const double& wgt) {
@@ -178,7 +178,7 @@ double ROOTHistogram::Integral() const {
 }
 
 double ROOTHistogram::Integral(const size_t& low, const size_t& high) const {
-    return histogram -> Integral(low,high);
+    return histogram -> Integral(static_cast<int>(low), static_cast<int>(high));
 }
 
 void ROOTHistogram::Save() const {

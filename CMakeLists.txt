@@ -64,6 +64,9 @@ if(FITTING)
     endif(NOT BAT_FOUND)
     add_definitions(-DFITTING)
     set(RESBOS_BAT_LIBRARIES ${RESBOS_BAT_LIBRARIES} ${BAT_LIBRARY} ${ROOT_LIBRARIES})
+    add_library(fitting INTERFACE)
+    target_include_directories(fitting INTERFACE ${BAT_INCLUDE_DIR})
+    target_link_libraries(fitting INTERFACE ${RESBOS_BAT_LIBRARIES} ${BAT_LIBRARY})
 endif(FITTING)
 
 # Initialize pthreads information
@@ -202,8 +205,10 @@ file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/ConvGrids)
 file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/Grids)
 
 # Copy over default resbos.config file
-configure_file(resbos.config resbos.config COPYONLY)
+configure_file(resbos.config resbos.config COPYONLY @ONLY IMMEDIATE)
 
+
+add_compile_options(-ftemplate-depth=1600)
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
     MESSAGE(STATUS "Enabling tests")

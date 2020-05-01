@@ -19,7 +19,7 @@ Z0::Z0(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(
 }
 
 // Process specific initialization
-void Z0::Initialize(const IO::Settings &settings) {
+void Z0::Initialize([[maybe_unused]]const IO::Settings &settings) {
 #ifndef FITTING
     ps = std::unique_ptr<PhaseSpace>(new PhaseSpace(pow(resbos -> GetECM(),2)));
     std::vector<double> Mass = {0,0,0};

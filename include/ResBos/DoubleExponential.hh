@@ -17,7 +17,6 @@ struct gen_seq : gen_seq<N-1, N-1, Is...>{};
 template<size_t... Is>
 struct gen_seq<0, Is...> : seq<Is...>{};
 
-
 // Generator functions
 // by dyp, from https://stackoverflow.com/a/19016627/9201027
 template<class Generator, size_t... Is>
@@ -30,6 +29,11 @@ template<size_t tcount, class Generator>
 constexpr auto generate_array(Generator g) 
 -> decltype(generate_array_helper(g, gen_seq<tcount>{})) {
     return generate_array_helper(g, gen_seq<tcount>{});
+}
+
+template<typename T>
+constexpr T xn_nfac(T x, size_t n) {
+    return ipow(x, n) / factorial<T>(n);
 }
 
 // constexpr for exp using a Taylor series expansion
@@ -55,11 +59,16 @@ constexpr double cexp(const double &x) {
         + ipow(x, 38)/factorial<double>(38) + ipow(x, 39)/factorial<double>(39)
         + ipow(x, 40)/factorial<double>(40) + ipow(x, 41)/factorial<double>(41)
         + ipow(x, 42)/factorial<double>(42) + ipow(x, 43)/factorial<double>(43)
-        + ipow(x, 44)/factorial<double>(44) + ipow(x, 45)/factorial<double>(45);
+        + ipow(x, 44)/factorial<double>(44) + ipow(x, 45)/factorial<double>(45)
+        + ipow(x, 46)/factorial<double>(46) + ipow(x, 47)/factorial<double>(47)
+        + ipow(x, 48)/factorial<double>(48) + ipow(x, 49)/factorial<double>(49)
+        + ipow(x, 50)/factorial<double>(50) + ipow(x, 51)/factorial<double>(51)
+        + ipow(x, 50)/factorial<double>(52) + ipow(x, 51)/factorial<double>(53)
+        + ipow(x, 50)/factorial<double>(54) + ipow(x, 51)/factorial<double>(55);
 }
 
 // Setup abscissa and weights for Double Exponential integration
-constexpr size_t _phases = 6;
+constexpr size_t _phases = 8;
 constexpr size_t _size = 6*1<<_phases;
 
 struct DEPoint {

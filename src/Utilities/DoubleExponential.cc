@@ -107,8 +107,8 @@ double DoubleExponential::Integrate(const double &x1, const double &x2,
         }
     }
 
-    LOG_F(WARNING, "Failed to converge");
-    LOG_F(INFO, "Result (value, error): %e, %e", s1, err);
+    DLOG_F(3, "Failed to converge");
+    DLOG_F(3, "Result (value, error): %e, %e", s1, err);
     return s1;
 }
 
