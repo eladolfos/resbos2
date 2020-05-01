@@ -63,10 +63,9 @@ if(FITTING)
             " (use -DFITTING=OFF if you didn't want to build with Fitting functionality.")
     endif(NOT BAT_FOUND)
     add_definitions(-DFITTING)
-    set(RESBOS_BAT_LIBRARIES ${RESBOS_BAT_LIBRARIES} ${BAT_LIBRARY} ${ROOT_LIBRARIES})
     add_library(fitting INTERFACE)
     target_include_directories(fitting INTERFACE ${BAT_INCLUDE_DIR})
-    target_link_libraries(fitting INTERFACE ${RESBOS_BAT_LIBRARIES} ${BAT_LIBRARY})
+    target_link_libraries(fitting INTERFACE ${BAT_LIBRARY})
 endif(FITTING)
 
 # Initialize pthreads information

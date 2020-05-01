@@ -95,8 +95,7 @@ Experiment::Experiment(const ExpType &experiment_, const std::string &beam, cons
     Utility::PDF* pdf = new Utility::PDF("CT18nnlo",0,&settings); 
     std::map<std::thread::id,Utility::PDF*> pdfs;
     pdfs[std::this_thread::get_id()] = pdf;
-    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF(), settings.GetSetting<double>("mc"),
-            settings.GetSetting<double>("mb"), settings.GetSetting<double>("mt"));
+    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF());
 
     // Setup beams
     std::pair<Beam::Beam*, Beam::Beam*> beams = Beam::Beam::MakeBeams(beam,ecm);
