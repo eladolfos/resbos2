@@ -136,6 +136,7 @@ configure_file(
 option(BUILD_SHARED_LIBS "Build shared libraries where possible." ON)
 mark_as_advanced(BUILD_SHARED_LIBS)
 
+include(CMake/CPM.cmake)
 add_subdirectory(external)
 
 include(Resbos-tarballs)
