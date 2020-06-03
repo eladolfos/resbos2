@@ -134,20 +134,22 @@ struct convert<Experiment> {
         node.push_back(experiment.beam);
         node.push_back(experiment.ecm);
         node.push_back(experiment.yPz);
+        node.push_back(experiment.yk);
         node.push_back(experiment.fit);
 
         return node;
     }
 
     static bool decode(const Node &node, Experiment &experiment) {
-        if(!node.IsSequence() || node.size() != 7) return false;
+        if(!node.IsSequence() || node.size() != 8) return false;
         experiment.id = node[0].as<size_t>();
         experiment.name = node[1].as<std::string>();
         experiment.experiment = node[2].as<ExpType>();
         experiment.beam = node[3].as<std::string>();
         experiment.ecm = node[4].as<double>();
         experiment.yPz = node[5].as<double>();
-        experiment.fit = node[6].as<bool>();
+        experiment.yk = node[6].as<bool>();
+        experiment.fit = node[7].as<bool>();
 
         return true;
     }
@@ -247,7 +249,7 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
 
     count++;
     if(count < 20) {
-        std::cout << count << "\t" << logl << "\t" << g[0] << ", " << g[1] << ", " << g[2] << std::endl; //"\t" << N4 << "\t" << N5 << "\t" << N10 << "\t" << N11 << std::endl;
+        std::cout << count << "\t" << logl << "\t" << g[0] << ", " << g[1] << ", " << g[2] << std::endl;
     }
 
     return logl;

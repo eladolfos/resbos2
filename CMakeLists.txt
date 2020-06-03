@@ -206,7 +206,26 @@ file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/ConvGrids)
 file(MAKE_DIRECTORY ${RESBOS_BUILD_DIR}/Grids)
 
 # Copy over default resbos.config file
-configure_file(resbos.config resbos.config COPYONLY @ONLY IMMEDIATE)
+if(NOT EXISTS ${RESBOS_BUILD_DIR}/resbos.config)
+    configure_file(resbos.config resbos.config COPYONLY IMMEDIATE)
+endif()
+
+# If fitting, copy over default fitting.config, parameters.yml, experiments.yml,
+# and the default ptData.txt file
+if(FITTING)
+    if(NOT EXISTS ${RESBOS_BUILD_DIR}/fitting.config)
+        configure_file(fitting.config fitting.config COPYONLY IMMEDIATE)
+    endif()
+    if(NOT EXISTS ${RESBOS_BUILD_DIR}/parameters.yml)
+        configure_file(parameters.yml parameters.yml COPYONLY IMMEDIATE)
+    endif()
+    if(NOT EXISTS ${RESBOS_BUILD_DIR}/experiments.yml)
+        configure_file(experiments.yml experiments.yml COPYONLY IMMEDIATE)
+    endif()
+    if(NOT EXISTS ${RESBOS_BUILD_DIR}/ptData.txt)
+        configure_file(ptData.txt ptData.txt COPYONLY IMMEDIATE)
+    endif()
+endif()
 
 
 add_compile_options(-ftemplate-depth=1600)

@@ -43,6 +43,7 @@ class Experiment {
             yResults = other.yResults;
             id = other.id;
             yPz = other.yPz;
+            yk = other.yk;
             QMean = other.QMean;
             yMean = other.yMean;
         }
@@ -56,6 +57,7 @@ class Experiment {
             yResults = other.yResults;
             id = other.id;
             yPz = other.yPz;
+            yk = other.yk;
             QMean = other.QMean;
             yMean = other.yMean;
 
@@ -74,7 +76,7 @@ class Experiment {
         friend struct YAML::convert<Experiment>;
 
     private:
-        bool fit{};
+        bool fit{}, yk{};
         ExpType experiment;
         std::string name, beam;
         double ecm;

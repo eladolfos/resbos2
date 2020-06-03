@@ -202,8 +202,13 @@ Experiment::Experiment(const ExpType &experiment_, const std::string &beam_, con
 }
 
 double Experiment::GetPrediction(const double &QMin, const double &QMax,
-                                 const double &pT, const double &yk, const double &norm) {
+                                 const double &pT, const double &ykIn, const double &norm) {
     double result = 0;
+
+    // Set yk to zero if yk is set to false
+    double ykVal = 1.0;
+    if(yk) ykVal = ykIn;
+
     if(experiment == ExpType::Collider) {
         const double ymax = resbos -> GetCalculation() -> GetYMax(QMax, pT);
         const double ymin = 0.0;
@@ -224,7 +229,7 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
                     std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
                     SigY[i] = tmpPert[0] - tmpAsym[0];
                 }
-                yResults[std::make_pair(QMax,pT)] = Simpson(yrange, dy, SigY, err)*yk;
+                yResults[std::make_pair(QMax,pT)] = Simpson(yrange, dy, SigY, err)*ykVal;
                 result += yResults[std::make_pair(QMax,pT)];
             }
         }
@@ -282,7 +287,7 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
                     std::vector<double> tmpResum = resbos -> GetCalculation() -> GetCalc(Q,pT,y);
                     SigY[i] = tmpPert[0] - tmpAsym[0];
                 }
-                yResults[std::make_pair(QMax,pT)] = Simpson(NQQ,dQQ,SigY,err)/2.0/M_PI/pT*yk;
+                yResults[std::make_pair(QMax,pT)] = Simpson(NQQ,dQQ,SigY,err)/2.0/M_PI/pT*ykVal;
                 result += yResults[std::make_pair(QMax,pT)];
             }
         }
@@ -357,7 +362,7 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
                     }
                     SigY[i] = Simpson(Ny,dy,SigY1,err);
                 }
-                yResults[std::make_pair(QMax,pT)] = Simpson(NQQ,dQQ,SigY,err)/pT*yk;
+                yResults[std::make_pair(QMax,pT)] = Simpson(NQQ,dQQ,SigY,err)/pT*ykVal;
                 result += yResults[std::make_pair(QMax,pT)];
             }
         }
