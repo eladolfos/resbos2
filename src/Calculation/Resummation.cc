@@ -199,6 +199,7 @@ namespace ResBos {
         return b*sud*cfcf*nonPert;
     }
 
+#ifndef FITTING
     // The integrand to be Fourier Transformed
     std::vector<double> Resummation::FTransformVec(const double &b, const double &Q,
                                                    const double &x1, const double &x2) const {
@@ -221,6 +222,37 @@ namespace ResBos {
         }
         return result;
     }
+#else
+    // The integrand to be Fourier Transformed
+    std::vector<double> Resummation::FTransformVec(const double &b, const double &Q,
+                                                   const double &x1, const double &x2) {
+        std::vector<double> result(resbos -> GetProcess() -> GetChannels() 
+                                 * resbos -> GetProcess() -> GetResumAngular(),0);
+        const double nonPert = NonPert(b,Q,x1,x2);
+        if(nonPert < 1E-16) return result;
+
+        double y = 0.5*log(x1/x2); 
+        auto it = SudPertMap.find({b,Q,y});
+        if(it != SudPertMap.end()) {
+            for(size_t i = 0; i < result.size(); ++i) {
+                result[i] = (*it).second[i]*nonPert;
+            }
+            return result;
+        } else {
+            const double mu = GetC3()/GetBStar(b);
+
+            const double sud = Sudakov(b,Q);
+            std::vector<double> store(result.size());
+            for(size_t i = 0; i < result.size(); ++i) {
+                const double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i);
+                result[i] = b*sud*cfcf*nonPert;
+                store[i] = b*sud*cfcf;
+            }
+            SudPertMap[{b,Q,y}] = store;
+            return result;
+        }
+    }
+#endif
 
     // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh
     double Resummation::NonPert(const double &b, const double &Q, 

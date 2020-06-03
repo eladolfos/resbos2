@@ -3,6 +3,8 @@
 
 #include <vector>
 #include <cmath>
+#include <unordered_map>
+#include <array>
 
 #include "ResBos/Calculation.hh"
 #include "ResBos/Enums.hh"
@@ -11,6 +13,23 @@
 
 #ifdef FITTING
 #include "ResBos/Grid3D.hh"
+
+namespace Fitting {
+
+using key_t = std::array<double, 3>;
+
+struct key_hash {
+    std::size_t operator()(const key_t &key) const noexcept {
+        std::size_t hash{};
+        for(const auto &elm : key)
+            hash = hash ^ (std::hash<double>{}(elm) << 1);
+        return hash;
+    }
+};
+
+using map_t = std::unordered_map<key_t,std::vector<double>,key_hash>;
+
+}
 #endif
 
 namespace IO {
@@ -66,8 +85,14 @@ namespace ResBos {
             // Private functions
             double FTransform(const double&, const double&, const double&,
                               const double&, const size_t&) const;
+#ifndef FITTING
             std::vector<double> FTransformVec(const double&, const double&, 
                                               const double&, const double&) const;
+#else
+            std::vector<double> FTransformVec(const double&, const double&, 
+                                              const double&, const double&);
+            Fitting::map_t SudPertMap;
+#endif
             double FTransformHigh(const double,const double,const double,
                     const double,const double,const int) const;
             double Sudakov(const double&,const double&) const;

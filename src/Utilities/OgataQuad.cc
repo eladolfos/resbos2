@@ -79,11 +79,13 @@ namespace Utility {
             if(std::abs(max_rerr) < rerr && std::abs(max_aerr) < aerr) break;
         }
 
+#ifndef FITTING
         max_aerr = std::abs(max_aerr);
         max_rerr = std::abs(max_rerr);
         LOG_IF_F(WARNING, i == N,
                  "OgataQuad: Precision of %e and %e reached, requested rerr = %e, aerr = %e",
                  max_rerr, max_aerr, rerr, aerr);
+#endif
         return result;
     }
 
@@ -171,9 +173,20 @@ namespace Utility {
     std::vector<double> OgataQuad::FBT(const funcVec &g, const double &q,
                                         const std::pair<double, double> &Q,
                                         const double &rerr, const double &aerr) const noexcept {
-        double hu = GetHu(g, q, Q);
+#ifdef FITTING
+        static bool first = true;
+        static double ht;
+        if(first) {
+            double hu = GetHu(g, q, Q);
+            ht = GetHt(hu);
+            if(ht > 0.01) ht = 0.01;
+            first = false;
+        }
+#else
+        double hu = GetHu(q, g, Q);
         double ht = GetHt(hu);
         if(ht > 0.01) ht = 0.01;
+#endif
         auto f = [&](const double &x) { 
             auto results = g(x/q);
             for(auto& result : results) result /= q;
