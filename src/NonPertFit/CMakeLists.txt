@@ -9,7 +9,7 @@ target_sources(NonPertFit
     )
 target_include_directories(NonPertFit PUBLIC ${yaml-cpp_INCLUDE_DIRS})
 target_link_libraries(NonPertFit PRIVATE project_options project_warnings project_addons fitting
-                                 PUBLIC ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities 
+                                 PUBLIC ResbosBeam ResbosCalculation ResbosProcess ResbosUtilities
                                         ResbosUser Threads::Threads OpenMP::OpenMP_CXX yaml-cpp)
 
 install(TARGETS NonPertFit
