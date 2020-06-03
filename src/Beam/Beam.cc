@@ -138,7 +138,7 @@ double Beam::BeamPDF(const int pid, const double x, const double Q) const {
     else if(beamType == BeamType::n) {
         return pdf -> Apdf(Neutron(pid),x,Q);
     } else if(beamType == BeamType::Cu) {
-        return 0.4*pdf -> Apdf(pid,x,Q) + 0.6*pdf -> Apdf(Neutron(pid),x,Q);
+        return 0.46*pdf -> Apdf(pid,x,Q) + 0.54*pdf -> Apdf(Neutron(pid),x,Q);
     } else {
         throw std::runtime_error("Beam: Invalid beam type");
     }
@@ -152,34 +152,36 @@ double Beam::BeamHoppet(const int pid, const double x, const double Q, const Spl
     else if(beamType == BeamType::n) {
         return hoppet -> GetConvolution(Neutron(pid),x,Q,split);
     } else if(beamType == BeamType::Cu) {
-        int pid2 = Neutron(pid);
-        return 0.4*hoppet -> GetConvolution(pid,x,Q,split) 
-             + 0.6*hoppet -> GetConvolution(pid2,x,Q,split);
+        return 0.46*hoppet -> GetConvolution(pid,x,Q,split) 
+             + 0.54*hoppet -> GetConvolution(Neutron(pid),x,Q,split);
     } else {
         throw std::runtime_error("Beam: Invalid beam type");
     }
 }
 
 double Beam::BeamConv(const int pid, const double x, const double Q, const Conv conv) const {
-    if(beamType == BeamType::p) 
+    if(beamType == BeamType::p)
         return convolution -> GetConv(pid,x,Q,conv);
     else if(beamType == BeamType::pb) 
         return convolution -> GetConv(-pid,x,Q,conv);
     else if(beamType == BeamType::n) {
         return convolution -> GetConv(Neutron(pid),x,Q,conv);
     } else if(beamType == BeamType::Cu) {
-        int pid2 = Neutron(pid);
-        return 0.4*convolution -> GetConv(pid,x,Q,conv) 
-             + 0.6*convolution -> GetConv(pid2,x,Q,conv);
+        return 0.46*convolution -> GetConv(pid,x,Q,conv) 
+             + 0.54*convolution -> GetConv(Neutron(pid),x,Q,conv);
     } else {
         throw std::runtime_error("Beam: Invalid beam type");
     }
 }
 
 int Beam::Neutron(const int pid) const {
-    if(abs(pid) == 1) return std::signbit(pid)*2;
-    else if(abs(pid) == 2) return std::signbit(pid)*1;
-    return pid;
+    int result;
+    if(pid == 1) result = 2;
+    else if(pid == -1) result = -2;
+    else if(pid == 2) result = 1; 
+    else if(pid == -2) result = -1; 
+    else result = pid;
+    return result;
 }
 
 }

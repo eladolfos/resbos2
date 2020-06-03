@@ -26,7 +26,7 @@ namespace Utility {
     Hoppet::Hoppet(LHAPDF::PDF *p) {
         Instance = p;
 
-        const double ymax = 12.0;
+        const double ymax = 20.0;
         constexpr double dy = 0.1;
         const double Qmin = Instance -> qMin();
         const double Qmax = Instance -> qMax();
