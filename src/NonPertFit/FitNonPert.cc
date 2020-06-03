@@ -23,13 +23,17 @@ int main()
     NonPertFit m("SIYY-g");
 
     // set precision
-    m.SetPrecision(BCEngineMCMC::kMedium);
+    std::string precision = NonPertFit::global_settings -> GetSettingString("Precision");
+    if(precision == "Quick") m.SetPrecision(BCEngineMCMC::kQuick);
+    else if(precision == "Medium") m.SetPrecision(BCEngineMCMC::kMedium);
+    else if(precision == "High") m.SetPrecision(BCEngineMCMC::kHigh);
+    else if(precision == "VeryHigh") m.SetPrecision(BCEngineMCMC::kVeryHigh);
 
     BCLog::OutSummary("Test model created");
 
     // Add Data
     BCDataSet data;
-    data.ReadDataFromFileTxt("ptData.txt",13);
+    data.ReadDataFromFileTxt(NonPertFit::global_settings -> GetSettingString("DataSet"), 13);
     data.Fix(0); // Fix data type
     data.Fix(1); // Fix QMin
     data.Fix(2); // Fix QMax
@@ -98,18 +102,9 @@ int main()
 
     // Check data one last time
     std::vector<double> pars = m.GetBestFitParameters();
-    std::vector<double> g{pars[0],pars[1],pars[2]};
-    double prediction = 0;
-    double N4 = pars[3];
-    double N5 = pars[4];
-    double N10 = pars[5];
-    double N11 = pars[6];
-    double N12 = pars[7];
-    double N13 = pars[8];
-    double N14 = pars[9];
-    double N15 = pars[10];
-    double N16 = pars[11];
-    for(auto experiment : m.experiments) experiment -> SetGees(g);
+    std::map<std::string, double> m_pars = m.Parameters(pars);
+    std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"]};
+    for(auto experiment : m.experiments) experiment.second -> SetGees(g);
     for(unsigned int i = 0; i < m.GetNDataPoints(); ++i) {
         // get data point
         std::vector<double>& x = m.GetDataSet()->GetDataPoint(i).GetValues();
@@ -118,26 +113,10 @@ int main()
         double Qmin = x[1];
         double Qmax = x[2];
         double pT = x[3];
-        
-        if(type == 4) {
-            prediction = m.experiments[0] -> GetPrediction(Qmin,Qmax,pT,N4);
-        } else if(type == 5) {
-            prediction = m.experiments[1] -> GetPrediction(Qmin,Qmax,pT,N5);
-        } else if(type == 10) {
-            prediction = m.experiments[2] -> GetPrediction(Qmin,Qmax,pT,N10);
-        } else if(type == 11) {
-            prediction = m.experiments[3] -> GetPrediction(Qmin,Qmax,pT,N11);
-        } else if(type == 12) {
-            prediction = m.experiments[4] -> GetPrediction(Qmin,Qmax,pT,N12);
-        } else if(type == 13) {
-            prediction = m.experiments[5] -> GetPrediction(Qmin,Qmax,pT,N13);
-        } else if(type == 14) {
-            prediction = m.experiments[6] -> GetPrediction(Qmin,Qmax,pT,N14);
-        } else if(type == 16) {
-            prediction = m.experiments[7] -> GetPrediction(Qmin,Qmax,pT,N15);
-        } else if(type == 17) {
-            prediction = m.experiments[8] -> GetPrediction(Qmin,Qmax,pT,N16);
-        } else continue;
+       
+        if(m.experiments.find(type) == m.experiments.end()) continue;
+        double prediction = m.experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11],
+                                                                 m_pars[m.experiments[type] -> Name()]);
         std::cout << type << " " << prediction << " " << x[4] << " " << x[5] << std::endl;
     }
 

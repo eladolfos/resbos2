@@ -19,6 +19,11 @@
 #include "ResBos/Settings.hh"
 #include "ResBos/Utility.hh"
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wshadow"
+#include "yaml-cpp/yaml.h"
+#pragma GCC diagnostic pop
+
 #include <iostream>
 
 double pyalem(double q2){
@@ -51,56 +56,131 @@ double pyalem(double q2){
   return alpha0/(1.0-rpigg);
 }//pyalem ->
 
+std::unique_ptr<IO::Settings> NonPertFit::global_settings = nullptr;
+
+namespace YAML {
+template<>
+struct convert<Fitting::Parameter> {
+    static Node encode(const Fitting::Parameter &param) {
+        Node node;
+        node.push_back(param.name);
+        node.push_back(param.fixed_val);
+        node.push_back(param.min_val);
+        node.push_back(param.max_val);
+        node.push_back(param.prior);
+        node.push_back(param.prior_params);
+        node.push_back(param.latexName);
+        node.push_back(param.fixed);
+
+        return node;
+    }
+
+    static bool decode(const Node &node, Fitting::Parameter &param) {
+        if(!node.IsSequence() || node.size() != 8) return false;
+        param.name = node[0].as<std::string>();
+        param.fixed_val = node[1].as<double>();
+        param.min_val = node[2].as<double>();
+        param.max_val = node[3].as<double>();
+        param.prior = node[4].as<std::string>();
+        param.prior_params = node[5].as<std::vector<double>>();
+        param.latexName = node[6].as<std::string>();
+        param.fixed = !node[7].as<bool>();
+
+        return true;
+    }
+};
+
+template<>
+struct convert<ExpType> {
+    static Node encode(const ExpType &type) {
+        Node node;
+        switch(type) {
+            case ExpType::Collider:
+                node.push_back("collider");
+                break;
+            case ExpType::ColliderShape:
+                node.push_back("collider shape");
+                break;
+            case ExpType::Fixed1:
+                node.push_back("fixed1");
+                break;
+            case ExpType::Fixed2:
+                node.push_back("fixed2");
+                break;
+        }
+
+        return node;
+    }
+
+    static bool decode(const Node &node, ExpType &type) {
+        auto name = node.as<std::string>();
+        if(name == "collider") type = ExpType::Collider;
+        else if(name == "collider shape") type = ExpType::ColliderShape;
+        else if(name == "fixed1") type = ExpType::Fixed1;
+        else if(name == "fixed2") type = ExpType::Fixed2;
+        else throw std::runtime_error("Invalid Experiment type" + name + "\n");
+
+        return true;
+    }
+};
+
+template<>
+struct convert<Experiment> {
+    static Node encode(const Experiment &experiment) {
+        Node node;
+        node.push_back(experiment.id);
+        node.push_back(experiment.name);
+        node.push_back(experiment.experiment);
+        node.push_back(experiment.beam);
+        node.push_back(experiment.ecm);
+        node.push_back(experiment.yPz);
+        node.push_back(experiment.fit);
+
+        return node;
+    }
+
+    static bool decode(const Node &node, Experiment &experiment) {
+        if(!node.IsSequence() || node.size() != 7) return false;
+        experiment.id = node[0].as<size_t>();
+        experiment.name = node[1].as<std::string>();
+        experiment.experiment = node[2].as<ExpType>();
+        experiment.beam = node[3].as<std::string>();
+        experiment.ecm = node[4].as<double>();
+        experiment.yPz = node[5].as<double>();
+        experiment.fit = node[6].as<bool>();
+
+        return true;
+    }
+};
+
+}
+
+void NonPertFit::ParseParameters() {
+    YAML::Node paramYAML = YAML::LoadFile(global_settings -> GetSettingString("ParameterFile"));
+    auto parameters = paramYAML["Parameters"];
+    for(auto parameter : parameters) {
+        params.emplace_back(parameter["parameter"].as<Fitting::Parameter>());
+        auto param = params.back();
+        if(!param.IsFixed()) {
+            AddParameter(param.Name(), param.Min(), param.Max(), param.LatexName(), "");
+            if(param.Prior() == "constant") GetParameters().Back().SetPriorConstant();
+            else if(param.Prior() == "gaussian") {
+                auto prior_params = param.PriorParams();
+                GetParameters().Back().SetPrior(
+                        new BCGaussianPrior(prior_params[0], prior_params[1]));
+            } else throw std::runtime_error("Invalid prior " + param.Prior() + '\n');
+        }
+    }
+}
+
 // ---------------------------------------------------------
 NonPertFit::NonPertFit(const std::string& name)
     : BCModel(name)
 {
-    // Define parameters here in the constructor.
-    // Also define their priors, if using built-in priors.
-    // For example:
-    AddParameter("g1", 0, 1, "g_{1}", "");
-    GetParameters().Back().SetPriorConstant();
-    AddParameter("g2", 0, 1, "g_{2}", "");
-    GetParameters().Back().SetPriorConstant();
-    AddParameter("g3", 0, 1, "g_{3}", "");
-    GetParameters().Back().SetPriorConstant();
 
-    // Add in nuisance parameters for the normalization of each experiment
-//    AddParameter("N0",0,5,"ATLAS 7TeV Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N0err));
-//    AddParameter("N1",0,5,"ATLAS 7TeV(shape) Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N1err));
-//    AddParameter("N2",0,5,"ATLAS 8TeV Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N2err));
-//    AddParameter("N3",0,5,"ATLAS 8TeV(shape) Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N3err));
-    AddParameter("N4",0.5,1.5,"CDF1 Norm","");
-    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N4err));
-    AddParameter("N5",0.5,1.5,"CDF2 Norm","");
-    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N5err));
-//    AddParameter("N6",0,5,"CMS 7TeV Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N6err));
-//    AddParameter("N7",0,5,"CMS 7TeV(shape) Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N7err));
-//    AddParameter("N8",0,5,"CMS 8TeV Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N8err));
-//    AddParameter("N9",0,5,"CMS 8TeV(shape) Norm","");
-//    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N9err));
-    AddParameter("N10",0.5,1.5,"D01 Norm","");
-    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N10err));
-    AddParameter("N11",0.5,1.5,"D02 Norm","");
-    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N11err));
-    AddParameter("N12",0,3,"E288200 Norm","");
-    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N12err));
-    AddParameter("N13",0,3,"E288300 Norm","");
-    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N13err));
-    AddParameter("N14",0,3,"E288400 Norm","");
-    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N14err));
-    AddParameter("N15",0,3,"E605 Norm","");
-    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N15err));
-    AddParameter("N16",0,3,"R209 Norm","");
-    GetParameters().Back().SetPrior(new BCGaussianPrior(1,N16err));
+    global_settings = std::unique_ptr<IO::Settings>(new IO::Settings("fitting.config"));
 
+    ParseParameters();
     InitResBos();
 
     // Define observables here, too. For example:
@@ -112,88 +192,62 @@ NonPertFit::NonPertFit(const std::string& name)
 // ---------------------------------------------------------
 NonPertFit::~NonPertFit()
 {
-    // destructor
-    for(auto experiment : experiments) delete experiment;
+}
+
+std::map<std::string, double> NonPertFit::Parameters(const std::vector<double> &pars) const {
+    size_t idx = 0;
+    std::map<std::string, double> result;
+    for(const auto &param : params) {
+        if(param.IsFixed()) result[param.Name()] = param.Value();
+        else result[param.Name()] = pars[idx++];
+    }
+
+    return result;
 }
 
 // ---------------------------------------------------------
 double NonPertFit::LogLikelihood(const std::vector<double>& pars)
 {
-
-    static bool first;
+    static bool first = true;
+    std::map<std::string, double> m_pars = Parameters(pars);
 
     // return the log of the conditional probability p(data|pars).
     // This is where you define your model.
     // BCMath contains many functions you will find helpful.
-    std::vector<double> g{pars[0],pars[1],pars[2]};
-
-//    double N0 = 1.0+N0err*pars[4];
-//    double N1 = 1.0+N1err*pars[5];
-//    double N2 = 1.0+N2err*pars[6];
-//    double N3 = 1.0+N3err*pars[7];
-    double N4 = pars[3];
-    double N5 = pars[4];
-//    double N6 = 1.0+N6err*pars[10];
-//    double N7 = 1.0+N7err*pars[11];
-//    double N8 = 1.0+N8err*pars[12];
-//    double N9 = 1.0+N9err*pars[13];
-    double N10 = pars[5];
-    double N11 = pars[6];
-    // double N12 = pars[7];
-    // double N13 = pars[8];
-    // double N14 = pars[9];
-    // double N15 = pars[10];
-    // double N16 = pars[11];
-
-//    std::vector<double> Norms{N4,N5,N10,N11,N12,N13,N14,N16,N17};
-
-//    resbos -> SetNonPertCoefficients(g);
+    std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"]};
 
     double logl = 0;
     double prediction = 0;
-    for(auto experiment : experiments) experiment -> SetGees(g);
-#pragma omp parallel for
+    for(auto experiment : experiments) experiment.second -> SetGees(g);
+//#pragma omp parallel for
     for(unsigned int i = 0; i < GetNDataPoints(); ++i) {
         // get data point
         std::vector<double>& x = GetDataSet()->GetDataPoint(i).GetValues();
 
-        int type = static_cast<int>(x[0]);
+        size_t type = static_cast<size_t>(x[0]);
         double Qmin = x[1];
         double Qmax = x[2];
         double pT = x[3];
 
-        if(type == 4) {
-            prediction = experiments[0] -> GetPrediction(Qmin,Qmax,pT,N4);
-        // } else if(type == 5) {
-        //     prediction = experiments[1] -> GetPrediction(Qmin,Qmax,pT,N5);
-        // } else if(type == 10) {
-        //     prediction = experiments[2] -> GetPrediction(Qmin,Qmax,pT,N10);
-        // } else if(type == 11) {
-        //     prediction = experiments[3] -> GetPrediction(Qmin,Qmax,pT,N11);
-        // } else if(type == 12) {
-        //     prediction = experiments[4] -> GetPrediction(Qmin,Qmax,pT,N12);
-        // } else if(type == 13) {
-        //     prediction = experiments[5] -> GetPrediction(Qmin,Qmax,pT,N13);
-        // } else if(type == 14) {
-        //     prediction = experiments[6] -> GetPrediction(Qmin,Qmax,pT,N14);
-        // } else if(type == 16) {
-        //     prediction = experiments[7] -> GetPrediction(Qmin,Qmax,pT,N15);
-        // } else if(type == 17) {
-        //     prediction = experiments[8] -> GetPrediction(Qmin,Qmax,pT,N16);
-        } else continue;
-#pragma omp critical
+        if(experiments.find(type) == experiments.end()) continue;
+        else if(experiments[type] -> ToFit()) 
+            prediction = experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11],
+                                                            m_pars[experiments[type] -> Name()]);
+        else continue;
+
+//#pragma omp critical
         logl += BCMath::LogGaus(prediction,x[4],x[5]);
-        if(!first) {
-#pragma omp critical
+        if(first) {
+//#pragma omp critical
             std::cout << type << " " << prediction << " " << x[4] << " " << x[5] << std::endl;
         }
     }
 
-    if(!first) first = true;
+    if(first) first = false;
 
     count++;
     if(count < 20) {
-        std::cout << count << "\t" << logl << "\t" << g[0] << ", " << g[1] << ", " << g[2] << "\t" << N4 << "\t" << N5 << "\t" << N10 << "\t" << N11 << std::endl;
+        std::cout << count << "\t" << logl << "\t" << g[0] << ", " << g[1] << ", " << g[2] << std::endl; //"\t" << N4 << "\t" << N5 << "\t" << N10 << "\t" << N11 << std::endl;
     }
 
     return logl;
@@ -247,24 +301,12 @@ double NonPertFit::Simpson(const size_t& nx, const double& dx, const std::vector
 
 // ---------------------------------------------------------
 void NonPertFit::InitResBos() {
-    Experiment *CDF1 = new Experiment(ExpType::Collider,"ppb",1800,{0.181,0.167,0.003});
-    experiments.push_back(CDF1);
-    Experiment *CDF2 = new Experiment(ExpType::Collider,"ppb",1960,{0.181,0.167,0.003});
-    experiments.push_back(CDF2);
-    Experiment *D01 = new Experiment(ExpType::Collider,"ppb",1800,{0.181,0.167,0.003});
-    experiments.push_back(D01);
-    Experiment *D02 = new Experiment(ExpType::Collider,"ppb",1960,{0.181,0.167,0.003});
-    experiments.push_back(D02);
-    Experiment *E288200 = new Experiment(ExpType::Fixed1,"pCu",19.4,{0.181,0.167,0.003});
-    experiments.push_back(E288200);
-    Experiment *E288300 = new Experiment(ExpType::Fixed1,"pCu",23.8,{0.181,0.167,0.003});
-    experiments.push_back(E288300);
-    Experiment *E288400 = new Experiment(ExpType::Fixed1,"pCu",27.4,{0.181,0.167,0.003});
-    experiments.push_back(E288400);
-    Experiment *E605 = new Experiment(ExpType::Fixed1,"pCu",38.8,{0.181,0.167,0.003});
-    experiments.push_back(E605);
-    Experiment *R209 = new Experiment(ExpType::Fixed2,"pp",62,{0.181,0.167,0.003});
-    experiments.push_back(R209);
+    YAML::Node expYAML = YAML::LoadFile(global_settings -> GetSettingString("ExperimentFile"));
+    for(auto experiment : expYAML["Experiments"]) {
+        auto tmp = std::shared_ptr<Experiment>(new Experiment(experiment["experiment"].as<Experiment>()));
+        experiments[tmp -> Id()] = tmp;
+        experiments[tmp -> Id()] -> Init();
+    }
 }
 
 // ---------------------------------------------------------

@@ -16,6 +16,10 @@
 
 #include <algorithm>
 
+namespace YAML {
+template<typename T>
+struct convert;
+}
 
 enum class ExpType {Collider, ColliderShape, Fixed1, Fixed2};
 
@@ -28,19 +32,58 @@ class Experiment {
     public:
         Experiment();
         Experiment(const ExpType&, const std::string&, const double&,
-                   const std::vector<double>&, const int &id_ = 0, const double &yPz = 0);
+                   const size_t &id_ = 0, const double &yPz = 0);
+        Experiment(const Experiment &other) {
+            fit = other.fit;
+            experiment = other.experiment;
+            name = other.name;
+            beam = other.beam;
+            ecm = other.ecm;
+            resbos = other.resbos;
+            yResults = other.yResults;
+            id = other.id;
+            yPz = other.yPz;
+            QMean = other.QMean;
+            yMean = other.yMean;
+        }
+        Experiment &operator=(const Experiment &other) {
+            fit = other.fit;
+            experiment = other.experiment;
+            name = other.name;
+            beam = other.beam;
+            ecm = other.ecm;
+            resbos = other.resbos;
+            yResults = other.yResults;
+            id = other.id;
+            yPz = other.yPz;
+            QMean = other.QMean;
+            yMean = other.yMean;
+
+            return *this;
+        }
+        void Init();
+        size_t Id() const { return id; }
+        bool ToFit() const { return fit; }
+        std::string Name() const { return name; }
         virtual ~Experiment() = default;
-        double GetPrediction(const double&, const double&, const double&, const double&);
-        void SetGees(std::vector<double> g) { resbos -> GetCalculation() -> SetNonPertCoefficients(g); }
+        double GetPrediction(const double&, const double&, const double&, const double&, const double&);
+        void SetGees(std::vector<double> g) { 
+            resbos -> GetCalculation() -> SetNonPertCoefficients(g); 
+        }
+
+        friend struct YAML::convert<Experiment>;
 
     private:
+        bool fit{};
         ExpType experiment;
+        std::string name, beam;
+        double ecm;
         std::shared_ptr<ResBos::ResBos> resbos;
         std::unique_ptr<ResBos::Calculation> asym, pert;
         std::map<std::pair<double,double>,double> yResults;
-        int id;
+        size_t id;
         double yPz;
-
+        std::map<std::pair<double,double>,double> QMean{}, yMean{};
 };
 
 #endif
