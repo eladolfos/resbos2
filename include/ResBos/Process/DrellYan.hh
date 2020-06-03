@@ -133,6 +133,7 @@ class A0 : public Process {
         size_t GetResumAngular() const { return nResumAngular; }
         InitialState GetInitState() const { return initState; }
         const std::vector<int>& PIDs() const { return pids; }
+        double Charge(const int&, const size_t&) const;
 
         // Information pertaining to the hard part and matrix element
         size_t GetNDim() const { return nDim; }

@@ -46,6 +46,10 @@ void A0::Initialize([[maybe_unused]]const IO::Settings &settings) {
     DLOG_F(INFO,"Photon Coupling to down quarks and electrons: %f,%f",C_E[1],C_O[1]);
 }
 
+double A0::Charge(const int &pid, const size_t&) const {
+    return charge.at(abs(pid));
+}
+
 double A0::ME(const std::vector<double> &psPoint, const std::vector<double> &wgt) const {
     // psPoint[0] = Q
     // psPoint[1] = q_T
@@ -83,7 +87,7 @@ double A0::ME(const std::vector<double> &psPoint, const std::vector<double> &wgt
 }
 
 double A0::GetCoupling(const double &Q) const {
-    return M_PI*pow(alpha(Q*Q),2)*4.0/9.0/Q/Q;
+    return M_PI*pow(alpha(Q),2)*4.0/9.0/Q/Q;
 }
 
 Partons A0::GetPartons(const size_t&) const {
@@ -104,8 +108,8 @@ double A0::CxFCxF(const double &mu, const double &x1, const double &x2, const si
                * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
                * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
         total2 += charge.at(parton.first)
-               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
-               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
+               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu)
+               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu);
     }
 
     if(mode % 2 == 0) return total1+total2;
