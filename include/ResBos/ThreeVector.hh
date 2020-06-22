@@ -4,6 +4,7 @@
 #include <vector>
 #include <array>
 #include <iosfwd>
+#include <cmath>
 
 template<class T, size_t N>
 constexpr size_t getsize(T(&)[N]) {return N;}
@@ -20,6 +21,8 @@ class ThreeVector {
         virtual ~ThreeVector() {};
 
         // Getters
+        double Abs() const { return std::sqrt(Abs2()); }
+        double Abs2() const { return p[0]*p[0] + p[1]*p[1] + p[2]*p[2]; }
         virtual double Px() const {return p[0];}
         virtual double Py() const {return p[1];}
         virtual double Pz() const {return p[2];}
@@ -34,6 +37,12 @@ class ThreeVector {
 
         // Functions
         virtual double Dot(const ThreeVector&) const;
+        ThreeVector Cross(const ThreeVector&) const;
+        double Angle(const ThreeVector&) const;
+        ThreeVector Unit() const { 
+            double norm = std::sqrt(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]);
+            return ThreeVector(p[0]/norm, p[1]/norm, p[2]/norm);
+        }
 
         // Operator Overloads
         ThreeVector& operator=(const ThreeVector&); 

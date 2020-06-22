@@ -329,8 +329,9 @@ double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> 
     double r[2];
     r[0] = x[3];
 
-    if(phiDep) r[1] = x[4];
-    else r[1] = rand->Get();
+    // if(phiDep) r[1] = x[4];
+    // else r[1] = rand->Get();
+    r[1] = x[4];
 
     double theSta = acos(2.0*r[0]-1.0);
     double phiSta = 2.0*pi*r[1];
@@ -368,7 +369,8 @@ double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> 
     FourVector pL1CS(pCMl1*sThe*cPhi,pCMl1*sThe*sPhi,pCMl1*cThe,ECMl1);
     FourVector pQ(qt*cos(phiQ),qt*sin(phiQ),tmQ*sinh(yb),tmQ*cosh(yb));
     
-    //X, Y, Z unit vectors in the CS frame, given in the lab frame
+    // X, Y, Z unit vectors in the CS frame, given in the lab frame
+    // X = -Q/(Qt Mt) * (q+ nmu + q- nbarmu - MT^2/Q^2 qmu)
     FourVector pX(tmQ*cos(phiQ)/Q,tmQ*sin(phiQ)/Q,pQ.Pz()*qt/tmQ/Q,pQ.E()*qt/tmQ/Q);
     FourVector pZ(0,0,pQ.E()/tmQ,pQ.Pz()/tmQ);
     FourVector pY = GetYVect(Q,pQ,pX,pZ);
@@ -378,6 +380,9 @@ double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> 
         pL1[i] = ECMl1*pQ[i]/Q+pCMl1*(sThe*cPhi*pX[i]+sThe*sPhi*pY[i]+cThe*pZ[i]); 
         pL2[i] = ECMl2*pQ[i]/Q-pCMl1*(sThe*cPhi*pX[i]+sThe*sPhi*pY[i]+cThe*pZ[i]); 
     }
+
+    // std::cout << "pl1: " << pL1 << " pl2: " << pL2 << std::endl;
+    // std::cout << "Px: " << pX << " Py: " << pY << " Pz: " << pZ << std::endl;
 
     //Check the masses
     if(Mass[1] > 1E-8 || Mass[2] > 1E-8) {
@@ -403,7 +408,7 @@ double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> 
 
 // Function to calculate the LeviCevita symbol, and can actually be done at compile time for speed
 constexpr int LeviCevita(const int i, const int j, const int k, const int l) {
-    return (i==j||i==k||i==l||j==k||j==l||k==l) ? 0 : (i-j)*(i-k)*(i-l)*(j-k)*(j-l)*(k-l)/12;
+    return (i==j||i==k||i==l||j==k||j==l||k==l) ? 0 : -(i-j)*(i-k)*(i-l)*(j-k)*(j-l)*(k-l)/12;
 }
 
 // Calculate the remaining vector needed for the transformation between CS-Frame and Lab Frame

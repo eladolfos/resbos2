@@ -32,6 +32,19 @@ double ThreeVector::Dot(const ThreeVector& other) const {
     return *this * other;
 }
 
+ThreeVector ThreeVector::Cross(const ThreeVector &other) const {
+    return {p[1]*other[2]-p[2]*other[1],
+            p[2]*other[0]-p[0]*other[2],
+            p[0]*other[1]-p[1]*other[0]};
+}
+
+double ThreeVector::Angle(const ThreeVector &other) const {
+    const double dotProd = Unit().Dot(other.Unit());
+    if(dotProd > 1.0) return 0.0;
+    if(dotProd < -1.0) return M_PI;
+    return std::acos(dotProd);
+}
+
 ThreeVector& ThreeVector::operator=(const ThreeVector& other) {
     p = other.p;
 

@@ -1,8 +1,10 @@
 #include "ResBos/FourVector.hh"
+#include "ResBos/Lorentz.hh"
 #include "ResBos/ThreeVector.hh"
 #include "ResBos/Histogram.hh"
 
 #include <iostream>
+#include <cmath>
 
 using namespace ResBos;
 typedef HistogramCollection HC;
@@ -34,6 +36,27 @@ void HC::InitializeHists() {
         60.,65.,70.,75.,80.,85.,90.,95.,100
     };
     AddHistogram(qtBins2,"qt2");
+
+
+    std::vector<double> angularBins = {
+        0.0, 2.5, 5.0, 8.0, 11.4, 14.9, 18.5, 22.0,
+        25.5, 29.0, 32.6, 36.4, 40.4, 44.9, 50.2, 56.4, 
+        63.9, 73.4, 85.4, 105.0, 132.0, 173.0, 253.0, 600.0
+    };
+
+    AddHistogram(angularBins, "pt");
+    AddHistogram(angularBins, "A0");
+    AddHistogram(angularBins, "A1");
+    AddHistogram(angularBins, "A2");
+    AddHistogram(angularBins, "A3");
+    AddHistogram(angularBins, "A4");
+    AddHistogram(angularBins, "A5");
+    AddHistogram(angularBins, "A6");
+    AddHistogram(angularBins, "A7");
+}
+
+constexpr int LeviCevita(const int i, const int j, const int k, const int l) {
+    return (i==j||i==k||i==l||j==k||j==l||k==l) ? 0 : -(i-j)*(i-k)*(i-l)*(j-k)*(j-l)*(k-l)/12;
 }
 
 // Here all the histograms are filled. They can be accessed through the hists 
@@ -44,17 +67,106 @@ bool HC::FillHists(const std::vector<int>& pids, const std::vector<FourVector>& 
     FourVector electron = FourVector(), 
                positron = FourVector(), 
                Zboson = FourVector();
-    for(size_t i = 0; i < pids.size(); ++i) {
-        if(pids[i] == 11 || (pids[i] == 22 && i != 1)) electron = momenta[i];
-        else if(pids[i] == -11 || pids[i] == 22) positron = momenta[i];
-        else if(pids[i] == 23 || pids[i] == 25) Zboson = momenta[i];
-    }
+    // for(size_t i = 0; i < pids.size(); ++i) {
+    //     if(pids[i] == 11) electron = momenta[i];
+    //     else if(pids[i] == -11) positron = momenta[i];
+    //     else if(pids[i] == 23) Zboson = momenta[i];
+    // }
+    Zboson = momenta[0];
+    electron = momenta[1];
+    positron = momenta[2];
 
     // Calculate the transverse momentum of the electron, positron and Z, and fill the histograms
     hists["pt_e"] -> Fill(electron.Pt(), wgt); 
     hists["pt_p"] -> Fill(positron.Pt(), wgt); 
     hists["qt"] -> Fill(Zboson.Pt(), wgt);
     hists["qt2"] -> Fill(Zboson.Pt(), wgt);
+
+    // Angular calculation
+    /*
+    double sign = std::abs(Zboson.Pz())/Zboson.Pz();
+    FourVector p1(0, 0, sign*4000, 4000);
+    FourVector p2(0, 0, -sign*4000, 4000);
+    ThreeVector CS = -Zboson.BoostVector();
+    FourVector boostedE = electron;
+    FourVector boostedP = positron;
+    FourVector boostedZ = Zboson;
+    boostedE.Boost(CS);
+    boostedP.Boost(CS);
+    boostedZ.Boost(CS);
+    p1.Boost(CS);
+    p2.Boost(CS);
+    ThreeVector CSAxis = (p1.GetVect().Unit() - p2.GetVect().Unit()).Unit();
+    ThreeVector yAxis = (p1.GetVect().Unit().Cross(p2.GetVect().Unit())).Unit();
+    ThreeVector xAxis = -yAxis.Cross(CSAxis).Unit();
+    */
+    
+    double Q = Zboson.M();
+    double MT = sqrt(Zboson.M2() + Zboson.Pt2());
+    double qp = (Zboson.E() + Zboson.Pz())/sqrt(2);
+    double qm = (Zboson.E() - Zboson.Pz())/sqrt(2);
+    FourVector n(0, 0, 1, 1);
+    n /= sqrt(2);
+    FourVector nb(0, 0, -1, 1);
+    nb /= sqrt(2);
+    const FourVector CSAxis = (qp*n - qm*nb)/MT;
+    const FourVector xAxis = -Q/(Zboson.Pt()*MT)*(qp*n+qm*nb-MT*MT/Q/Q*Zboson);
+    FourVector yAxis = {0,0,0,0};
+    for(int i = 0; i < 4; i++){
+         for(int j = 0; j < 4; j++) {
+             for(int k = 0; k < 4; k++) {
+                 for(int l = 0; l < 4; l++) {
+                     int LC = LeviCevita(i,j,k,l);
+                     if(LC==0) continue;
+                     yAxis[l]+=Zboson[i]*xAxis[j]*CSAxis[k]/Q*LC;
+                 }
+             }
+         }
+    }
+
+    yAxis[3] = -yAxis[3];
+
+    // const double costheta = std::cos(boostedE.GetVect().Angle(CSAxis));
+    // const double sintheta = 1.0-costheta*costheta;
+    // double phi = std::atan2(boostedE.GetVect().Dot(yAxis),
+    //                         boostedE.GetVect().Dot(xAxis));
+    // if(phi < 0) phi += 2*M_PI;
+    
+    double m = Zboson.M();
+    double mT = sqrt(m*m + Zboson.Pt2());
+    double sign = Zboson.Pz()/std::abs(Zboson.Pz());
+    double eplus = (electron.E() + electron.Pz())/sqrt(2.0);
+    double eminus = (electron.E() - electron.Pz())/sqrt(2.0);
+    double pplus = (positron.E() + positron.Pz())/sqrt(2.0);
+    double pminus = (positron.E() - positron.Pz())/sqrt(2.0);
+
+    double costheta = sign*2.0*(eplus*pminus-eminus*pplus);
+    costheta /= (m*mT);
+    double sintheta = sqrt(1.0 - costheta*costheta);
+
+    double cosphi = 2.0*(eplus*eminus-pplus*pminus);
+    cosphi /= (Zboson.Pt()*mT*sintheta);
+
+    double pDotY = electron*yAxis;
+    double sinphi = -2/(m*sintheta)*sign*pDotY;
+
+    double A0 = (10.0/3.0*(1.0-3.0*costheta*costheta)+2.0/3.0)*wgt;
+    double A1 = 10.0*sintheta*costheta*cosphi*wgt;
+    double A2 = 10.0*sintheta*sintheta*(cosphi*cosphi-sinphi*sinphi)*wgt;
+    double A3 = 4.0*sintheta*cosphi*wgt;
+    double A4 = 4.0*costheta*wgt;
+    double A5 = 5.0*sintheta*sintheta*2*sinphi*cosphi*wgt;
+    double A6 = 10.0*sintheta*costheta*sinphi*wgt;
+    double A7 = 4.0*sintheta*sinphi*wgt;
+    hists["pt"] -> Fill(Zboson.Pt(), wgt);
+    hists["A0"] -> Fill(Zboson.Pt(), A0);
+    hists["A1"] -> Fill(Zboson.Pt(), A1);
+    hists["A2"] -> Fill(Zboson.Pt(), A2);
+    hists["A3"] -> Fill(Zboson.Pt(), A3);
+    hists["A4"] -> Fill(Zboson.Pt(), A4);
+    hists["A5"] -> Fill(Zboson.Pt(), A5);
+    hists["A6"] -> Fill(Zboson.Pt(), A6);
+    hists["A7"] -> Fill(Zboson.Pt(), A7);
 
     // Transverse momentum can also be calculated from the electron and positron
     hists["qtNorm"] -> Fill((electron+positron).Pt(), wgt);
@@ -68,6 +180,16 @@ bool HC::FillHists(const std::vector<int>& pids, const std::vector<FourVector>& 
 bool HC::Finalize() {
     // Here we normalize the qtNorm histogram to 1
     hists["qtNorm"] -> Normalize();
+
+
+    hists["A0"] -> Ratio(*hists["pt"]);
+    hists["A1"] -> Ratio(*hists["pt"]);
+    hists["A2"] -> Ratio(*hists["pt"]);
+    hists["A3"] -> Ratio(*hists["pt"]);
+    hists["A4"] -> Ratio(*hists["pt"]);
+    hists["A5"] -> Ratio(*hists["pt"]);
+    hists["A6"] -> Ratio(*hists["pt"]);
+    hists["A7"] -> Ratio(*hists["pt"]);
 
     // This is a flag to let the ResBos code know if the finalization was preformed successfully.
     return true;

@@ -163,10 +163,10 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
                 case 1:
                     SigA4[i] = wgt[i*wgt.size()/nChannels+j];
                     break;
-                case 2:
+                case 3:
                     SigA1[i] = wgt[i*wgt.size()/nChannels+j];
                     break;
-                case 3:
+                case 2:
                     SigA0[i] = wgt[i*wgt.size()/nChannels+j];
                     SigA2[i] = wgt[i*wgt.size()/nChannels+j];
                     break;

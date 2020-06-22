@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <iostream>
+#include <cmath>
 
 namespace ResBos {
 
@@ -12,6 +13,8 @@ Histogram::Histogram(const size_t& nbins, const double& lower, const double& upp
                     name{name_}, path{path_} {
     binvals = std::vector<double>();
     binvals.resize(nbins,0);
+    errors = std::vector<double>();
+    errors.resize(nbins,0);
     double binsize = (upper-lower)/nbins;
     for(size_t i = 0; i <= nbins; ++i) {
         binedges.push_back(lower+i*binsize);
@@ -22,6 +25,8 @@ Histogram::Histogram(const std::vector<double>& binedges_, const std::string& na
                     name{name_}, path{path_}, binedges{binedges_} {
     binvals = std::vector<double>();
     binvals.resize(binedges.size()-1,0);
+    errors = std::vector<double>();
+    errors.resize(binedges.size()-1,0);
     for(size_t i = 0; i < binvals.size(); ++i) {
         if(binedges[i]>binedges[i+1]) throw std::runtime_error("Bin edges must be in increasing order!");
         if(binedges[i]==binedges[i+1]) throw std::runtime_error("Bin edges must not be identical!");
@@ -40,6 +45,7 @@ void Histogram::Fill(const double& x, const double& wgt) {
     const int loc = FindBin(x);
     if(loc > 0) {
         binvals[loc-1] += wgt/(binedges[loc]-binedges[loc-1]);
+        errors[loc-1] += pow(wgt/(binedges[loc]-binedges[loc-1]), 2);
     }
 }
 
@@ -75,6 +81,17 @@ double Histogram::Integral(const size_t& lower, const size_t& upper) const {
     return integral;
 }
 
+void Histogram::Ratio(const Histogram &other) {
+    if(other.binedges != binedges)
+        throw std::runtime_error("Histograms must have same bins to take ratio");
+    for(size_t i = 0; i < binvals.size(); ++i) {
+        double tmp = binvals[i];
+        binvals[i] /= other.binvals[i];
+        errors[i] = pow(binvals[i], 2)*(errors[i]/pow(tmp, 2) 
+                                       +other.errors[i]/pow(other.binvals[i], 2));
+    } 
+}
+
 void Histogram::Save() const {
     std::cout << name << std::endl;
     std::cout << "bin edges:\t\tbin value:" << std::endl;
@@ -86,9 +103,10 @@ void Histogram::Save() const {
 void Histogram::Save(const std::string& filename) const {
     std::ofstream out(path+filename+".txt");
     out << name << std::endl;
-    out << "bin edges:\t\tbin value:" << std::endl;
+    out << "bin edges:\t\tbin value:\t\tbin error:" << std::endl;
     for(size_t i = 0; i < binvals.size(); ++i) {
-        out << binedges[i] << "-" << binedges[i+1] << "\t\t" << binvals[i] << std::endl;
+        out << binedges[i] << "-" << binedges[i+1] << "\t\t" << binvals[i];
+        out << "\t\t" << std::sqrt(errors[i]) << std::endl;
     }
 }
 

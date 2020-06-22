@@ -5,6 +5,10 @@
 #include "ResBos/FourVector.hh"
 #include "ResBos/ThreeVector.hh"
 
+const FourVector FourVector::XVEC(1, 0, 0, 1);
+const FourVector FourVector::YVEC(0, 1, 0, 1);
+const FourVector FourVector::ZVEC(0, 0, 1, 1);
+
 FourVector::FourVector(const double& px, const double& py, const double& pz, const double& e) {
     p[0] = px;
     p[1] = py;
@@ -19,6 +23,10 @@ FourVector::FourVector(const std::vector<double>& p_) {
 
 FourVector::FourVector(const FourVector& other) {
     p = other.p;
+}
+
+FourVector::FourVector(const double &E, const ThreeVector &v) {
+    p = {v[0], v[1], v[2], E};
 }
 
 FourVector::~FourVector() {}
@@ -43,6 +51,14 @@ double FourVector::Phi() const {
     return phi;
 }
 
+double FourVector::CosTheta() const {
+    return std::max(std::min(p[2]/P(), 1.0), -1.0);
+}
+
+double FourVector::Theta() const {
+    return std::acos(CosTheta());
+}
+
 double FourVector::Rapidity() const {
     return 0.5*log((p[3]+p[2])/(p[3]-p[2]));
 }
@@ -51,6 +67,17 @@ double FourVector::DeltaR(const FourVector& v) const {
     double DEta = Rapidity() - v.Rapidity();
     double DPhi = Phi() - v.Phi();
     return sqrt(DEta*DEta+DPhi*DPhi);
+}
+
+double FourVector::Angle(const FourVector &other) const {
+    const ThreeVector self3 = GetVect();
+    const ThreeVector other3 = other.GetVect();
+    return self3.Angle(other3);
+}
+
+double FourVector::Angle(const ThreeVector &other) const {
+    const ThreeVector self3 = GetVect();
+    return self3.Angle(other);
 }
 
 ThreeVector FourVector::GetVect() const {
@@ -171,19 +198,19 @@ bool FourVector::operator==(const FourVector& other) const {
     return p==other.p;
 }
 
-double FourVector::operator()(const int& i) const {
+double FourVector::operator()(const size_t& i) const {
     return p[i];
 }
 
-double FourVector::operator[](const int& i) const {
+double FourVector::operator[](const size_t& i) const {
     return p[i];
 }
 
-double& FourVector::operator()(const int& i) {
+double& FourVector::operator()(const size_t& i) {
     return p[i];
 }
 
-double& FourVector::operator[](const int& i) {
+double& FourVector::operator[](const size_t& i) {
     return p[i];
 }
 

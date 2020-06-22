@@ -39,11 +39,16 @@ class Histogram {
         virtual void Normalize(const double& norm=1.0);
         virtual double Integral() const;
         virtual double Integral(const size_t&, const size_t&) const;
+        virtual void Ratio(const Histogram&);
         virtual void Save() const;
         virtual void Save(const std::string&) const;
 
         virtual void SetName(const std::string& name_) {name = name_;}
         virtual void SetPath(const std::string& path_) {path = path_;}
+
+        virtual double& BinContent(const size_t& bin) { return binvals[bin]; }
+        virtual double BinContent(const size_t& bin) const { return binvals[bin]; }
+        virtual size_t NBins() const { return binvals.size(); }
 
         virtual std::string GetName() const {return name;}
 
@@ -51,6 +56,7 @@ class Histogram {
         std::string name, path; 
         std::vector<double> binedges;
         std::vector<double> binvals;
+        std::vector<double> errors;
         int FindBin(const double&) const;
         std::mutex fillHist;
 };

@@ -24,6 +24,7 @@ target_sources(ResbosUtilities
     LHEF3.cc
     LHEFResBos.cc
     loguru.cpp
+    Lorentz.cc
     #    Log.cc
     MPI.cc
     OgataQuad.cc

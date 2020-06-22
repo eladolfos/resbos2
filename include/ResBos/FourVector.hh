@@ -4,6 +4,7 @@
 #include <vector>
 #include <array>
 #include <iosfwd>
+#include <cmath>
 
 class ThreeVector;
 
@@ -16,9 +17,12 @@ class FourVector {
         FourVector(const std::vector<double>&);
         FourVector(const std::array<double,4>& p_) : p(p_) {}
         FourVector(const FourVector&);
+        FourVector(const double&, const ThreeVector&);
         constexpr FourVector(FourVector&&) = default;
 
         // Getters
+        double P2() const { return Pt2()+p[2]*p[2]; }
+        double P() const { return std::sqrt(P2()); }
         virtual double Px() const {return p[0];}
         virtual double Py() const {return p[1];}
         virtual double Pz() const {return p[2];}
@@ -29,8 +33,11 @@ class FourVector {
         virtual double Pt() const;
         virtual double Phi() const;
         virtual double Rapidity() const;
+        double CosTheta() const;
+        double Theta() const;
         virtual double DeltaR(const FourVector&) const;
         virtual ThreeVector GetVect() const;
+        FourVector Perp() const { return FourVector(p[0], p[1], 0, 0); }
         
         // Setters
         virtual void SetPxPyPzE(const double&, const double&, const double&, const double&);
@@ -47,6 +54,8 @@ class FourVector {
         virtual void Boost(const double&, const double&, const double&);
         virtual ThreeVector BoostVector() const;
         virtual double Dot(const FourVector&) const;
+        virtual double Angle(const FourVector&) const;
+        virtual double Angle(const ThreeVector&) const;
 
         // Operator Overloads
         FourVector& operator=(const FourVector&); 
@@ -68,14 +77,19 @@ class FourVector {
         bool operator!=(const FourVector& other) const {return !(*this == other);}
 
         // Access Operators
-        double operator()(const int&) const; 
-        double operator[](const int&) const;
-        double& operator()(const int&); 
-        double& operator[](const int&);
+        double operator()(const size_t&) const; 
+        double operator[](const size_t&) const;
+        double& operator()(const size_t&); 
+        double& operator[](const size_t&);
 
         // Stream Operators
         friend std::ostream& operator<<(std::ostream&, const FourVector&); 
         friend std::istream& operator>>(std::istream&, FourVector&); 
+
+        // Static axes
+        static const FourVector XVEC;
+        static const FourVector YVEC;
+        static const FourVector ZVEC;
 
     private:
         std::array<double,4> p;
