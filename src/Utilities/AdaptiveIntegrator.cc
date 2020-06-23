@@ -1,5 +1,7 @@
 #include <algorithm>
 #include <numeric>
+#include <cmath>
+#include <cstdlib>
 
 #include "ResBos/AdaptiveIntegrator.hh"
 #include "ResBos/loguru.hpp"
