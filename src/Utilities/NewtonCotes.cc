@@ -1,4 +1,6 @@
 #include "ResBos/NewtonCotes.hh"
+#include <cmath>
+#include <cstdlib>
 
 using namespace Utility;
 
