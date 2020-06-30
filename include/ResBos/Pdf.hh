@@ -44,6 +44,7 @@ namespace Utility {
             virtual int nPDFs() const {return set.size();}
             LHAPDF::PDFUncertainty Uncertainty(std::vector<double>,double) const;
             virtual double qMin() const {return pdf -> qMin();}
+            virtual double qMax() const {return pdf -> qMax();}
 
             virtual int GetISet() const {return iSet;}
             virtual std::string GetName() const {return pdfName;}
