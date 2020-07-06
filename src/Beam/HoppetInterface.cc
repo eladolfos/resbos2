@@ -16,9 +16,7 @@ namespace Utility {
     void LHAsub(const double& x, const double& Q, double *res) {
         std::vector<double> xfxVec;
         Instance -> xfxQ(x,Q,xfxVec);
-        for(size_t i = 0; i < xfxVec.size(); i++) {
-            res[i] = xfxVec[i];
-        }
+        res = xfxVec.data();
     }
 
     // Initialize Hoppet
@@ -28,7 +26,7 @@ namespace Utility {
 
         const double ymax = 20.0;
         constexpr double dy = 0.1;
-        const double Qmin = Instance -> qMin();
+        const double Qmin = (1+3E-10)*Instance -> qMin();
         const double Qmax = Instance -> qMax();
         constexpr double dlnlnQ = dy/4;
         constexpr int nloop = 3;
@@ -38,13 +36,13 @@ namespace Utility {
 
         const double mc = Instance -> info().get_entry_as<double>("MCharm");
         const double mb = Instance -> info().get_entry_as<double>("MBottom");
-        const double mt = 1E99; // Instance -> info().get_entry_as<double>("MTop");
+        constexpr double mt = 1E99; // Instance -> info().get_entry_as<double>("MTop");
         hoppetSetPoleMassVFN(mc,mb,mt);
 
         const double asQ0 = Instance -> info().get_entry_as<double>("AlphaS_MZ");
         const double Q0alphas = Instance -> info().get_entry_as<double>("MZ"); 
         const int asOrder = Instance -> info().get_entry_as<int>("AlphaS_OrderQCD");
-        hoppetPreEvolve(asQ0, Q0alphas, asOrder+1, 1, Instance -> qMin()); 
+        hoppetPreEvolve(asQ0, Q0alphas, asOrder+1, 1, Qmin); 
         hoppetCachedEvolve(LHAsub);
     }
 
