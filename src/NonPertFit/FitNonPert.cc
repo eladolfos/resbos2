@@ -20,7 +20,7 @@ int main()
     BCLog::OpenLog("log.txt", BCLog::detail, BCLog::detail);
 
     // create new NonPertFit object
-    NonPertFit m("SIYY-g");
+    NonPertFit m(global_settings -> GetSettingString("FitName"));
 
     // set precision
     std::string precision = NonPertFit::global_settings -> GetSettingString("Precision");
