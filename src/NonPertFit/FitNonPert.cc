@@ -18,9 +18,10 @@ int main()
 
     // open log file
     BCLog::OpenLog("log.txt", BCLog::detail, BCLog::detail);
+    NonPertFit::global_settings = std::unique_ptr<IO::Settings>(new IO::Settings("fitting.config"));
 
     // create new NonPertFit object
-    NonPertFit m(global_settings -> GetSettingString("FitName"));
+    NonPertFit m(NonPertFit::global_settings -> GetSettingString("FitName"));
 
     // set precision
     std::string precision = NonPertFit::global_settings -> GetSettingString("Precision");

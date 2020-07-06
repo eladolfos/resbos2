@@ -180,8 +180,6 @@ NonPertFit::NonPertFit(const std::string& name)
     : BCModel(name)
 {
 
-    global_settings = std::unique_ptr<IO::Settings>(new IO::Settings("fitting.config"));
-
     ParseParameters();
     InitResBos();
 
