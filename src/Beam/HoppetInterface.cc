@@ -16,7 +16,8 @@ namespace Utility {
     void LHAsub(const double& x, const double& Q, double *res) {
         std::vector<double> xfxVec;
         Instance -> xfxQ(x,Q,xfxVec);
-        res = xfxVec.data();
+        for(std::size_t i = 0; i < xfxVec.size(); ++i)
+            res[i] = xfxVec[i];
     }
 
     // Initialize Hoppet
@@ -26,7 +27,7 @@ namespace Utility {
 
         const double ymax = 20.0;
         constexpr double dy = 0.1;
-        const double Qmin = (1+3E-10)*Instance -> qMin();
+        const double Qmin = Instance -> qMin();
         const double Qmax = Instance -> qMax();
         constexpr double dlnlnQ = dy/4;
         constexpr int nloop = 3;
