@@ -224,6 +224,7 @@ namespace Utility {
             static constexpr size_t maxN = 50000;
             static constexpr std::array<double, maxN> jnZeros = besselZero;
             std::array<double, maxN> xi, w;
+            static constexpr double hDefault = 1e-2;
     };
 
     inline double BesJ0(double x){return j0(x);}

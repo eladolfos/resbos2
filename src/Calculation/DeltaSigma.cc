@@ -85,7 +85,7 @@ namespace ResBos {
         delSig = CalcTerms(x1,x2,Q,qt);
         for(size_t i = 0; i < delSig.size(); i++) {
             delSig[i] *= hbarc2/pow(ecm,2)*coupl;
-            LOG_F(INFO,"DelSig(%d,%f,%f,%f) = %f",i,Q,qt,y,delSig[i]);
+            DLOG_F(INFO,"DelSig(%d,%f,%f,%f) = %f",i,Q,qt,y,delSig[i]);
         }
         return delSig;
     }

@@ -142,7 +142,7 @@ namespace ResBos {
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
             // Obtain the result in terms of pb instead of 1/GeV^2
             resum[resumMode] = resTot[resumMode]*coupl*QCD::hbarc2/pow(ecm,2)*HardPart*qt;
-            LOG_F(INFO,"Resummed(%zu,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
+            DLOG_F(INFO,"Resummed(%zu,%f,%f,%f) = %f", resumMode,Q,qt,y,resum[resumMode]);
         }
 #else //FITTING
         // Preform integral over the zeros of the bessel function using an accelerated series approach
@@ -157,7 +157,7 @@ namespace ResBos {
 
         // Obtain the result in terms of pb instead of 1/GeV^2
         resum[0] = resTot*coupl*QCD::hbarc2/pow(ecm,2)*2*qt*HardPart;
-        LOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", 0,Q,qt,y,resum[0]);
+        DLOG_F(INFO,"Resummed(%d,%f,%f,%f) = %f", 0,Q,qt,y,resum[0]);
 #endif //FITTING
 
         return resum;

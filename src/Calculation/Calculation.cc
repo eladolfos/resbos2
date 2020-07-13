@@ -287,6 +287,7 @@ namespace ResBos {
         ProgressBar pb(qVals.size()*qTVals.size()*yVals.size());
         for(auto q : qVals) {
             for(auto y : yVals) {
+                LOG_F(INFO, "Calculating grid for Q = %.2f; y = %.2f", q, y);
                 for(auto qT : qTVals) {
                     pb.Update(1);
                     pb.Display();

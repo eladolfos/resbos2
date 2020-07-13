@@ -194,7 +194,7 @@ namespace Utility {
 
         max_aerr = std::abs(max_aerr);
         max_rerr = std::abs(max_rerr);
-        LOG_IF_F(WARNING, i == N,
+        LOG_IF_F(WARNING, i == N && h != hDefault,
                  "OgataQuad %i %e: Precision of %e and %e reached, requested rerr = %e, aerr = %e",
                  i, h, max_rerr, max_aerr, rerr, aerr);
         return result;
@@ -276,7 +276,7 @@ namespace Utility {
                            const double &rerr, const double &aerr) const noexcept {
         double hu = GetHu(g, q, Q);
         double ht = GetHt(hu);
-        if(ht > 0.01) ht = 0.01;
+        if(ht > 0.01) ht = hDefault;
         auto f = [&](const double &x) { return g(x/q)/q; };
         return OgataT(f, ht, rerr, aerr);
     }
@@ -286,7 +286,7 @@ namespace Utility {
                                         const double &rerr, const double &aerr) const noexcept {
         double hu = GetHu(g, q, Q);
         double ht = GetHt(hu);
-        if(ht > 0.01) ht = 0.01;
+        if(ht > 0.01) ht = hDefault;
         auto f = [&](const double &x) { 
             auto results = g(x/q);
             for(auto& result : results) result /= q;

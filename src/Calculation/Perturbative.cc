@@ -86,7 +86,7 @@ namespace ResBos {
 
         for(size_t i = 0; i < pert.size(); i++) {
             pert[i] = hbarc2*alpi*coupl*M_PI*(x1Result[i]+x2Result[i])*2*qt;
-            LOG_F(INFO,"Pert(%d,%f,%f,%f) = %f",i,Q,qt,y,pert[i]);
+            DLOG_F(INFO,"Pert(%d,%f,%f,%f) = %f",i,Q,qt,y,pert[i]);
         }
             
         return pert;
