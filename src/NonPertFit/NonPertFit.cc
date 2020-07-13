@@ -216,6 +216,9 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
     // BCMath contains many functions you will find helpful.
     std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"]};
 
+    if(std::abs(g[2])*2*pow(0.01, 0.2) < g[0] && g[2] < 0)
+        return -1e99;
+
     double logl = 0;
     double prediction = 0;
     for(auto experiment : experiments) experiment.second -> SetGees(g);
