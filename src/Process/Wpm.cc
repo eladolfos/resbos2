@@ -94,11 +94,12 @@ double Wpm::GetPert(double x1, double x2, double sh, double th, double uh, doubl
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
     int signQQB = 1, signG1 = 1, signG2 = 1, signG3 = 1, signG4 = 1;
-    if(mode % nAngular == 1) {
+    // Order so that the order of the vector matches that of the original ResBos grid
+    if(mode % nAngular == 3) {
         signQQB = -1;
         signG2 = -1;
         signG4 = -1;
-    } else if(mode % nAngular == 3) {
+    } else if(mode % nAngular == 1) {
         signQQB = -1;
         signG1 = -1;
         signG4 = -1;
