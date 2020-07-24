@@ -100,12 +100,16 @@ int main()
 
     // print results of the analysis into a text file
     m.PrintSummary();
+    m.CalculateCorrelationMatrix();
 
     // Check data one last time
     std::vector<double> pars = m.GetBestFitParameters();
     std::map<std::string, double> m_pars = m.Parameters(pars);
     std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"]};
     for(auto experiment : m.experiments) experiment.second -> SetGees(g);
+
+    size_t lastType = 0;
+    double chi2 = 0;
     for(unsigned int i = 0; i < m.GetNDataPoints(); ++i) {
         // get data point
         std::vector<double>& x = m.GetDataSet()->GetDataPoint(i).GetValues();
@@ -116,10 +120,37 @@ int main()
         double pT = x[3];
        
         if(m.experiments.find(type) == m.experiments.end()) continue;
-        double prediction = m.experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11],
-                                                                 m_pars[m.experiments[type] -> Name()]);
-        std::cout << type << " " << prediction << " " << x[4] << " " << x[5] << std::endl;
+        double prediction = m.experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11]);
+        double norm = m_pars[m.experiments[type] -> Name()];
+        double residue = (prediction - norm*x[4])/x[5];
+        chi2 += residue*residue;
+        if(lastType != type) {
+            BCLog::Out(BCLog::LogLevel::summary, "");
+            BCLog::Out(BCLog::LogLevel::summary,
+                       fmt::format(" Experiment: {}", m.experiments[type]->Name()));
+            BCLog::Out(BCLog::LogLevel::summary,
+                       fmt::format(" ============{}",
+                           std::string(m.experiments[type]->Name().size(), '=')));
+            BCLog::Out(BCLog::LogLevel::summary,
+                    fmt::format("  {:<9}  {:<9}  {:<9}  {:<10}",
+                    "Theory", "Data", "Uncert.", "Residue"));
+            BCLog::Out(BCLog::LogLevel::summary,
+                    fmt::format("  {:-<9}  {:-<9}  {:-<9}  {:-<10}",
+                    "", "", "", ""));
+            lastType = type;
+        }
+        BCLog::Out(BCLog::LogLevel::summary,
+                fmt::format("  {:.3e}  {:.3e}  {:.3e}  {:>.3e}",
+                    prediction, norm*x[4], x[5], residue));
     }
+
+    BCLog::Out(BCLog::LogLevel::summary, "");
+    BCLog::Out(BCLog::LogLevel::summary, " Final Result");
+    BCLog::Out(BCLog::LogLevel::summary, " ============");
+    BCLog::Out(BCLog::LogLevel::summary, fmt::format("  Total Chi2: {}", chi2));
+    BCLog::Out(BCLog::LogLevel::summary, fmt::format("  N_dof: {}", m.GetNDoF()));
+    BCLog::Out(BCLog::LogLevel::summary, fmt::format("  Chi2/N_dof: {}", chi2/m.GetNDoF()));
+    BCLog::Out(BCLog::LogLevel::summary, "");
 
     // close log file
     BCLog::OutSummary("Exiting");

@@ -18,6 +18,9 @@
 #include "ResBos/ResBos.hh"
 #include "ResBos/Settings.hh"
 #include "ResBos/Utility.hh"
+#include "fmt/format.h"
+
+#include "TH2.h"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshadow"
@@ -216,11 +219,19 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
     // BCMath contains many functions you will find helpful.
     std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"]};
 
-    if(std::abs(g[2])*2*pow(0.01, 0.2) < g[0] && g[2] < 0)
+    if(first) {
+        BCLog::Out(BCLog::LogLevel::detail,
+            "Calculating First Iteration:");
+        BCLog::Out(BCLog::LogLevel::detail,
+            "============================");
+    }
+
+    if(std::abs(g[2])*2*pow(1e6, 0.2) > g[0] && g[2] < 0)
         return -1e99;
 
     double logl = 0;
     double prediction = 0;
+    size_t lastType = 0;
     for(auto experiment : experiments) experiment.second -> SetGees(g);
 //#pragma omp parallel for
     for(unsigned int i = 0; i < GetNDataPoints(); ++i) {
@@ -234,24 +245,51 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
 
         if(experiments.find(type) == experiments.end()) continue;
         else if(experiments[type] -> ToFit()) 
-            prediction = experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11],
-                                                            m_pars[experiments[type] -> Name()]);
+            prediction = experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11]);
         else continue;
 
+        double norm = m_pars[experiments[type] -> Name()];
+
 //#pragma omp critical
-        logl += BCMath::LogGaus(prediction,x[4],x[5]);
+        double residue = (prediction - norm*x[4])/x[5];
+        logl += BCMath::LogGaus(prediction,norm*x[4],x[5]);
         if(first) {
-//#pragma omp critical
-            std::cout << type << " " << prediction << " " << x[4] << " " << x[5] << std::endl;
+            if(lastType != type) {
+                BCLog::Out(BCLog::LogLevel::detail, "");
+                BCLog::Out(BCLog::LogLevel::detail,
+                           fmt::format(" Experiment: {}", experiments[type]->Name()));
+                BCLog::Out(BCLog::LogLevel::detail,
+                           fmt::format(" ============{}",
+                               std::string(experiments[type]->Name().size(), '=')));
+                BCLog::Out(BCLog::LogLevel::detail,
+                        fmt::format("  {:<9}  {:<9}  {:<9}  {:<10}",
+                        "Theory", "Data", "Uncert.", "Residue"));
+                BCLog::Out(BCLog::LogLevel::detail,
+                        fmt::format("  {:-<9}  {:-<9}  {:-<9}  {:-<10}",
+                        "", "", "", ""));
+                lastType = type;
+            }
+            BCLog::Out(BCLog::LogLevel::detail,
+                    fmt::format("  {:.3e}  {:.3e}  {:.3e}  {:>.3e}",
+                        prediction, norm*x[4], x[5], residue));
         }
+//#pragma omp critical
     }
 
-    if(first) first = false;
-
-    count++;
-    if(count < 20) {
-        std::cout << count << "\t" << logl << "\t" << g[0] << ", " << g[1] << ", " << g[2] << std::endl;
+    if(first) {
+        BCLog::Out(BCLog::LogLevel::detail,
+                fmt::format("{:<2}  {:<10}  {:<24}",
+                    "It", "LogL", "Non. Pert. Params"));
+        BCLog::Out(BCLog::LogLevel::detail,
+                fmt::format("{:-<2}  {:-<10}  {:-<24}",
+                    "", "", ""));
+        first = false;
     }
+
+    if(count++ < 20)
+        BCLog::Out(BCLog::LogLevel::detail,
+                fmt::format("{:>2d}  {:<.3e}  ({:<.4f}, {:<.4f}, {:<.4f})",
+                    count, logl, g[0], g[1], g[2]));
 
     return logl;
 }
@@ -310,6 +348,46 @@ void NonPertFit::InitResBos() {
         experiments[tmp -> Id()] = tmp;
         experiments[tmp -> Id()] -> Init();
     }
+}
+
+void NonPertFit::CalculateCorrelationMatrix() const {
+    BCLog::Out(BCLog::LogLevel::summary, fmt::format(""));
+    BCLog::Out(BCLog::LogLevel::summary,
+                fmt::format(" Correlation Matrix"));
+    BCLog::Out(BCLog::LogLevel::summary,
+                fmt::format(" =================="));
+    BCLog::Out(BCLog::LogLevel::summary,
+                fmt::format(" List of correlations between the variables:"));
+    BCLog::Out(BCLog::LogLevel::summary, fmt::format(""));
+    for(unsigned i = 0; i < GetNVariables(); ++i) {
+        double var_i = (i < fMCMCStatistics_AllChains.variance.size()) 
+            ? fMCMCStatistics_AllChains.variance[i]
+            : std::numeric_limits<double>::infinity();
+        for(unsigned j = i+1; j < GetNVariables(); ++j) {
+            double var_j = (j < fMCMCStatistics_AllChains.variance.size()) 
+                ? fMCMCStatistics_AllChains.variance[j]
+                : std::numeric_limits<double>::infinity();
+            double covar_ij = (i < fMCMCStatistics_AllChains.covariance.size()
+                    && j < fMCMCStatistics_AllChains.covariance[i].size()) 
+                ? fMCMCStatistics_AllChains.covariance[i][j] 
+                : std::numeric_limits<double>::infinity();
+            double corr_ij = std::numeric_limits<double>::infinity();
+            if(std::isfinite(covar_ij) && std::isfinite(var_i) && std::isfinite(var_j))
+                corr_ij = covar_ij / sqrt(var_i * var_j);
+            else if (i < fH2Marginalized.size() && j < fH2Marginalized[i].size()
+                    && fH2Marginalized[i][j])
+                corr_ij = fH2Marginalized[i][j] -> GetCorrelationFactor();
+            else if (j < fH2Marginalized.size() && i < fH2Marginalized[j].size()
+                    && fH2Marginalized[j][i])
+                corr_ij = fH2Marginalized[j][i] -> GetCorrelationFactor();
+            BCLog::Out(BCLog::LogLevel::summary,
+                        fmt::format("  Corr({}, {}) = {}",
+                        GetVariable(i).GetLatexNameWithUnits().data(),
+                        GetVariable(j).GetLatexNameWithUnits().data(),
+                        corr_ij));
+        }
+    } 
+    BCLog::Out(BCLog::LogLevel::summary, fmt::format(""));
 }
 
 // ---------------------------------------------------------

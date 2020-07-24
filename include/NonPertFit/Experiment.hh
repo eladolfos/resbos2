@@ -68,7 +68,7 @@ class Experiment {
         bool ToFit() const { return fit; }
         std::string Name() const { return name; }
         virtual ~Experiment() = default;
-        double GetPrediction(const double&, const double&, const double&, const double&, const double&);
+        double GetPrediction(const double&, const double&, const double&, const double&);
         void SetGees(std::vector<double> g) { 
             resbos -> GetCalculation() -> SetNonPertCoefficients(g); 
         }

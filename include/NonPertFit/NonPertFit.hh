@@ -69,11 +69,13 @@ public:
     // Overload LogLikelihood to implement model
     double LogLikelihood(const std::vector<double>& pars);
 
+
     // Overload LogAprioriProbability if not using built-in 1D priors
     // double LogAPrioriProbability(const std::vector<double> & pars);
 
     // Overload CalculateObservables if using observables
     void CalculateObservables(const std::vector<double>&) {};
+    void CalculateCorrelationMatrix() const;
     
     // ResBos calculation tools
     void InitResBos();
@@ -87,7 +89,6 @@ public:
 
     // Vector to hold experiments
     std::map<size_t, std::shared_ptr<Experiment>> experiments;
-
     static std::unique_ptr<IO::Settings> global_settings;
 
 private:

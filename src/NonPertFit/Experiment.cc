@@ -202,7 +202,7 @@ Experiment::Experiment(const ExpType &experiment_, const std::string &beam_, con
 }
 
 double Experiment::GetPrediction(const double &QMin, const double &QMax,
-                                 const double &pT, const double &ykIn, const double &norm) {
+                                 const double &pT, const double &ykIn) {
     double result = 0;
 
     // Set yk to zero if yk is set to false
@@ -261,7 +261,7 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
             result += resum[0]*DelY;
         }
 
-        return 2.0*result*norm;
+        return 2.0*result;
     } else if(experiment == ExpType::Fixed1) {
         constexpr size_t NQQ = 30;
         const double DelQQ = QMax*QMax - QMin*QMin;
@@ -332,7 +332,7 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
             result += resum[0]*DelQQ/2.0/M_PI/pT;
         }
 
-        return result*norm;
+        return result;
     } else if(experiment == ExpType::Fixed2) {
         constexpr size_t Ny = 10;
         constexpr size_t NQQ = 10;
@@ -398,7 +398,7 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
             }
         }
         result += Simpson(NQQ,dQQ,SigW,err)/pT;
-        return result*norm;
+        return result;
     } else {
         throw std::runtime_error("Experiment type non-implemented");
     }
