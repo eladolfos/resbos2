@@ -226,7 +226,8 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
             "============================");
     }
 
-    if(std::abs(g[2])*2*pow(1e6, 0.2) > g[0] && g[2] < 0)
+    if(std::abs(g[2])*2*pow(1e6, 0.2) > g[0] && g[2] < 0
+            && global_settings -> GetSettingString("NonPert") == "SIYYgy")
         return -1e99;
 
     double logl = 0;
