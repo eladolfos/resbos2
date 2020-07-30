@@ -25,7 +25,7 @@ namespace Utility {
     Hoppet::Hoppet(LHAPDF::PDF *p) {
         Instance = p;
 
-        const double ymax = 20.0;
+        const double ymax = 22.0;
         constexpr double dy = 0.1;
         const double Qmin = Instance -> qMin();
         const double Qmax = Instance -> qMax();
@@ -67,8 +67,7 @@ namespace Utility {
         std::map<int,double> result;
 
         {
-//            std::lock_guard<std::mutex> lock(hoppetMutex);
-            hoppetEvalSplit(x,Q,nloop,-1,f);
+            hoppetEvalSplit(x,Q+1e-8,nloop,-1,f);
         }
         for(int l = 0; l < 13; l++) result[l-6] = f[l]/x;
         return result;

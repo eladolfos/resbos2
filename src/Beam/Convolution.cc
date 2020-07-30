@@ -48,6 +48,11 @@ namespace Beam {
             C3 = C3_;
 
             // Initialize the vectors for the grids in x and Q space
+            const double xMin = pdf -> xMin();
+            const double xMax = pdf -> xMax();
+            const double uMax = -log(xMin);
+            const double uMin = -log(xMax);
+            const double uStep = (uMax-uMin)/N;
             for(int i = N; i >= 0; --i) {
                 xVec.push_back(exp(-uMin-i*uStep));
             }
@@ -57,6 +62,8 @@ namespace Beam {
             for(unsigned int j = 0; j < nQ; ++j) {
                 qVec.push_back(qBase*exp(exp(t0+j*dtt)));
             }
+
+            // qVec = pdf -> info().get_entry_as<std::vector<double>>("AlphaS_Qs");
         }
 
     // Destructor

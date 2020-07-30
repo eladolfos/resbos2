@@ -64,7 +64,7 @@ namespace IO {
                 if(line.find('#') != line.npos) line.erase(line.find('#'));
             };
             inline bool OnlyWhitespace(const std::string &line) const {
-                return (line.find_first_not_of(' ') == line.npos);
+                return (line.find_first_not_of(" \t\n") == line.npos);
             };
             bool ValidLine(const std::string &line) const;
             void ExtractKey(std::string &key, size_t const &sepPos, const std::string &line) const;

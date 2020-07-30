@@ -19,7 +19,7 @@ namespace Utility {
         }
 
         // Set up alphas ode based on PDF to get number of active flavors
-        as.setOrderQCD(4);
+        as.setOrderQCD(pdf->info().get_entry_as<int>("AlphaS_OrderQCD"));
         as.setMZ(s->GetSettingDouble("mz"));
         as.setAlphaSMZ(Alphas(s->GetSettingDouble("mz")));
         as.setQuarkMass(1, s->GetSettingDouble("md"));
@@ -38,7 +38,7 @@ namespace Utility {
         pdf = PDF.mkPDF(iSet);
 
         // Set up alphas ode based on PDF to get number of active flavors
-        as.setOrderQCD(4);
+        as.setOrderQCD(pdf->info().get_entry_as<int>("AlphaS_OrderQCD"));
         as.setMZ(s->GetSettingDouble("mz"));
         as.setAlphaSMZ(Alphas(s->GetSettingDouble("mz")));
         as.setQuarkMass(1, s->GetSettingDouble("md"));

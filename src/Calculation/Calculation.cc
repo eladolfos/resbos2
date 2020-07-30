@@ -352,7 +352,7 @@ namespace ResBos {
         // Open up info file of all grids, and find the last used number
         std::fstream gridKeys("Grids/gridlist.txt", 
                 std::ios::in | std::ios::out | std::ios::app);
-        int gridFileNum;
+        int gridFileNum = 0;
 
         // Ensure the file is found and open and get the last key
         if(gridKeys.is_open()) {
@@ -370,7 +370,6 @@ namespace ResBos {
                 }
             }
             getline(gridKeys,line);
-            std::cout << line << std::endl;
             try {
                 gridFileNum = std::stoi(line.substr(0, line.find(' '))) + 1; 
             } catch(const std::exception &e) {
@@ -379,6 +378,7 @@ namespace ResBos {
         } 
         gridKeys.clear();
 
+        // TODO: Switch to libfmt and finish up metadata hashing
         // If the file doesn't exist, we need to had a header line
         gridKeys << std::setprecision(2) << std::left << std::fixed;
         if(gridFileNum == 0) { 

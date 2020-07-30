@@ -46,6 +46,8 @@ namespace Utility {
             virtual double qMin() const {return pdf -> qMin();}
             virtual double qMax() const {return pdf -> qMax();}
             virtual double xMin() const { return pdf -> xMin(); }
+            virtual double xMax() const { return pdf -> xMax(); }
+            LHAPDF::PDFInfo info() const { return pdf -> info(); }
 
             virtual int GetISet() const {return iSet;}
             virtual std::string GetName() const {return pdfName;}
