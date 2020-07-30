@@ -53,3 +53,7 @@ src/gzstream/test_gzip
 src/gzstream/test_gzip.C
 src/gzstream/version
 CMakeFiles/
+ptData/
+CTestTestfile.cmake
+.clangd
+.vim
