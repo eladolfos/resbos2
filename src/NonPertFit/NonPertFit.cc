@@ -233,7 +233,10 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
     double logl = 0;
     double prediction = 0;
     size_t lastType = 0;
-    for(auto experiment : experiments) experiment.second -> SetGees(g);
+    for(auto experiment : experiments) {
+        experiment.second -> SetGees(g);
+        if(count % 1000 == 0) experiment.second -> ClearCache();
+    }
 //#pragma omp parallel for
     for(unsigned int i = 0; i < GetNDataPoints(); ++i) {
         // get data point
