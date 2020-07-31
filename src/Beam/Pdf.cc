@@ -17,18 +17,6 @@ namespace Utility {
         } else {
             pdfSet = PDF.mkPDFs();
         }
-
-        // Set up alphas ode based on PDF to get number of active flavors
-        as.setOrderQCD(pdf->info().get_entry_as<int>("AlphaS_OrderQCD"));
-        as.setMZ(s->GetSettingDouble("mz"));
-        as.setAlphaSMZ(Alphas(s->GetSettingDouble("mz")));
-        as.setQuarkMass(1, s->GetSettingDouble("md"));
-        as.setQuarkMass(2, s->GetSettingDouble("mu"));
-        as.setQuarkMass(3, s->GetSettingDouble("ms"));
-        as.setQuarkMass(4, s->GetSettingDouble("mc"));
-        as.setQuarkMass(5, s->GetSettingDouble("mb"));
-        as.setQuarkMass(6, s->GetSettingDouble("mt"));
-        as.setFlavorScheme(LHAPDF::AlphaS::VARIABLE,5);
     }
 
     // Initialize the PDF for the calculation for a given set and set index
@@ -36,18 +24,6 @@ namespace Utility {
         LHAPDF::PDFSet PDF(pdfName);
         set = PDF;
         pdf = PDF.mkPDF(iSet);
-
-        // Set up alphas ode based on PDF to get number of active flavors
-        as.setOrderQCD(pdf->info().get_entry_as<int>("AlphaS_OrderQCD"));
-        as.setMZ(s->GetSettingDouble("mz"));
-        as.setAlphaSMZ(Alphas(s->GetSettingDouble("mz")));
-        as.setQuarkMass(1, s->GetSettingDouble("md"));
-        as.setQuarkMass(2, s->GetSettingDouble("mu"));
-        as.setQuarkMass(3, s->GetSettingDouble("ms"));
-        as.setQuarkMass(4, s->GetSettingDouble("mc"));
-        as.setQuarkMass(5, s->GetSettingDouble("mb"));
-        as.setQuarkMass(6, s->GetSettingDouble("mt"));
-        as.setFlavorScheme(LHAPDF::AlphaS::VARIABLE,5);
     }
 
     PDF::PDF(const PDF& other) {
@@ -55,21 +31,16 @@ namespace Utility {
         iSet = other.iSet;
         set = other.set;
         pdf = LHAPDF::mkPDF(other.pdf -> lhapdfID());
-        as = other.as;
     }
 
     // Return the alphas value, ensuring that it is accesssed only on one thread
     double PDF::Alphas(double Q) {
-//        std::lock_guard<std::mutex> lock(alphasMutex);
-//        return as.alphasQ2(Q*Q);
         return pdf -> alphasQ(Q);
     }
 
     // Return the pdf value, ensuring that it is accesssed only on one thread
     double PDF::Apdf(int pid, double x, double Q) {
         if(x > 1) return 0;
-//        if(!pdf->inRangeQ2(Q*Q)) return 0;
-//        std::lock_guard<std::mutex> lock(pdfMutex);
         return pdf->xfxQ2(pid,x,Q*Q)/x;
     }
 
@@ -79,10 +50,8 @@ namespace Utility {
 
     // Return the nf value, ensuring that it is accesssed only on one thread
     int PDF::NF(double Q) {
-//        std::lock_guard<std::mutex> lock(nfMutex);
-        int nf = as.numFlavorsQ(Q);
-        if(nf > 5) nf = 5;
-        return nf;
+        const int nf = pdf -> alphaS().numFlavorsQ(Q);
+        return nf > 5 ? 5 : nf;
     }
 
     LHAPDF::PDFUncertainty PDF::Uncertainty(std::vector<double> data, double CL) const {

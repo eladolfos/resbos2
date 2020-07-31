@@ -35,22 +35,22 @@ namespace Utility {
             }
 
             virtual double Alphas(double Q);
-            virtual double Alpi(double Q) {return Alphas(Q)/M_PI;}
-            virtual double Alpi2(double Q) {return as.alphasQ(Q)/M_PI;}
+            virtual double Alpi(double Q) { return Alphas(Q)/M_PI; }
+            virtual double Alpi2(double Q) { return as.alphasQ(Q)/M_PI; }
             virtual double Apdf(int pid, double x, double Q);
             virtual int NF(double Q);
-            LHAPDF::PDF* GetPDF() const {return pdf;}
-            LHAPDF::PDF* GetPDF(int i) const {return pdfSet[i];}
-            virtual int nPDFs() const {return set.size();}
+            LHAPDF::PDF* GetPDF() const { return pdf; }
+            LHAPDF::PDF* GetPDF(int i) const { return pdfSet[i]; }
+            virtual int nPDFs() const { return set.size(); }
             LHAPDF::PDFUncertainty Uncertainty(std::vector<double>,double) const;
-            virtual double qMin() const {return pdf -> qMin();}
-            virtual double qMax() const {return pdf -> qMax();}
+            virtual double qMin() const { return pdf -> qMin(); }
+            virtual double qMax() const { return pdf -> qMax(); }
             virtual double xMin() const { return pdf -> xMin(); }
             virtual double xMax() const { return pdf -> xMax(); }
             LHAPDF::PDFInfo info() const { return pdf -> info(); }
 
-            virtual int GetISet() const {return iSet;}
-            virtual std::string GetName() const {return pdfName;}
+            virtual int GetISet() const { return iSet; }
+            virtual std::string GetName() const { return pdfName; }
 
         private:
             std::string pdfName;
