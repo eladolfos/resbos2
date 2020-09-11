@@ -120,11 +120,14 @@ int main()
         double pT = x[3];
        
         if(m.experiments.find(type) == m.experiments.end()) continue;
-        double prediction = m.experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11]);
+        if(m.experiments[type] -> calculate == false) continue;
         double norm = m_pars[m.experiments[type] -> Name()];
-        double residue = (prediction - norm*x[4])/x[5];
+        double prediction = norm*m.experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11]);
+        double residue = (prediction - x[4])/x[5];
         chi2 += residue*residue;
         if(lastType != type) {
+            nPts[type] = 1;
+            chi2_exp[type] = residue*residue;
             BCLog::Out(BCLog::LogLevel::summary, "");
             BCLog::Out(BCLog::LogLevel::summary,
                        fmt::format(" Experiment: {}", m.experiments[type]->Name()));

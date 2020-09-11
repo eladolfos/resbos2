@@ -35,6 +35,7 @@ class Experiment {
                    const size_t &id_ = 0, const double &yPz = 0);
         Experiment(const Experiment &other) {
             fit = other.fit;
+            calculate = other.calculate;
             experiment = other.experiment;
             name = other.name;
             beam = other.beam;
@@ -49,6 +50,7 @@ class Experiment {
         }
         Experiment &operator=(const Experiment &other) {
             fit = other.fit;
+            calculate = other.calculate;
             experiment = other.experiment;
             name = other.name;
             beam = other.beam;
@@ -72,9 +74,14 @@ class Experiment {
         void SetGees(std::vector<double> g) { 
             resbos -> GetCalculation() -> SetNonPertCoefficients(g); 
         }
+        void ClearCache() {
+            QMean.clear();
+            yMean.clear();
+        }
 
         friend struct YAML::convert<Experiment>;
 
+        bool calculate{};
     private:
         bool fit{}, yk{};
         ExpType experiment;

@@ -139,12 +139,13 @@ struct convert<Experiment> {
         node.push_back(experiment.yPz);
         node.push_back(experiment.yk);
         node.push_back(experiment.fit);
+        node.push_back(experiment.calculate);
 
         return node;
     }
 
     static bool decode(const Node &node, Experiment &experiment) {
-        if(!node.IsSequence() || node.size() != 8) return false;
+        if(!node.IsSequence() || node.size() != 9) return false;
         experiment.id = node[0].as<size_t>();
         experiment.name = node[1].as<std::string>();
         experiment.experiment = node[2].as<ExpType>();
@@ -153,6 +154,7 @@ struct convert<Experiment> {
         experiment.yPz = node[5].as<double>();
         experiment.yk = node[6].as<bool>();
         experiment.fit = node[7].as<bool>();
+        experiment.calculate = node[8].as<bool>();
 
         return true;
     }
