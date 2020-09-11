@@ -256,10 +256,11 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
         else continue;
 
         double norm = m_pars[experiments[type] -> Name()];
+        prediction *= norm;
 
 //#pragma omp critical
-        double residue = (prediction - norm*x[4])/x[5];
-        logl += BCMath::LogGaus(prediction,norm*x[4],x[5]);
+        double residue = (prediction - x[4])/(x[5]);
+        logl += BCMath::LogGaus(prediction,x[4],x[5]);
         if(first) {
             if(lastType != type) {
                 BCLog::Out(BCLog::LogLevel::detail, "");
@@ -278,7 +279,7 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
             }
             BCLog::Out(BCLog::LogLevel::detail,
                     fmt::format("  {:.3e}  {:.3e}  {:.3e}  {:>.3e}",
-                        prediction, norm*x[4], x[5], residue));
+                        prediction, x[4], x[5], residue));
         }
 //#pragma omp critical
     }
