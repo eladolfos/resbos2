@@ -49,27 +49,6 @@ int main()
     // Assign data to the model
     m.SetDataSet(&data);
 
-    // Testing
-//    double prediction2;
-//    auto t0 = std::chrono::system_clock::now();
-//    for(size_t i = 0; i < m.GetNDataPoints(); ++i) {
-//        // get data point
-//        std::vector<double>& x = m.GetDataSet()->GetDataPoint(i).GetValues();
-//
-//        int type = x[0];
-//        double Qmin = x[1];
-//        double Qmax = x[2];
-//        double pT = x[3];
-//        
-//        if(type == 4) {
-//            std::cout << pT << " " << m.experiments[0] -> GetPrediction(Qmin,Qmax,pT,1.0) << " " << x[4] << std::endl;
-//        }
-//    }
-//    auto t1 = std::chrono::system_clock::now();
-//    std::chrono::duration<double> elapsed = t1 - t0;
-//    std::cout << elapsed.count() << std::endl;
-//    throw;
-
     // Change the maximum number of prerun steps from 10,000 to 20,000
     // m.SetNIterationsPreRunMax(10);
 

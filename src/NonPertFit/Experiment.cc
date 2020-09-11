@@ -284,7 +284,6 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
                     }
                     std::vector<double> tmpPert = pert -> GetCalc(Q,pT,y);
                     std::vector<double> tmpAsym = asym -> GetCalc(Q,pT,y);
-                    std::vector<double> tmpResum = resbos -> GetCalculation() -> GetCalc(Q,pT,y);
                     SigY[i] = tmpPert[0] - tmpAsym[0];
                 }
                 yResults[std::make_pair(QMax,pT)] = Simpson(NQQ,dQQ,SigY,err)/2.0/M_PI/pT*ykVal;

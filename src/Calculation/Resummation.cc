@@ -10,12 +10,6 @@
 
 #include "ResBos/loguru.hpp"
 
-#ifdef FITTING
-#include "ResBos/Convolution.hh"
-#include "ResBos/ProgressBar.hh"
-#endif
-
-
 namespace ResBos {
     using namespace std::placeholders;
     REGISTER_CALC(Resummation)
@@ -137,13 +131,8 @@ namespace ResBos {
         auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,x1,x2));
         std::vector<double> resTot(resum.size());
         auto bRange = std::make_pair(0, 10);
-#ifdef FITTING
-        constexpr double ogata_rerr = 1e-4;
-        constexpr double ogata_aerr = 1e-4;
-#else
         constexpr double ogata_rerr = 1e-8;
         constexpr double ogata_aerr = 1e-8;
-#endif
         resTot = ogata.FBT(FTransformFunc, qt, bRange, ogata_rerr, ogata_aerr);
         double HardPart = 1.0;
         if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,GetC2()*Q);
@@ -345,56 +334,4 @@ namespace ResBos {
         return 0;
     }
 
-/*    // Asymptotic calculation for the Fourier Transform
-    double Resummation::FTAsym(double b, double x1, double x2, double s, double qt, int mode) const {
-        double dbe = 1.0/(b*qt*qt);
-
-        double fic0 = FIC(b,x1,x2,s,qt,mode);
-        double fic1 = (FIC(b+dbe/2.0,x1,x2,s,qt,mode)-FIC(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
-        double fic2 = (FIC(b+dbe,x1,x2,s,qt,mode)-2.0*FIC(b,x1,x2,s,qt,mode)+FIC(b-dbe,x1,x2,s,qt,mode))/dbe/dbe;
-
-        double fis1 = (FIS(b+dbe/2.0,x1,x2,s,qt,mode)-FIS(b-dbe/2.0,x1,x2,s,qt,mode))/dbe;
-
-        double t1 = b*qt-M_PI/4.0;
-        double t2 = cos(t1);
-        double t3 = sin(t1);
-        double t4 = 1.0/qt;
-
-        double yic = t2*(-t4*t4*fic1)+t3*(-t4*fic0+t4*t4*t4*fic2);
-        double yis = t3*(-t4*t4*fis1)+t2*(t4*fic0-t4*t4*t4*fic2);
-
-        return 0.5*(yic-yis);
-    }
-
-    // Helper function for the asymptotic calculation
-    std::vector<double> Resummation::FICIS(double b, double x1, double x2, double s, double qt, int mode) const {
-        std::vector<double> results;
-        results.resize(3);
-
-        results[0] = 1.0/(b*qt);
-        results[1] = sqrt(2*b/M_PI/qt);
-        // #ifndef FITTING
-        results[2] = NonPert(b,sqrt(s),x1,x2)*Sudakov(b,sqrt(s))*resbos -> GetProcess() -> CxFCxF(GetC3()/GetBStar(b),x1,x2,mode);
-        // #else
-        // double y = 0.5*log(x1/x2);
-        // results[2] = NonPert(b,sqrt(s),x1,x2)*SudCxFCxFInterp(b,sqrt(s),y);
-        // #endif
-        
-        return results;
-    }
-
-    // Helper function for the asymptotic calculation
-    double Resummation::FIC(double b, double x1, double x2, double s, double qt, int mode) const {
-        std::vector<double> results = FICIS(b,x1,x2,s,qt,mode);
-        double t3 = p00+p02*pow(results[0],2)+p04*pow(results[0],4);
-        return results[1]*t3*results[2];
-    }
-
-    // Helper function for the asymptotic calculation
-    double Resummation::FIS(double b, double x1, double x2, double s, double qt, int mode) const {
-        std::vector<double> results =FICIS(b,x1,x2,s,qt,mode);
-        double t3 = q01*results[0]+q03*pow(results[0],3);
-        return results[1]*t3*results[2];
-    } */
 }
-
