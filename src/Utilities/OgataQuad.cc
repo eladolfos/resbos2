@@ -79,13 +79,13 @@ namespace Utility {
             if(std::abs(max_rerr) < rerr && std::abs(max_aerr) < aerr) break;
         }
 
-#ifndef FITTING
+// #ifndef FITTING
         max_aerr = std::abs(max_aerr);
         max_rerr = std::abs(max_rerr);
         LOG_IF_F(WARNING, i == N,
                  "OgataQuad: Precision of %e and %e reached, requested rerr = %e, aerr = %e",
                  max_rerr, max_aerr, rerr, aerr);
-#endif
+// #endif
         return result;
     }
 
@@ -183,7 +183,7 @@ namespace Utility {
             first = false;
         }
 #else
-        double hu = GetHu(q, g, Q);
+        double hu = GetHu(g, q, Q);
         double ht = GetHt(hu);
         if(ht > 0.01) ht = 0.01;
 #endif
