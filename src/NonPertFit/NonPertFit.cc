@@ -221,6 +221,10 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
     // BCMath contains many functions you will find helpful.
     std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"]};
 
+    if(std::abs(g[2])*2*pow(1e6, 0.2) > g[0] && g[2] < 0
+            && global_settings -> GetSettingString("NonPert") == "SIYYgy")
+        return -1e99;
+
     if(first) {
         BCLog::Out(BCLog::LogLevel::detail,
             "Calculating First Iteration:");
