@@ -93,7 +93,7 @@ public:
 
 private:
     std::vector<Fitting::Parameter> params;
-    int count;
+    size_t count;
 };
 // ---------------------------------------------------------
 
