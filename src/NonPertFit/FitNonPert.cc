@@ -23,6 +23,9 @@ int main()
     // create new NonPertFit object
     NonPertFit m(NonPertFit::global_settings -> GetSettingString("FitName"));
 
+    // Set random seed
+    m.SetRandomSeed(NonPertFit::global_settings -> GetSetting<unsigned int>("Seed"));
+
     // set precision
     std::string precision = NonPertFit::global_settings -> GetSettingString("Precision");
     if(precision == "Quick") m.SetPrecision(BCEngineMCMC::kQuick);
