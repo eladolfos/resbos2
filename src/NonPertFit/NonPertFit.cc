@@ -259,6 +259,8 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
         double norm = m_pars[experiments[type] -> Name()];
         prediction *= norm;
 
+        if(std::isnan(prediction)) return -1e99;
+
 //#pragma omp critical
         double residue = (prediction - x[4])/(x[5]);
         logl += BCMath::LogGaus(prediction,x[4],x[5]);
