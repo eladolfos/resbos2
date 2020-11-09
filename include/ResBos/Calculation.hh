@@ -139,6 +139,10 @@ namespace ResBos {
             virtual bool SaveGrid();
             virtual bool LoadGrid();
 
+#ifdef FITTING
+            void ClearMap() {}
+#endif
+
         protected:
             CentralScale scale;
             std::vector<double> qVals, qTVals, yVals;

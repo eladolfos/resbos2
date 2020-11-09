@@ -131,7 +131,7 @@ namespace ResBos {
         auto FTransformFunc = std::function<std::vector<double>(double)>(std::bind(&Resummation::FTransformVec,this,_1,Q,x1,x2));
         std::vector<double> resTot(resum.size());
         auto bRange = std::make_pair(0, 10);
-        constexpr double ogata_rerr = 1e-8;
+        constexpr double ogata_rerr = 1e-4;
         constexpr double ogata_aerr = 1e-8;
         resTot = ogata.FBT(FTransformFunc, qt, bRange, ogata_rerr, ogata_aerr);
         double HardPart = 1.0;

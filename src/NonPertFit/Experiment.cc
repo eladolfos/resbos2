@@ -202,7 +202,7 @@ Experiment::Experiment(const ExpType &experiment_, const std::string &beam_, con
 }
 
 double Experiment::GetPrediction(const double &QMin, const double &QMax,
-                                 const double &pT, const double &ykIn) {
+                                 const double &pT, const double &ykIn, bool reset) {
     double result = 0;
 
     // Set yk to zero if yk is set to false
@@ -263,7 +263,7 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
 
         return 2.0*result;
     } else if(experiment == ExpType::Fixed1) {
-        constexpr size_t NQQ = 30;
+        constexpr size_t NQQ = 10;
         const double DelQQ = QMax*QMax - QMin*QMin;
         const double dQQ = DelQQ/(NQQ);
         double energy, y, err;
@@ -291,7 +291,7 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
             }
         }
         
-        if(QMean[std::make_pair(QMax, pT)] == 0) {
+        if(QMean[std::make_pair(QMax, pT)] == 0 || reset) {
             std::vector<double> SigW(NQQ);
             for(size_t i = 0; i < NQQ; i++) {
                 double Q = sqrt(QMin*QMin+static_cast<int>(i)*dQQ);

@@ -77,6 +77,10 @@ namespace ResBos {
             void SetBMax(const double &bMax_) {bMax = bMax_;}
             void SetQ0(const double &Q0_) {Q0 = Q0_;}
 
+#ifdef FITTING
+            void ClearMap() { SudPertMap.clear(); SudPertMap.rehash(0); }
+#endif
+
         protected:
             Resummation() { ogata = Utility::OgataQuad(); }
             static bool registered;

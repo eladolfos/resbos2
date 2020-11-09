@@ -70,13 +70,14 @@ class Experiment {
         bool ToFit() const { return fit; }
         std::string Name() const { return name; }
         virtual ~Experiment() = default;
-        double GetPrediction(const double&, const double&, const double&, const double&);
+        double GetPrediction(const double&, const double&, const double&, const double&, bool=false);
         void SetGees(std::vector<double> g) { 
             resbos -> GetCalculation() -> SetNonPertCoefficients(g); 
         }
         void ClearCache() {
-            QMean.clear();
-            yMean.clear();
+            // std::map<std::pair<double, double>, double>().swap(QMean);
+            // std::map<std::pair<double, double>, double>().swap(yMean);
+            resbos -> GetCalculation() -> ClearMap();
         }
 
         friend struct YAML::convert<Experiment>;

@@ -236,10 +236,14 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
     double logl = 0;
     double prediction = 0;
     size_t lastType = 0;
+    bool reset = false;
     for(auto experiment : experiments) {
         experiment.second -> SetGees(g);
-        if(count % global_settings -> GetSetting<size_t>("AvgUpdateRate") == 0)
-            experiment.second -> ClearCache();
+        if((count % global_settings -> GetSetting<size_t>("AvgUpdateRate") == 0) 
+            && count < 5000) {
+            reset = true;
+            // experiment.second -> ClearCache();
+        }
     }
 //#pragma omp parallel for
     for(unsigned int i = 0; i < GetNDataPoints(); ++i) {
@@ -253,7 +257,7 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
 
         if(experiments.find(type) == experiments.end()) continue;
         else if(experiments[type] -> ToFit()) 
-            prediction = experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11]);
+            prediction = experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11], reset);
         else continue;
 
         double norm = m_pars[experiments[type] -> Name()];

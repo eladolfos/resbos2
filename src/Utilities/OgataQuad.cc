@@ -53,6 +53,8 @@ namespace Utility {
         static const size_t fsize = f(1.0).size();
         static std::vector<double> err(fsize);
         static std::vector<double> aerr_(fsize);
+        static size_t iwarn = 0;
+        static constexpr size_t nwarn = 10;
 
         std::vector<double> result(fsize, 0.0);
         size_t i;
@@ -79,13 +81,18 @@ namespace Utility {
             if(std::abs(max_rerr) < rerr && std::abs(max_aerr) < aerr) break;
         }
 
-// #ifndef FITTING
         max_aerr = std::abs(max_aerr);
         max_rerr = std::abs(max_rerr);
-        LOG_IF_F(WARNING, i == N,
-                 "OgataQuad: Precision of %e and %e reached, requested rerr = %e, aerr = %e",
-                 max_rerr, max_aerr, rerr, aerr);
-// #endif
+        if(iwarn < nwarn && i==N) {
+            LOG_IF_F(WARNING, i == N,
+                     "OgataQuad: Precision of %e and %e reached, requested rerr = %e, aerr = %e",
+                     max_rerr, max_aerr, rerr, aerr);
+            iwarn++;
+        } else if(iwarn == nwarn && i==N) {
+            LOG_F(WARNING, "OgataQuad: Suppressing remaning precision warnings");
+            iwarn++;
+        }
+
         return result;
     }
 
