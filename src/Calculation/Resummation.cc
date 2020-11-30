@@ -46,6 +46,7 @@ namespace ResBos {
         else if(nonPertStr.compare("BLNY") == 0) iNonPert = NonPertEnum::BLNY;
         else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
         else if(nonPertStr.compare("SIYYgy") == 0) iNonPert = NonPertEnum::SIYYgy;
+        else if(nonPertStr.compare("IY") == 0) iNonPert = NonPertEnum::IY;
         else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
@@ -247,8 +248,9 @@ namespace ResBos {
     // Calculation of Non-Pert functions. To add a new function, make sure to also add it to Enums.hh
     double Resummation::NonPert(const double &b, const double &Q, 
             const double &x1, const double &x2) const {
-        double b2 = b*b;
+        const double b2 = b*b;
         static constexpr double x0 = 0.01, lambda = 0.2;
+        const double y = 0.5*log(x1/x2); 
         switch(iNonPert) {
             case NonPertEnum::Gaussian:
                 return exp(-b2*g[0]);
@@ -258,6 +260,8 @@ namespace ResBos {
                 return exp(-(b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda)))+g[1]*log(b/GetBStar(b))*log(Q/Q0)));
             case NonPertEnum::SIYYgy:
                 return exp(-b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda))+g[1]*log(Q/2.0/Q0)));
+            case NonPertEnum::IY:
+                return exp(-b2*(g[0]+g[1]*log(Q/2.0/Q0)+g[2]*log(100*x1*x2)+g[3]*cosh(y)));
             case NonPertEnum::None:
                 return 1.0;
             default:
