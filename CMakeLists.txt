@@ -228,6 +228,7 @@ endif()
 
 
 add_compile_options(-ftemplate-depth=1600)
+add_compile_options(-fconstexpr-ops-limit=1000000000)
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
     MESSAGE(STATUS "Enabling tests")

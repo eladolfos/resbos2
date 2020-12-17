@@ -1,6 +1,9 @@
 #ifndef ENUMS_HH
 #define ENUMS_HH
 
+#include <stdexcept>
+#include <string>
+
 //Enumerate the calculation enums
 enum class GridType {Total, Resum, Asym, DelSig, Pert, Y, WmA};
 enum class Scheme {CFG, CSS}; 

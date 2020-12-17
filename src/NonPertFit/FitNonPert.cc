@@ -90,7 +90,7 @@ int main()
     for(auto m_par : m_pars) {
         BCLog::Out(BCLog::LogLevel::summary, fmt::format("{} = {}", m_par.first, m_par.second));
     }
-    std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"]};
+    std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"], m_pars["g4"]};
     for(auto experiment : m.experiments) experiment.second -> SetGees(g);
 
     size_t lastType = 0;

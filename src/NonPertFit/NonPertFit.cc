@@ -219,7 +219,7 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
     // return the log of the conditional probability p(data|pars).
     // This is where you define your model.
     // BCMath contains many functions you will find helpful.
-    std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"]};
+    std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"], m_pars["g4"]};
 
     if(std::abs(g[2])*2*pow(1e6, 0.2) > g[0] && g[2] < 0
             && global_settings -> GetSettingString("NonPert") == "SIYYgy")
