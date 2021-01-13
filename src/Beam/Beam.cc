@@ -52,6 +52,10 @@ std::pair<Beam*,Beam*> Beam::MakeBeams(const std::string beamStr, const double e
         DLOG_F(INFO,"Making pCU beams with center of mass energy = %f",ecm);
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
         b2 = new Beam(BeamType::Cu, FourVector(0,0,-ecm/2.0,ecm/2.0));
+    } else if(beamStr.compare("pPb") == 0) {
+        DLOG_F(INFO,"Making pPB beams with center of mass energy = %f",ecm);
+        b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
+        b2 = new Beam(BeamType::Pb, FourVector(0,0,-ecm/2.0,ecm/2.0));
     } else if(beamStr.compare("pn") == 0) {
         DLOG_F(INFO,"Making pn beams with center of mass energy = %f",ecm);
         b1 = new Beam(BeamType::p,FourVector(0,0,ecm/2.0,ecm/2.0)); 
@@ -170,6 +174,10 @@ double Beam::BeamConv(const int pid, const double x, const double Q, const Conv 
     } else if(beamType == BeamType::Cu) {
         int pid2 = Neutron(pid);
         return 0.4*convolution -> GetConv(pid,x,Q,conv) 
+             + 0.6*convolution -> GetConv(pid2,x,Q,conv);
+    } else if(beamType == BeamType::Pb) {
+        int pid2 = Neutron(pid);
+        return 0.4*convolution -> GetConv(pid,x,Q,conv)
              + 0.6*convolution -> GetConv(pid2,x,Q,conv);
     } else {
         throw std::runtime_error("Beam: Invalid beam type");

@@ -23,7 +23,7 @@ namespace Beam {
 class Convolution;
 
 // Beam related Enums
-enum class BeamType {p,pb,n,Cu};
+enum class BeamType {p,pb,n,Cu,Pb};
 enum class BDF {
     // Default PDF
     PDF,
