@@ -251,23 +251,32 @@ namespace ResBos {
         const double b2 = b*b;
         static constexpr double x0 = 0.01, lambda = 0.2;
         const double y = 0.5*log(x1/x2); 
+        double exponent = 0;
         switch(iNonPert) {
             case NonPertEnum::Gaussian:
-                return exp(-b2*g[0]);
+                exponent = -b2*g[0];
+                break;
             case NonPertEnum::BLNY:
-                return exp(-b2*(g[0]+g[2]*log(100*x1*x2)+g[1]*log(Q/2.0/Q0)));
+                exponent = -b2*(g[0]+g[2]*log(100*x1*x2)+g[1]*log(Q/2.0/Q0));
+                break;
             case NonPertEnum::SIYY:
-                return exp(-(b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda)))+g[1]*log(b/GetBStar(b))*log(Q/Q0)));
+                exponent = -(b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda)))+g[1]*log(b/GetBStar(b))*log(Q/Q0));
+                break;
             case NonPertEnum::SIYYgy:
-                return exp(-b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda))+g[1]*log(Q/2.0/Q0)));
+                exponent = (-b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda))+g[1]*log(Q/2.0/Q0)));
+                break;
             case NonPertEnum::IY:
-                return exp(-b2*(g[0]+g[1]*log(Q/2.0/Q0)+g[2]*log(100*x1*x2)+g[3]*cosh(y)));
+                exponent = (-b2*(g[0]+g[1]*log(Q/2.0/Q0)+g[2]*log(100*x1*x2)+g[3]*cosh(y)));
+                break;
             case NonPertEnum::None:
-                return 1.0;
+                exponent = 0.0;
+                break;
             default:
                 throw std::runtime_error("Resummation: Invalid NonPert Function");
         }
-        return 0;
+        if(exponent > 0)
+            throw std::runtime_error("Resummation: Non-Pert Sudakov is in invalid region");
+        return exp(exponent);
     }
 
     // Calculation of the perturbative Sudakov factor

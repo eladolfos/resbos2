@@ -256,9 +256,13 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
         double pT = x[3];
 
         if(experiments.find(type) == experiments.end()) continue;
-        else if(experiments[type] -> ToFit()) 
-            prediction = experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11], reset);
-        else continue;
+        else if(experiments[type] -> ToFit()) {
+            try {
+                prediction = experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11], reset);
+            } catch(std::runtime_error) {
+                return -1e99;
+            }
+        } else continue;
 
         double norm = m_pars[experiments[type] -> Name()];
         prediction *= norm;
