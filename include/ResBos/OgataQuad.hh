@@ -19,25 +19,25 @@ class OgataQuad {
 
         // Single value integrators
         double OgataT(const func&, const double&, const double& rerr = 1E-16,
-                      const double& aerr = 1E-16) const noexcept;
+                      const double& aerr = 1E-16) const;
         double OgataU(const func&, const double&, const double& rerr = 1E-16,
-                      const double& aerr = 1E-16) const noexcept;
+                      const double& aerr = 1E-16) const;
         double FBTU(const func&, const double&, const std::pair<double, double>&,
-                    const double& rerr = 1E-16, const double& aerr = 1E-16) const noexcept;
+                    const double& rerr = 1E-16, const double& aerr = 1E-16) const;
         double FBT(const func&, const double&, const std::pair<double, double>&,
-                   const double& rerr = 1E-16, const double& aerr = 1E-16) const noexcept;
+                   const double& rerr = 1E-16, const double& aerr = 1E-16) const;
 
         // Vector integrators
         std::vector<double> OgataT(const funcVec&, const double&, const double& rerr= 1E-16,
-                                   const double& aerr = 1E-16) const noexcept;
+                                   const double& aerr = 1E-16) const;
         std::vector<double> FBT(const funcVec&, const double&, const std::pair<double, double>&,
-                                const double& rerr = 1E-16, const double& aerr = 1E-16) const noexcept;
+                                const double& rerr = 1E-16, const double& aerr = 1E-16) const;
 
     private:
         void init();
-        double GetHu(const funcVec&, const double&, const std::pair<double, double>&) const noexcept;
-        double GetHu(const func&, const double&, const std::pair<double, double>&) const noexcept;
-        double GetHt(const double&) const noexcept;
+        double GetHu(const funcVec&, const double&, const std::pair<double, double>&) const;
+        double GetHu(const func&, const double&, const std::pair<double, double>&) const;
+        double GetHt(const double&) const;
         static inline bool AbsCompare(const double& a, const double& b) noexcept {
             return (std::abs(a) < std::abs(b));
         }

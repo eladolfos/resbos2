@@ -259,7 +259,7 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
         else if(experiments[type] -> ToFit()) {
             try {
                 prediction = experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11], reset);
-            } catch(std::runtime_error) {
+            } catch(std::runtime_error&) {
                 return -1e99;
             }
         } else continue;

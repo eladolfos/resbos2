@@ -250,7 +250,7 @@ namespace ResBos {
             const double &x1, const double &x2) const {
         const double b2 = b*b;
         static constexpr double x0 = 0.01, lambda = 0.2;
-        const double y = 0.5*log(x1/x2); 
+        const double y = IncludeY() ? 0.5*log(x1/x2) : 0; 
         double exponent = 0;
         switch(iNonPert) {
             case NonPertEnum::Gaussian:

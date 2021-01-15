@@ -129,6 +129,8 @@ namespace ResBos {
             virtual double GetYMax(const double&);
             virtual double GetQTMax(const double&, const double&);
             virtual std::vector<double> GetCalc(const double&, const double&, const double&) = 0;
+            const bool& IncludeY() const { return includeY; }
+            bool& IncludeY() { return includeY; }
 
             // Grid Functions
             void GridSetup(const IO::Settings&);
@@ -161,6 +163,7 @@ namespace ResBos {
             double m_A1;
             std::array<double,3> m_A2, m_A3, m_A4, m_A5;
             std::array<double,3> m_B1, m_B2, m_B3;
+            bool includeY{true};
     };
 
     class CalculationFactory {

@@ -15,7 +15,7 @@ namespace Utility {
     }
 
     double OgataQuad::OgataT(const func& f, const double &h, const double &rerr,
-                              const double &aerr) const noexcept {
+                              const double &aerr) const {
         double result = 0;
         size_t i;
         const size_t N = static_cast<size_t>(M_PI/h);
@@ -49,7 +49,7 @@ namespace Utility {
     }
 
     std::vector<double> OgataQuad::OgataT(const funcVec& f, const double &h, const double &rerr,
-                                           const double &aerr) const noexcept {
+                                           const double &aerr) const {
         static const size_t fsize = f(1.0).size();
         static std::vector<double> err(fsize);
         static std::vector<double> aerr_(fsize);
@@ -97,7 +97,7 @@ namespace Utility {
     }
 
     double OgataQuad::OgataU(const func &f, const double &h, const double &rerr,
-                              const double &aerr) const noexcept {
+                              const double &aerr) const {
         
         double result = 0;
         size_t i;
@@ -127,7 +127,7 @@ namespace Utility {
         return result;
     }
 
-    double OgataQuad::GetHu(const func &f, const double &q, const std::pair<double, double> &Q) const noexcept {
+    double OgataQuad::GetHu(const func &f, const double &q, const std::pair<double, double> &Q) const {
         auto h = [&](const double &x) { return -std::abs(x*f(x/q)); };
         Brent brent(h);
         double b = brent.Minimize(Q.first, Q.second);
@@ -136,7 +136,7 @@ namespace Utility {
         return b/jnZeros[0];
     }
 
-    double OgataQuad::GetHu(const funcVec &f, const double &q, const std::pair<double, double> &Q) const noexcept {
+    double OgataQuad::GetHu(const funcVec &f, const double &q, const std::pair<double, double> &Q) const {
         auto h = [&](const double &x) { 
             auto tmp = f(x/q); 
             double max = *std::max_element(tmp.begin(), tmp.end());
@@ -149,7 +149,7 @@ namespace Utility {
         return b/jnZeros[0];
     }
 
-    double OgataQuad::GetHt(const double& hu) const noexcept {
+    double OgataQuad::GetHt(const double& hu) const {
         auto f = [&](const double &h) { 
             return hu - M_PI*tanh(M_PI/2*sinh(h*jnZeros[15]/M_PI)); 
         };
@@ -162,14 +162,14 @@ namespace Utility {
     }
 
     double OgataQuad::FBTU(const func &g, const double &q, const std::pair<double, double> &Q,
-                            const double &rerr, const double &aerr) const noexcept {
+                            const double &rerr, const double &aerr) const {
         double hu = GetHu(g, q, Q);
         auto f = [&](const double &x) { return g(x/q)/q; };
         return OgataU(f, hu, rerr, aerr);
     }
 
     double OgataQuad::FBT(const func &g, const double &q, const std::pair<double, double> &Q,
-                           const double &rerr, const double &aerr) const noexcept {
+                           const double &rerr, const double &aerr) const {
         double hu = GetHu(g, q, Q);
         double ht = GetHt(hu);
         if(ht > 0.01) ht = 0.01;
@@ -179,7 +179,7 @@ namespace Utility {
 
     std::vector<double> OgataQuad::FBT(const funcVec &g, const double &q,
                                         const std::pair<double, double> &Q,
-                                        const double &rerr, const double &aerr) const noexcept {
+                                        const double &rerr, const double &aerr) const {
 #ifdef FITTING
         static bool first = true;
         static double ht;

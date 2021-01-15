@@ -172,6 +172,9 @@ Experiment::Experiment(const ExpType &experiment_, const std::string &beam_, con
     pert -> Initialize(NonPertFit::global_settings.get(), resbos);
     resbos -> SetCalculation(std::move(resum));
 
+    if(experiment == ExpType::Collider)
+        resum -> IncludeY() = false;
+
     // Setup the convolutions only for the first experiment since the rest can reuse
     static Beam::Convolution *conv;
     if(!conv) {
