@@ -266,7 +266,7 @@ namespace ResBos {
                 exponent = (-b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda))+g[1]*log(Q/2.0/Q0)));
                 break;
             case NonPertEnum::IY:
-                exponent = (-b2*(g[0]+g[1]*log(Q/2.0/Q0)+g[2]*log(100*x1*x2)+g[3]*cosh(y)));
+                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*sinh(g[5]*y*y)));
                 break;
             case NonPertEnum::None:
                 exponent = 0.0;
