@@ -73,6 +73,7 @@ void Experiment::Init() {
     switch(experiment) {
         case ExpType::Collider:
         case ExpType::ColliderShape:
+        case ExpType::ColliderRapidity:
             processName = "Z0";
             break;
         case ExpType::Fixed1:
@@ -150,6 +151,7 @@ Experiment::Experiment(const ExpType &experiment_, const std::string &beam_, con
     switch(experiment) {
         case ExpType::Collider:
         case ExpType::ColliderShape:
+        case ExpType::ColliderRapidity:
             processName = "Z0";
             break;
         case ExpType::Fixed1:
@@ -401,6 +403,9 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
         }
         result += Simpson(NQQ,dQQ,SigW,err)/pT;
         return result;
+    } else if(experiment == ExpType::ColliderRapidity) {
+        // Do calculation
+        // return theory;
     } else {
         throw std::runtime_error("Experiment type non-implemented");
     }

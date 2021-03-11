@@ -110,6 +110,9 @@ struct convert<ExpType> {
             case ExpType::Fixed2:
                 node.push_back("fixed2");
                 break;
+            case ExpType::ColliderRapidity:
+                node.push_back("collider rapidity");
+                break;
         }
 
         return node;
@@ -121,6 +124,7 @@ struct convert<ExpType> {
         else if(name == "collider shape") type = ExpType::ColliderShape;
         else if(name == "fixed1") type = ExpType::Fixed1;
         else if(name == "fixed2") type = ExpType::Fixed2;
+        else if(name == "collider rapidity") type = ExpType::ColliderRapidity;
         else throw std::runtime_error("Invalid Experiment type" + name + "\n");
 
         return true;
