@@ -90,7 +90,7 @@ int main()
     for(auto m_par : m_pars) {
         BCLog::Out(BCLog::LogLevel::summary, fmt::format("{} = {}", m_par.first, m_par.second));
     }
-    std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"], m_pars["g4"]};
+    std::vector<double> g{m_pars["g1"], m_pars["g2"], m_pars["g3"], m_pars["g4"], m_pars["g5"], m_pars["g6"]};
     for(auto experiment : m.experiments) experiment.second -> SetGees(g);
 
     size_t lastType = 0;
@@ -109,7 +109,9 @@ int main()
         if(m.experiments.find(type) == m.experiments.end()) continue;
         if(m.experiments[type] -> calculate == false) continue;
         double norm = m_pars[m.experiments[type] -> Name()];
-        double prediction = norm*m.experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11]);
+        if(m.experiments[type] -> Name() == "ATLASy1" || m.experiments[type] -> Name() == "ATLASy2" || m.experiments[type] -> Name() == "ATLASy3" ||
+           m.experiments[type] -> Name() == "ATLASy4" || m.experiments[type] -> Name() == "ATLASy5" || m.experiments[type] -> Name() == "ATLASy6") norm = m_pars["ATLASy1"];
+        double prediction = norm*m.experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11]) * x[12];
         double residue = (prediction - x[4])/x[5];
         chi2 += residue*residue;
         if(lastType != type) {
