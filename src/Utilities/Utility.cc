@@ -31,7 +31,8 @@ namespace Utility {
         static std::map<double,double> cached;
         if(cached.find(s) != cached.end()) return cached[s];
         else {
-#if __cpp_lib_math_special_functions >= 201603
+//#if __cpp_lib_math_special_functions >= 201603
+#if 0
             const double result = std::riemann_zeta(s);
             cached[s] = result;
             return result;

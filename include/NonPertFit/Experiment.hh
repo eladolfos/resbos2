@@ -21,7 +21,7 @@ template<typename T>
 struct convert;
 }
 
-enum class ExpType {Collider, ColliderRapidity, ColliderShape, Fixed1, Fixed2};
+enum class ExpType {Collider, ColliderRapidity, ColliderRapidity1, ColliderRapidity2, ColliderRapidity3, ColliderRapidity4, ColliderRapidity5, ColliderRapidity6, ColliderShape, Fixed1, Fixed2};
 
 namespace ResBos {
     class ResBos;

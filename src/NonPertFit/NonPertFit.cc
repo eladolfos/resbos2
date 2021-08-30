@@ -113,6 +113,24 @@ struct convert<ExpType> {
             case ExpType::ColliderRapidity:
                 node.push_back("collider rapidity");
                 break;
+            case ExpType::ColliderRapidity1:
+                node.push_back("collider rapidity1");
+                break;
+            case ExpType::ColliderRapidity2:
+                node.push_back("collider rapidity2");
+                break;
+            case ExpType::ColliderRapidity3:
+                node.push_back("collider rapidity3");
+                break;
+            case ExpType::ColliderRapidity4:
+                node.push_back("collider rapidity4");
+                break;
+            case ExpType::ColliderRapidity5:
+                node.push_back("collider rapidity5");
+                break;
+            case ExpType::ColliderRapidity6:
+                node.push_back("collider rapidity6");
+                break;
         }
 
         return node;
@@ -125,6 +143,12 @@ struct convert<ExpType> {
         else if(name == "fixed1") type = ExpType::Fixed1;
         else if(name == "fixed2") type = ExpType::Fixed2;
         else if(name == "collider rapidity") type = ExpType::ColliderRapidity;
+        else if(name == "collider rapidity1") type = ExpType::ColliderRapidity1;
+        else if(name == "collider rapidity2") type = ExpType::ColliderRapidity2;
+        else if(name == "collider rapidity3") type = ExpType::ColliderRapidity3;
+        else if(name == "collider rapidity4") type = ExpType::ColliderRapidity4;
+        else if(name == "collider rapidity5") type = ExpType::ColliderRapidity5;
+        else if(name == "collider rapidity6") type = ExpType::ColliderRapidity6;
         else throw std::runtime_error("Invalid Experiment type" + name + "\n");
 
         return true;
@@ -267,13 +291,15 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
         if(experiments.find(type) == experiments.end()) continue;
         else if(experiments[type] -> ToFit()) {
             try {
-                prediction = experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11], reset);
+                prediction = x[12] * experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11], reset);
             } catch(std::runtime_error&) {
                 return -1e99;
             }
         } else continue;
 
         double norm = m_pars[experiments[type] -> Name()];
+        if(experiments[type] -> Name() == "ATLASy1" || experiments[type] -> Name() == "ATLASy2" || experiments[type] -> Name() == "ATLASy3" ||
+           experiments[type] -> Name() == "ATLASy4" || experiments[type] -> Name() == "ATLASy5" || experiments[type] -> Name() == "ATLASy6") norm = m_pars["ATLASy1"];
         prediction *= norm;
 
         if(std::isnan(prediction)) return -1e99;
@@ -316,8 +342,8 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
 
     if(count++ < 20)
         BCLog::Out(BCLog::LogLevel::detail,
-                fmt::format("{:>2d}  {:<.3e}  ({:<.4f}, {:<.4f}, {:<.4f})",
-                    count, logl, g[0], g[1], g[2]));
+                fmt::format("{:>2d}  {:<.3e}  ({:<.4f}, {:<.4f}, {:<.4f}, {:<.4f}, {:<.4f}, {:<.4f})",
+                    count, logl, g[0], g[1], g[2], g[3], g[4], g[5]));
 
     return logl;
 }

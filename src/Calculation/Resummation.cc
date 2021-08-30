@@ -47,6 +47,8 @@ namespace ResBos {
         else if(nonPertStr.compare("SIYY") == 0) iNonPert = NonPertEnum::SIYY;
         else if(nonPertStr.compare("SIYYgy") == 0) iNonPert = NonPertEnum::SIYYgy;
         else if(nonPertStr.compare("IY") == 0) iNonPert = NonPertEnum::IY;
+        else if(nonPertStr.compare("IY1") == 0) iNonPert = NonPertEnum::IY1;
+        else if(nonPertStr.compare("IY2") == 0) iNonPert = NonPertEnum::IY2;
         else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
@@ -250,7 +252,8 @@ namespace ResBos {
             const double &x1, const double &x2) const {
         const double b2 = b*b;
         static constexpr double x0 = 0.01, lambda = 0.2;
-        const double y = IncludeY() ? 0.5*log(x1/x2) : 0; 
+//        const double y = IncludeY() ? 0.5*log(x1/x2) : 0;
+        const double y = 0.5*log(x1/x2); 
         double exponent = 0;
         switch(iNonPert) {
             case NonPertEnum::Gaussian:
@@ -267,6 +270,13 @@ namespace ResBos {
                 break;
             case NonPertEnum::IY:
                 exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*sinh(g[5]*y*y)));
+                break;
+            case NonPertEnum::IY1:
+//                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*sinh(g[5]*fabs(y))));
+                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*tanh(g[5]*(fabs(y)-2.5))));
+                break;
+            case NonPertEnum::IY2:
+                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*fabs(y)));
                 break;
             case NonPertEnum::None:
                 exponent = 0.0;

@@ -41,8 +41,8 @@ target_include_directories(project_options INTERFACE include external)
 add_library(project_warnings INTERFACE)
 
 # Standard compiler warnings
-include(CMake/CompilerWarnings.cmake)
-# set_project_warnings(project_warnings)
+#include(CMake/CompilerWarnings.cmake)
+#set_project_warnings(project_warnings)
 
 # Sanitizer options if supported by compiler
 include(CMake/Sanitizers.cmake)
@@ -228,7 +228,7 @@ endif()
 
 
 add_compile_options(-ftemplate-depth=1600)
-# add_compile_options(-fconstexpr-ops-limit=1000000000)
+#add_compile_options(-fconstexpr-ops-limit=1000000000)
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
     MESSAGE(STATUS "Enabling tests")
