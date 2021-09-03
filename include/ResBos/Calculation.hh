@@ -125,9 +125,9 @@ namespace ResBos {
             virtual void SetNonPertCoefficients(const std::vector<double>&) {}      
 
             // Other
-            virtual double GetYMax(const double&, const double&);
-            virtual double GetYMax(const double&);
-            virtual double GetQTMax(const double&, const double&);
+            virtual double GetYMax(const double&, const double&) const;
+            virtual double GetYMax(const double&) const;
+            virtual double GetQTMax(const double&, const double&) const;
             virtual std::vector<double> GetCalc(const double&, const double&, const double&) = 0;
             const bool& IncludeY() const { return includeY; }
             bool& IncludeY() { return includeY; }

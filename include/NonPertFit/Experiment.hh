@@ -47,6 +47,7 @@ class Experiment {
             yk = other.yk;
             QMean = other.QMean;
             yMean = other.yMean;
+            norm = other.norm;
         }
         Experiment &operator=(const Experiment &other) {
             fit = other.fit;
@@ -62,10 +63,13 @@ class Experiment {
             yk = other.yk;
             QMean = other.QMean;
             yMean = other.yMean;
+            norm = other.norm;
 
             return *this;
         }
         void Init();
+        void SetNorm(double _norm) { norm = _norm; }
+        double Norm() const { return norm; }
         size_t Id() const { return id; }
         bool ToFit() const { return fit; }
         std::string Name() const { return name; }
@@ -93,6 +97,7 @@ class Experiment {
         std::map<std::pair<double,double>,double> yResults;
         size_t id;
         double yPz;
+        double norm{};
         std::map<std::pair<double,double>,double> QMean{}, yMean{};
 };
 

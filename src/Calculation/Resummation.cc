@@ -252,8 +252,8 @@ namespace ResBos {
             const double &x1, const double &x2) const {
         const double b2 = b*b;
         static constexpr double x0 = 0.01, lambda = 0.2;
-//        const double y = IncludeY() ? 0.5*log(x1/x2) : 0;
-        const double y = 0.5*log(x1/x2); 
+        const double y = 0.5*log(x1/x2);  // IncludeY() ? 0.5*log(x1/x2) : 0; 
+        const double yMax = GetYMax(Q);
         double exponent = 0;
         switch(iNonPert) {
             case NonPertEnum::Gaussian:
@@ -269,14 +269,13 @@ namespace ResBos {
                 exponent = (-b2*(g[0]+g[2]*(pow(x0/x1,lambda)+pow(x0/x2,lambda))+g[1]*log(Q/2.0/Q0)));
                 break;
             case NonPertEnum::IY:
-                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*sinh(g[5]*y*y)));
+                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2))*(0.5-0.5*tanh(g[4]*(y-g[5]))));
                 break;
             case NonPertEnum::IY1:
-//                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*sinh(g[5]*fabs(y))));
                 exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*tanh(g[5]*(fabs(y)-2.5))));
                 break;
             case NonPertEnum::IY2:
-                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*fabs(y)));
+                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*fabs(y)/yMax));
                 break;
             case NonPertEnum::None:
                 exponent = 0.0;

@@ -315,12 +315,12 @@ namespace ResBos {
     }
 
     // Returns maximum rapidity for qt=0
-    double Calculation::GetYMax(const double &Q) {
+    double Calculation::GetYMax(const double &Q) const {
         return log(resbos->GetECM()/Q); 
     }
 
     // Returns maximum rapidity for given qt
-    double Calculation::GetYMax(const double &Q, const double &qt) {
+    double Calculation::GetYMax(const double &Q, const double &qt) const {
         double t1 = pow(resbos->GetECM(),2)+Q*Q;
         double t2 = sqrt(qt*qt+Q*Q);
         double t3 = 2*resbos->GetECM()*t2;
@@ -330,8 +330,8 @@ namespace ResBos {
         return acosh(t1/t3);
     }
 
-    // Return maximum qt for a given qt and Q
-    double Calculation::GetQTMax(const double &Q, const double &y) {
+    // Return maximum qt for a given y and Q
+    double Calculation::GetQTMax(const double &Q, const double &y) const {
         if(std::abs(y) >= GetYMax(Q)) return 0;
         double ecm = resbos->GetECM();
         double t1 = pow(ecm,4)+pow(Q,4)-2*pow(ecm*Q,2)*cosh(2*y);

@@ -111,12 +111,14 @@ int main()
         double norm = m_pars[m.experiments[type] -> Name()];
         if(m.experiments[type] -> Name() == "ATLASy1" || m.experiments[type] -> Name() == "ATLASy2" || m.experiments[type] -> Name() == "ATLASy3" ||
            m.experiments[type] -> Name() == "ATLASy4" || m.experiments[type] -> Name() == "ATLASy5" || m.experiments[type] -> Name() == "ATLASy6") norm = m_pars["ATLASy1"];
-        double prediction = norm*m.experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11]) * x[12];
-        double residue = (prediction - x[4])/x[5];
+        double norm_std = m.experiments[type] -> Norm();
+        double prediction = m.experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11]);
+        double residue = (prediction - x[4] - norm)/x[5];
         chi2 += residue*residue;
         if(lastType != type) {
+            chi2 += norm;
             nPts[type] = 1;
-            chi2_exp[type] = residue*residue;
+            chi2_exp[type] = residue*residue + norm*norm;
             BCLog::Out(BCLog::LogLevel::summary, "");
             BCLog::Out(BCLog::LogLevel::summary,
                        fmt::format(" Experiment: {}", m.experiments[type]->Name()));

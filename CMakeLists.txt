@@ -228,7 +228,10 @@ endif()
 
 
 add_compile_options(-ftemplate-depth=1600)
-#add_compile_options(-fconstexpr-ops-limit=1000000000)
+check_cxx_compiler_flag(-fconstexpr-ops-limit=100000 has_constexpr_limit)
+if(${has_constexpr_limit})
+add_compile_options(-fconstexpr-ops-limit=1000000000)
+endif()
 add_subdirectory(src)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
     MESSAGE(STATUS "Enabling tests")

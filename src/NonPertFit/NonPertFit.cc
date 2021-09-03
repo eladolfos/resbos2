@@ -162,6 +162,7 @@ struct convert<Experiment> {
         node.push_back(experiment.id);
         node.push_back(experiment.name);
         node.push_back(experiment.experiment);
+        node.push_back(experiment.norm);
         node.push_back(experiment.beam);
         node.push_back(experiment.ecm);
         node.push_back(experiment.yPz);
@@ -173,16 +174,17 @@ struct convert<Experiment> {
     }
 
     static bool decode(const Node &node, Experiment &experiment) {
-        if(!node.IsSequence() || node.size() != 9) return false;
+        if(!node.IsSequence() || node.size() != 10) return false;
         experiment.id = node[0].as<size_t>();
         experiment.name = node[1].as<std::string>();
         experiment.experiment = node[2].as<ExpType>();
-        experiment.beam = node[3].as<std::string>();
-        experiment.ecm = node[4].as<double>();
-        experiment.yPz = node[5].as<double>();
-        experiment.yk = node[6].as<bool>();
-        experiment.fit = node[7].as<bool>();
-        experiment.calculate = node[8].as<bool>();
+        experiment.norm = node[3].as<double>();
+        experiment.beam = node[4].as<std::string>();
+        experiment.ecm = node[5].as<double>();
+        experiment.yPz = node[6].as<double>();
+        experiment.yk = node[7].as<bool>();
+        experiment.fit = node[8].as<bool>();
+        experiment.calculate = node[9].as<bool>();
 
         return true;
     }
@@ -279,6 +281,7 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
         }
     }
 //#pragma omp parallel for
+    size_t last_type = 0;
     for(unsigned int i = 0; i < GetNDataPoints(); ++i) {
         // get data point
         std::vector<double>& x = GetDataSet()->GetDataPoint(i).GetValues();
@@ -300,13 +303,20 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
         double norm = m_pars[experiments[type] -> Name()];
         if(experiments[type] -> Name() == "ATLASy1" || experiments[type] -> Name() == "ATLASy2" || experiments[type] -> Name() == "ATLASy3" ||
            experiments[type] -> Name() == "ATLASy4" || experiments[type] -> Name() == "ATLASy5" || experiments[type] -> Name() == "ATLASy6") norm = m_pars["ATLASy1"];
-        prediction *= norm;
+        // prediction *= norm;
 
         if(std::isnan(prediction)) return -1e99;
 
 //#pragma omp critical
-        double residue = (prediction - x[4])/(x[5]);
-        logl += BCMath::LogGaus(prediction,x[4],x[5]);
+        double norm_std = experiments[type] -> Norm();
+        double residue = (x[4] - prediction - norm*norm_std)/(x[5]);
+        double chi2 = residue*residue;
+        if(type != last_type) {
+            chi2 += norm*norm;
+            last_type = type;
+        }
+        // logl += BCMath::LogGaus(prediction,x[4],x[5]);
+        logl += chi2;
         if(first) {
             if(lastType != type) {
                 BCLog::Out(BCLog::LogLevel::detail, "");
@@ -345,7 +355,7 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
                 fmt::format("{:>2d}  {:<.3e}  ({:<.4f}, {:<.4f}, {:<.4f}, {:<.4f}, {:<.4f}, {:<.4f})",
                     count, logl, g[0], g[1], g[2], g[3], g[4], g[5]));
 
-    return logl;
+    return -0.5*logl;
 }
 
 double NonPertFit::Simpson(const size_t& nx, const double& dx, const std::vector<double>& f, double& err) {
