@@ -31,6 +31,7 @@ class Parameter {
         double Min() const { return min_val; }
         double Max() const { return max_val; }
         std::string LatexName() const { return latexName; }
+        bool IsNusiance() const { return nusiance; }
 
         friend struct YAML::convert<Parameter>;
 
@@ -38,7 +39,7 @@ class Parameter {
         std::string name{};
         double fixed_val{};
         double min_val{}, max_val{};
-        bool fixed{};
+        bool fixed{}, nusiance{};
         std::string prior{};
         std::vector<double> prior_params{};
         std::string latexName{};
@@ -80,6 +81,7 @@ public:
     // ResBos calculation tools
     void InitResBos();
     void ParseParameters();
+    // void InitNuisanceParameters(std::vector<);
 
     // Tools for calculating LogLikelihood
     double Simpson(const size_t& nx, const double& dx, const std::vector<double>& f, double& err);
@@ -94,6 +96,7 @@ public:
 private:
     std::vector<Fitting::Parameter> params;
     size_t count;
+    std::vector<double> inv_cov;
 };
 // ---------------------------------------------------------
 

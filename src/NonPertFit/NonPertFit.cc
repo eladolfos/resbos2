@@ -95,60 +95,11 @@ struct convert<Fitting::Parameter> {
 
 template<>
 struct convert<ExpType> {
-    static Node encode(const ExpType &type) {
-        Node node;
-        switch(type) {
-            case ExpType::Collider:
-                node.push_back("collider");
-                break;
-            case ExpType::ColliderShape:
-                node.push_back("collider shape");
-                break;
-            case ExpType::Fixed1:
-                node.push_back("fixed1");
-                break;
-            case ExpType::Fixed2:
-                node.push_back("fixed2");
-                break;
-            case ExpType::ColliderRapidity:
-                node.push_back("collider rapidity");
-                break;
-            case ExpType::ColliderRapidity1:
-                node.push_back("collider rapidity1");
-                break;
-            case ExpType::ColliderRapidity2:
-                node.push_back("collider rapidity2");
-                break;
-            case ExpType::ColliderRapidity3:
-                node.push_back("collider rapidity3");
-                break;
-            case ExpType::ColliderRapidity4:
-                node.push_back("collider rapidity4");
-                break;
-            case ExpType::ColliderRapidity5:
-                node.push_back("collider rapidity5");
-                break;
-            case ExpType::ColliderRapidity6:
-                node.push_back("collider rapidity6");
-                break;
-        }
-
-        return node;
-    }
-
     static bool decode(const Node &node, ExpType &type) {
         auto name = node.as<std::string>();
         if(name == "collider") type = ExpType::Collider;
-        else if(name == "collider shape") type = ExpType::ColliderShape;
-        else if(name == "fixed1") type = ExpType::Fixed1;
+        else if(name == "fixed") type = ExpType::Fixed;
         else if(name == "fixed2") type = ExpType::Fixed2;
-        else if(name == "collider rapidity") type = ExpType::ColliderRapidity;
-        else if(name == "collider rapidity1") type = ExpType::ColliderRapidity1;
-        else if(name == "collider rapidity2") type = ExpType::ColliderRapidity2;
-        else if(name == "collider rapidity3") type = ExpType::ColliderRapidity3;
-        else if(name == "collider rapidity4") type = ExpType::ColliderRapidity4;
-        else if(name == "collider rapidity5") type = ExpType::ColliderRapidity5;
-        else if(name == "collider rapidity6") type = ExpType::ColliderRapidity6;
         else throw std::runtime_error("Invalid Experiment type" + name + "\n");
 
         return true;
@@ -157,34 +108,28 @@ struct convert<ExpType> {
 
 template<>
 struct convert<Experiment> {
-    static Node encode(const Experiment &experiment) {
-        Node node;
-        node.push_back(experiment.id);
-        node.push_back(experiment.name);
-        node.push_back(experiment.experiment);
-        node.push_back(experiment.norm);
-        node.push_back(experiment.beam);
-        node.push_back(experiment.ecm);
-        node.push_back(experiment.yPz);
-        node.push_back(experiment.yk);
-        node.push_back(experiment.fit);
-        node.push_back(experiment.calculate);
-
-        return node;
-    }
-
     static bool decode(const Node &node, Experiment &experiment) {
-        if(!node.IsSequence() || node.size() != 10) return false;
-        experiment.id = node[0].as<size_t>();
-        experiment.name = node[1].as<std::string>();
+        if(!node.IsSequence() || node.size() != 8) return false;
+        auto id = node[0].as<size_t>();
+        auto name = node[1].as<std::string>();
         experiment.experiment = node[2].as<ExpType>();
-        experiment.norm = node[3].as<double>();
-        experiment.beam = node[4].as<std::string>();
-        experiment.ecm = node[5].as<double>();
-        experiment.yPz = node[6].as<double>();
-        experiment.yk = node[7].as<bool>();
-        experiment.fit = node[8].as<bool>();
-        experiment.calculate = node[9].as<bool>();
+
+        auto filename = node[3].as<std::string>();
+        DataSet _data(filename); 
+        if(id != _data.ID()) {
+            std::cout << "ID values do not match: " << id << " and " << _data.ID() << "\n";
+            return false;
+        }
+        if(name != _data.Name()) {
+            std::cout << "Names do not match: " << name << " and " << _data.Name() << "\n";
+            return false;
+        }
+        experiment.data = _data;
+
+        experiment.ptYInc = node[4].as<double>();
+        experiment.yk = node[5].as<bool>();
+        experiment.fit = node[6].as<bool>();
+        experiment.calculate = node[7].as<bool>();
 
         return true;
     }
@@ -243,7 +188,6 @@ std::map<std::string, double> NonPertFit::Parameters(const std::vector<double> &
 // ---------------------------------------------------------
 double NonPertFit::LogLikelihood(const std::vector<double>& pars)
 {
-    static bool first = true;
     std::map<std::string, double> m_pars = Parameters(pars);
 
     // return the log of the conditional probability p(data|pars).
@@ -254,160 +198,35 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
     for(size_t iParam = 0; iParam < nParams; ++iParam) {
         g.push_back(m_pars[fmt::format("g{}", iParam+1)]);
     }
-    if(g[2] < g[3]) return -1e99;
-
-    if(std::abs(g[2])*2*pow(1e6, 0.2) > g[0] && g[2] < 0
-            && global_settings -> GetSettingString("NonPert") == "SIYYgy")
-        return -1e99;
-
-    if(first) {
-        BCLog::Out(BCLog::LogLevel::detail,
-            "Calculating First Iteration:");
-        BCLog::Out(BCLog::LogLevel::detail,
-            "============================");
-    }
-
 
     double logl = 0;
     double prediction = 0;
     size_t lastType = 0;
     bool reset = false;
     for(auto experiment : experiments) {
+        ++count;
         experiment.second -> SetGees(g);
-        if((count % global_settings -> GetSetting<size_t>("AvgUpdateRate") == 0) 
+        if((count % global_settings -> GetSetting<size_t>("AvgUpdateRate") == 0)
             && count < 5000) {
             reset = true;
-            // experiment.second -> ClearCache();
         }
-    }
-//#pragma omp parallel for
-    size_t last_type = 0;
-    for(unsigned int i = 0; i < GetNDataPoints(); ++i) {
-        // get data point
-        std::vector<double>& x = GetDataSet()->GetDataPoint(i).GetValues();
-
-        size_t type = static_cast<size_t>(x[0]);
-        double Qmin = x[1];
-        double Qmax = x[2];
-        double pT = x[3];
-
-        if(experiments.find(type) == experiments.end()) continue;
-        else if(experiments[type] -> ToFit()) {
-            try {
-                prediction = x[12] * experiments[type] -> GetPrediction(Qmin, Qmax, pT, x[11], reset);
-            } catch(std::runtime_error&) {
-                return -1e99;
-            }
-        } else continue;
-
-        double norm = m_pars[experiments[type] -> Name()];
-        if(experiments[type] -> Name() == "ATLASy1" || experiments[type] -> Name() == "ATLASy2" || experiments[type] -> Name() == "ATLASy3" ||
-           experiments[type] -> Name() == "ATLASy4" || experiments[type] -> Name() == "ATLASy5" || experiments[type] -> Name() == "ATLASy6") norm = m_pars["ATLASy1"];
-        // prediction *= norm;
-
-        if(std::isnan(prediction)) return -1e99;
-
-//#pragma omp critical
-        double norm_std = experiments[type] -> Norm();
-        double residue = (x[4] - prediction - norm*norm_std)/(x[5]);
-        double chi2 = residue*residue;
-        if(type != last_type) {
-            chi2 += norm*norm;
-            last_type = type;
+        double chi2{};
+        try {
+            chi2 = experiment.second -> Chi2(reset);
+        } catch(std::runtime_error &e) {
+            return -1e99;
         }
-        // logl += BCMath::LogGaus(prediction,x[4],x[5]);
         logl += chi2;
-        if(first) {
-            if(lastType != type) {
-                BCLog::Out(BCLog::LogLevel::detail, "");
-                BCLog::Out(BCLog::LogLevel::detail,
-                           fmt::format(" Experiment: {}", experiments[type]->Name()));
-                BCLog::Out(BCLog::LogLevel::detail,
-                           fmt::format(" ============{}",
-                               std::string(experiments[type]->Name().size(), '=')));
-                BCLog::Out(BCLog::LogLevel::detail,
-                        fmt::format("  {:<9}  {:<9}  {:<9}  {:<10}",
-                        "Theory", "Data", "Uncert.", "Residue"));
-                BCLog::Out(BCLog::LogLevel::detail,
-                        fmt::format("  {:-<9}  {:-<9}  {:-<9}  {:-<10}",
-                        "", "", "", ""));
-                lastType = type;
-            }
-            BCLog::Out(BCLog::LogLevel::detail,
-                    fmt::format("  {:.3e}  {:.3e}  {:.3e}  {:>.3e}",
-                        prediction, x[4], x[5], residue));
-        }
-//#pragma omp critical
     }
-
-    if(first) {
-        BCLog::Out(BCLog::LogLevel::detail,
-                fmt::format("{:<2}  {:<10}  {:<24}",
-                    "It", "LogL", "Non. Pert. Params"));
-        BCLog::Out(BCLog::LogLevel::detail,
-                fmt::format("{:-<2}  {:-<10}  {:-<24}",
-                    "", "", ""));
-        first = false;
-    }
-
-    if(count++ < 20)
-        BCLog::Out(BCLog::LogLevel::detail,
-                fmt::format("{:>2d}  {:<.3e}  ({:<.4f}, {:<.4f}, {:<.4f}, {:<.4f}, {:<.4f}, {:<.4f})",
-                    count, logl, g[0], g[1], g[2], g[3], g[4], g[5]));
 
     return -0.5*logl;
-}
-
-double NonPertFit::Simpson(const size_t& nx, const double& dx, const std::vector<double>& f, double& err) {
-    double simp, errd, trpz;
-    size_t ms = 0;
-    if(dx <= 0) return 0;
-    if(nx <= 1) simp = 0;
-    else if(nx == 2) {
-        simp = (f[0]+f[1])/2.0;
-        errd = (f[0]-f[1])/2.0;
-    } else {
-        ms = nx % 2;
-
-        double add = 0;
-        size_t nz = nx;
-        if(ms == 0) {
-            add = (9.0*f[nx-1]+19.0*f[nx-2]-5*f[nx-3]+f[nx-4])/24.0;
-            nz--;
-        }
-
-        if(nz == 3) {
-            simp = (f[0]+4*f[1]+f[2])/3.0;
-            trpz = (f[0]+2*f[1]+f[3])/2.0;
-        } else {
-            double se = f[1];
-            double s0 = 0;
-            size_t nm1 = nz - 1;
-            for(size_t i = 3; i < nm1; i = i + 2) {
-                size_t im1 = i - 1;
-                se += f[i];
-                s0 += f[im1];
-            }
-            simp = (f[0]+4*se+2*s0+f[nz-1])/3.0;
-            trpz = (f[0]+2*se+2*s0+f[nz-1])/2.0;
-        }
-
-        errd = trpz - simp;
-        simp = simp + add;
-    }
-
-    if(fabs(simp) > 1E-10) err = errd/simp;
-    else err = 0.0;
-
-    simp *= dx;
-
-    return simp;
 }
 
 // ---------------------------------------------------------
 void NonPertFit::InitResBos() {
     YAML::Node expYAML = YAML::LoadFile(global_settings -> GetSettingString("ExperimentFile"));
     for(auto experiment : expYAML["Experiments"]) {
+        std::cout << "Initializing: " << experiment["experiment"][1].as<std::string>() << "\n";
         auto tmp = std::shared_ptr<Experiment>(new Experiment(experiment["experiment"].as<Experiment>()));
         experiments[tmp -> Id()] = tmp;
         experiments[tmp -> Id()] -> Init();
@@ -424,16 +243,16 @@ void NonPertFit::CalculateCorrelationMatrix() const {
                 fmt::format(" List of correlations between the variables:"));
     BCLog::Out(BCLog::LogLevel::summary, fmt::format(""));
     for(unsigned i = 0; i < GetNVariables(); ++i) {
-        double var_i = (i < fMCMCStatistics_AllChains.variance.size()) 
+        double var_i = (i < fMCMCStatistics_AllChains.variance.size())
             ? fMCMCStatistics_AllChains.variance[i]
             : std::numeric_limits<double>::infinity();
         for(unsigned j = i+1; j < GetNVariables(); ++j) {
-            double var_j = (j < fMCMCStatistics_AllChains.variance.size()) 
+            double var_j = (j < fMCMCStatistics_AllChains.variance.size())
                 ? fMCMCStatistics_AllChains.variance[j]
                 : std::numeric_limits<double>::infinity();
             double covar_ij = (i < fMCMCStatistics_AllChains.covariance.size()
-                    && j < fMCMCStatistics_AllChains.covariance[i].size()) 
-                ? fMCMCStatistics_AllChains.covariance[i][j] 
+                    && j < fMCMCStatistics_AllChains.covariance[i].size())
+                ? fMCMCStatistics_AllChains.covariance[i][j]
                 : std::numeric_limits<double>::infinity();
             double corr_ij = std::numeric_limits<double>::infinity();
             if(std::isfinite(covar_ij) && std::isfinite(var_i) && std::isfinite(var_j))
@@ -450,7 +269,7 @@ void NonPertFit::CalculateCorrelationMatrix() const {
                         GetVariable(j).GetLatexNameWithUnits().data(),
                         corr_ij));
         }
-    } 
+    }
     BCLog::Out(BCLog::LogLevel::summary, fmt::format(""));
 }
 

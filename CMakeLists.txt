@@ -66,6 +66,9 @@ if(FITTING)
     add_library(fitting INTERFACE)
     target_include_directories(fitting INTERFACE ${BAT_INCLUDE_DIR})
     target_link_libraries(fitting INTERFACE ${BAT_LIBRARY})
+    # Require Eigen
+    find_package(Eigen3 REQUIRED)
+    file(COPY ${RESBOS_SOURCE_DIR}/data DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 endif(FITTING)
 
 # Initialize pthreads information

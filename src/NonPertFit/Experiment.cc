@@ -61,7 +61,7 @@ void Experiment::Init() {
     Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF());
 
     // Setup beams
-    std::pair<Beam::Beam*, Beam::Beam*> beams = Beam::Beam::MakeBeams(beam,ecm);
+    std::pair<Beam::Beam*, Beam::Beam*> beams = Beam::Beam::MakeBeams(data.Beam(),data.ECM());
     beams.first -> SetPDF(pdf);
     beams.second -> SetPDF(pdf);
     beams.first -> SetHoppet(hoppet);
@@ -72,17 +72,9 @@ void Experiment::Init() {
     std::string processName;
     switch(experiment) {
         case ExpType::Collider:
-        case ExpType::ColliderShape:
-        case ExpType::ColliderRapidity:
-        case ExpType::ColliderRapidity1:
-        case ExpType::ColliderRapidity2:
-        case ExpType::ColliderRapidity3:
-        case ExpType::ColliderRapidity4:
-        case ExpType::ColliderRapidity5:
-        case ExpType::ColliderRapidity6:
             processName = "Z0";
             break;
-        case ExpType::Fixed1:
+        case ExpType::Fixed:
         case ExpType::Fixed2:
             processName = "A0";
             break;
@@ -129,115 +121,34 @@ void Experiment::Init() {
     // Add convolution results to the beam class
     beams.first -> SetConvolution(conv);
     beams.second -> SetConvolution(conv);
+    yResults.resize(data.NPoints());
+    yMean.resize(data.NPoints());
+    QMean.resize(data.NPoints());
 }
 
-Experiment::Experiment(const ExpType &experiment_, const std::string &beam_, const double &ecm_,
-                       const size_t &id_, const double &yPz_) 
-    : experiment(experiment_), beam(beam_), ecm(ecm_), id(id_), yPz(yPz_) {
-
-    // Setup Settings
-    resbos = std::shared_ptr<ResBos::ResBos>(new ResBos::ResBos());
-
-    // Setup PDFs
-    Utility::PDF* pdf = new Utility::PDF("CT18nnlo",0,NonPertFit::global_settings.get()); 
-    std::map<std::thread::id,Utility::PDF*> pdfs;
-    pdfs[std::this_thread::get_id()] = pdf;
-    Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF());
-
-    // Setup beams
-    std::pair<Beam::Beam*, Beam::Beam*> beams = Beam::Beam::MakeBeams(beam,ecm);
-    beams.first -> SetPDF(pdf);
-    beams.second -> SetPDF(pdf);
-    beams.first -> SetHoppet(hoppet);
-    beams.second -> SetHoppet(hoppet);
-    resbos -> SetBeams(beams);
-
-    // Setup the process
-    std::string processName;
-    switch(experiment) {
-        case ExpType::Collider:
-        case ExpType::ColliderShape:
-        case ExpType::ColliderRapidity:
-        case ExpType::ColliderRapidity1:
-        case ExpType::ColliderRapidity2:
-        case ExpType::ColliderRapidity3:
-        case ExpType::ColliderRapidity4:
-        case ExpType::ColliderRapidity5:
-        case ExpType::ColliderRapidity6:
-            processName = "Z0";
-            break;
-        case ExpType::Fixed1:
-        case ExpType::Fixed2:
-            processName = "A0";
-            break;
-    }
-    std::unique_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
-        processName,resbos,*NonPertFit::global_settings);
-    process -> Initialize(*NonPertFit::global_settings);
-    resbos -> SetProcess(std::move(process));
-
-
-    // Setup the calculation class
-    auto resum = ResBos::CalculationFactory::Instance().Create("Resummation");
-    asym = ResBos::CalculationFactory::Instance().Create("Asymptotic");
-    pert = ResBos::CalculationFactory::Instance().Create("Perturbative");
-    resum -> Initialize(NonPertFit::global_settings.get(), resbos);
-    asym -> Initialize(NonPertFit::global_settings.get(), resbos);
-    pert -> Initialize(NonPertFit::global_settings.get(), resbos);
-    resbos -> SetCalculation(std::move(resum));
-
-    if(experiment == ExpType::Collider)
-        resum -> IncludeY() = false;
-
-    // Setup the convolutions only for the first experiment since the rest can reuse
-    static Beam::Convolution *conv;
-    if(!conv) {
-        conv = new Beam::Convolution(resbos, pdf, hoppet, true,
-                resbos -> GetCalculation() -> GetCOrder(), 
-                resbos -> GetCalculation() -> GetScheme(), 
-                resbos -> GetCalculation() -> GetC1(),
-                resbos -> GetCalculation() -> GetC2(), 
-                resbos -> GetCalculation() -> GetC3());
-        conv -> SetPDFs(pdfs);
-        std::vector<Conv> convEnums = {
-            Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2
-        };
-
-        for(auto convEnum : convEnums) {
-            if(!conv -> LoadGrid(convEnum)) {
-                conv -> GenerateGrid(convEnum);
-                conv -> SaveGrid(convEnum);
-            }
-        }
-
-        conv -> GenerateGrid(Conv::C);
-    }
-
-    // Add convolution results to the beam class
-    beams.first -> SetConvolution(conv);
-    beams.second -> SetConvolution(conv);
-}
-
-double Experiment::GetPrediction(const double &QMin, const double &QMax,
-                                 const double &pT, const double &ykIn, bool reset) {
+double Experiment::GetPrediction(size_t idx, bool reset) {
     double result = 0;
+    auto point = data.GetDataPoint(idx);
 
     // Set yk to zero if yk is set to false
     double ykVal = 1.0;
-    if(yk) ykVal = ykIn;
+    if(yk) ykVal = point.yk;
+
+    const double pT = point.pT;
+    const double QMax = point.Qmax;
+    const double QMin = point.Qmin;
 
     if(experiment == ExpType::Collider) {
-        const double ymax = resbos -> GetCalculation() -> GetYMax(QMax, pT);
-        const double ymin = 0.0;
+        const double ymax = std::min(resbos -> GetCalculation() -> GetYMax(QMax, pT), point.ymax);
+        const double ymin = std::max(0.0, point.ymin);
         const double DelY = ymax - ymin;
         const size_t yrange = 10;
         const double dy = DelY/(yrange);
         double err;
         // Only calculate Y Piece if it hasn't been calculated yet
-        if(pT > 1.5) {
-            auto it = yResults.find(std::make_pair(QMax,pT));
-            if(it != yResults.end()) {
-                result += it -> second;
+        if(pT > ptYInc) {
+            if(yResults[idx] != 0) {
+                result += yResults[idx];
             }else {
                 std::vector<double> SigY(yrange);
                 for(size_t i = 0; i < yrange; ++i) {
@@ -246,12 +157,12 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
                     std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
                     SigY[i] = tmpPert[0] - tmpAsym[0];
                 }
-                yResults[std::make_pair(QMax,pT)] = Simpson(yrange, dy, SigY, err)*ykVal;
-                result += yResults[std::make_pair(QMax,pT)];
+                yResults[idx] = Simpson(yrange, dy, SigY, err)*ykVal;
+                result += yResults[idx];
             }
         }
 
-        if(yMean[std::make_pair(QMax, pT)] == 0) {
+        if(yMean[idx] == 0 || reset) {
             std::vector<double> SigW(yrange);
             for(size_t i = 0; i < yrange; ++i) {
                 auto y = ymin + static_cast<int>(i)*dy;
@@ -266,57 +177,56 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
 
             Brent brent{yCrossing};
             try{
-                yMean[std::make_pair(QMax, pT)] = brent.CalcRoot(ymin, ymax);
-                if(yMean[std::make_pair(QMax,pT)] != yMean[std::make_pair(QMax,pT)])
-                    yMean[std::make_pair(QMax,pT)] = 0;
+                yMean[idx] = brent.CalcRoot(ymin, ymax);
+                if(yMean[idx] != yMean[idx])
+                    yMean[idx] = 0;
             } catch (std::runtime_error &e) {
-                yMean[std::make_pair(QMax, pT)] = 0;
+                yMean[idx] = 0;
             }
             result += resum;
         } else {
-            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[std::make_pair(QMax, pT)]);
+            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[idx]);
             result += resum[0]*DelY;
         }
 
         return 2.0*result;
-    } else if(experiment == ExpType::Fixed1) {
+    } else if(experiment == ExpType::Fixed) {
         constexpr size_t NQQ = 10;
         const double DelQQ = QMax*QMax - QMin*QMin;
         const double dQQ = DelQQ/(NQQ);
         double energy, y, err;
         // Only calculate Y Piece if it hasn't been calculated yet
         if(pT > 0) {
-            auto it = yResults.find(std::make_pair(QMax,pT));
-            if(it != yResults.end()) 
-                result += it -> second;
+            if(yResults[idx] != 0) 
+                result += yResults[idx];
             else {
                 std::vector<double> SigY(NQQ);
                 for(size_t i = 0; i < NQQ; i++) {
                     double Q = sqrt(QMin*QMin+static_cast<int>(i)*dQQ);
-                    if(id == 2) {
-                        energy = sqrt(pT*pT+Q*Q+yPz*yPz);
-                        y = 0.5*log((energy+yPz)/(energy-yPz));
+                    if(Id() == 2) {
+                        energy = sqrt(pT*pT+Q*Q+point.ymin*point.ymin);
+                        y = 0.5*log((energy+point.ymin)/(energy-point.ymin));
                     } else {
-                        y = yPz;
+                        y = point.ymin;
                     }
                     std::vector<double> tmpPert = pert -> GetCalc(Q,pT,y);
                     std::vector<double> tmpAsym = asym -> GetCalc(Q,pT,y);
                     SigY[i] = tmpPert[0] - tmpAsym[0];
                 }
-                yResults[std::make_pair(QMax,pT)] = Simpson(NQQ,dQQ,SigY,err)/2.0/M_PI/pT*ykVal;
-                result += yResults[std::make_pair(QMax,pT)];
+                yResults[idx] = Simpson(NQQ,dQQ,SigY,err)/2.0/M_PI/pT*ykVal;
+                result += yResults[idx];
             }
         }
         
-        if(QMean[std::make_pair(QMax, pT)] == 0 || reset) {
+        if(QMean[idx] == 0 || reset) {
             std::vector<double> SigW(NQQ);
             for(size_t i = 0; i < NQQ; i++) {
                 double Q = sqrt(QMin*QMin+static_cast<int>(i)*dQQ);
-                if(id == 2) {
-                    energy = sqrt(pT*pT+Q*Q+yPz*yPz);
-                    y = 0.5*log((energy+yPz)/(energy-yPz));
+                if(Id() == 2) {
+                    energy = sqrt(pT*pT+Q*Q+point.ymin*point.ymin);
+                    y = 0.5*log((energy+point.ymin)/(energy-point.ymin));
                 } else {
-                    y = yPz;
+                    y = point.ymin;
                 }
                 std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(Q,pT,y);
                 SigW[i] = tmp[0];
@@ -329,20 +239,20 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
 
             Brent brent{yCrossing};
             try {
-                QMean[std::make_pair(QMax, pT)] = brent.CalcRoot(QMin, QMax);
-                if(QMean[std::make_pair(QMax,pT)] != QMean[std::make_pair(QMax,pT)])
-                    QMean[std::make_pair(QMax,pT)] = 0;
+                QMean[idx] = brent.CalcRoot(QMin, QMax);
+                if(QMean[idx] != QMean[idx])
+                    QMean[idx] = 0;
             } catch (std::runtime_error &e) {
-                QMean[std::make_pair(QMax, pT)] = 0.0;
+                QMean[idx] = 0.0;
             }
             result += resum/2.0/M_PI/pT;
         } else {
-            const double Q = QMean[std::make_pair(QMax, pT)];
-            if(id == 2) {
-                energy = sqrt(pT*pT+Q*Q+yPz*yPz);
-                y = 0.5*log((energy+yPz)/(energy-yPz));
+            const double Q = QMean[idx];
+            if(Id() == 2) {
+                energy = sqrt(pT*pT+Q*Q+point.ymin*point.ymin);
+                y = 0.5*log((energy+point.ymin)/(energy-point.ymin));
             } else {
-                y = yPz;
+                y = point.ymin;
             }
             auto resum = resbos -> GetCalculation() -> GetCalc(Q, pT, y);
             result += resum[0]*DelQQ/2.0/M_PI/pT;
@@ -352,8 +262,8 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
     } else if(experiment == ExpType::Fixed2) {
         constexpr size_t Ny = 10;
         constexpr size_t NQQ = 10;
-        const double ymax = resbos -> GetCalculation() -> GetYMax(QMax, pT);
-        constexpr double ymin = 0.0;
+        const double ymax = std::min(resbos -> GetCalculation() -> GetYMax(QMax, pT), point.ymax);
+        const double ymin = std::max(0.0, point.ymin);
         const double DelY = ymax - ymin;
         const double dy = DelY/(Ny-1);
         // const double yrange = Ny;
@@ -362,9 +272,8 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
         double err;
         // Only calculate Y Piece if it hasn't been calculated yet
         if(pT > 1.5) {
-            auto it = yResults.find(std::make_pair(QMax,pT));
-            if(it != yResults.end()) 
-                result += it -> second;
+            if(yResults[idx] != 0) 
+                result += yResults[idx];
             else {
                 std::vector<double> SigY(NQQ);
                 for(size_t i = 0; i < NQQ; i++) {
@@ -378,15 +287,15 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
                     }
                     SigY[i] = Simpson(Ny,dy,SigY1,err);
                 }
-                yResults[std::make_pair(QMax,pT)] = Simpson(NQQ,dQQ,SigY,err)/pT*ykVal;
-                result += yResults[std::make_pair(QMax,pT)];
+                yResults[idx] = Simpson(NQQ,dQQ,SigY,err)/pT*ykVal;
+                result += yResults[idx];
             }
         }
         std::vector<double> SigW(NQQ);
-        for(size_t i = 0; i < NQQ; i++) {
-            std::vector<double> SigW1(Ny);
-            double Q = sqrt(QMin*QMin+static_cast<int>(i)*dQQ);
-            if(yMean[std::make_pair(Q, pT)] == 0) {
+        if((QMean[idx] == 0 && yMean[idx] == 0) || reset) {
+            for(size_t i = 0; i < NQQ; i++) {
+                std::vector<double> SigW1(Ny);
+                double Q = sqrt(QMin*QMin+static_cast<int>(i)*dQQ);
                 for(size_t j = 0; j < Ny; j++) {
                     double y = ymin + static_cast<int>(j)*dy;
                     std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(Q,pT,y);
@@ -401,342 +310,46 @@ double Experiment::GetPrediction(const double &QMin, const double &QMax,
 
                 Brent brent{QCrossing};
                 try {
-                    yMean[std::make_pair(Q,pT)] = brent.CalcRoot(ymin, ymax);
-                    if(yMean[std::make_pair(Q,pT)] != yMean[std::make_pair(Q,pT)])
-                        yMean[std::make_pair(Q,pT)] = 0;
+                    yMean[idx] = brent.CalcRoot(ymin, ymax);
+                    if(yMean[idx] != yMean[idx])
+                        yMean[idx] = 0;
                 } catch (std::runtime_error &e) {
-                    yMean[std::make_pair(Q,pT)] = 0;
+                    yMean[idx] = 0;
                 }
-            } else {
-                const double y = yMean[std::make_pair(Q, pT)];
-                auto tmp = resbos -> GetCalculation() -> GetCalc(Q, pT, y);
-                SigW[i] = tmp[0]*DelY;
             }
+            auto resum = Simpson(NQQ, dQQ, SigW, err);
+            auto yCrossing = [&](double QGuess) {
+                auto tmp = resbos -> GetCalculation() -> GetCalc(QGuess, pT, yMean[idx]);
+                return tmp[0]*DelQQ - resum;
+            };
+
+            Brent brent{yCrossing};
+            try {
+                QMean[idx] = brent.CalcRoot(QMin, QMax);
+                if(QMean[idx] != QMean[idx])
+                    QMean[idx] = 0;
+            } catch (std::runtime_error &e) {
+                QMean[idx] = 0.0;
+            }
+            result += resum/pT;
+        } else {
+            const double Q = QMean[idx];
+            const double y = yMean[idx];
+            auto resum = resbos -> GetCalculation() -> GetCalc(Q, pT, y);
+            result += resum[0]*DelQQ*DelY/pT;
         }
-        result += Simpson(NQQ,dQQ,SigW,err)/pT;
         return result;
-    } else if(experiment == ExpType::ColliderRapidity) {
-        // Do calculation
-        // return theory;
-    } else if(experiment == ExpType::ColliderRapidity1) {
-        const double ymax = 0.4;
-        const double ymin = 0.0;
-        const double DelY = ymax - ymin;
-        const size_t yrange = 10;
-        const double dy = DelY/(yrange);
-        double err;
-        // Only calculate Y Piece if it hasn't been calculated yet
-        if(pT > 1.5) {
-            auto it = yResults.find(std::make_pair(QMax,pT));
-            if(it != yResults.end()) {
-                result += it -> second;
-            }else {
-                std::vector<double> SigY(yrange);
-                for(size_t i = 0; i < yrange; ++i) {
-                    double y = ymin + static_cast<int>(i)*dy;
-                    std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
-                    std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
-                    SigY[i] = tmpPert[0] - tmpAsym[0];
-                }
-                yResults[std::make_pair(QMax,pT)] = Simpson(yrange, dy, SigY, err)*ykVal;
-                result += yResults[std::make_pair(QMax,pT)];
-            }
-        }
-
-        if(yMean[std::make_pair(QMax, pT)] == 0) {
-            std::vector<double> SigW(yrange);
-            for(size_t i = 0; i < yrange; ++i) {
-                auto y = ymin + static_cast<int>(i)*dy;
-                std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
-                SigW[i] = tmp[0];
-            }
-            auto resum = Simpson(yrange, dy, SigW, err);
-            auto yCrossing = [&](double yGuess) {
-                auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
-                return tmp[0]*DelY - resum;
-            };
-
-            Brent brent{yCrossing};
-            try{
-                yMean[std::make_pair(QMax, pT)] = brent.CalcRoot(ymin, ymax);
-                if(yMean[std::make_pair(QMax,pT)] != yMean[std::make_pair(QMax,pT)])
-                    yMean[std::make_pair(QMax,pT)] = 0;
-            } catch (std::runtime_error &e) {
-                yMean[std::make_pair(QMax, pT)] = 0;
-            }
-            result += resum;
-        } else {
-            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[std::make_pair(QMax, pT)]);
-            result += resum[0]*DelY;
-        }
-
-        return 2.0*result;
-    } else if(experiment == ExpType::ColliderRapidity2) {
-        const double ymax = 0.8;
-        const double ymin = 0.4;
-        const double DelY = ymax - ymin;
-        const size_t yrange = 10;
-        const double dy = DelY/(yrange);
-        double err;
-        // Only calculate Y Piece if it hasn't been calculated yet
-        if(pT > 1.5) {
-            auto it = yResults.find(std::make_pair(QMax,pT));
-            if(it != yResults.end()) {
-                result += it -> second;
-            }else {
-                std::vector<double> SigY(yrange);
-                for(size_t i = 0; i < yrange; ++i) {
-                    double y = ymin + static_cast<int>(i)*dy;
-                    std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
-                    std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
-                    SigY[i] = tmpPert[0] - tmpAsym[0];
-                }
-                yResults[std::make_pair(QMax,pT)] = Simpson(yrange, dy, SigY, err)*ykVal;
-                result += yResults[std::make_pair(QMax,pT)];
-            }
-        }
-
-        if(yMean[std::make_pair(QMax, pT)] == 0) {
-            std::vector<double> SigW(yrange);
-            for(size_t i = 0; i < yrange; ++i) {
-                auto y = ymin + static_cast<int>(i)*dy;
-                std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
-                SigW[i] = tmp[0];
-            }
-            auto resum = Simpson(yrange, dy, SigW, err);
-            auto yCrossing = [&](double yGuess) {
-                auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
-                return tmp[0]*DelY - resum;
-            };
-
-            Brent brent{yCrossing};
-            try{
-                yMean[std::make_pair(QMax, pT)] = brent.CalcRoot(ymin, ymax);
-                if(yMean[std::make_pair(QMax,pT)] != yMean[std::make_pair(QMax,pT)])
-                    yMean[std::make_pair(QMax,pT)] = 0;
-            } catch (std::runtime_error &e) {
-                yMean[std::make_pair(QMax, pT)] = 0;
-            }
-            result += resum;
-        } else {
-            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[std::make_pair(QMax, pT)]);
-            result += resum[0]*DelY;
-        }
-
-        return 2.0*result;
-    } else if(experiment == ExpType::ColliderRapidity3) {
-        const double ymax = 1.2;
-        const double ymin = 0.8;
-        const double DelY = ymax - ymin;
-        const size_t yrange = 10;
-        const double dy = DelY/(yrange);
-        double err;
-        // Only calculate Y Piece if it hasn't been calculated yet
-        if(pT > 1.5) {
-            auto it = yResults.find(std::make_pair(QMax,pT));
-            if(it != yResults.end()) {
-                result += it -> second;
-            }else {
-                std::vector<double> SigY(yrange);
-                for(size_t i = 0; i < yrange; ++i) {
-                    double y = ymin + static_cast<int>(i)*dy;
-                    std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
-                    std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
-                    SigY[i] = tmpPert[0] - tmpAsym[0];
-                }
-                yResults[std::make_pair(QMax,pT)] = Simpson(yrange, dy, SigY, err)*ykVal;
-                result += yResults[std::make_pair(QMax,pT)];
-            }
-        }
-
-        if(yMean[std::make_pair(QMax, pT)] == 0) {
-            std::vector<double> SigW(yrange);
-            for(size_t i = 0; i < yrange; ++i) {
-                auto y = ymin + static_cast<int>(i)*dy;
-                std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
-                SigW[i] = tmp[0];
-            }
-            auto resum = Simpson(yrange, dy, SigW, err);
-            auto yCrossing = [&](double yGuess) {
-                auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
-                return tmp[0]*DelY - resum;
-            };
-
-            Brent brent{yCrossing};
-            try{
-                yMean[std::make_pair(QMax, pT)] = brent.CalcRoot(ymin, ymax);
-                if(yMean[std::make_pair(QMax,pT)] != yMean[std::make_pair(QMax,pT)])
-                    yMean[std::make_pair(QMax,pT)] = 0;
-            } catch (std::runtime_error &e) {
-                yMean[std::make_pair(QMax, pT)] = 0;
-            }
-            result += resum;
-        } else {
-            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[std::make_pair(QMax, pT)]);
-            result += resum[0]*DelY;
-        }
-
-        return 2.0*result;
-    } else if(experiment == ExpType::ColliderRapidity4) {
-        const double ymax = 1.6;
-        const double ymin = 1.2;
-        const double DelY = ymax - ymin;
-        const size_t yrange = 10;
-        const double dy = DelY/(yrange);
-        double err;
-        // Only calculate Y Piece if it hasn't been calculated yet
-        if(pT > 1.5) {
-            auto it = yResults.find(std::make_pair(QMax,pT));
-            if(it != yResults.end()) {
-                result += it -> second;
-            }else {
-                std::vector<double> SigY(yrange);
-                for(size_t i = 0; i < yrange; ++i) {
-                    double y = ymin + static_cast<int>(i)*dy;
-                    std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
-                    std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
-                    SigY[i] = tmpPert[0] - tmpAsym[0];
-                }
-                yResults[std::make_pair(QMax,pT)] = Simpson(yrange, dy, SigY, err)*ykVal;
-                result += yResults[std::make_pair(QMax,pT)];
-            }
-        }
-
-        if(yMean[std::make_pair(QMax, pT)] == 0) {
-            std::vector<double> SigW(yrange);
-            for(size_t i = 0; i < yrange; ++i) {
-                auto y = ymin + static_cast<int>(i)*dy;
-                std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
-                SigW[i] = tmp[0];
-            }
-            auto resum = Simpson(yrange, dy, SigW, err);
-            auto yCrossing = [&](double yGuess) {
-                auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
-                return tmp[0]*DelY - resum;
-            };
-
-            Brent brent{yCrossing};
-            try{
-                yMean[std::make_pair(QMax, pT)] = brent.CalcRoot(ymin, ymax);
-                if(yMean[std::make_pair(QMax,pT)] != yMean[std::make_pair(QMax,pT)])
-                    yMean[std::make_pair(QMax,pT)] = 0;
-            } catch (std::runtime_error &e) {
-                yMean[std::make_pair(QMax, pT)] = 0;
-            }
-            result += resum;
-        } else {
-            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[std::make_pair(QMax, pT)]);
-            result += resum[0]*DelY;
-        }
-
-        return 2.0*result;
-    } else if(experiment == ExpType::ColliderRapidity5) {
-        const double ymax = 2.0;
-        const double ymin = 1.6;
-        const double DelY = ymax - ymin;
-        const size_t yrange = 10;
-        const double dy = DelY/(yrange);
-        double err;
-        // Only calculate Y Piece if it hasn't been calculated yet
-        if(pT > 1.5) {
-            auto it = yResults.find(std::make_pair(QMax,pT));
-            if(it != yResults.end()) {
-                result += it -> second;
-            }else {
-                std::vector<double> SigY(yrange);
-                for(size_t i = 0; i < yrange; ++i) {
-                    double y = ymin + static_cast<int>(i)*dy;
-                    std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
-                    std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
-                    SigY[i] = tmpPert[0] - tmpAsym[0];
-                }
-                yResults[std::make_pair(QMax,pT)] = Simpson(yrange, dy, SigY, err)*ykVal;
-                result += yResults[std::make_pair(QMax,pT)];
-            }
-        }
-
-        if(yMean[std::make_pair(QMax, pT)] == 0) {
-            std::vector<double> SigW(yrange);
-            for(size_t i = 0; i < yrange; ++i) {
-                auto y = ymin + static_cast<int>(i)*dy;
-                std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
-                SigW[i] = tmp[0];
-            }
-            auto resum = Simpson(yrange, dy, SigW, err);
-            auto yCrossing = [&](double yGuess) {
-                auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
-                return tmp[0]*DelY - resum;
-            };
-
-            Brent brent{yCrossing};
-            try{
-                yMean[std::make_pair(QMax, pT)] = brent.CalcRoot(ymin, ymax);
-                if(yMean[std::make_pair(QMax,pT)] != yMean[std::make_pair(QMax,pT)])
-                    yMean[std::make_pair(QMax,pT)] = 0;
-            } catch (std::runtime_error &e) {
-                yMean[std::make_pair(QMax, pT)] = 0;
-            }
-            result += resum;
-        } else {
-            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[std::make_pair(QMax, pT)]);
-            result += resum[0]*DelY;
-        }
-
-        return 2.0*result;
-    } else if(experiment == ExpType::ColliderRapidity6) {
-        const double ymax = 2.4;
-        const double ymin = 2.0;
-        const double DelY = ymax - ymin;
-        const size_t yrange = 10;
-        const double dy = DelY/(yrange);
-        double err;
-        // Only calculate Y Piece if it hasn't been calculated yet
-        if(pT > 1.5) {
-            auto it = yResults.find(std::make_pair(QMax,pT));
-            if(it != yResults.end()) {
-                result += it -> second;
-            }else {
-                std::vector<double> SigY(yrange);
-                for(size_t i = 0; i < yrange; ++i) {
-                    double y = ymin + static_cast<int>(i)*dy;
-                    std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
-                    std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
-                    SigY[i] = tmpPert[0] - tmpAsym[0];
-                }
-                yResults[std::make_pair(QMax,pT)] = Simpson(yrange, dy, SigY, err)*ykVal;
-                result += yResults[std::make_pair(QMax,pT)];
-            }
-        }
-
-        if(yMean[std::make_pair(QMax, pT)] == 0) {
-            std::vector<double> SigW(yrange);
-            for(size_t i = 0; i < yrange; ++i) {
-                auto y = ymin + static_cast<int>(i)*dy;
-                std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
-                SigW[i] = tmp[0];
-            }
-            auto resum = Simpson(yrange, dy, SigW, err);
-            auto yCrossing = [&](double yGuess) {
-                auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
-                return tmp[0]*DelY - resum;
-            };
-
-            Brent brent{yCrossing};
-            try{
-                yMean[std::make_pair(QMax, pT)] = brent.CalcRoot(ymin, ymax);
-                if(yMean[std::make_pair(QMax,pT)] != yMean[std::make_pair(QMax,pT)])
-                    yMean[std::make_pair(QMax,pT)] = 0;
-            } catch (std::runtime_error &e) {
-                yMean[std::make_pair(QMax, pT)] = 0;
-            }
-            result += resum;
-        } else {
-            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[std::make_pair(QMax, pT)]);
-            result += resum[0]*DelY;
-        }
-
-        return 2.0*result;
     } else {
         throw std::runtime_error("Experiment type non-implemented");
     }
+}
+
+double Experiment::Chi2(bool reset, bool print) {
+    Eigen::VectorXd theory(data.NPoints());
+    for(size_t j = 0; j < data.NPoints(); ++j) {
+        auto point = data.GetDataPoint(j);
+        theory[j] = GetPrediction(j, reset)*point.efficiency;
+    }
+
+    return data.Chi2(theory, print);
 }

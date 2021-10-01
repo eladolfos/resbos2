@@ -1,0 +1,173 @@
+#include "NonPertFit/Dataset.hh"
+#include <fstream>
+#include <iostream>
+#include "fmt/format.h"
+#include "fmt/ostream.h"
+
+template<class ContainerT>
+void tokenize(const std::string& str, ContainerT& tokens,
+              const std::string& delimiters=" \n\t", bool trimEmpty=true) {
+    std::string::size_type lastPos = 0, length = str.length();
+    
+    using value_type = typename ContainerT::value_type;
+    using size_type = typename ContainerT::size_type;
+
+    while(lastPos < length+1) {
+        std::string::size_type pos = str.find_first_of(delimiters, lastPos);
+        if(pos == std::string::npos) pos = length;
+
+        if(pos != lastPos || !trimEmpty) {
+            tokens.push_back(value_type(str.data()+lastPos,
+                             static_cast<size_type>(pos)-lastPos));
+        }
+        lastPos = pos+1;
+    }
+}
+
+DataSet::DataSet(const std::string &filename) {
+    std::ifstream datafile(filename);
+    if(!datafile) throw std::runtime_error("DataSet: File " + filename + " couldn't be opened!");
+
+    std::string line;
+    size_t lineNum = 0;
+
+    // Parse Header
+    size_t headerLine = 0;
+    while(std::getline(datafile, line)) {
+        lineNum++;
+        std::string temp = line;
+        if(temp.empty()) continue;
+        RemoveComment(temp);
+        if(OnlyWhitespace(temp)) continue;
+        ParseHeaderLine(temp, lineNum, headerLine++);
+        if(headerLine == 3) break;
+    }
+
+    // Parse Body
+    while(std::getline(datafile, line)) {
+        lineNum++;
+        std::string temp = line;
+        if(temp.empty()) continue;
+        RemoveComment(temp);
+        if(OnlyWhitespace(temp)) continue;
+
+        ParseLine(temp, lineNum);
+    }
+
+    datafile.close();
+
+    // Convert to Eigen
+    S = Eigen::MatrixXd::Zero(m_data.size(), m_data.size());
+    D = Eigen::VectorXd(m_data.size());
+    for(size_t i = 0; i < m_data.size(); ++i) {
+        S(i, i) = m_data[i].uncorr_error;
+        D(i) = m_data[i].data;
+    }
+    S_inv = S.inverse();
+}
+
+void DataSet::Print() const {
+    std::cout << "DataSet: " << m_name << "\n";
+    std::cout << "  ID: " << m_id << "\n";
+    std::cout << "  Beam: " << m_beam << "\n";
+    std::cout << "  ECM: " << m_ecm << "\n";
+    std::cout << "  NPts: " << m_data.size() << "\n";
+    for(size_t i = 0; i < m_data.size(); ++i) {
+        std::cout << "    * " << m_data[i].Qmin << " " << m_data[i].Qmax << " " << m_data[i].ymin << " ";
+        std::cout << m_data[i].ymax << " " << m_data[i].pT << " ";
+        std::cout << m_data[i].data << " " << m_data[i].uncorr_error << " " << m_data[i].yk << " ";
+        std::cout << m_data[i].efficiency << " " << m_data[i].corr_errors << "\n";
+    }
+}
+
+void DataSet::ParseHeaderLine(const std::string &line, size_t lineNum, size_t headerLine) {
+    std::vector<std::string> tokens;
+    tokenize(line, tokens);
+    if(headerLine == 0) {
+        if(tokens.size() != 2) 
+            throw std::runtime_error("Invalid header at line: " + std::to_string(lineNum));
+        m_name = tokens[0];
+        m_id = std::stoll(tokens[1]);
+    } else if(headerLine == 1) {
+        if(tokens.size() != 3)
+            throw std::runtime_error("Invalid header at line: " + std::to_string(lineNum));
+        m_beam = tokens[2];
+    } else if(headerLine == 2) {
+        if(tokens.size() != 3)
+            throw std::runtime_error("Invalid header at line: " + std::to_string(lineNum));
+        m_ecm = std::stod(tokens[2]);
+    }
+}
+
+void DataSet::ParseLine(const std::string &line, size_t lineNum) {
+    std::vector<std::string> tokens;
+    tokenize(line, tokens);
+    DataPoint point;
+    point.Qmin = std::stod(tokens[0]);
+    point.Qmax = std::stod(tokens[1]);
+    point.ymin = std::stod(tokens[2]);
+    point.ymax = std::stod(tokens[3]);
+    point.pT = std::stod(tokens[4]);
+    point.data = std::stod(tokens[5]);
+    point.uncorr_error = std::stod(tokens[6]);
+    point.yk = std::stod(tokens[7]);
+    point.efficiency = std::stod(tokens[8]);
+    if(ncorr == 0) {
+        ncorr = tokens.size() - 9;
+    } else {
+        if(ncorr != tokens.size() - 9) 
+            throw std::runtime_error("Invalid data point at line: " + std::to_string(lineNum));
+    }
+
+    Eigen::VectorXd corr(static_cast<int>(ncorr));
+    for(size_t i = 0; i < ncorr; ++i) {
+        corr[i] = std::stod(tokens[9+i])/100;
+    }
+    point.corr_errors = corr;
+
+    m_data.push_back(point);
+}
+
+double DataSet::Chi2(const Eigen::VectorXd &theory, bool print) const {
+    Eigen::MatrixXd beta(m_data.size(), ncorr);
+    for(size_t k = 0; k < m_data.size(); ++k) {
+        for(size_t alpha = 0; alpha < ncorr; ++alpha) {
+            beta(k, alpha) = m_data[k].corr_errors[alpha]*theory(k);
+        }
+    }
+    Eigen::MatrixXd b = S_inv*beta;
+    Eigen::VectorXd d = S_inv*(D-theory);
+    Eigen::MatrixXd C_inv = Eigen::MatrixXd::Identity(NPoints(), NPoints())-b*(Eigen::MatrixXd::Identity(ncorr, ncorr)+(S_inv*beta).transpose()*(S_inv*beta)).inverse()*b.transpose();
+    Eigen::VectorXd lambda = b.transpose()*C_inv*d;
+    Eigen::VectorXd r = C_inv*d;
+
+    double chi2 = r.dot(r) + lambda.dot(lambda);
+
+    if(print) {
+        std::string results;
+        results+= fmt::format("Dataset: {}\n", m_name);
+        results+= fmt::format("Npts = {}, chi^2 = {}, chi^2/N = {}\n", m_data.size(), chi2, chi2/m_data.size());
+        results+= fmt::format("Lambda^2 = {}, lambda_alpha = {}\n", lambda.dot(lambda), lambda.transpose());
+        results+= fmt::format("{:<5} {:<5} {:<4} {:<4} {:<4} {:<10} {:<10} {:<10} {:<7} {:<10} {:<10} {:<10} {:<7}\n",
+                              "QMin", "QMax", "ymin", "ymax", "pT", "data", "theory",
+                              "totErr", "ChiSq", "shift", "shiftData", "uncorrErr", "reducedChi2");
+        std::string format{"{:<5.2f} {:<5.2f} {:<4.1f} {:<4.1f} {:<4.1f} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f}\n"};
+        Eigen::VectorXd corr_err = beta*lambda;
+        Eigen::VectorXd shifted = D - corr_err;
+        for(size_t i = 0; i < m_data.size(); ++i) {
+            double sign = (D(i)-theory(i))/std::abs(D(i)-theory(i));
+            double tot_err = sqrt(S(i)*S(i) + corr_err(i)*corr_err(i));
+            results+= fmt::format(format,
+                                  m_data[i].Qmin, m_data[i].Qmax, m_data[i].ymin, m_data[i].ymax, m_data[i].pT,
+                                  m_data[i].data, theory(i), tot_err,
+                                  sign*pow((m_data[i].data-theory(i))/tot_err, 2), 
+                                  corr_err(i), shifted(i), m_data[i].uncorr_error, r(i)*r(i)*r(i)/std::abs(r(i)));
+        }
+        std::ofstream output(m_name + "_results.dat");
+        output << results;
+        output.close();
+        std::cout << results;
+    }
+
+    return chi2;
+}

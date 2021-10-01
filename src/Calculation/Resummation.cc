@@ -283,8 +283,8 @@ namespace ResBos {
             default:
                 throw std::runtime_error("Resummation: Invalid NonPert Function");
         }
-        if(exponent > 0)
-            throw std::runtime_error("Resummation: Non-Pert Sudakov is in invalid region");
+        if(exponent > 10)
+            throw std::runtime_error("Invalid non-pert params");
         return exp(exponent);
     }
 
