@@ -148,10 +148,10 @@ double DataSet::Chi2(const Eigen::VectorXd &theory, bool print) const {
         results+= fmt::format("Dataset: {}\n", m_name);
         results+= fmt::format("Npts = {}, chi^2 = {}, chi^2/N = {}\n", m_data.size(), chi2, chi2/m_data.size());
         results+= fmt::format("Lambda^2 = {}, lambda_alpha = {}\n", lambda.dot(lambda), lambda.transpose());
-        results+= fmt::format("{:<5} {:<5} {:<4} {:<4} {:<4} {:<10} {:<10} {:<10} {:<7} {:<10} {:<10} {:<10} {:<7}\n",
+        results+= fmt::format("{:<5} {:<5} {:<4} {:<4} {:<6} {:<10} {:<10} {:<10} {:<7} {:<10} {:<10} {:<10} {:<7}\n",
                               "QMin", "QMax", "ymin", "ymax", "pT", "data", "theory",
                               "totErr", "ChiSq", "shift", "shiftData", "uncorrErr", "reducedChi2");
-        std::string format{"{:<5.2f} {:<5.2f} {:<4.1f} {:<4.1f} {:<4.1f} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f}\n"};
+        std::string format{"{:<5.2f} {:<5.2f} {:<4.1f} {:<4.1f} {:<4.3f} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f}\n"};
         Eigen::VectorXd corr_err = beta*lambda;
         Eigen::VectorXd shifted = D - corr_err;
         for(size_t i = 0; i < m_data.size(); ++i) {

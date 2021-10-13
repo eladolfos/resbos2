@@ -12,14 +12,17 @@
 #include "ResBos/loguru.hpp"
 #include "NonPertFit/Dataset.hh"
 
-int main()
+int main(int argc, char *argv[])
 {
+    std::string fitting_config = "fitting.config";
+    if(argc == 2) fitting_config = argv[1];
     // Startup logger
     loguru::g_stderr_verbosity = loguru::Verbosity_WARNING;
 
     // open log file
     BCLog::OpenLog("log.txt", BCLog::detail, BCLog::detail);
-    NonPertFit::global_settings = std::unique_ptr<IO::Settings>(new IO::Settings("fitting.config"));
+    BCLog::OutSummary(fmt::format("Using {} as config file", fitting_config));
+    NonPertFit::global_settings = std::unique_ptr<IO::Settings>(new IO::Settings(fitting_config));
 
     // create new NonPertFit object
     NonPertFit m(NonPertFit::global_settings -> GetSettingString("FitName"));

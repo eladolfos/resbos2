@@ -204,7 +204,7 @@ double NonPertFit::LogLikelihood(const std::vector<double>& pars)
     size_t lastType = 0;
     bool reset = false;
     for(auto experiment : experiments) {
-        if(!experiment.second -> ToFit) continue;
+        if(!experiment.second -> ToFit()) continue;
         ++count;
         experiment.second -> SetGees(g);
         if((count % global_settings -> GetSetting<size_t>("AvgUpdateRate") == 0)
