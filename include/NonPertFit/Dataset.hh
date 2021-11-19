@@ -6,7 +6,7 @@
 
 struct DataPoint {
     double Qmin, Qmax, ymin, ymax, pT;
-    double data, uncorr_error;
+    double data, uncorr_error, pdf_error;
     double yk, efficiency;
     Eigen::VectorXd corr_errors;
 };
@@ -44,7 +44,6 @@ class DataSet {
         std::string m_beam;
         double m_ecm{};
         std::vector<DataPoint> m_data;
-        Eigen::MatrixXd S, S_inv;
-        Eigen::VectorXd D;
+        Eigen::VectorXd D, S, P;
         size_t ncorr{};
 };

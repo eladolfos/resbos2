@@ -57,13 +57,15 @@ DataSet::DataSet(const std::string &filename) {
     datafile.close();
 
     // Convert to Eigen
-    S = Eigen::MatrixXd::Zero(m_data.size(), m_data.size());
+    S = Eigen::VectorXd::Zero(m_data.size());
+    P = Eigen::VectorXd::Zero(m_data.size());
     D = Eigen::VectorXd(m_data.size());
     for(size_t i = 0; i < m_data.size(); ++i) {
-        S(i, i) = m_data[i].uncorr_error;
+        S(i) = m_data[i].uncorr_error;
+        P(i) = m_data[i].pdf_error;
         D(i) = m_data[i].data;
     }
-    S_inv = S.inverse();
+    // S_inv = S.inverse();
 }
 
 void DataSet::Print() const {
@@ -75,7 +77,7 @@ void DataSet::Print() const {
     for(size_t i = 0; i < m_data.size(); ++i) {
         std::cout << "    * " << m_data[i].Qmin << " " << m_data[i].Qmax << " " << m_data[i].ymin << " ";
         std::cout << m_data[i].ymax << " " << m_data[i].pT << " ";
-        std::cout << m_data[i].data << " " << m_data[i].uncorr_error << " " << m_data[i].yk << " ";
+        std::cout << m_data[i].data << " " << m_data[i].uncorr_error << " " << m_data[i].pdf_error << " " << m_data[i].yk << " ";
         std::cout << m_data[i].efficiency << " " << m_data[i].corr_errors << "\n";
     }
 }
@@ -110,18 +112,19 @@ void DataSet::ParseLine(const std::string &line, size_t lineNum) {
     point.pT = std::stod(tokens[4]);
     point.data = std::stod(tokens[5]);
     point.uncorr_error = std::stod(tokens[6]);
-    point.yk = std::stod(tokens[7]);
-    point.efficiency = std::stod(tokens[8]);
+    point.pdf_error = std::stod(tokens[7])/100;
+    point.yk = std::stod(tokens[8]);
+    point.efficiency = std::stod(tokens[9]);
     if(ncorr == 0) {
-        ncorr = tokens.size() - 9;
+        ncorr = tokens.size() - 10;
     } else {
-        if(ncorr != tokens.size() - 9) 
+        if(ncorr != tokens.size() - 10) 
             throw std::runtime_error("Invalid data point at line: " + std::to_string(lineNum));
     }
 
     Eigen::VectorXd corr(static_cast<int>(ncorr));
     for(size_t i = 0; i < ncorr; ++i) {
-        corr[i] = std::stod(tokens[9+i])/100;
+        corr[i] = std::stod(tokens[10+i])/100;
     }
     point.corr_errors = corr;
 
@@ -130,11 +133,16 @@ void DataSet::ParseLine(const std::string &line, size_t lineNum) {
 
 double DataSet::Chi2(const Eigen::VectorXd &theory, bool print) const {
     Eigen::MatrixXd beta(m_data.size(), ncorr);
+    Eigen::VectorXd pdf(m_data.size());
     for(size_t k = 0; k < m_data.size(); ++k) {
+        pdf(k) = P(k)*theory(k);
         for(size_t alpha = 0; alpha < ncorr; ++alpha) {
             beta(k, alpha) = m_data[k].corr_errors[alpha]*theory(k);
         }
     }
+   
+    Eigen::MatrixXd S_inv = (S.array().pow(2) + pdf.array().pow(2)).rsqrt().matrix().asDiagonal();
+
     Eigen::MatrixXd b = S_inv*beta;
     Eigen::VectorXd d = S_inv*(D-theory);
     Eigen::MatrixXd C_inv = Eigen::MatrixXd::Identity(NPoints(), NPoints())-b*(Eigen::MatrixXd::Identity(ncorr, ncorr)+(S_inv*beta).transpose()*(S_inv*beta)).inverse()*b.transpose();
@@ -148,20 +156,21 @@ double DataSet::Chi2(const Eigen::VectorXd &theory, bool print) const {
         results+= fmt::format("Dataset: {}\n", m_name);
         results+= fmt::format("Npts = {}, chi^2 = {}, chi^2/N = {}\n", m_data.size(), chi2, chi2/m_data.size());
         results+= fmt::format("Lambda^2 = {}, lambda_alpha = {}\n", lambda.dot(lambda), lambda.transpose());
-        results+= fmt::format("{:<5} {:<5} {:<4} {:<4} {:<6} {:<10} {:<10} {:<10} {:<7} {:<10} {:<10} {:<10} {:<7}\n",
+        results+= fmt::format("{:<5} {:<5} {:<4} {:<4} {:<6} {:<10} {:<10} {:<10} {:<7} {:<10} {:<10} {:<10} {:<10} {:<7}\n",
                               "QMin", "QMax", "ymin", "ymax", "pT", "data", "theory",
-                              "totErr", "ChiSq", "shift", "shiftData", "uncorrErr", "reducedChi2");
-        std::string format{"{:<5.2f} {:<5.2f} {:<4.1f} {:<4.1f} {:<4.3f} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f}\n"};
+                              "totErr", "ChiSq", "shift", "shiftData", "uncorrErr", "pdfErr", "reducedChi2");
+        std::string format{"{:<5.2f} {:<5.2f} {:<4.1f} {:<4.1f} {:<4.3f} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f} {:< 10.4e} {:<10.4e} {:<10.4e} {:<10.4e} {:< 7.3f}\n"};
         Eigen::VectorXd corr_err = beta*lambda;
         Eigen::VectorXd shifted = D - corr_err;
         for(size_t i = 0; i < m_data.size(); ++i) {
             double sign = (D(i)-theory(i))/std::abs(D(i)-theory(i));
-            double tot_err = sqrt(S(i)*S(i) + corr_err(i)*corr_err(i));
+            double tot_err = sqrt(S(i)*S(i) + P(i)*P(i)*theory(i)*theory(i) + corr_err(i)*corr_err(i));
             results+= fmt::format(format,
                                   m_data[i].Qmin, m_data[i].Qmax, m_data[i].ymin, m_data[i].ymax, m_data[i].pT,
                                   m_data[i].data, theory(i), tot_err,
                                   sign*pow((m_data[i].data-theory(i))/tot_err, 2), 
-                                  corr_err(i), shifted(i), m_data[i].uncorr_error, r(i)*r(i)*r(i)/std::abs(r(i)));
+                                  corr_err(i), shifted(i), m_data[i].uncorr_error, m_data[i].pdf_error*theory(i),
+                                  r(i)*r(i)*r(i)/std::abs(r(i)));
         }
         std::ofstream output(m_name + "_results.dat");
         output << results;
