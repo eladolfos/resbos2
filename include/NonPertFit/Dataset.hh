@@ -6,7 +6,7 @@
 
 struct DataPoint {
     double Qmin, Qmax, ymin, ymax, pT;
-    double data, uncorr_error, pdf_error;
+    double data, uncorr_error; //, pdf_error;
     double yk, efficiency;
     Eigen::VectorXd corr_errors;
 };
