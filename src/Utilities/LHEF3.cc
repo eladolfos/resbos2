@@ -44,7 +44,7 @@ namespace LHEF {
                 it != attributes.end(); ++it )
             file << " " << it->first << "=\"" << it->second << "\"";
         file << " >";
-        for ( int j = 0, M = weights.size(); j < M; ++j ) file << " " << weights[j];
+        for ( size_t j = 0, M = weights.size(); j < M; ++j ) file << " " << weights[j];
         file << "</weights>" << std::endl;
     }
 
@@ -213,18 +213,18 @@ namespace LHEF {
         // Now add the weight's step by step.
         std::string s;
         std::vector<XMLTag*> tags = XMLTag::findXMLTags(tag.contents, &s);
-        for ( int i = 0, N = tags.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = tags.size(); i < N; ++i ) {
             const XMLTag & tagnow = *tags[i];
             LHAweight wt(tagnow);
             weights.insert(make_pair(wt.id, wt));
         }
-        for ( int i = 0, N = tag.tags.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = tag.tags.size(); i < N; ++i ) {
             const XMLTag & tagnow = *tag.tags[i];
             const LHAweight & wt(tagnow);
             weights.insert(make_pair(wt.id, wt));
         }
 
-        for ( int i = 0, N = tags.size(); i < N; ++i ) if (tags[i]) delete tags[i];
+        for ( size_t i = 0, N = tags.size(); i < N; ++i ) if (tags[i]) delete tags[i];
 
     }
 
@@ -265,18 +265,18 @@ namespace LHEF {
         // Now add the wgt's step by step.
         std::string s;
         std::vector<XMLTag*> tags = XMLTag::findXMLTags(tag.contents, &s);
-        for ( int i = 0, N = tags.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = tags.size(); i < N; ++i ) {
             const XMLTag & tagnow = *tags[i];
             LHAwgt wt(tagnow);
             wgts.insert(make_pair(wt.id, wt));
         }
-        for ( int i = 0, N = tag.tags.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = tag.tags.size(); i < N; ++i ) {
             const XMLTag & tagnow = *tag.tags[i];
             LHAwgt wt(tagnow);
             wgts.insert(make_pair(wt.id, wt));
         }
 
-        for ( int i = 0, N = tags.size(); i < N; ++i ) if (tags[i]) delete tags[i];
+        for ( size_t i = 0, N = tags.size(); i < N; ++i ) if (tags[i]) delete tags[i];
 
     }
 
@@ -315,7 +315,7 @@ namespace LHEF {
         // Now add the wgt's step by step.
         std::string s;
         std::vector<XMLTag*> tags = XMLTag::findXMLTags(tag.contents, &s);
-        for ( int i = 0, N = tags.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = tags.size(); i < N; ++i ) {
             const XMLTag & tagnow = *tags[i];
             if ( tagnow.name == "weightgroup" ) {
                 LHAweightgroup wgroup(tagnow);
@@ -323,7 +323,7 @@ namespace LHEF {
                 weightgroups.insert(make_pair(wgname, wgroup));
                 std::string ss;
                 std::vector<XMLTag*> tags2 = XMLTag::findXMLTags(tagnow.contents, &ss);
-                for ( int k = 0, M = tags2.size(); k < M; ++k ) {
+                for ( size_t k = 0, M = tags2.size(); k < M; ++k ) {
                     const XMLTag & tagnow2 = *tags2[k];
                     if ( tagnow2.name == "weight" ) {
                         LHAweight wt(tagnow2);
@@ -331,8 +331,8 @@ namespace LHEF {
                         weights.insert(make_pair(wtname, wt));
                     }
                 }
-                for ( int i = 0, N = tags2.size(); i < N; ++i )
-                    if (tags2[i]) delete tags2[i];
+                for ( size_t k = 0, M = tags2.size(); k < M; ++k )
+                    if (tags2[k]) delete tags2[k];
             } else if ( tagnow.name == "weight" ) {
                 LHAweight wt(tagnow);
                 std::string wtname = wt.id;
@@ -341,7 +341,7 @@ namespace LHEF {
         }
 
         // Now add the wgt's step by step.
-        for ( int i = 0, N = tag.tags.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = tag.tags.size(); i < N; ++i ) {
             const XMLTag & tagnow = *tag.tags[i];
             if ( tagnow.name == "weightgroup" ) {
                 LHAweightgroup wgroup(tagnow);
@@ -349,7 +349,7 @@ namespace LHEF {
                 weightgroups.insert(make_pair(wgname, wgroup));
                 std::string ss;
                 std::vector<XMLTag*> tags2 = XMLTag::findXMLTags(tagnow.contents, &ss);
-                for ( int k = 0, M = tags2.size(); k < M; ++k ) {
+                for ( size_t k = 0, M = tags2.size(); k < M; ++k ) {
                     const XMLTag & tagnow2 = *tags2[k];
                     if ( tagnow2.name == "weight" ) {
                         LHAweight wt(tagnow2);
@@ -357,7 +357,7 @@ namespace LHEF {
                         weights.insert(make_pair(wtname, wt));
                     }
                 }
-                for ( int k = 0, M = tagnow.tags.size(); k < M; ++k ) {
+                for ( size_t k = 0, M = tagnow.tags.size(); k < M; ++k ) {
                     const XMLTag & tagnow2 = *tagnow.tags[k];
                     if ( tagnow2.name == "weight" ) {
                         LHAweight wt(tagnow2);
@@ -365,8 +365,8 @@ namespace LHEF {
                         weights.insert(make_pair(wtname, wt));
                     }
                 }
-                for ( int i = 0, N = tags2.size(); i < N; ++i )
-                    if (tags2[i]) delete tags2[i];
+                for ( size_t k = 0, M = tags2.size(); k < M; ++k )
+                    if (tags2[k]) delete tags2[k];
             } else if ( tagnow.name == "weight" ) {
                 LHAweight wt(tagnow);
                 std::string wtname = wt.id;
@@ -374,7 +374,7 @@ namespace LHEF {
             }
         }
 
-        for ( int i = 0, N = tags.size(); i < N; ++i ) if (tags[i]) delete tags[i];
+        for ( size_t i = 0, N = tags.size(); i < N; ++i ) if (tags[i]) delete tags[i];
 
     }
 
@@ -526,17 +526,17 @@ namespace LHEF {
                             >> heprup.PDFGUP.first >> heprup.PDFGUP.second
                             >> heprup.PDFSUP.first >> heprup.PDFSUP.second
                             >> heprup.IDWTUP >> heprup.NPRUP ) ) {
-                    heprup.NPRUP = -42;
+                    heprup.NPRUP = static_cast<size_t>(-1);
                     return false;
                 }
                 heprup.resize();
 
-                for ( int i = 0; i < heprup.NPRUP; ++i ) {
+                for ( size_t i = 0; i < heprup.NPRUP; ++i ) {
                     getLine();
                     std::istringstream isss(currentLine);
                     if ( !( isss >> heprup.XSECUP[i] >> heprup.XERRUP[i]
                                 >> heprup.XMAXUP[i] >> heprup.LPRUP[i] ) ) {
-                        heprup.NPRUP = -42;
+                        heprup.NPRUP = static_cast<size_t>(-1);
                         return false;
                     }
                 }
@@ -563,7 +563,7 @@ namespace LHEF {
             }
         }
 
-        if ( !file ) heprup.NPRUP = -42;
+        if ( !file ) heprup.NPRUP = static_cast<size_t>(-1);
 
         // Scan the header block for XML tags
         std::string leftovers;
@@ -571,13 +571,13 @@ namespace LHEF {
         if ( leftovers.find_first_not_of(" \t\n") == std::string::npos )
             leftovers="";
 
-        for ( int i = 0, N = tags1.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = tags1.size(); i < N; ++i ) {
             const XMLTag & tag = *tags1[i];
 
             if ( tag.name == "initrwgt" ) {
                 LHAinitrwgt irwgt(tag);
                 heprup.initrwgt = irwgt;
-                for ( int j = 0, M = tag.tags.size(); j < M; ++j ) {
+                for ( size_t j = 0, M = tag.tags.size(); j < M; ++j ) {
                     XMLTag & ctag = *tag.tags[j];
                     if ( ctag.name == "weightgroup" ) {
                         LHAweightgroup wgroup(ctag);
@@ -586,7 +586,7 @@ namespace LHEF {
 
                         std::string ss;
                         std::vector<XMLTag*> tags2 = XMLTag::findXMLTags(ctag.contents, &ss);
-                        for ( int k = 0, O = tags2.size(); k < O; ++k ) {
+                        for ( size_t k = 0, O = tags2.size(); k < O; ++k ) {
                             const XMLTag & tagnow2 = *tags2[k];
                             if ( tagnow2.name == "weight" ) {
                                 LHAweight wt(tagnow2);
@@ -594,7 +594,7 @@ namespace LHEF {
                                 heprup.weights.insert(make_pair(wtname, wt));
                             }
                         }
-                        for ( int k = 0, O = ctag.tags.size(); k < O; ++k ) {
+                        for ( size_t k = 0, O = ctag.tags.size(); k < O; ++k ) {
                             const XMLTag & tagnow2 = *ctag.tags[k];
                             if ( tagnow2.name == "weight" ) {
                                 LHAweight wt(tagnow2);
@@ -617,15 +617,15 @@ namespace LHEF {
         if ( leftovers.find_first_not_of(" \t\n") == std::string::npos )
             leftovers="";
 
-        for ( int i = 0, N = tags2.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = tags2.size(); i < N; ++i ) {
             const XMLTag & tag = *tags2[i];
             if ( tag.name == "generator" ) {
                 heprup.generators.push_back(LHAgenerator(tag));
             }
         }
 
-        for ( int i = 0, N = tags1.size(); i < N; ++i ) if (tags1[i]) delete tags1[i];
-        for ( int i = 0, N = tags2.size(); i < N; ++i ) if (tags2[i]) delete tags2[i];
+        for ( size_t i = 0, N = tags1.size(); i < N; ++i ) if (tags1[i]) delete tags1[i];
+        for ( size_t i = 0, N = tags2.size(); i < N; ++i ) if (tags2[i]) delete tags2[i];
 
         // Done
         return true;
@@ -646,7 +646,7 @@ namespace LHEF {
 
         // Check if the initialization was successful. Otherwise we will
         // not read any events.
-        if ( heprup.NPRUP < 0 ) return false;
+        if ( heprup.NPRUP != static_cast<size_t>(-1) ) return false;
         eventComments = "";
         outsideBlock = "";
         eup.NUP = 0;
@@ -668,7 +668,7 @@ namespace LHEF {
                 std::string v = it->second.c_str();
                 eup.attributes[it->first] = v;
             }
-            for ( int i = 0, N = evtags.size(); i < N; ++i ) if (evtags[i]) delete evtags[i];
+            for ( size_t i = 0, N = evtags.size(); i < N; ++i ) if (evtags[i]) delete evtags[i];
         }
 
         if ( !getLine()  ) return false;
@@ -682,7 +682,7 @@ namespace LHEF {
         eup.resize();
 
         // Read all particle lines.
-        for ( int i = 0; i < eup.NUP; ++i ) {
+        for ( size_t i = 0; i < eup.NUP; ++i ) {
             if ( !getLine() ) return false;
             std::istringstream isss(currentLine);
             if ( !( isss >> eup.IDUP[i] >> eup.ISTUP[i]
@@ -720,14 +720,14 @@ namespace LHEF {
                 eventComments += l + "\n";
         }
 
-        for ( int i = 0, N = tags.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = tags.size(); i < N; ++i ) {
             XMLTag & tag = *tags[i];
 
             if ( tag.name == "weights" ) {
                 LHAweights wts(tag);
                 eup.weights = wts;
 
-                for ( int k = 0, M = int(wts.weights.size()); k < M; ++k ) {
+                for ( size_t k = 0, M = wts.weights.size(); k < M; ++k ) {
                     eup.weights_compressed.push_back(wts.weights[k]);
                 }
 
@@ -740,14 +740,14 @@ namespace LHEF {
                 eup.rwgt = rwgt;
                 std::string s;
                 std::vector<XMLTag*> tags2 = XMLTag::findXMLTags(rwgt.contents, &s);
-                for ( int k = 0, M = tags2.size(); k < M; ++k ) {
+                for ( size_t k = 0, M = tags2.size(); k < M; ++k ) {
                     const XMLTag & tagnow = *tags2[k];
                     if ( tagnow.name == "wgt" ) {
                         LHAwgt wt(tagnow);
                         eup.weights_detailed.insert(make_pair(wt.id, wt.contents));
                     }
                 }
-                for ( int k = 0, M = tag.tags.size(); k < M; ++k ) {
+                for ( size_t k = 0, M = tag.tags.size(); k < M; ++k ) {
                     const XMLTag & tagnow = *tag.tags[k];
                     if ( tagnow.name == "wgt" ) {
                         LHAwgt wt(tagnow);
@@ -757,7 +757,7 @@ namespace LHEF {
             }
         }
 
-        for ( int i = 0, N = tags.size(); i < N; ++i ) if (tags[i]) delete tags[i];
+        for ( size_t i = 0, N = tags.size(); i < N; ++i ) if (tags[i]) delete tags[i];
 
         return true;
 
@@ -801,7 +801,7 @@ namespace LHEF {
             << " " << std::setw(4) << heprup.IDWTUP
             << " " << std::setw(4) << heprup.NPRUP << std::endl;
         heprup.resize();
-        for ( int i = 0; i < heprup.NPRUP; ++i )
+        for ( size_t i = 0; i < heprup.NPRUP; ++i )
             file << " " << std::setw(14) << heprup.XSECUP[i]
                 << " " << std::setw(14) << heprup.XERRUP[i]
                 << " " << std::setw(14) << heprup.XMAXUP[i]
@@ -814,7 +814,7 @@ namespace LHEF {
             return;
         }
 
-        for ( int i = 0, N = heprup.generators.size(); i < N; ++i ) {
+        for ( size_t i = 0, N = heprup.generators.size(); i < N; ++i ) {
             heprup.generators[i].print(file);
         }
 
@@ -845,7 +845,7 @@ namespace LHEF {
             << " " << std::setw(14) << eup.AQCDUP << std::endl;
         eup.resize();
 
-        for ( int i = 0; i < eup.NUP; ++i )
+        for ( size_t i = 0; i < eup.NUP; ++i )
             file << " " << std::setw(8) << eup.IDUP[i]
                 << " " << std::setw(2) << eup.ISTUP[i]
                 << " " << std::setw(4) << eup.MOTHUP[i].first

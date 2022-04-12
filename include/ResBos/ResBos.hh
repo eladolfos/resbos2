@@ -37,8 +37,8 @@ class ResBos {
         virtual ~ResBos();
 
         // ResBos functions
-        virtual std::function<double(std::vector<double>, double)> GetXSect();
-        virtual double XSect(std::vector<double>, double);
+        virtual std::function<double(const std::vector<double>&, const double&)> GetXSect();
+        virtual double XSect(const std::vector<double>&, const double&);
         virtual void ToggleWrite() {writeHists_ = !writeHists_;}
         virtual void ToggleWriteLHE() {writeEvent_ = !writeEvent_;}
         virtual bool SetupLHEOut();
@@ -47,7 +47,7 @@ class ResBos {
         // Process interface
         virtual void SetProcess(std::unique_ptr<Process> p) {process = std::move(p);}
         virtual Process* GetProcess() const {return process.get();} 
-        virtual double H(const int&, const double&, const double&) const;
+        virtual double H(const size_t&, const double&, const double&) const;
 
         // Setting interface
         virtual void SetSettings(IO::Settings*);
@@ -61,8 +61,8 @@ class ResBos {
         virtual double GetECM() const;
         virtual void SetBeams(std::pair<Beam::Beam*,Beam::Beam*> b) {beams = b;}
         virtual std::pair<Beam::Beam*, Beam::Beam*> GetBeams() const {return beams;} 
-        virtual double GetAlpi(double Q) const;
-        virtual int GetNF(const double& Q) const;
+        virtual double GetAlpi(const double&) const;
+        virtual size_t GetNF(const double&) const;
         virtual std::string GetPDFName() const;
         virtual int GetISet() const;
 

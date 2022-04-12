@@ -64,10 +64,18 @@ class ThreeVector {
         bool operator!=(const ThreeVector& other) const {return !(*this == other);}
 
         // Access Operators
-        double operator()(const int&) const; 
-        double operator[](const int&) const;
-        double& operator()(const int&); 
-        double& operator[](const int&);
+        double operator()(const size_t &i) const {
+            return p[i];
+        }
+        double operator[](const size_t &i) const {
+            return p[i];
+        }
+        double& operator()(const size_t &i) {
+            return p[i];
+        }
+        double& operator[](const size_t &i) {
+            return p[i];
+        }
 
         // Stream Operators
         friend std::ostream& operator<<(std::ostream&, const ThreeVector&); 

@@ -73,8 +73,8 @@ class FourVector {
         FourVector operator-(const FourVector&) const;
 
         // Comparison Operators
-        bool operator==(const FourVector&) const;
-        bool operator!=(const FourVector& other) const {return !(*this == other);}
+        bool operator==(const FourVector &other) const;
+        inline bool operator!=(const FourVector& other) const {return !(*this == other);}
 
         // Access Operators
         double operator()(const size_t&) const; 

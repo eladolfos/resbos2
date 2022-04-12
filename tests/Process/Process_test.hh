@@ -23,27 +23,30 @@ class MockProcess : public ResBos::Process {
         MOCK_CONST_METHOD0(GetPS, PhaseSpace*());
         MOCK_CONST_METHOD0(ECM, double());
         MOCK_METHOD0(InitPartons, void());
-        MOCK_CONST_METHOD1(GetPartons, Partons(int));
-        MOCK_CONST_METHOD0(GetChannels, int());
+        MOCK_CONST_METHOD1(GetPartons, Partons(const size_t&));
+        MOCK_CONST_METHOD0(GetChannels, size_t());
         MOCK_CONST_METHOD0(GetInitState, InitialState());
-        MOCK_CONST_METHOD0(GetNAngular, int());
-        MOCK_CONST_METHOD0(GetResumAngular, int());
+        MOCK_CONST_METHOD0(GetNAngular, size_t());
+        MOCK_CONST_METHOD0(GetResumAngular, size_t());
         MOCK_CONST_METHOD0(GetAlphasCoupling, int());
         MOCK_CONST_METHOD0(PIDs, const std::vector<int>&());
         MOCK_METHOD2(MakeEvent, void(Event&, const std::vector<FourVector>&));
 
         // Mock information pertaining to the hard part and matrix element
-        MOCK_CONST_METHOD0(GetNDim, int());
+        MOCK_CONST_METHOD0(GetNDim, size_t());
         MOCK_CONST_METHOD0(H1, double());
-        MOCK_CONST_METHOD1(H2, double(const double));
-        MOCK_CONST_METHOD1(H2, double(const int));
-        MOCK_CONST_METHOD2(ME, double(std::vector<double>,std::vector<double>));
-        MOCK_CONST_METHOD1(GetCoupling, double(const double));
-        MOCK_CONST_METHOD4(CxFCxF, double(double,double,double,int));
+        MOCK_CONST_METHOD1(H2, double(const double&));
+        MOCK_CONST_METHOD1(H2, double(const size_t&));
+        MOCK_CONST_METHOD2(ME, double(const std::vector<double>&, const std::vector<double>&));
+        MOCK_CONST_METHOD1(GetCoupling, double(const double&));
+        MOCK_CONST_METHOD4(CxFCxF, double(const double&, const double&,
+                                          const double&, const size_t&));
         MOCK_CONST_METHOD3(GetPhaseSpacePoint, 
-                           double(double*x, std::vector<double>&,
+                           double(const std::vector<double>&, std::vector<double>&,
                                   std::vector<FourVector>&));
-        MOCK_CONST_METHOD9(GetPert, double(double,double,double,double,double,double,double,double,int));
+        MOCK_CONST_METHOD9(GetPert, double(const double&, const double&, const double&,
+                                           const double&, const double&, const double&,
+                                           const double&, const double&, const size_t&));
         
 };
 
@@ -51,44 +54,45 @@ class ProcessTest : public ::testing::Test {
     protected:
         // Set-up work for each test
         virtual void SetUp() {
+            const int nprocesses = static_cast<int>(processes.size());
             EXPECT_CALL(settings,GetSettingString("EWMassScheme"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return("ComplexMass"));
             EXPECT_CALL(settings,GetSettingDouble("GF"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0));
             EXPECT_CALL(settings,GetSettingDouble("Mw"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0));
             EXPECT_CALL(settings,GetSettingDouble("Mz"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0));
             EXPECT_CALL(settings,GetSettingDouble("gamW"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0));
             EXPECT_CALL(settings,GetSettingDouble("gamZ"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0));
             EXPECT_CALL(settings,GetSettingDouble("mT"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0));
             EXPECT_CALL(settings,GetSettingDouble("mH"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0));
             EXPECT_CALL(settings,GetSettingDouble("gamT"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0));
             EXPECT_CALL(settings,GetSettingDouble("gamH"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0));
             EXPECT_CALL(settings,GetSettingInt("AlphaEMOrder"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1));
             EXPECT_CALL(settings,GetSettingDouble("AlphaEM0"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0/137.0));
             EXPECT_CALL(settings,GetSettingDouble("AlphaEMMZ"))
-                .Times(processes.size())
+                .Times(nprocesses)
                 .WillRepeatedly(Return(1.0/127.0));
 
         }

@@ -37,12 +37,14 @@ void WaitAll(std::vector<std::shared_future<void>> futures) {
             f.get();
 
             running--;
-            futures.erase(futures.begin()+cur);
+            futures.erase(futures.begin()+static_cast<long int>(cur));
 
             end = std::chrono::system_clock::now();
             std::chrono::duration<double> elapsed = end-start;
-            double timeRemaining = (double)running/((double)totalJobs-running)*elapsed.count();
-            double percentFinished = (100-(double)running/(double)totalJobs*100);
+            double timeRemaining = static_cast<double>(running)
+                                 / static_cast<double>(totalJobs-running)*elapsed.count();
+            double percentFinished = 100-static_cast<double>(running)/
+                                         static_cast<double>(totalJobs)*100;
             std::cout << std::fixed << std::setprecision(1);
             std::cout << "\rEstimated time remaining: ";
             std::cout.width(6);

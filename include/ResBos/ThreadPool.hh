@@ -17,9 +17,9 @@ class ThreadPool {
         template<class T, class... Args>
             auto enqueue(T&& t, Args&&... args) -> std::future<typename std::result_of<T(Args...)>::type>;
         ~ThreadPool();
-        std::thread::id GetID(int i) {return ids[i];}
+        std::thread::id GetID(const size_t &i) const {return ids[i];}
         void GetIDs();
-        int GetThreadCount() {return workers.size();}
+        size_t GetThreadCount() const {return workers.size();}
     private:
         std::vector<std::thread> workers;
         std::vector<std::thread::id> ids;

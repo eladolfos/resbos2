@@ -9,7 +9,7 @@ enum class GridType {Total, Resum, Asym, DelSig, Pert, Y, WmA};
 enum class Scheme {CFG, CSS}; 
 enum class Conv {C, C1, C2, C1P1, C1P1P1, C1P2, C2P1, G1, G1P1}; 
 enum class Splitting {P1 = 1, P2 = 2, P3 = 3, P1P1 = 11, P1P1P1 = 111, P1P2 = 12, P2P1 = 21}; 
-enum class NonPertEnum {BLNY,SIYY,SIYYgy,Gaussian,None};
+enum class NonPertEnum {BLNY,SIYY,SIYYgy,IY,IY1,IY2,IY6,Gaussian,None};
 enum class A5Choice {Central, Plus, Minus};
 enum class CentralScale {Q,MT};
 

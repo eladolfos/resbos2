@@ -3,8 +3,8 @@
 #   BAT_FOUND
 #   BAT_INCLUDE_DIR
 #   BAT_INCLUDE_DIRS (not cached)
-#   BAT_LIBRARY
-#   BAT_LIBRARIES (not cached)
+#   BAT_LIBRARY (not cached)
+#   BAT_LIBRARIES 
 #   BAT_LIBRARY_DIR (not cached)
 
 find_library(BAT_LIBRARY NAMES BAT
@@ -18,7 +18,7 @@ IF(${BAT_LIBRARY} MATCHES "BAT_LIBRARY-NOTFOUND")
     ELSE(${BAT_CONFIG_EXECUTABLE} MATCHES "BAT_CONFIG_EXECUTABLE-NOTFOUND")
         MESSAGE(STATUS "Looking for BAT... using bat-config executable")
         EXEC_PROGRAM(${BAT_CONFIG_EXECUTABLE} ARGS "--prefix" OUTPUT_VARIABLE BAT_PREFIX)
-        find_library(BAT_LIBRARY NAMES LHAPDF PATHS ${BAT_PREFIX}/lib)
+        find_library(BAT_LIBRARY NAMES BAT libBAT BATmodels libBATmodels BATmtf libBATmtf PATHS ${BAT_PREFIX}/lib)
     ENDIF(${BAT_CONFIG_EXECUTABLE} MATCHES "BAT_CONFIG_EXECUTABLE-NOTFOUND")
 ENDIF(${BAT_LIBRARY} MATCHES "BAT_LIBRARY-NOTFOUND")
 
@@ -27,7 +27,7 @@ find_path(BAT_INCLUDE_DIR BAT/BCMath.h
 
 mark_as_advanced(BAT_LIBRARY BAT_INCLUDE_DIR)
 
-# handle QUIETLY and REQUIRED arguments and set LHAPDF_FOUND to TRUE if
+# handle QUIETLY and REQUIRED arguments and set BAT_FOUND to TRUE if
 # all listed variables are TRUE
 include(FindPackageHandleStandardArgs)
 FIND_PACKAGE_HANDLE_STANDARD_ARGS(BAT DEFAULT_MSG BAT_INCLUDE_DIR BAT_LIBRARY)

@@ -14,15 +14,17 @@ PhaseSpace::PhaseSpace() {
     rand = new Random();
 }
 
-PhaseSpace::PhaseSpace(const double& S_, const int& iMonte_, const int& iQt_, const int& nPrimaryPart_) :
+PhaseSpace::PhaseSpace(const double& S_, const size_t& iMonte_,
+                       const size_t& iQt_, const size_t& nPrimaryPart_) :
     S{S_}, iMonte{iMonte_}, iQt{iQt_}, nPrimaryPart{nPrimaryPart_} {
     rand = new Random();
+
     //TODO: Handle these two correctly by calling the process or something like that
     phiDep = false;
     nSecondaryPart = 0;
 }
 
-double PhaseSpace::PhaseGen(std::vector<double> x, std::vector<FourVector> &p) {
+double PhaseSpace::PhaseGen(const std::vector<double> &x, std::vector<FourVector> &p) const {
     // Initialize
     static int init=0;
     static double z[200];
@@ -31,7 +33,7 @@ double PhaseSpace::PhaseGen(std::vector<double> x, std::vector<FourVector> &p) {
     if(init==0) {
         z[0] = 0;
         for(int i = 1; i < 200; i++) {
-            z[i] = z[i-1]+log((double)i);
+            z[i] = z[i-1]+log(static_cast<double>(i));
         }
         init=1;
     }
@@ -39,17 +41,17 @@ double PhaseSpace::PhaseGen(std::vector<double> x, std::vector<FourVector> &p) {
     // Count Nonzero masses
     double xmt=0;
     int nm = 0;
-    for(int i = 0; i < nPrimaryPart; i++) {
-        if(Mass[i] > 1E-6) {
+    for(size_t i = 0; i < nPrimaryPart; i++) {
+        if(mass[i] > 1E-6) {
             nm++;
-            xmt+=Mass[i];
+            xmt+=mass[i];
         }
     }
     if(xmt>sqrt(S)) return 0;
 
     // Generate nPrimaryPart-1 Massless Momenta in infinite phase space
     double extraWeight = 1;
-    for(int i = 0; i < nPrimaryPart-1; i++) {
+    for(size_t i = 0; i < nPrimaryPart-1; i++) {
         double cs, sn, f, fac;
         if(i==0) {
             cs=2.0*x[2]-1;
@@ -71,14 +73,14 @@ double PhaseSpace::PhaseGen(std::vector<double> x, std::vector<FourVector> &p) {
 
     //Calculate the parameters of the scale transformation
     double r[4] = {0};
-    for(int i=0; i < nPrimaryPart-1; i++) {
-        for(int k=0; k<4; k++) {
+    for(size_t i=0; i < nPrimaryPart-1; i++) {
+        for(size_t k=0; k<4; k++) {
             r[k]+=p[i][k];
         }
     }
 
     //Calculate the nth vector
-    for(int k=0; k<3; k++) {
+    for(size_t k=0; k<3; k++) {
         p[nPrimaryPart-1][k]=-r[k];
     }
     p[nPrimaryPart-1][3]=sqrt(pow(p[nPrimaryPart-1][0],2)+pow(p[nPrimaryPart-1][1],2)+pow(p[nPrimaryPart-1][2],2));
@@ -88,32 +90,34 @@ double PhaseSpace::PhaseGen(std::vector<double> x, std::vector<FourVector> &p) {
     double y = sqrt(S)/rmas;
     
     //Scale the Q's to the P's
-    for(int i = 0; i < nPrimaryPart; i++) {
-        for(int j = 0; j < 4; j++) {
+    for(size_t i = 0; i < nPrimaryPart; i++) {
+        for(size_t j = 0; j < 4; j++) {
             p[i][j]*=y;
         }
     }
 
     //Return for weighted massless momenta
-    double wt=log(2*pi)*(nPrimaryPart-1)-log(sqrt(S)-p[nPrimaryPart-1][3])*2*(1-nPrimaryPart)-log(sqrt(S))-log(2)-log(p[nPrimaryPart-1][3])-z[2*nPrimaryPart-3];
+    double wt=log(2*pi)*static_cast<double>(nPrimaryPart-1)
+             -log(sqrt(S)-p[nPrimaryPart-1][3])*2*static_cast<double>(1-nPrimaryPart)
+             -log(sqrt(S))-log(2)-log(p[nPrimaryPart-1][3])-z[2*nPrimaryPart-3];
     if(nm==0) return extraWeight*exp(wt);
 
     //Massive Particles: Rescale the momenta by a factor
     double xmax=sqrt(1-pow(xmt/sqrt(S),2));
-    double xm2[nPrimaryPart], p2[nPrimaryPart];
-    for(int i = 0; i < nPrimaryPart; i++) {
-       xm2[i]=pow(Mass[i],2);
+    std::vector<double> xm2(nPrimaryPart), p2(nPrimaryPart);
+    for(size_t i = 0; i < nPrimaryPart; i++) {
+       xm2[i]=pow(mass[i],2);
        p2[i]=pow(p[i][3],2);
     }
     int iter=0;
     y=xmax;
     double accu=sqrt(S)*acc;
-    double e[nPrimaryPart];
+    std::vector<double> e(nPrimaryPart);
     while(iter<itmax){
         double f0=-sqrt(S);
         double g0=0;
         double y2=y*y;
-        for(int i = 0; i < nPrimaryPart; i++) {
+        for(size_t i = 0; i < nPrimaryPart; i++) {
             e[i]=sqrt(xm2[i]+y2*p2[i]);
             f0+=e[i];
             if(e[i]>0)g0+=p2[i]/e[i];
@@ -125,10 +129,10 @@ double PhaseSpace::PhaseGen(std::vector<double> x, std::vector<FourVector> &p) {
             iter=itmax+1;
         }
     }
-    double v[nPrimaryPart];
-    for(int i = 0; i < nPrimaryPart; i++) {
+    std::vector<double> v(nPrimaryPart);
+    for(size_t i = 0; i < nPrimaryPart; i++) {
         v[i]=y*p[i][3];
-        for(int k=0;k<3;k++){
+        for(size_t k=0;k<3;k++){
             p[i][k]=y*p[i][k];
         }
         p[i][3]=e[i];
@@ -136,13 +140,13 @@ double PhaseSpace::PhaseGen(std::vector<double> x, std::vector<FourVector> &p) {
 
     //Calculate the mass-effect weight factor
     double wt2=1.0, wt3=0;
-    for(int i=0; i<nPrimaryPart;i++){
+    for(size_t i=0; i<nPrimaryPart;i++){
         if(e[i]>0){
             wt2*=v[i]/e[i];
             wt3+=v[i]*v[i]/e[i];
         }
     }
-    double wtm=(2*nPrimaryPart-3)*log(y)+log(wt2/wt3*sqrt(S));
+    double wtm=static_cast<double>(2*nPrimaryPart-3)*log(y)+log(wt2/wt3*sqrt(S));
 
     //Return for weighted massive momenta
     wt+=wtm;
@@ -152,12 +156,13 @@ double PhaseSpace::PhaseGen(std::vector<double> x, std::vector<FourVector> &p) {
 }
 
 // Three body phase space generation, preformed by assuming that it is actually two 1->2 phase spaces 
-double PhaseSpace::PhaseSpace3(std::vector<double> x, double &x1, double &x2, std::vector<FourVector> &p){
+double PhaseSpace::PhaseSpace3(const std::vector<double> &x, double &x1, double &x2,
+                               std::vector<FourVector> &p){
     //Mass[0] is mass of intermediate boson 
     //Mass[1] is mass of p3 
     //Mass[2] is mass of p4
     //Mass[3] is mass of p5
-    if(qMin < Mass[1]+Mass[2]+Mass[3]) qMin = Mass[1]+Mass[2]+Mass[3];
+    if(qMin < mass[1]+mass[2]+mass[3]) qMin = mass[1]+mass[2]+mass[3];
     double x1x2min=(pow(qMin,2))/S;
     double w = sqrt(S);
     double zTemp=1.0/((1.0/x1x2min-1.0)*x[5]+1.0);
@@ -169,7 +174,7 @@ double PhaseSpace::PhaseSpace3(std::vector<double> x, double &x1, double &x2, st
     p[1].SetPxPyPzE(0,0,-0.5*w*x2,0.5*w*x2);
 
     std::array<double,5> r;
-    for(int i=0; i<5; i++){
+    for(size_t i=0; i<5; i++){
         r[i]=x[i];
     }
 
@@ -179,7 +184,7 @@ double PhaseSpace::PhaseSpace3(std::vector<double> x, double &x1, double &x2, st
 }
 
 // Fill in the momenta for the three-body decay
-double PhaseSpace::FillMomenta3(std::array<double,5> r, std::vector<FourVector> &p){
+double PhaseSpace::FillMomenta3(const std::array<double,5> &r, std::vector<FourVector> &p) const{
     FourVector pLab, pCM1,pCM2;
     pLab=p[0]+p[1];
     double sh = pLab[3]*pLab[3]-pLab[2]*pLab[2];
@@ -189,27 +194,27 @@ double PhaseSpace::FillMomenta3(std::array<double,5> r, std::vector<FourVector> 
     double yM34 =qMin+(qMax-qMin)*r[0];
     double wtYM34=2.0*yM34*(qMax-qMin);
 
-    if(rsh < yM34 || yM34 < (Mass[1]+Mass[2])){
+    if(rsh < yM34 || yM34 < (mass[1]+mass[2])){
         return 0;
     }
 
     //Generate: p1 p2 --> p34 p5
     double rrsh[2];
-    for(int i = 0; i < 2; i++) {
+    for(size_t i = 0; i < 2; i++) {
         rrsh[i]=r[i+1]; 
     }
 
     FourVector pWp;
-    double wt1 = x2Phase(rrsh,rsh,Mass[3],yM34,p[4],pWp);
+    double wt1 = x2Phase(rrsh,rsh,mass[3],yM34,p[4],pWp);
 
     //Generate: p34 --> p3 p4
     double rt[2];
-    for(int i=0;i<2;i++){
+    for(size_t i=0;i<2;i++){
         rt[i]=r[i+3];
     }
 
 
-    double wt2 = x2Phase(rt,yM34,Mass[1],Mass[2],p[2],p[3]);
+    double wt2 = x2Phase(rt,yM34,mass[1],mass[2],p[2],p[3]);
 
     //boost from p34 rest frame to CM frame 
     p[2].Boost(pWp.BoostVector()); 
@@ -230,7 +235,8 @@ double PhaseSpace::FillMomenta3(std::array<double,5> r, std::vector<FourVector> 
 }
 
 // Two body phase space generator
-double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,FourVector &p1,FourVector &p2) const {
+double PhaseSpace::x2Phase(double *x, const double &m12, const double &m1,
+                           const double &m2, FourVector &p1, FourVector &p2) const {
     double costh=2.0*x[0]-1.0;
     double sinth=sqrt(1-costh*costh);
     double phiSta=2.0*pi*x[1];
@@ -251,8 +257,9 @@ double PhaseSpace::x2Phase(double *x,double m12,double m1,double m2,FourVector &
 }
 
 // Specialized phase space generator for Vector boson resummation
-double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> &phaseSpace, std::vector<FourVector> &p){
-    double YM = Mass[0];
+double PhaseSpace::Wresph(const std::vector<double> &x, const double &Yg,
+                          std::vector<double> &phaseSpace, std::vector<FourVector> &p){
+    double YM = mass[0];
 //    double YM1 = Mass[1];
 //    double YM2 = Mass[2];
 
@@ -283,7 +290,7 @@ double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> 
             break;
     }
     Q = sqrt(Q2);
-    if(Q < Mass[1]+Mass[2]) return 0;
+    if(Q < mass[1]+mass[2]) return 0;
 
     double bQT2 = (5.9-1.2)/(qtMax*qtMax-0.1);
     double qtMax2 = qtMax*qtMax;
@@ -349,9 +356,9 @@ double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> 
 
     double wt = pi/2.0*WtQt2*WtQ2*WtYb*wtThe*wtPhi;
 
-    double pCMl1 = sqrt((Q2-pow(Mass[1]+Mass[2],2))*(Q2-pow(Mass[1]-Mass[2],2)))/2.0/Q;
-    double ECMl1 = (Q2+pow(Mass[1],2)-pow(Mass[2],2))/2.0/Q;
-    double ECMl2 = (Q2-pow(Mass[1],2)+pow(Mass[2],2))/2.0/Q;
+    double pCMl1 = sqrt((Q2-pow(mass[1]+mass[2],2))*(Q2-pow(mass[1]-mass[2],2)))/2.0/Q;
+    double ECMl1 = (Q2+pow(mass[1],2)-pow(mass[2],2))/2.0/Q;
+    double ECMl2 = (Q2-pow(mass[1],2)+pow(mass[2],2))/2.0/Q;
 
     double beta = 2.0*pCMl1/Q;
 
@@ -376,7 +383,7 @@ double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> 
     FourVector pY = GetYVect(Q,pQ,pX,pZ);
 
     FourVector pL1, pL2;
-    for(int i = 0; i < 4; i++) {
+    for(size_t i = 0; i < 4; i++) {
         pL1[i] = ECMl1*pQ[i]/Q+pCMl1*(sThe*cPhi*pX[i]+sThe*sPhi*pY[i]+cThe*pZ[i]); 
         pL2[i] = ECMl2*pQ[i]/Q-pCMl1*(sThe*cPhi*pX[i]+sThe*sPhi*pY[i]+cThe*pZ[i]); 
     }
@@ -385,9 +392,9 @@ double PhaseSpace::Wresph(std::vector<double> x, double Yg, std::vector<double> 
     // std::cout << "Px: " << pX << " Py: " << pY << " Pz: " << pZ << std::endl;
 
     //Check the masses
-    if(Mass[1] > 1E-8 || Mass[2] > 1E-8) {
-        if(std::abs(pL1.M()-Mass[1]) > pL1.M()*1E-8 ||
-           std::abs(pL2.M()-Mass[2]) > pL2.M()*1E-8) {
+    if(mass[1] > 1E-8 || mass[2] > 1E-8) {
+        if(std::abs(pL1.M()-mass[1]) > pL1.M()*1E-8 ||
+           std::abs(pL2.M()-mass[2]) > pL2.M()*1E-8) {
             std::cerr << "PhaseSpace: Potential error in mass: pL1 or pL2" << std::endl;
             return 0;
         }
@@ -412,13 +419,15 @@ constexpr int LeviCevita(const int i, const int j, const int k, const int l) {
 }
 
 // Calculate the remaining vector needed for the transformation between CS-Frame and Lab Frame
-FourVector PhaseSpace::GetYVect(const double dQ, const FourVector Q, const FourVector X, const FourVector Z) const {
+FourVector PhaseSpace::GetYVect(const double &dQ, const FourVector &Q,
+                                const FourVector &X, const FourVector &Z) const {
     FourVector Y = {0,0,0,0};
-    for(int i = 0; i < 4; i++){
-        for(int j = 0; j < 4; j++) {
-            for(int k = 0; k < 4; k++) {
-                for(int l = 0; l < 4; l++) {
-                    int LC = LeviCevita(i,j,k,l);
+    for(size_t i = 0; i < 4; i++){
+        for(size_t j = 0; j < 4; j++) {
+            for(size_t k = 0; k < 4; k++) {
+                for(size_t l = 0; l < 4; l++) {
+                    int LC = LeviCevita(static_cast<int>(i), static_cast<int>(j),
+                                        static_cast<int>(k), static_cast<int>(l));
                     if(LC==0) continue;
                     Y[l]+=Q[i]*X[j]*Z[k]/dQ*LC;
                 }
@@ -433,7 +442,7 @@ FourVector PhaseSpace::GetYVect(const double dQ, const FourVector Q, const FourV
 }
 
 // Calculate the maximum allowed rapidity for vector boson production
-double PhaseSpace::YMaximum(double q, double qT) {
+double PhaseSpace::YMaximum(const double &q, const double &qT) const {
     double t1 = S+q*q;
     double t2 = sqrt(qT*qT+q*q);
     double t3 = 2*sqrt(S)*t2;

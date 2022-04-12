@@ -13,11 +13,16 @@
 #include "ResBos/Settings.hh"
 #include "ResBos/Utility.hh"
 #include "ResBos/Vegas.hh"
+#include "NonPertFit/Dataset.hh"
 
 #include <algorithm>
 
+namespace YAML {
+template<typename T>
+struct convert;
+}
 
-enum class ExpType {Collider, ColliderShape, Fixed1, Fixed2};
+enum class ExpType {Collider, Fixed, Fixed2};
 
 namespace ResBos {
     class ResBos;
@@ -27,21 +32,62 @@ namespace ResBos {
 class Experiment {
     public:
         Experiment();
-        Experiment(ExpType,std::string,double,std::vector<double>, std::vector<double>, std::vector<double>, int id_ = 0, double yPz = 0);
-        virtual ~Experiment() {
-            delete resbos; 
-        };
-        double GetPrediction(double,double,double,double);
-        void SetGees(std::vector<double> g) {resum -> SetNonPertCoefficients(g);}
+        Experiment(const Experiment &other) {
+            fit = other.fit;
+            calculate = other.calculate;
+            experiment = other.experiment;
+            resbos = other.resbos;
+            yResults = other.yResults;
+            QMean = other.QMean;
+            yMean = other.yMean;
+            yk = other.yk;
+            data = other.data;
+            ptYInc = other.ptYInc;
+        }
+        Experiment &operator=(const Experiment &other) {
+            fit = other.fit;
+            calculate = other.calculate;
+            experiment = other.experiment;
+            resbos = other.resbos;
+            yResults = other.yResults;
+            QMean = other.QMean;
+            yMean = other.yMean;
+            yk = other.yk;
+            data = other.data;
+            ptYInc = other.ptYInc;
+
+            return *this;
+        }
+        void Init();
+        size_t Id() const { return data.ID(); }
+        bool ToFit() const { return fit; }
+        std::string Name() const { return data.Name(); }
+        virtual ~Experiment() = default;
+        void SetGees(std::vector<double> g) { 
+            resbos -> GetCalculation() -> SetNonPertCoefficients(g); 
+        }
+        void ClearCache() {
+            // std::map<std::pair<double, double>, double>().swap(QMean);
+            // std::map<std::pair<double, double>, double>().swap(yMean);
+            resbos -> GetCalculation() -> ClearMap();
+        }
+        double Chi2(bool=false, bool=false);
+        size_t NPoints() const { return data.NPoints(); }
+
+        friend struct YAML::convert<Experiment>;
+
+        bool calculate{};
 
     private:
+        double GetPrediction(size_t, bool=false);
+        bool fit{}, yk{};
         ExpType experiment;
-        ResBos::ResBos* resbos;
-        std::shared_ptr<ResBos::Calculation> resum, yTerm;
-        std::map<std::pair<double,double>,double> yResults;
-        int id;
-        double yPz;
-
+        DataSet data;
+        double ptYInc;
+        std::shared_ptr<ResBos::ResBos> resbos;
+        std::unique_ptr<ResBos::Calculation> asym, pert;
+        std::vector<double> yResults;
+        std::vector<double> QMean{}, yMean{};
 };
 
 #endif

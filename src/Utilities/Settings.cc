@@ -2,8 +2,8 @@
 
 namespace IO {
 
-    Settings::Settings(std::string fName){
-        cfgProcess = new ConfigParser(fName);     
+    Settings::Settings(const std::string &fName_){
+        cfgProcess = new ConfigParser(fName_);     
         SetMandatory();
         SetDefaults();
     }
@@ -79,6 +79,8 @@ namespace IO {
         else if(cfgProcess->KeyExists(key)) return cfgProcess->GetValueOfKey<std::string>(key); 
         else if(std::find(mandatorySettings.begin(), mandatorySettings.end(), key) == mandatorySettings.end()) 
             return defaultSettings.find(key)->second;
+        else if(defaultSettings.find(key) != defaultSettings.end())
+            return defaultSettings.find(key) -> second;
         else throw std::runtime_error("Settings: Option for " + key + " does not exist. Please check your configuration files!");
     }
 

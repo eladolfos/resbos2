@@ -12,11 +12,11 @@
 
 namespace ResBos {
 
-REGISTER(DrellYan);
+REGISTER(DrellYan)
 
 DrellYan::DrellYan(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(resbos_, settings) {
     name = "DrellYan";
-};
+}
 
 // Process specific initialization
 void DrellYan::Initialize(const IO::Settings &settings) {
@@ -132,7 +132,7 @@ void DrellYan::InitializeMCFM() {
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 }
 
-double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const {
+double DrellYan::ME(const std::vector<double> &psPoint, const std::vector<double> &wgt) const {
     // psPoint[0] = Q
     // psPoint[1] = q_T
     // psPoint[2] = y
@@ -153,8 +153,9 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     aaProp *= pow(alphaQ2/alpha0,2);
 
     // Write the SigS and SigA so that it would work for DY, ZU, and ZD
-    std::vector<double> SigL0(nChannels,0), SigA0(nChannels,0), SigA1(nChannels,0), SigA2(nChannels,0), SigA3(nChannels,0), SigA4(nChannels,0);
-    for(int i = 0; i < nChannels; ++i) {
+    std::vector<double> SigL0(nChannels,0), SigA0(nChannels,0), SigA1(nChannels,0);
+    std::vector<double> SigA2(nChannels,0), SigA3(nChannels,0), SigA4(nChannels,0);
+    for(size_t i = 0; i < nChannels; ++i) {
         for(size_t j = 0; j < wgt.size()/nChannels; ++j) {
             switch(j) {
                 case 0:
@@ -182,8 +183,8 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     // Write calculation of matrix element so it works for DY, ZU, and ZD
     double angularOdd, angularEven, coeffEven, coeffOdd;
     double total = 0;
-    for(int i = 0; i < nChannels; ++i) {
-        int iMode = i;
+    for(size_t i = 0; i < nChannels; ++i) {
+        size_t iMode = i;
         if(name == "ZD") iMode += 1;
 
         angularEven = (1.0+pow(cos(the_sta),2))*SigL0[i]                 // L0
@@ -204,20 +205,27 @@ double DrellYan::ME(std::vector<double> psPoint, std::vector<double> wgt) const 
     return FACTOR*total;
 }
 
-Partons DrellYan::GetPartons(int i) const {
-    Partons partons;
+Partons DrellYan::GetPartons(const size_t &i) const {
     if(i==0) {
-        partons.push_back(std::make_pair(2,-2));
-        partons.push_back(std::make_pair(4,-4));
-    } else if(i==1) {
-        partons.push_back(std::make_pair(1,-1));
-        partons.push_back(std::make_pair(3,-3));
-        partons.push_back(std::make_pair(5,-5));
+        static Partons partonsUp;
+        if(partonsUp.empty()) {
+            partonsUp.push_back(std::make_pair(2,-2));
+            partonsUp.push_back(std::make_pair(4,-4));
+        }
+        return partonsUp;
+    } else {
+        static Partons partonsDw;
+        if(partonsDw.empty()) {
+            partonsDw.push_back(std::make_pair(1,-1));
+            partonsDw.push_back(std::make_pair(3,-3));
+            partonsDw.push_back(std::make_pair(5,-5));
+        }
+        return partonsDw;
     }
-    return partons;
 }
 
-double DrellYan::CxFCxF(double mu, double x1, double x2, int mode) const {
+double DrellYan::CxFCxF(const double &mu, const double &x1, const double &x2,
+                        const size_t &mode) const {
     static double total1, total2;
     if(mode % 2 == 0) {
         total1 = 0; total2 = 0;
@@ -233,7 +241,8 @@ double DrellYan::CxFCxF(double mu, double x1, double x2, int mode) const {
     return total1 - total2;
 }
 
-double DrellYan::GetPhaseSpacePoint(std::vector<double> x, std::vector<double>& Point, std::vector<FourVector>& momenta) const {
+double DrellYan::GetPhaseSpacePoint(const std::vector<double> &x, std::vector<double>& Point,
+                                    std::vector<FourVector>& momenta) const {
     return ps -> Wresph(x, GetEW() -> GetGamZ(), Point, momenta);
 }
 
@@ -241,19 +250,20 @@ double DrellYan::H1() const {
     return QCD::CF*(QCD::pi2/2.0-4); 
 }
 
-double DrellYan::H2(const double Q) const {
-    const int nf = resbos -> GetNF(Q);
+double DrellYan::H2(const double &Q) const {
+    const size_t nf = resbos -> GetNF(Q);
     return H2(nf);
 }
 
-double DrellYan::H2(const int nf) const {
+double DrellYan::H2(const size_t &nf) const {
     return QCD::CF*QCD::CA*(59*QCD::ZETA3/18.0-1535/192.0+215*QCD::pi2/216.0-pow(QCD::pi2,2)/240.0)
         + 0.25*QCD::CF*QCD::CF*(-15*QCD::ZETA3+511.0/16.0-67*QCD::pi2/12.0+17*pow(QCD::pi2,2)/45.0)
-        + QCD::CF*nf/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
+        + QCD::CF*static_cast<double>(nf)/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }
         
-double DrellYan::GetPert(double x1, double x2, double sh, double th, double uh, double mu,
-        double Q, double qt, int mode) const {
+double DrellYan::GetPert(const double &x1, const double &x2, const double &sh, const double &th,
+                         const double &uh, const double &mu, const double &Q, const double &qt,
+                         const size_t &mode) const {
     double qqb = 0, qg = 0, gq = 0, qbg = 0, gqb = 0;
     double gPDF1 = resbos -> GetBeams().first -> PDF(Beam::BDF::PDF,0,x1,mu);
     double gPDF2 = resbos -> GetBeams().second -> PDF(Beam::BDF::PDF,0,x2,mu);
@@ -295,7 +305,8 @@ double DrellYan::GetPert(double x1, double x2, double sh, double th, double uh, 
     return qqb + gContrib;
 }
 
-double DrellYan::Amp2QQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+double DrellYan::Amp2QQ(const double &sh, const double &th, const double &uh, const double &Q,
+                        const double &qt, const size_t &mode) const {
     double result = (pow(sh+uh,2) + pow(sh+th,2))/uh/th; // = t/u + u/t + 2sQ^2/(ut)
     double mt = sqrt(Q*Q + qt*qt);
 
@@ -313,7 +324,8 @@ double DrellYan::Amp2QQ(double sh, double th, double uh, double Q, double qt, in
     return factor*result*2.0/3.0/M_PI;
 }
 
-double DrellYan::Amp2GQ(double sh, double th, double uh, double Q, double qt, int mode) const {
+double DrellYan::Amp2GQ(const double &sh, const double &th, const double &uh, const double &Q,
+                        const double &qt, const size_t &mode) const {
     double result = -(pow(sh+th,2)+pow(uh+th,2))/uh/sh/4.0/M_PI;
     double mt = sqrt(Q*Q + qt*qt);
 
@@ -345,50 +357,58 @@ void DrellYan::MakeEvent(Event &event, const std::vector<FourVector>& momenta) {
     event.AddParticle(alepton);
 }
 
-REGISTER(ZU);
+REGISTER(ZU)
 
-Partons ZU::GetPartons(int) const {
-    Partons partons;
-    partons.push_back(std::make_pair(2,-2));
-    partons.push_back(std::make_pair(4,-4));
+Partons ZU::GetPartons(const size_t&) const {
+    static Partons partons;
+    if(partons.empty()) {
+        partons.push_back(std::make_pair(2,-2));
+        partons.push_back(std::make_pair(4,-4));
+    }
     return partons;
 }
 
-double ZU::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total1 = 0, total2 = 0;
-    Partons partons = GetPartons(mode/2);
-    for(auto parton : partons) {
-        total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
-               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
-        total2 += resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
-               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
+double ZU::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode) const {
+    static double total1, total2;
+    if(mode % 2 == 0) {
+        total1 = 0; total2 = 0;
+        Partons partons = GetPartons(mode/2);
+        for(auto parton : partons) {
+            total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
+                   * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
+            total2 += resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
+                   * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
+        }
+        return total1 + total2;
     }
-
-    if(mode % 2 == 0) return total1+total2;
     return total1 - total2;
 }
 
-REGISTER(ZD);
+REGISTER(ZD)
 
-Partons ZD::GetPartons(int) const {
-    Partons partons;
-    partons.push_back(std::make_pair(1,-1));
-    partons.push_back(std::make_pair(3,-3));
-    partons.push_back(std::make_pair(5,-5));
+Partons ZD::GetPartons(const size_t&) const {
+    static Partons partons;
+    if(partons.empty()) {
+        partons.push_back(std::make_pair(1,-1));
+        partons.push_back(std::make_pair(3,-3));
+        partons.push_back(std::make_pair(5,-5));
+    }
     return partons;
 }
 
-double ZD::CxFCxF(double mu, double x1, double x2, int mode) const {
-    double total1 = 0, total2 = 0;
-    Partons partons = GetPartons(mode/2);
-    for(auto parton : partons) {
-        total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
-               * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
-        total2 += resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
-               * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
+double ZD::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode) const {
+    static double total1, total2;
+    if(mode % 2 == 0) {
+        total1 = 0; total2 = 0;
+        Partons partons = GetPartons(mode/2);
+        for(auto parton : partons) {
+            total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
+                   * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
+            total2 += resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
+                   * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
+        }
+        return total1 + total2;
     }
-
-    if(mode % 2 == 0) return total1+total2;
     return total1 - total2;
 }
 

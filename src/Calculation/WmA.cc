@@ -14,7 +14,7 @@
 
 namespace ResBos{
     using namespace std::placeholders;
-    REGISTER_CALC(WmA);
+    REGISTER_CALC(WmA)
 
     // Initialize the WmA class
     void WmA::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
@@ -23,10 +23,10 @@ namespace ResBos{
         needAsym = false;
 
         // Initialize needed params for Resummation
-        SetAOrder(s->GetSettingInt("AOrder"));
-        SetBOrder(s->GetSettingInt("BOrder"));
-        SetCOrder(s->GetSettingInt("COrder"));
-        SetHOrder(s->GetSettingInt("HOrder"));
+        SetAOrder(s->GetSettingSizet("AOrder"));
+        SetBOrder(s->GetSettingSizet("BOrder"));
+        SetCOrder(s->GetSettingSizet("COrder"));
+        SetHOrder(s->GetSettingSizet("HOrder"));
         Q0 = s->GetSettingDouble("Q0");
         bMax = s->GetSettingDouble("bMax");
         SetC1(s->GetSettingDouble("C1")*QCD::B0);
@@ -48,7 +48,7 @@ namespace ResBos{
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
 
         // Initialize needed params for Asymptotic
-        SetAsymOrder(s -> GetSettingInt("AsymOrder"));
+        SetAsymOrder(s -> GetSettingSizet("AsymOrder"));
         SetMuF(s -> GetSettingDouble("muF"));
         SetMuR(s -> GetSettingDouble("muR"));
 
@@ -91,13 +91,13 @@ namespace ResBos{
         return resumSave && asymSave;
     }
 
-    double WmA::CalcCrossing(int mode, double Q, double y) {
+    double WmA::CalcCrossing(const size_t &mode, const double &Q, const double &y) {
         // Find all W-A=0 points for given Q and y
         auto func = std::function<double(double)>(std::bind(&WmA::GetPointMode,this,Q,_1,y,mode));
         std::vector<std::pair<double,double>> ranges;
         double current = 0, past = 0;
         double qt0=0, qti;
-        for(size_t i = 0; i < GetQTMax(Q,y)/2; ++i) {
+        for(int i = 0; i < GetQTMax(Q,y)/2; ++i) {
             qti = 2.0*i;
             if(qti > qTMax) break;
             current = func(qti);
@@ -109,7 +109,7 @@ namespace ResBos{
         }
         Brent crossing(func);
         LOG_IF_F(INFO, ranges.size() == 0,
-                "No crossing found for Q=%f, y=%f, in range qt=[%f,%f] for mode: %d",
+                "No crossing found for Q=%f, y=%f, in range qt=[%f,%f] for mode: %zu",
                 Q,y,2.0,qTMax,mode);
         double result = qTMax;
         for(auto range : ranges) {
@@ -118,7 +118,7 @@ namespace ResBos{
             result = crossing.CalcRoot(min,max);
             double resum = gridResum[mode] -> Interpolate(Q,y,result);
             double asym = gridAsym[mode] -> Interpolate(Q,y,result);
-            LOG_F(INFO,"Crossing(%d,%f,%f)=%f, difference = %e, qtMax = %e",mode,Q,y,result,resum-asym,GetQTMax(Q,y));
+            LOG_F(INFO,"Crossing(%zu,%f,%f)=%f, difference = %e, qtMax = %e",mode,Q,y,result,resum-asym,GetQTMax(Q,y));
         }
         return result;
     }
@@ -139,8 +139,8 @@ namespace ResBos{
 
     void WmA::GridGen() {
         if(qTMin == 0) qTMin += 1E-1;
-        int nQT = 10*log(qTMax/qTMin)+3;
-        int nY = (yMax-yMin)/0.1+1;
+        int nQT = static_cast<int>(10*log(qTMax/qTMin)+3);
+        int nY = static_cast<int>((yMax-yMin)/0.1+1);
 
         double QVal = qMin;
         while(QVal <= qMax) { 
@@ -156,16 +156,16 @@ namespace ResBos{
         if(needResum) {
             std::vector<double> test = GetResummation(qVals[0],qTVals[0],yVals[0]);
             for(size_t i = 0; i < test.size(); i++) {
-                Utility::Grid3D *g = new Utility::Grid3D(qVals,yVals,qTVals);
-                gridResum[i] = g;
+                Utility::Grid3D *g_ = new Utility::Grid3D(qVals,yVals,qTVals);
+                gridResum[i] = g_;
             }
         }
 
         if(needAsym) {
             std::vector<double> test = GetAsymptotic(qVals[0],qTVals[0],yVals[0]);
             for(size_t i = 0; i < test.size(); i++) {
-                Utility::Grid3D *g = new Utility::Grid3D(qVals,yVals,qTVals);
-                gridAsym[i] = g;
+                Utility::Grid3D *g_ = new Utility::Grid3D(qVals,yVals,qTVals);
+                gridAsym[i] = g_;
             }
         }
 
@@ -196,7 +196,7 @@ namespace ResBos{
         LOG_F(INFO,"Finished generating calculation grid");
     }
 
-    double WmA::GetCalcCrossing(double Q, double qT, double y) const {
+    double WmA::GetCalcCrossing(const double &Q, const double &qT, const double &y) const {
         double res = gridResum.at(0) -> Interpolate(Q,y,qT);
         double asym = gridAsym.at(0) -> Interpolate(Q,y,qT);
         return res-asym;
@@ -207,7 +207,7 @@ namespace ResBos{
         qVals.clear();
         yVals.clear();
 
-        int nY = (yMax-yMin)/0.1+1;
+        int nY = static_cast<int>((yMax-yMin)/0.1+1);
 
         double QVal = qMin;
         while(QVal <= qMax) { 
@@ -227,7 +227,7 @@ namespace ResBos{
             for(auto q : qVals) {
                 for(auto y : yVals) {
                     double crossing = CalcCrossing(i,q,y);
-                    DLOG_F(3,"Crossing(%d,%f,%f)=%e",i,q,y,crossing);
+                    DLOG_F(3,"Crossing(%zu,%f,%f)=%e",i,q,y,crossing);
                     gridCrossing[i] -> AddPoint(q,y,crossing);
                 }
             }
@@ -235,7 +235,7 @@ namespace ResBos{
         LOG_F(INFO,"Finished crossing grid");
     }
 
-    std::vector<double> WmA::GetPoint(double Q, double qt, double y) {
+    std::vector<double> WmA::GetPoint(const double &Q, const double &qt, const double &y) {
         std::vector<double> result(gridResum.size());
         for(size_t i = 0; i < gridResum.size(); ++i) {
             if(qt < 2.0) result[i] = gridResum[i] -> Interpolate(Q,y,qt);
@@ -250,11 +250,12 @@ namespace ResBos{
         return result;
     }
 
-    double WmA::GetPointMode(double Q, double qt, double y, int mode) {
+    double WmA::GetPointMode(const double &Q, const double &qt, const double &y,
+                             const size_t &mode) {
         return gridResum[mode] -> Interpolate(Q,y,qt) - gridAsym[mode] -> Interpolate(Q,y,qt);
     }
 
-    std::vector<double> WmA::GetCalc(double Q, double qt, double y) {
+    std::vector<double> WmA::GetCalc(const double &Q, const double &qt, const double &y) {
         if(qt < 2.0) return GetResummation(Q,qt,y);
         else {
             std::vector<double> resum = GetResummation(Q,qt,y);
@@ -269,11 +270,11 @@ namespace ResBos{
         }
     }
 
-    std::vector<double> WmA::GetResummation(double Q, double qt, double y) {
+    std::vector<double> WmA::GetResummation(const double &Q, const double &qt, const double &y) {
         return Resummation::GetCalc(Q,qt,y);
     }
 
-    std::vector<double> WmA::GetAsymptotic(double Q, double qt, double y) {
+    std::vector<double> WmA::GetAsymptotic(const double &Q, const double &qt, const double &y) {
         return Asymptotic::GetCalc(Q,qt,y);
     }
 }

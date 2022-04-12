@@ -45,7 +45,7 @@ class Event {
         double XSec() const {return xsec;}
         double XErr() const {return xerr;}
         std::vector<double> XSecVars() const {return xsec_vars;}
-        Scales GetScales(const int& i=0) const {return scales[i];}
+        Scales GetScales(const size_t& i=0) const {return scales[i];}
         std::vector<Scales> GetScalesVec() const {return scales;}
         double BeamA() const {return beamA;}
         double BeamB() const {return beamB;}
@@ -60,12 +60,12 @@ class Event {
         std::map<std::string,std::string>* EventAttributes() const {return eventAttributes;}
 
         // Access Operators
-        Particle& operator[](int i) {return particles[i];}
-        const Particle& operator[](int i) const {return particles[i];}
+        Particle& operator[](const size_t &i) {return particles[i];}
+        const Particle& operator[](const size_t &i) const {return particles[i];}
 
         // Conatiner iterators for particles
         Particle& front() {return particles.front();}
-        Particle& at(int i) {return particles.at(i);}
+        Particle& at(const size_t &i) {return particles.at(i);}
         Particle& back() {return particles.back();}
 
     private:

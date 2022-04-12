@@ -19,8 +19,7 @@ namespace Utility {
 }
 
 namespace ResBos {
-    typedef std::map<int,Utility::Grid3D*> MapGrid3D;
-    typedef std::map<int,Utility::Grid2D*> MapGrid2D;
+    typedef std::map<size_t,Utility::Grid2D*> MapGrid2D;
     class ResBos;
 
     class Total : public Resummation, public Asymptotic, public Perturbative {

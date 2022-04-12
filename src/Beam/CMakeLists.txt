@@ -1,13 +1,5 @@
-include_directories(${RESBOS_SOURCE_DIR}/include)
-add_library(ResbosBeam "")
+add_library(ResbosBeam)
 
-include_directories(${LHAPDF_INCLUDE_DIR})
-include_directories(${Hoppet_INCLUDE_DIR})
-if(USE-FFTW)
-    include_directories(${FFTW_INCLUDE_DIR})
-endif(USE-FFTW)
-
-target_link_libraries(ResbosBeam ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
 target_sources(ResbosBeam
     PRIVATE
     Beam.cc
@@ -16,11 +8,10 @@ target_sources(ResbosBeam
     HoppetInterface.cc
     Pdf.cc
     )
-#add_compile_definitions(DEBUG)
-
-target_include_directories(ResbosBeam PUBLIC ${RESBOS_SOURCE_DIR}/include)
+target_link_libraries(ResbosBeam PRIVATE project_options project_warnings project_addons
+                                 PUBLIC ResbosUtilities lhapdf hoppet ${Hoppet_LIBRARY})
 
 install(TARGETS ResbosBeam
-        ARCHIVE DESTINATION lib
-        LIBRARY DESTINATION lib
-        RUNTIME DESTINATION bin)
+        EXPORT ResbosBeam-export
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})

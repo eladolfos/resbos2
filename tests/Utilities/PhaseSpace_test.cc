@@ -9,7 +9,7 @@ TEST_P(PhaseSpaceTest, PhaseGenMassless) {
     PhaseSpace ps;
 
     // Parameters
-    const int nParticles = GetParam();
+    const size_t nParticles = GetParam();
     particles.resize(nParticles);
     const std::vector<double> masses(nParticles,0);
     const double ECM = 8000;
@@ -29,7 +29,7 @@ TEST_P(PhaseSpaceTest, PhaseGenMassless) {
     randNum[1] = rand->Get();
     randNum[2] = rand->Get();
     randNum[3] = rand->Get();
-    for(int i = 1; i < nParticles-1; i++) {
+    for(size_t i = 1; i < nParticles-1; i++) {
         randNum[3*(i-1)+4] = rand->Get();
         randNum[3*(i-1)+5] = rand->Get();
         randNum[3*(i-1)+6] = rand->Get();
@@ -54,7 +54,7 @@ TEST_P(PhaseSpaceTest, PhaseGenMassive) {
     PhaseSpace ps;
 
     // Parameters
-    const int nParticles = GetParam();
+    const size_t nParticles = GetParam();
     particles.resize(nParticles);
     const std::vector<double> masses(nParticles,10);
     const double ECM = 8000;
@@ -74,7 +74,7 @@ TEST_P(PhaseSpaceTest, PhaseGenMassive) {
     randNum[1] = rand->Get();
     randNum[2] = rand->Get();
     randNum[3] = rand->Get();
-    for(int i = 1; i < nParticles-1; i++) {
+    for(size_t i = 1; i < nParticles-1; i++) {
         randNum[3*(i-1)+4] = rand->Get();
         randNum[3*(i-1)+5] = rand->Get();
         randNum[3*(i-1)+6] = rand->Get();
@@ -100,7 +100,7 @@ TEST_F(PhaseSpaceTest, PhaseSpace3) {
     PhaseSpace ps;
 
     // Parameters
-    const int nParticles = 5;
+    const size_t nParticles = 5;
     const double ECM = 8000;
     particles.resize(nParticles);
     std::vector<double> masses = {125,0,0,0};
@@ -117,7 +117,7 @@ TEST_F(PhaseSpaceTest, PhaseSpace3) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 7; i++) {
+    for(size_t i = 0; i < 7; i++) {
         randNum[i] = rand->Get();
     }
 
@@ -125,7 +125,7 @@ TEST_F(PhaseSpaceTest, PhaseSpace3) {
 
     ps.PhaseSpace3(randNum, x1, x2, particles);
     double px = 0, py = 0, pz = 0, E = 0;
-    for(int i = 0; i < nParticles; ++i) {
+    for(size_t i = 0; i < nParticles; ++i) {
         px += particles[i].Px();
         py += particles[i].Py();
         pz += particles[i].Pz();
@@ -162,7 +162,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte0IQt0) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 5; i++) {
+    for(size_t i = 0; i < 5; i++) {
         randNum[i] = rand->Get();
     }
    
@@ -171,7 +171,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte0IQt0) {
     ps.Wresph(randNum, Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
-    for(int i = 1; i < nParticles; ++i) {
+    for(size_t i = 1; i < nParticles; ++i) {
         px -= particles[i].Px();
         py -= particles[i].Py();
         pz -= particles[i].Pz();
@@ -208,7 +208,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte1IQt1) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 5; i++) {
+    for(size_t i = 0; i < 5; i++) {
         randNum[i] = rand->Get();
     }
     
@@ -217,7 +217,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte1IQt1) {
     ps.Wresph(randNum, Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
-    for(int i = 1; i < nParticles; ++i) {
+    for(size_t i = 1; i < nParticles; ++i) {
         px -= particles[i].Px();
         py -= particles[i].Py();
         pz -= particles[i].Pz();
@@ -234,7 +234,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte2IQt2) {
     PhaseSpace ps;
 
     // Parameters
-    const int nParticles = 3;
+    const size_t nParticles = 3;
     const double ECM = 8000;
     particles.resize(nParticles);
     std::vector<double> masses = {91.18,0,0};
@@ -254,7 +254,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte2IQt2) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 5; i++) {
+    for(size_t i = 0; i < 5; i++) {
         randNum[i] = rand->Get();
     }
     
@@ -263,7 +263,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte2IQt2) {
     ps.Wresph(randNum, Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
-    for(int i = 1; i < nParticles; ++i) {
+    for(size_t i = 1; i < nParticles; ++i) {
         px -= particles[i].Px();
         py -= particles[i].Py();
         pz -= particles[i].Pz();
@@ -280,7 +280,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte3IQt3) {
     PhaseSpace ps;
 
     // Parameters
-    const int nParticles = 3;
+    const size_t nParticles = 3;
     const double ECM = 8000;
     particles.resize(nParticles);
     std::vector<double> masses = {91.18,0,0};
@@ -300,7 +300,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte3IQt3) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 5; i++) {
+    for(size_t i = 0; i < 5; i++) {
         randNum[i] = rand->Get();
     }
     
@@ -309,7 +309,7 @@ TEST_F(PhaseSpaceTest, WresphIMonte3IQt3) {
     ps.Wresph(randNum, Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
-    for(int i = 1; i < nParticles; ++i) {
+    for(size_t i = 1; i < nParticles; ++i) {
         px -= particles[i].Px();
         py -= particles[i].Py();
         pz -= particles[i].Pz();
@@ -326,7 +326,7 @@ TEST_F(PhaseSpaceTest, WresphPhiDep) {
     PhaseSpace ps;
 
     // Parameters
-    const int nParticles = 3;
+    const size_t nParticles = 3;
     const double ECM = 8000;
     particles.resize(nParticles);
     std::vector<double> masses = {91.18,0,0};
@@ -347,7 +347,7 @@ TEST_F(PhaseSpaceTest, WresphPhiDep) {
         .WillRepeatedly(Return(0.5));
 
     // Set random numbers
-    for(int i = 0; i < 4; i++) {
+    for(size_t i = 0; i < 4; i++) {
         randNum[i] = rand->Get();
     }
     
@@ -356,7 +356,7 @@ TEST_F(PhaseSpaceTest, WresphPhiDep) {
     ps.Wresph(randNum, Yg, phaseSpacePt, particles);
     double px = particles[0].Px(), py = particles[0].Py(), pz = particles[0].Pz();
     double E = particles[0].E();
-    for(int i = 1; i < nParticles; ++i) {
+    for(size_t i = 1; i < nParticles; ++i) {
         px -= particles[i].Px();
         py -= particles[i].Py();
         pz -= particles[i].Pz();
@@ -369,4 +369,4 @@ TEST_F(PhaseSpaceTest, WresphPhiDep) {
     EXPECT_LT(E,1E-12);
 }
 
-INSTANTIATE_TEST_SUITE_P(NParticlePhaseGen,PhaseSpaceTest,::testing::Range(2,15));
+INSTANTIATE_TEST_SUITE_P(NParticlePhaseGen,PhaseSpaceTest,::testing::Range<size_t>(2,15));

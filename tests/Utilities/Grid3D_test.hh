@@ -13,27 +13,28 @@ namespace Utility {
 class MockGrid3D : public Grid3D {
     public:
         // Mock Add point
-        MOCK_METHOD4(AddPoint,void(unsigned int, unsigned int, unsigned int, double));
-        MOCK_METHOD4(AddPoint,void(double, double, double, double));
+        MOCK_METHOD4(AddPoint,void(const size_t&, const size_t&, const size_t&, const double&));
+        MOCK_METHOD4(AddPoint,void(const double&, const double&, const double&, const double&));
        
         // Mock Finders
-        MOCK_CONST_METHOD1(FindX,std::vector<double>::const_iterator(double));
-        MOCK_CONST_METHOD1(FindY,std::vector<double>::const_iterator(double));
-        MOCK_CONST_METHOD1(FindZ,std::vector<double>::const_iterator(double));
-        MOCK_CONST_METHOD3(FindPoint, double(unsigned int, unsigned int, unsigned int));
-        MOCK_CONST_METHOD3(FindPoint, double(double, double, double));
-        MOCK_CONST_METHOD3(FindPointLocation, unsigned int(double, double, double));
+        MOCK_CONST_METHOD1(FindX,std::vector<double>::const_iterator(const double&));
+        MOCK_CONST_METHOD1(FindY,std::vector<double>::const_iterator(const double&));
+        MOCK_CONST_METHOD1(FindZ,std::vector<double>::const_iterator(const double&));
+        MOCK_CONST_METHOD3(FindPoint, double(const size_t&, const size_t&, const size_t&));
+        MOCK_CONST_METHOD3(FindPoint, double(const double&, const double&, const double&));
+        MOCK_CONST_METHOD3(FindPointLocation, size_t(const double&, const double&, const double&));
 
         // Mock Getters
-        MOCK_CONST_METHOD1(GetX, double(int));
-        MOCK_CONST_METHOD1(GetY, double(int));
-        MOCK_CONST_METHOD1(GetZ, double(int));
-        MOCK_CONST_METHOD0(GetXDim, unsigned int());
-        MOCK_CONST_METHOD0(GetYDim, unsigned int());
-        MOCK_CONST_METHOD0(GetZDim, unsigned int());
+        MOCK_CONST_METHOD1(GetX, double(const size_t&));
+        MOCK_CONST_METHOD1(GetY, double(const size_t&));
+        MOCK_CONST_METHOD1(GetZ, double(const size_t&));
+        MOCK_CONST_METHOD0(GetXDim, size_t());
+        MOCK_CONST_METHOD0(GetYDim, size_t());
+        MOCK_CONST_METHOD0(GetZDim, size_t());
 
         // Mock Interpolation
-        MOCK_CONST_METHOD6(Interpolate, double(double,double,double,int,int,int));
+        MOCK_METHOD6(Interpolate, double(const double&, const double&, const double&,
+                                         const size_t&, const size_t&, const size_t&));
 };
 }
 

@@ -6,8 +6,9 @@
 
 class MockRandom : public Random {
     public:
-        MOCK_METHOD1(Seed,void(const int&));
-        MOCK_METHOD1(Get,std::vector<double>(const unsigned int&));
+        MOCK_METHOD1(Seed,void(const size_t&));
+        MOCK_METHOD1(Get,std::vector<double>(const size_t&));
+        MOCK_METHOD2(Get,std::vector<std::vector<double>>(const size_t&, const size_t&));
         MOCK_METHOD0(Get,double());
 };
 

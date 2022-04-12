@@ -6,10 +6,10 @@
 class Random {
     public:
         Random();
-        Random(const int&);
+        Random(const size_t&);
         virtual ~Random() {}
 
-        virtual void Seed(const int&);
+        virtual void Seed(const size_t&);
         virtual std::vector<double> Get(const size_t&);
         virtual std::vector<std::vector<double>> Get(const size_t&, const size_t&);
         virtual double Get();

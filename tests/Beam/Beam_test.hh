@@ -24,7 +24,8 @@ class MockBeam : public Beam::Beam {
 
         // Mock distribution function
         MOCK_CONST_METHOD4(PDF,double(const ::Beam::BDF, const int, const double, const double));
-        MOCK_CONST_METHOD4(BeamMap,::Beam::BDFMap(const int, const int, const double, const double));
+        MOCK_CONST_METHOD4(BeamMap,::Beam::BDFMap(const size_t&, const int&, 
+                                                  const double&, const double&));
 };
 
 class BeamTest : public ::testing::TestWithParam<Beam::BeamType> {

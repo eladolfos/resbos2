@@ -37,6 +37,65 @@ void HC::InitializeHists() {
     };
     AddHistogram(qtBins2,"qt2");
 
+    std::vector<double> cdf1 = {
+        0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0,
+        5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5,
+        11.0, 11.5, 12.0, 13, 14, 15, 16, 17, 18, 19, 20
+    };
+    AddHistogram(cdf1, "CDF1");
+    AddHistogram(40, 0, 20, "CDF2");
+
+    std::vector<double> d01 = {
+        0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 14, 16, 18, 20
+    };
+    AddHistogram(d01, "D01");
+    std::vector<double> d02 = {
+        0.0, 2.2, 4.4, 8, 9.4, 13.2, 14.2, 18.2, 19.2
+    };
+    AddHistogram(d02, "D02");
+
+    std::vector<double> atlas = {
+        0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 13.0, 16.0, 20.0
+    };
+    AddHistogram(atlas, "ATLAS04");
+    AddHistogram(atlas, "ATLAS08");
+    AddHistogram(atlas, "ATLAS12");
+    AddHistogram(atlas, "ATLAS16");
+    AddHistogram(atlas, "ATLAS20");
+    AddHistogram(atlas, "ATLAS24");
+
+    std::vector<double> e288 = {
+        0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4 
+    };
+    AddHistogram(e288, "e288200_45");
+    AddHistogram(e288, "e288200_56");
+    AddHistogram(e288, "e288200_67");
+    AddHistogram(e288, "e288200_78");
+
+    AddHistogram(e288, "e288300_45");
+    AddHistogram(e288, "e288300_56");
+    AddHistogram(e288, "e288300_67");
+    AddHistogram(e288, "e288300_78");
+    AddHistogram(e288, "e288300_1112");
+
+    AddHistogram(e288, "e288400_56");
+    AddHistogram(e288, "e288400_67");
+    AddHistogram(e288, "e288400_78");
+    AddHistogram(e288, "e288400_1112");
+    AddHistogram(e288, "e288400_1213");
+    AddHistogram(e288, "e288400_1314");
+
+    AddHistogram(e288, "e605_78");
+    AddHistogram(e288, "e605_89");
+    AddHistogram(e288, "e605_1011");
+    AddHistogram(e288, "e605_1114");
+    AddHistogram(e288, "e605_1418");
+
+    std::vector<double> r209 = {
+        0.0, 0.4, 0.8, 1.2, 1.6, 2.0
+    };
+    AddHistogram(r209, "r209_58");
+    AddHistogram(r209, "r209_811");
 
     std::vector<double> angularBins = {
         0.0, 2.5, 5.0, 8.0, 11.4, 14.9, 18.5, 22.0,
@@ -67,20 +126,75 @@ bool HC::FillHists(const std::vector<int>& pids, const std::vector<FourVector>& 
     FourVector electron = FourVector(), 
                positron = FourVector(), 
                Zboson = FourVector();
-    // for(size_t i = 0; i < pids.size(); ++i) {
-    //     if(pids[i] == 11) electron = momenta[i];
-    //     else if(pids[i] == -11) positron = momenta[i];
-    //     else if(pids[i] == 23) Zboson = momenta[i];
-    // }
-    Zboson = momenta[0];
-    electron = momenta[1];
-    positron = momenta[2];
+    for(size_t i = 0; i < pids.size(); ++i) {
+        if(pids[i] == 11 || (pids[i] == 22 && i != 1)) electron = momenta[i];
+        else if(pids[i] == -11 || pids[i] == 22) positron = momenta[i];
+        else if(pids[i] == 24 || pids[i] == 24) Zboson = momenta[i];
+    }
 
     // Calculate the transverse momentum of the electron, positron and Z, and fill the histograms
     hists["pt_e"] -> Fill(electron.Pt(), wgt); 
     hists["pt_p"] -> Fill(positron.Pt(), wgt); 
     hists["qt"] -> Fill(Zboson.Pt(), wgt);
     hists["qt2"] -> Fill(Zboson.Pt(), wgt);
+    hists["CDF1"] -> Fill(Zboson.Pt(), wgt);
+    hists["CDF2"] -> Fill(Zboson.Pt(), wgt);
+    hists["D01"] -> Fill(Zboson.Pt(), wgt);
+    hists["D02"] -> Fill(Zboson.Pt(), wgt);
+    if(std::abs(Zboson.Rapidity()) < 0.4)
+        hists["ATLAS04"] -> Fill(Zboson.Pt(), wgt);
+    else if(std::abs(Zboson.Rapidity()) < 0.8)
+        hists["ATLAS08"] -> Fill(Zboson.Pt(), wgt);
+    else if(std::abs(Zboson.Rapidity()) < 1.2)
+        hists["ATLAS12"] -> Fill(Zboson.Pt(), wgt);
+    else if(std::abs(Zboson.Rapidity()) < 1.6)
+        hists["ATLAS16"] -> Fill(Zboson.Pt(), wgt);
+    else if(std::abs(Zboson.Rapidity()) < 2.0)
+        hists["ATLAS20"] -> Fill(Zboson.Pt(), wgt);
+    else if(std::abs(Zboson.Rapidity()) < 2.4)
+        hists["ATLAS24"] -> Fill(Zboson.Pt(), wgt);
+    // E288
+    if(Zboson.M()  > 4.0 && Zboson.M() < 5.0) {
+        hists["e288200_45"] -> Fill(Zboson.Pt(), wgt);
+        hists["e288300_45"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() < 6.0) {
+        hists["e288200_56"] -> Fill(Zboson.Pt(), wgt);
+        hists["e288300_56"] -> Fill(Zboson.Pt(), wgt);
+        hists["e288400_56"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() < 7.0) {
+        hists["e288200_67"] -> Fill(Zboson.Pt(), wgt);
+        hists["e288300_67"] -> Fill(Zboson.Pt(), wgt);
+        hists["e288400_67"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() < 8.0) {
+        hists["e288200_78"] -> Fill(Zboson.Pt(), wgt);
+        hists["e288300_78"] -> Fill(Zboson.Pt(), wgt);
+        hists["e288400_78"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() > 11 && Zboson.M() < 12) {
+        hists["e288300_1112"] -> Fill(Zboson.Pt(), wgt);
+        hists["e288400_1112"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() < 13) {
+        hists["e288400_1213"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() < 14) {
+        hists["e288400_1314"] -> Fill(Zboson.Pt(), wgt);
+    }
+    // E605
+    if(Zboson.M() > 7.0 && Zboson.M() < 8.0) {
+        hists["e605_78"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() > 8.0 && Zboson.M() < 9.0) {
+        hists["e605_89"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() > 10.5 && Zboson.M() < 11.5) {
+        hists["e605_1011"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() > 11.5 && Zboson.M() < 13.5) {
+        hists["e605_1114"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() > 13.5 && Zboson.M() < 18) {
+        hists["e605_1418"] -> Fill(Zboson.Pt(), wgt);
+    } 
+    // R209
+    if(Zboson.M() > 5.0 && Zboson.M() < 8.0) {
+        hists["r209_58"] -> Fill(Zboson.Pt(), wgt);
+    } else if(Zboson.M() > 8.0 && Zboson.M() < 11) {
+        hists["r209_811"] -> Fill(Zboson.Pt(), wgt);
+    }
 
     // Angular calculation
     /*

@@ -13,42 +13,52 @@ class PhaseSpace {
     public:
         // Constructors and Destructors
         PhaseSpace();
-        PhaseSpace(const double& S, const int& iMonte=2, const int& iQt=0, const int& nPrimaryPart=2);
+        PhaseSpace(const double& S, const size_t& iMonte=2, 
+                   const size_t& iQt=0, const size_t& nPrimaryPart=2);
         virtual ~PhaseSpace() {
             delete rand;
         }
 
         // Phase Space generators
-        virtual double PhaseGen(std::vector<double> x, std::vector<FourVector> &p);
-        virtual double PhaseSpace3(std::vector<double>  x, double &lx1, double &lx2, std::vector<FourVector> &p);
-        virtual double x2Phase(double*, double, double, double, FourVector&, FourVector&) const;
-        virtual double Wresph(std::vector<double>,double,std::vector<double>&,
-                std::vector<FourVector>&);
+        virtual double PhaseGen(const std::vector<double> &x, std::vector<FourVector> &p) const;
+        virtual double PhaseSpace3(const std::vector<double>  &x, double &lx1, 
+                                   double &lx2, std::vector<FourVector> &p);
+        virtual double x2Phase(double*, const double&, const double&,
+                               const double&, FourVector&, FourVector&) const;
+        virtual double Wresph(const std::vector<double>&, const double&,
+                              std::vector<double>&, std::vector<FourVector>&);
 //        std::vector<double> GetPSPoint() { return phaseSpace; };
 //        std::vector<FourVector> GetMomentum() { return p;};
 
         //Setters
-        virtual void SetECM(double ECM) {S = ECM*ECM;}
-        virtual void SetNPrimaryPart(int nPrimaryPart_) {nPrimaryPart = nPrimaryPart_;}
-        virtual void SetNSecondaryPart(int nSecondaryPart_) {nSecondaryPart = nSecondaryPart_;}
-        virtual void SetIMonte(int iMonte_) {iMonte = iMonte_;}
-        virtual void SetIQt(int iQt_) {iQt = iQt_;}
-        virtual void SetPhiDep(bool phiDep_) {phiDep = phiDep_;}
-        virtual void SetMass(std::vector<double> Mass) {for(size_t i = 0; i < Mass.size(); i++) this -> Mass.push_back(Mass[i]);}
-        virtual void SetQRange(double Qmin, double Qmax) { qMin = Qmin; qMax = Qmax;}
-        virtual void SetQtRange(double Qtmin, double Qtmax) { qtMin = Qtmin; qtMax = Qtmax;}
+        virtual void SetECM(const double &ECM) {S = ECM*ECM;}
+        virtual void SetNPrimaryPart(const size_t &nPrimaryPart_) {
+            nPrimaryPart = nPrimaryPart_;
+        }
+        virtual void SetNSecondaryPart(const size_t &nSecondaryPart_) {
+            nSecondaryPart = nSecondaryPart_;
+        }
+        virtual void SetIMonte(const size_t &iMonte_) {iMonte = iMonte_;}
+        virtual void SetIQt(const size_t &iQt_) {iQt = iQt_;}
+        virtual void SetPhiDep(const bool &phiDep_) {phiDep = phiDep_;}
+        virtual void SetMass(const std::vector<double> &mass_) {mass = mass_;}
+        virtual void SetQRange(const double &Qmin, const double &Qmax) {qMin = Qmin; qMax = Qmax;}
+        virtual void SetQtRange(const double &Qtmin, const double &Qtmax) {
+            qtMin = Qtmin; qtMax = Qtmax;
+        }
         virtual void SetRandomGenerator(Random* random) {rand = random;}
 
     private:
-        double YMaximum(double q, double qT);
-        double FillMomenta3(std::array<double,5>  r, std::vector<FourVector> &p);
-        FourVector GetYVect(const double dQ, const FourVector Q, const FourVector X, const FourVector Z) const;
+        double YMaximum(const double &q, const double &qT) const;
+        double FillMomenta3(const std::array<double,5>  &r, std::vector<FourVector> &p) const;
+        FourVector GetYVect(const double &dQ, const FourVector &Q, 
+                            const FourVector &X, const FourVector &Z) const;
         void AdditionalDecays() {return;}
 
         double S, qMin, qMax, qtMin, qtMax;
-        int iMonte, iQt, nPrimaryPart, nSecondaryPart;
+        size_t iMonte, iQt, nPrimaryPart, nSecondaryPart;
 //        std::vector<FourVector> p;
-        std::vector<double> Mass;//, phaseSpace;
+        std::vector<double> mass;//, phaseSpace;
         bool phiDep;
         Random *rand;
 

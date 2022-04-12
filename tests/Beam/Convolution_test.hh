@@ -10,9 +10,9 @@
 
 class MockConvolution : public Beam::Convolution {
     public:
-        MOCK_METHOD4(GetConv,double(int,double,double,Conv));
-//        MOCK_CONST_METHOD3(GetConv,std::map<int,double>(double,double,Conv));
-//        MOCK_METHOD1(GetGrid,Grid2D(Conv));
+        MOCK_METHOD4(GetConv,double(const int&, const double&, const double&, const Conv&));
+        MOCK_METHOD3(GetConv,std::map<int,double>(const double&, const double&, const Conv&));
+        MOCK_CONST_METHOD1(GetGrid,Beam::ConvGrid(const Conv&));
 };
 
 using ::testing::TestWithParam;

@@ -1,25 +1,21 @@
-include_directories(${RESBOS_SOURCE_DIR}/include)
-include_directories(${ROOT_INCLUDE_DIR})
-include_directories(${YODA_INCLUDE_DIR})
-#include_directories(${FFTW_INCLUDE_DIR})
-add_library(ResbosUtilities "")
-target_link_libraries(ResbosUtilities LINK_PUBLIC 
-    ${RESBOS_LIBRARIES}
-    #    ${FFTW_LIBRARY}
-    )
+add_library(ResbosUtilities)
 target_sources(ResbosUtilities
     PRIVATE
+    AdaptiveIntegrator.cc
     AdaptiveMap.cc
+    Adzint.cc
+    BaseIntegrator.cc
     Brent.cc
     ConfigParser.cc
     Cuts.cc
+    DoubleExponential.cc
     Electroweak.cc
     Event.cc
     FourVector.cc
+    GaussKronrod.cc
     Grid1D.cc
     Grid2D.cc
     Grid3D.cc
-    #    GridIO.cc
     Histogram.cc
     LHEF3.cc
     LHEFResBos.cc
@@ -27,7 +23,9 @@ target_sources(ResbosUtilities
     Lorentz.cc
     #    Log.cc
     MPI.cc
+    NewtonCotes.cc
     OgataQuad.cc
+    OscIntegrator.cc
     Particle.cc
     PhaseSpace.cc
     ProgressBar.cc
@@ -38,10 +36,5 @@ target_sources(ResbosUtilities
     Utility.cc
     Vegas.cc
     )
-
-target_include_directories(ResbosUtilities PUBLIC ${RESBOS_SOURCE_DIR}/include)
-
-install(TARGETS ResbosUtilities
-        ARCHIVE DESTINATION lib
-        LIBRARY DESTINATION lib
-        RUNTIME DESTINATION bin)
+target_link_libraries(ResbosUtilities PRIVATE project_options project_warnings project_addons
+                                      PUBLIC  Threads::Threads fmt::fmt dl)

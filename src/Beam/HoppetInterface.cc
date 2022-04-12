@@ -10,7 +10,7 @@ namespace Utility {
     std::mutex Hoppet::hoppetMutex;
 
     // Clean up Hoppet
-    Hoppet::~Hoppet() {};
+    Hoppet::~Hoppet() {}
 
     // Function needed to pass the output of LHAPDF6 to Hoppet
     void LHAsub(const double& x, const double& Q, double *res) {
@@ -25,7 +25,7 @@ namespace Utility {
     Hoppet::Hoppet(LHAPDF::PDF *p) {
         Instance = p;
 
-        const double ymax = 22.0;
+        const double ymax = 20.0;
         constexpr double dy = 0.1;
         const double Qmin = Instance -> qMin();
         const double Qmax = Instance -> qMax();
@@ -61,14 +61,13 @@ namespace Utility {
     // with the splitting functions
     //      Input: energy, partonic x, first splitting function, (optional) second splitting function, (optional) third splitting function
     //      Output: a map of the splitting function results for each parton
-    std::map<int, double> Hoppet::GetConvolution(double x, double Q, int i, int j, int k) {
+    std::map<int, double> Hoppet::GetConvolution(const double &x, const double &Q, const int &i,
+                                                 const int &j, const int &k) {
         int nloop = 100*k+10*j+i;
         double f[13];
         std::map<int,double> result;
 
-        {
-            hoppetEvalSplit(x,Q+1e-8,nloop,-1,f);
-        }
+        hoppetEvalSplit(x,Q,nloop,-1,f);
         for(int l = 0; l < 13; l++) result[l-6] = f[l]/x;
         return result;
     }
@@ -77,14 +76,16 @@ namespace Utility {
     // with the splitting functions
     //      Input: energy, partonic x, first splitting function, (optional) second splitting function, (optional) third splitting function
     //      Output: splitting function result for a given parton
-    double Hoppet::GetConvolution(int pid, double x, double Q, int i, int j, int k) {
+    double Hoppet::GetConvolution(const int &pid, const double &x, const double &Q,
+                                  const int &i, const int &j, const int &k) {
         double f[13];
         int nloop = 100*k+10*j+i;
         hoppetEvalSplit(x,Q,nloop,-1,f);
         return f[pid+6]/x;
     }
 
-    double Hoppet::GetConvolution(int pid, double x, double Q, Splitting split) {
+    double Hoppet::GetConvolution(const int &pid, const double &x, const double &Q,
+                                  const Splitting &split) {
         double f[13];
         int nloop = static_cast<int>(split);
         hoppetEvalSplit(x,Q,nloop,-1,f);
