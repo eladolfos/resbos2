@@ -136,6 +136,7 @@ namespace ResBos {
             void GridSetup(const IO::Settings&);
             virtual void GridGen();
             virtual void MergeGrid() {};
+            void WriteInp(const std::string&, const std::vector<double>&) const;
 
             // Grid I/O
             virtual bool SaveGrid();

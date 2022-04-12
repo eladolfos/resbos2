@@ -195,7 +195,8 @@ namespace ResBos {
         double QVal = qMin;
         while(QVal <= qMax) { 
             qVals.push_back(QVal);
-            if(QVal < 200) QVal += 10;
+            if(QVal < 20) QVal += 1;
+            else if(QVal < 200) QVal += 10;
             else if(QVal < 500) QVal += 50;
             else if(QVal < 1000) QVal += 100;
             else QVal += 500;
@@ -802,5 +803,11 @@ namespace ResBos {
 //        return beams.second.PDF(Conv2BDF.at(c),pid,x,Q);
 //    }
 
+    void Calculation::WriteInp(const std::string &filename, const std::vector<double> &vals) const {
+        std::ofstream grid(filename);
+        for(const auto &val : vals) {
+            grid << val << "\n";
+        }
+    }
 
 }

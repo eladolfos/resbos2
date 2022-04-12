@@ -112,6 +112,7 @@ add_definitions(-DLOGURU_UNSAFE_SIGNAL_HANDLER=0)
 # endif()
 
 set(RESBOS_BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR})
+message(STATUS ${RESBOS_BUILD_DIR})
 # configure_file(
 #     ${RESBOS_SOURCE_DIR}/ResbosConfig-version.cmake.in
 #     ${RESBOS_BUILD_DIR}/ResbosConfig-version.cmake
@@ -232,10 +233,11 @@ endif()
 
 add_compile_options(-ftemplate-depth=1600)
 check_cxx_compiler_flag(-fconstexpr-ops-limit=100000 has_constexpr_limit)
-if(${has_constexpr_limit})
+# if(${has_constexpr_limit})
 add_compile_options(-fconstexpr-ops-limit=1000000000)
-endif()
+# endif()
 add_subdirectory(src)
+add_subdirectory(scripts)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
     MESSAGE(STATUS "Enabling tests")
     enable_testing()

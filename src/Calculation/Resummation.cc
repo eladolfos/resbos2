@@ -49,6 +49,7 @@ namespace ResBos {
         else if(nonPertStr.compare("IY") == 0) iNonPert = NonPertEnum::IY;
         else if(nonPertStr.compare("IY1") == 0) iNonPert = NonPertEnum::IY1;
         else if(nonPertStr.compare("IY2") == 0) iNonPert = NonPertEnum::IY2;
+        else if(nonPertStr.compare("IY6") == 0) iNonPert = NonPertEnum::IY6;
         else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
@@ -254,6 +255,8 @@ namespace ResBos {
         static constexpr double x0 = 0.01, lambda = 0.2;
         const double y = 0.5*log(x1/x2);  // IncludeY() ? 0.5*log(x1/x2) : 0; 
         const double yMax = GetYMax(Q);
+        const double ecm = resbos -> GetECM();
+        const double MZ = resbos -> GetProcess() -> GetEW() -> GetMzReal();
         double exponent = 0;
         switch(iNonPert) {
             case NonPertEnum::Gaussian:
@@ -272,10 +275,17 @@ namespace ResBos {
                 exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2))*(0.5-0.5*tanh(g[4]*(y-g[5]))));
                 break;
             case NonPertEnum::IY1:
-                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*tanh(g[5]*(fabs(y)-2.5))));
+                exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*tanh(g[5]*(fabs(y)-yMax))));
+                /*
+                IY1 = ((g[0]+g[4]*tanh(g[5]*(fabs(y)-yMax))));
+                IY4 = ((g[0]+g[4]+g[4]*tanh(g[5]*(fabs(y)-yMax)))));
+                */
                 break;
             case NonPertEnum::IY2:
                 exponent = (-b2*(g[0]+(g[1]+g[2]*b2)*log(Q/2.0/Q0)+g[3]*log(100*x1*x2)+g[4]*fabs(y)/yMax));
+                break;
+            case NonPertEnum::IY6:
+                exponent = -b2*(g[0]+(g[1]+g[2]*b2)*log(Q/MZ)+g[3]*log(1960/ecm)+g[4]*(tanh(g[5]*yMax)+tanh(g[5]*(fabs(y)-yMax))));
                 break;
             case NonPertEnum::None:
                 exponent = 0.0;

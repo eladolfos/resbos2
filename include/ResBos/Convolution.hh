@@ -5,6 +5,7 @@
 #include <vector>
 #include <thread>
 #include <functional>
+#include <memory>
 
 #include "ResBos/BaseIntegrator.hh"
 #include "ResBos/Enums.hh"
