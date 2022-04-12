@@ -5,6 +5,7 @@
 #include <vector>
 #include <thread>
 #include <functional>
+#include <memory>
 
 #include "ResBos/Enums.hh"
 #include "ResBos/QCDConst.hh"

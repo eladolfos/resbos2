@@ -9,6 +9,7 @@
 #include <array>
 #include <algorithm>
 #include <iterator>
+#include <limits>
 
 #include "ResBos/BesselZeros.hh"
 
