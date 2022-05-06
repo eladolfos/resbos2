@@ -254,7 +254,7 @@ namespace ResBos {
         const double b2 = b*b;
         static constexpr double x0 = 0.01, lambda = 0.2;
         const double y = 0.5*log(x1/x2);  // IncludeY() ? 0.5*log(x1/x2) : 0; 
-        const double yMax = GetYMax(Q);
+        const double yMax = 5.0; // GetYMax(Q);
         const double ecm = resbos -> GetECM();
         const double MZ = resbos -> GetProcess() -> GetEW() -> GetMzReal();
         double exponent = 0;
