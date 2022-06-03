@@ -115,6 +115,8 @@ namespace ResBos {
             static constexpr double sudErr=1E-4;
             Utility::OgataQuad ogata;
 
+            bool zetaPrescription;
+
         protected:
             // Protected variables
             NonPertEnum iNonPert;

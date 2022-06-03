@@ -32,6 +32,8 @@ namespace ResBos {
         SetC1(s->GetSettingDouble("C1")*QCD::B0);
         SetC2(s->GetSettingDouble("C2"));
         SetC3(s->GetSettingDouble("C3")*QCD::B0);
+        zetaPrescription = s->GetSettingString("Prescription") == "zeta";
+        LOG_F(INFO, "Prescription = %zu", zetaPrescription);
         
         std::string gees = s -> GetSettingString("g");
         std::stringstream ss(gees);
@@ -182,7 +184,11 @@ namespace ResBos {
         double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return 0;
 
-        double mu = GetC3()/GetBStar(b);
+        double mu = 0;
+        if(zetaPrescription) 
+            mu = GetC3()/b + 2;
+        else
+            mu = GetC3()/GetBStar(b);
 // TODO: This is something that needs to be decided on, maybe add a flag to use this option?
 //        if(mu < resbos -> GetBeams().first -> GetQMin()) {
 //            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
@@ -203,7 +209,11 @@ namespace ResBos {
         const double nonPert = NonPert(b,Q,x1,x2);
         if(nonPert < 1E-16) return result;
 
-        const double mu = GetC3()/GetBStar(b);
+        double mu = 0;
+        if(zetaPrescription) 
+            mu = GetC3()/b + 2;
+        else
+            mu = GetC3()/GetBStar(b);
 // TODO: This is something that needs to be decided on, maybe add a flag to use this option?
 //        if(mu < resbos -> GetBeams().first -> GetQMin()) {
 //            mu = GetC3()/GetBStar(b,GetC3()/resbos -> GetBeams().first -> GetQMin());
@@ -234,7 +244,11 @@ namespace ResBos {
             }
             return result;
         } else {
-            const double mu = GetC3()/GetBStar(b);
+            double mu = 0;
+            if(zetaPrescription) 
+                mu = GetC3()/b + 2;
+            else
+                mu = GetC3()/GetBStar(b);
 
             const double sud = Sudakov(b,Q);
             std::vector<double> store(result.size());
@@ -304,10 +318,16 @@ namespace ResBos {
 
     // Calculation of the perturbative Sudakov factor
     double Resummation::Sudakov(const double &b, const double &Q) const {
-        const double bStar = GetBStar(b);
 
         const double uplim = 2*log(GetC2()*Q);
-        const double dnlim = 2*log(GetC1()/bStar);
+        double dnlim = 0;
+        if(zetaPrescription) {
+            dnlim = 2*log(GetC1()/b + 2);
+        } else {
+            const double bStar = GetBStar(b);
+            dnlim = 2*log(GetC1()/GetBStar(b));
+        }
+
 
         auto SudFunc = std::function<double(double)>(std::bind(&Resummation::SudInt,this,_1,Q));
         Utility::DoubleExponential SudIntegral(SudFunc);
