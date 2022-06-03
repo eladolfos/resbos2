@@ -289,7 +289,7 @@ namespace ResBos {
                 exponent = -b2*(g[0]+(g[1]+g[2]*b2)*log(Q/MZ)+g[3]*log(1960/ecm)+g[4]*(tanh(g[5]*yMax)+tanh(g[5]*(fabs(y)-yMax))));
                 break;
             case NonPertEnum::SV:
-                exponent = 0.0;
+                exponent = 2*log(zeta(b2,Q*Q,g[3])) - b2*((1-x1)*g[1]+x1*g[2])/sqrt(1+g[0]*x1*x1*b2) - b2*((1-x2)*g[1]+x2*g[2])/sqrt(1+g[0]*x2*x2*b2);
                 break;
             case NonPertEnum::None:
                 exponent = 0.0;
