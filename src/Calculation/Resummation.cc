@@ -303,7 +303,67 @@ namespace ResBos {
                 exponent = -b2*(g[0]+(g[1]+g[2]*b2)*log(Q/MZ)+g[3]*log(1960/ecm)+g[4]*(tanh(g[5]*yMax)+tanh(g[5]*(fabs(y)-yMax))));
                 break;
             case NonPertEnum::SV:
-                exponent = 2*log(zeta(b2,Q*Q,g[3])) - b2*((1-x1)*g[1]+x1*g[2])/sqrt(1+g[0]*x1*x1*b2) - b2*((1-x2)*g[1]+x2*g[2])/sqrt(1+g[0]*x2*x2*b2);
+                // compute TMD evolution factors used in zeta prescription
+                // strong coupling
+                double as = (resbos -> GetAlpi(Q))/4.0;
+                double as2 = pow(as, 2);
+                double as3 = pow(as, 3);
+                // beta function coefficients here and implicitly below assume Mb < Q < Mt 
+                // and therefore use Nf=5
+                double beta0 = 7.66666666666667;
+                double Gamma0 = 5.33333333333333;
+                // TMD evolution factor uses bstar prescription
+                double bstar = b/sqrt(1+b2/pow(bMax,2));
+                double EulerGamma = 0.577215664901533;
+                double mub = 2*exp(-EulerGamma);
+                // logs appearing in perturbative CS kernel 
+                double Lmubstar = log(pow(bstar*Q/mub,2));
+                double X = beta0*as*Lmubstar;
+                double LX = log(1-X);
+                double X2 = pow(X,2);
+                double X3 = pow(X,3);
+                double LX2 = pow(LX,2);
+                double LX3 = pow(LX,3);
+                // perturbative CS kernel 
+                double d0 = -(Gamma0/beta0/2)*LX;
+                double d1 = 0.0652173913043478*( 42.7695172682642*X - 26.8985507246377*(X + LX) )/(1-X);
+                double d2 = (-18.5250631201472 - 14.0056491767025*(X-2)*X + 4.10375971434573*X2 
+                    + 7.03392817077312*(-2*X + X2 - 2*LX) + 4.42376921180242*(-1*X2 + LX2))/pow(1-X,2);
+                double d3 = (-305.836516979261 + 0.00141776937618147*(25739.5004202181*(3 - 2*X) + 15474.6449701360*(3 - X))*X2 
+                    + 63.2215456104694*X*(3 - 3*X + X2) + 186.861506255397*LX - 141.274374304129*(X - X2 + 0.333333333333333*X3 + LX) 
+                    - 41.3944458142699*(0.666666666666667*X3 - X2 + X*LX) + 70.9509276356245*(0.333333333333333*X3 - X2 + LX2)
+                    - 14.8741225672197*(-1.5*X2 + X3 - 3*X*LX - 1.5*LX2 + LX3))/pow(1-X,3);
+                double gamma_pert = -2*(d0 + as*d1 + as2*d2 + as3*d3);
+                // nonperturbative CS kernel 
+                double gK = 2*g[0]*b*bstar;
+                // full CS kernel
+                double gamma = gamma_pert - gK;
+                // in SV notation
+                double Dzeta = -gamma/2;
+                // convert to mu=sqrt(zeta)=Q from optimal TMD in zeta prescription
+                // logs appearing in perturbative zeta factor
+                double Lmu = log(pow(b*Q/mub,2));
+                // perturbative zeta factor
+                double v0 = -1.5;
+                double v1 = 26.3834845754564 + 0.638888888888889*pow(Lmu,2);
+                double v2 = -194.882460206879 + 78.9452090099065*Lmu + 64.7034032953520*pow(Lmu,2) + 2.44907407407407*pow(Lmu,3);
+                double vzeta = v0 + as*v1 + as2*v2;
+                double zeta_pert = Q*mub/b*exp(vzeta);
+                // nonperturbative zeta factor
+                double p = 2*beta0*Dzeta/Gamma0;
+                double g0 = exp(-p)-1+p;
+                double g1 = -11.5000000000000*p + 5.04347826086957*(exp(-p)-1+p-pow(p,2)/2) - 8.01928448779953*(exp(-p)-1+p);
+                double g2 = 228.903159980377*(exp(p)-1) - 16.2235590697771*(cosh(p)-1) + 16.8484686244575*(sinh(p)-p);
+                double g3 = -1268.01063594356*exp(p)*(exp(p)-1) + 293.419593555003*pow(exp(p)-1,2) - 4705.37004485535*(exp(2*p)+2*exp(-p)-3) 
+                  + 160.594470443989*(exp(p)-1-p) + 314.749325790711*(exp(-p)-1+p) - 319.329331143892*(cosh(p)-1);
+                double gzeta = (Gamma0/as/2/pow(beta0,2))*(g0 + as*g1 + as2*g2 + as3*g3);
+                double zeta_exact = Q*Q*exp(-gzeta/Dzeta);
+                // full zeta factor
+                double NP_exp = exp(-b2/pow(bMax,2));
+                double zeta = zeta_pert*NP_exp + zeta_exact*(1-NP_exp);
+                double logzetafac = gamma*log(Q*Q/zeta);
+                // nonperturbative exponent includes this plus log of optimal TMD product f(x1,...)*f(x2,..)
+                exponent = logzetafac - b2*((1-x1)*g[2]+x1*g[3])/sqrt(1+g[1]*x1*x1*b2) - b2*((1-x2)*g[5]+x2*g[6])/sqrt(1+g[4]*x2*x2*b2);
                 break;
             case NonPertEnum::None:
                 exponent = 0.0;
