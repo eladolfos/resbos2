@@ -56,11 +56,16 @@ namespace ResBos {
             }
             virtual inline double GetA3(const size_t &nf, const double &C1_=QCD::B0) const {
                 if(C1_ == QCD::B0) return m_A3[nf-3];
-                return m_A3[nf-3]+pow(2*QCD::beta0(nf)*log(QCD::B0/C1_),2)*m_A1
+                return m_A3[nf-3]+4*pow(QCD::beta0(nf)*log(QCD::B0/C1_),2)*m_A1
                      - 2*log(QCD::B0/C1_)*(QCD::beta1(nf)*m_A1+2*QCD::beta0(nf)*m_A2[nf-3]);
             }
-            virtual inline double GetA4(const size_t &nf, const double& /*C1_=QCD::B0*/) const {
-                return m_A4[nf-3];
+            virtual inline double GetA4(const size_t &nf, const double& C1_=QCD::B0) const {
+                if(C1_ == QCD::B0) return m_A4[nf-3];
+                const double logc1 = log(QCD::B0/C1_);
+                return m_A4[nf-3]-8*m_A1*pow(logc1, 3)
+                                 +2*pow(logc1, 2)*(5*m_A1*QCD::beta0(nf)*QCD::beta1(nf)
+                                                  +6*m_A2[nf-3]*pow(QCD::beta0(nf), 2))
+                                 -2*logc1*(m_A1*QCD::beta2(nf)+2*m_A2[nf-3]*QCD::beta1(nf)+3*m_A3[nf-3]*QCD::beta0(nf));
             }
             virtual inline double GetA5(const size_t &nf, const double& /*C1_=QCD::B0*/) const {
                 return m_A5[nf-3];

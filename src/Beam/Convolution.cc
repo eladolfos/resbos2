@@ -252,12 +252,13 @@ namespace Beam {
     double Convolution::ScaleVariation(int scaleOrder, int pid, double x, double mu) {
         using namespace QCD;
         double conv=0;
-        static double fpdf, logB0C2C1, A1c, B1c, alpi; 
+        static double fpdf, A1c, B1c, alpi; 
         static size_t nf; 
         if(C2*B0 == C1 && C3 == B0) return 0;
+        static const double logC3B0 = 2*log(C3/B0);
+        static const double logB0C2C1 = 2*log(B0*C2/C1);
         if(scaleOrder==1) {
             fpdf = pdf->Apdf(pid,x,mu);
-            logB0C2C1 = 2*log(B0*C2/C1);
             nf = pdf -> NF(mu);
             A1c = resbos -> GetCalculation() -> GetA1();
             B1c = resbos -> GetCalculation() -> GetB1(nf);
@@ -279,7 +280,6 @@ namespace Beam {
             if(C2*B0 != C1) {
                 A2c = resbos -> GetCalculation() -> GetA2(nf);
                 B2c = resbos -> GetCalculation() -> GetB2(nf);
-                logC3B0 = 2*log(C3/B0);
                 H1 = resbos -> GetProcess() -> H1();
                 C1Val = C1Conv(pid,x,mu)+0.5*H1*fpdf;
                 conv += (-1.0/4.0*beta0(nf)*A1c*pow(logB0C2C1,2)*logC3B0
