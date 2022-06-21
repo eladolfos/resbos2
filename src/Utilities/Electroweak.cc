@@ -121,7 +121,7 @@ void Electroweak::CalculateParams() {
 //    if(massScheme==EWMassScheme::PoleScheme) 
 //        throw std::runtime_error("Electroweak: Currently the Pole Mass Scheme is not implemented!");
 
-    std::complex<double> cws = mW*mW/mZ/mZ;
+    cws = mW*mW/mZ/mZ;
     sws = static_cast<std::complex<double>>(1) - cws;
 
     cw = sqrt(cws);

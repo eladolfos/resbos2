@@ -28,22 +28,16 @@ void Z0::Initialize([[maybe_unused]]const IO::Settings &settings) {
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
 #endif
 
-    double FAC_A = sqrt(2.0*abs(GetEW() -> GetACoupl()))/2.0;
-
-    double QL_A1 = (2.0/3.0)*FAC_A;
-    double QR_A1 = (2.0/3.0)*FAC_A;
-    double QL_A2 = (-1.0/3.0)*FAC_A;
-    double QR_A2 = (-1.0/3.0)*FAC_A;
-    double EL_A = -1.0*FAC_A;
-    double ER_A = -1.0*FAC_A;
-
-    // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
-    C_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
-    C_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
-    C_E[1] = ( QL_A2*QL_A2 + QR_A2*QR_A2 )*( EL_A*EL_A + ER_A*ER_A ); 
-    C_O[1] = ( QL_A2*QL_A2 - QR_A2*QR_A2 )*( EL_A*EL_A - ER_A*ER_A );
-    DLOG_F(INFO,"Photon Coupling to up quarks and electrons: %f, %f",C_E[0],C_O[0]);
-    DLOG_F(INFO,"Photon Coupling to down quarks and electrons: %f, %f",C_E[1],C_O[1]);
+    // Define couplings using EW class
+    double sw2 = std::abs(GetEW() -> GetSW2());
+    double delta_rho = 3*GetEW() -> GetGF()*pow(GetEW() -> GetMtReal(), 2)/8/sqrt(2)/pow(M_PI, 2);
+    delta_rho *= 1 - 2/3*(pow(M_PI, 2)/3+1)*resbos -> GetAlpi(GetEW() -> GetMtReal());
+    double delta_ka = std::abs(GetEW() -> GetCW2()/GetEW() -> GetSW2())*delta_rho;
+    double sw2_eff = sw2*(1.0+delta_ka);
+    LOG_F(INFO, "Sin^2(w) = %e", sw2);
+    LOG_F(INFO, "delta rho = %e", delta_rho);
+    LOG_F(INFO, "delta ka = %e", delta_ka);
+    LOG_F(INFO, "Sin^2(w)_eff = %e", sw2_eff);
 
     ZFFA[1] = -0.5;
     ZFFA[2] = 0.5;
@@ -51,11 +45,11 @@ void Z0::Initialize([[maybe_unused]]const IO::Settings &settings) {
     ZFFA[4] = 0.5;
     ZFFA[5] = -0.5;
 
-    ZFFV[1] = -0.5 + 2.0/3.0 * std::abs(GetEW() -> GetSW2());
-    ZFFV[2] = 0.5 - 4.0/3.0 * std::abs(GetEW() -> GetSW2());
-    ZFFV[3] = -0.5 + 2.0/3.0 * std::abs(GetEW() -> GetSW2());
-    ZFFV[4] = 0.5 - 4.0/3.0 * std::abs(GetEW() -> GetSW2());
-    ZFFV[5] = -0.5 + 2.0/3.0 * std::abs(GetEW() -> GetSW2());
+    ZFFV[1] = -0.5 + 2.0/3.0 * sw2_eff;
+    ZFFV[2] = 0.5 - 4.0/3.0 * sw2_eff;
+    ZFFV[3] = -0.5 + 2.0/3.0 * sw2_eff;
+    ZFFV[4] = 0.5 - 4.0/3.0 * sw2_eff;
+    ZFFV[5] = -0.5 + 2.0/3.0 * sw2_eff;
 }
 
 double Z0::Charge(const int &pid, const size_t &mode) const {
@@ -72,35 +66,8 @@ double Z0::ME(const std::vector<double> &psPoint, const std::vector<double> &wgt
     // psPoint[2] = y
     // psPoint[3] = theta_star
     // psPoint[4] = phi_star (Not used in resummed or asymptotic piece)
-    const double EW_ALFA = 1.0/137.0359895;
-//    double Q_V = psPoint[0];
-
-    double AA_PROP = 1.0;
-
-    double ALFA_Q2 = 1.0/132.3572536;
-    AA_PROP = AA_PROP*pow(ALFA_Q2/EW_ALFA,2);
-
-    double SigS[2] = {wgt[0],wgt[2]};
-    double SigA[2] = {wgt[1],wgt[3]};
-    double the_sta = psPoint[3];
-
-    double ANGFUNC_ODD[2], ANGFUNC_EVEN[2];
-    ANGFUNC_EVEN[0] = (1.0 + pow(cos(the_sta),2))*(SigS[0]);
-    ANGFUNC_ODD[0] = (2.0*cos(the_sta))*(SigA[0]);
-    ANGFUNC_EVEN[1] = (1.0 + pow(cos(the_sta),2))*(SigS[1]);
-    ANGFUNC_ODD[1] = (2.0*cos(the_sta))*(SigA[1]);
-
-    double COEFF_EVEN[2];
-    COEFF_EVEN[0] = AA_PROP*C_E[0];
-    COEFF_EVEN[1] = AA_PROP*C_E[1];
-    double COEFF_ODD[2];
-    COEFF_ODD[0] = AA_PROP*C_O[0];
-    COEFF_ODD[1] = AA_PROP*C_O[1];
-
-    double FACTOR=2.0*(M_PI/3.0)*(4.0*2.0);
-
-    return FACTOR*(( COEFF_EVEN[0]*ANGFUNC_EVEN[0] + COEFF_ODD[0]*ANGFUNC_ODD[0])+
-            ( COEFF_EVEN[1]*ANGFUNC_EVEN[1] + COEFF_ODD[1]*ANGFUNC_ODD[1]));
+    // TODO: Implement this
+    return 1;
 }
 
 double Z0::GetCoupling(const double&) const {

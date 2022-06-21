@@ -26,6 +26,7 @@ class Electroweak {
         // Getters
         virtual inline std::complex<double> GetAlpha0() const {return alpha0;}
         virtual inline std::complex<double> GetSW2() const {return sws;}
+        virtual inline std::complex<double> GetCW2() const {return cws;}
         virtual inline double GetGF() const {return GF;}
 
         virtual inline std::complex<double> GetZCoupl() const {return zcoupl;}
@@ -54,7 +55,7 @@ class Electroweak {
     private:
         void CalculateParams();
 
-        std::complex<double> sws, mW, mZ, alpha0, alphaMz, sw, cw, mH, mT;
+        std::complex<double> sws, cws, mW, mZ, alpha0, alphaMz, sw, cw, mH, mT;
         std::complex<double> acoupl, zcoupl, wcoupl;
         EWMassScheme massScheme;
         EWInputs inputs;

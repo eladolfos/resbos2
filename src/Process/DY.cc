@@ -32,7 +32,7 @@ double DY::H(const double mu) {
 }
 
 double DY::H1() {
-    return 4.0/3.0*(M_PI*M_PI/2-4);
+    return CF*(M_PI*M_PI/2-4);
 }
 
 double DY::H2(const int nf) {
