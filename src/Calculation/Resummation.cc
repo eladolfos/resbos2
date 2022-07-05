@@ -60,6 +60,11 @@ namespace ResBos {
             DLOG_F(INFO,"Resummation H Order: %zu", GetHOrder());
         }
         DLOG_F(INFO,"Resummation NonPert: %s", nonPertStr.c_str());
+        std::cout << QCD::beta2(5) << std::endl;
+        std::cout << GetA2(5, QCD::B0) << " " << GetA2(5, 2*QCD::B0) << " " << GetA2(5, 0.5*QCD::B0) << std::endl;
+        std::cout << GetA3(5, QCD::B0) << " " << GetA3(5, 2*QCD::B0) << " " << GetA3(5, 0.5*QCD::B0) << std::endl;
+        std::cout << GetA4(5, QCD::B0) << " " << GetA4(5, 2*QCD::B0) << " " << GetA4(5, 0.5*QCD::B0) << std::endl;
+        // throw;
     }
 
     // Test function for obtaining b-space

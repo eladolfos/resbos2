@@ -11,10 +11,10 @@ namespace QCD {
         return (17*CA*CA-(5*CA+3*CF)*static_cast<double>(nf))/24.0; 
     }
     constexpr double beta2(const size_t &nf) {
-        return (91424*CA*CA*CA-45280*CA*CA*static_cast<double>(nf)
-                +2528*CA*static_cast<double>(nf)*static_cast<double>(nf)
-                +2112*CF*static_cast<double>(nf)*static_cast<double>(nf)
-                -19680*CF*CA*static_cast<double>(nf)+1728*CF*CF*static_cast<double>(nf))/27;
+        return (2857.0/3456.0*CA*CA*CA-1415.0/3456.0*CA*CA*static_cast<double>(nf)
+                +79.0/3456.0*CA*static_cast<double>(nf)*static_cast<double>(nf)
+                +11.0/576.0*CF*static_cast<double>(nf)*static_cast<double>(nf)
+                -205.0/1152.0*CF*CA*static_cast<double>(nf)+CF*CF*static_cast<double>(nf)/64.0);
     }
     constexpr double ZETA3 = 1.2020569031595942854;
     constexpr double ZETA5 = 1.0369277551433699263;
