@@ -72,7 +72,7 @@ void Experiment::Init() {
     std::string processName;
     switch(experiment) {
         case ExpType::Collider:
-            processName = "Z0";
+            processName = "DrellYan";
             break;
         case ExpType::Fixed:
         case ExpType::Fixed2:
@@ -155,7 +155,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
                     double y = ymin + static_cast<int>(i)*dy;
                     std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
                     std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
-                    SigY[i] = tmpPert[0] - tmpAsym[0];
+                    SigY[i] = resbos -> GetProcess() -> NonPertY(QMax, tmpPert, tmpAsym);
                 }
                 yResults[idx] = Simpson(yrange, dy, SigY, err)*ykVal;
                 result += yResults[idx];
@@ -167,12 +167,12 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
             for(size_t i = 0; i < yrange; ++i) {
                 auto y = ymin + static_cast<int>(i)*dy;
                 std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
-                SigW[i] = tmp[0];
+                SigW[i] = resbos -> GetProcess() -> NonPertW(QMax, tmp);
             }
             auto resum = Simpson(yrange, dy, SigW, err);
             auto yCrossing = [&](double yGuess) {
                 auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
-                return tmp[0]*DelY - resum;
+                return resbos -> GetProcess() -> NonPertW(QMax, tmp)*DelY - resum;
             };
 
             Brent brent{yCrossing};
@@ -186,7 +186,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
             result += resum;
         } else {
             auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[idx]);
-            result += resum[0]*DelY;
+            result += resbos -> GetProcess() -> NonPertW(QMax, resum)*DelY;
         }
 
         return 2.0*result;
