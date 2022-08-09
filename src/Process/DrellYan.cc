@@ -30,29 +30,17 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     ps->SetNSecondaryPart(0);
 
     // Define couplings using EW class
-    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW() -> GetSW2());
-    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW() -> GetSW2());
-    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW() -> GetSW2());
-    double gau=-1;
-    double gad=1.0;
-    double gal=1.0;
-    gvu=gvu/2.0; 
-    gvd=gvd/2.0;
-    gvl=gvl/2.0;
-    gau=gau/2.0;
-    gad=gad/2.0;
-    gal=gal/2.0;
-
+    double sws = abs(GetEW() -> GetSW2());
     double FAC = sqrt(abs(GetEW() -> GetZCoupl()));
     double FAC_A = sqrt(2.0*abs(GetEW() -> GetACoupl()))/2.0;
 
-    double EL_Z = (gvl-gal)*FAC/2.0;
-    double ER_Z = (gvl+gal)*FAC/2.0;
+    double EL_Z = (-0.5 + sws)*FAC;
+    double ER_Z = sws*FAC;
 
-    double QL_Z1 = (gvu-gau)*FAC/2.0; 
-    double QR_Z1 = (gvu+gau)*FAC/2.0;
-    double QL_Z2 = (gvd-gad)*FAC/2.0;
-    double QR_Z2 = (gvd+gad)*FAC/2.0;
+    double QL_Z1 = (0.5 - 2.0/3.0*sws)*FAC; 
+    double QR_Z1 = (-2.0/3.0*sws)*FAC;
+    double QL_Z2 = (-0.5 + 1.0/3.0*sws)*FAC;
+    double QR_Z2 = (sws/3.0)*FAC;
 
     double QL_A1 = (2.0/3.0)*FAC_A;
     double QR_A1 = (2.0/3.0)*FAC_A;
@@ -60,6 +48,11 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     double QR_A2 = (-1.0/3.0)*FAC_A;
     double EL_A = -1.0*FAC_A;
     double ER_A = -1.0*FAC_A;
+
+    double xle = 2*EL_Z/FAC;
+    double xre = 2*ER_Z/FAC;
+    double temp = pow(GetEW() -> GetMzReal(), 3)/sqrt(2)/12/M_PI*GetEW() -> GetGF();
+    branching_ratio = temp*(xle*xle+xre*xre)/GetEW() -> GetGamZ();
 
     // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
     CAA_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
@@ -75,40 +68,30 @@ void DrellYan::Initialize(const IO::Settings &settings) {
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 
+    LOG_F(INFO,"EL = %e, ER = %e", EL_Z, ER_Z);
     LOG_F(INFO,"Photon Coupling to up quarks and electrons: %e, %e",CAA_E[0],CAA_O[0]);
     LOG_F(INFO,"Photon Coupling to down quarks and electrons: %e, %e",CAA_E[1],CAA_O[1]);
     LOG_F(INFO,"Z Coupling to up quarks and electrons: %e, %e",CZZ_E[0],CZZ_O[0]);
     LOG_F(INFO,"Z Coupling to down quarks and electrons: %e, %e",CZZ_E[1],CZZ_O[1]);
     LOG_F(INFO,"Z-A Interference Coupling to up quarks and electrons: %e, %e",CZA_E[0],CZA_O[0]);
     LOG_F(INFO,"Z-A Interference Coupling to down quarks and electrons: %e, %e",CZA_E[1],CZA_O[1]);
+    LOG_F(INFO, "BR_Z_EE = %e", branching_ratio);
 }
 
 // Process specific initialization for MCFM Interface
 void DrellYan::InitializeMCFM() {
     // Define couplings using EW class
-    double gvu=2*(0.5)-4*2.0/3.0*abs(GetEW() -> GetSW2());
-    double gvd=2*(-0.5)-4*(-1.0/3.0)*abs(GetEW() -> GetSW2());
-    double gvl=2*(-0.5)-4*(-1.0)*abs(GetEW() -> GetSW2());
-    double gau=-1;
-    double gad=1.0;
-    double gal=1.0;
-    gvu=gvu/2.0; 
-    gvd=gvd/2.0;
-    gvl=gvl/2.0;
-    gau=gau/2.0;
-    gad=gad/2.0;
-    gal=gal/2.0;
-
+    double sws = abs(GetEW() -> GetSW2());
     double FAC = sqrt(abs(GetEW() -> GetZCoupl()));
     double FAC_A = sqrt(2.0*abs(GetEW() -> GetACoupl()))/2.0;
 
-    double EL_Z = (gvl-gal)*FAC/2.0;
-    double ER_Z = (gvl+gal)*FAC/2.0;
+    double EL_Z = (-0.5 + sws)*FAC;
+    double ER_Z = sws*FAC;
 
-    double QL_Z1 = (gvu-gau)*FAC/2.0; 
-    double QR_Z1 = (gvu+gau)*FAC/2.0;
-    double QL_Z2 = (gvd-gad)*FAC/2.0;
-    double QR_Z2 = (gvd+gad)*FAC/2.0;
+    double QL_Z1 = (0.5 - 2.0/3.0*sws)*FAC; 
+    double QR_Z1 = (-2.0/3.0*sws)*FAC;
+    double QL_Z2 = (-0.5 + 1.0/3.0*sws)*FAC;
+    double QR_Z2 = (sws/3.0)*FAC;
 
     double QL_A1 = (2.0/3.0)*FAC_A;
     double QR_A1 = (2.0/3.0)*FAC_A;
@@ -117,6 +100,10 @@ void DrellYan::InitializeMCFM() {
     double EL_A = -1.0*FAC_A;
     double ER_A = -1.0*FAC_A;
 
+    double xle = -1+2*abs(GetEW() -> GetSW2());
+    double xre = 2*abs(GetEW() -> GetSW2());
+    double temp = pow(GetEW() -> GetMzReal(), 3)/sqrt(2)/12/M_PI*GetEW() -> GetGF();
+    branching_ratio = temp*(xle*xle+xre*xre)/GetEW() -> GetGamZ();
     // 0 corresponds to up-type quarks, 1 corresponds to down-type quarks
     CAA_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A ); 
     CAA_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
@@ -130,6 +117,64 @@ void DrellYan::InitializeMCFM() {
     CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
     CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
+}
+
+double DrellYan::NonPertY(double Q, const std::vector<double> &pert, const std::vector<double> &asym) const {
+    double sws = abs(GetEW() -> GetSW2());
+    double FAC = sqrt(abs(GetEW() -> GetZCoupl()));
+    double FAC_A = sqrt(2.0*abs(GetEW() -> GetACoupl()))/2.0;
+
+    double EL_Z = (-0.5 + sws)*FAC;
+    double ER_Z = sws*FAC;
+
+    double QL_Z1 = (0.5 - 2.0/3.0*sws)*FAC; 
+    double QR_Z1 = (-2.0/3.0*sws)*FAC;
+    double QL_Z2 = (-0.5 + 1.0/3.0*sws)*FAC;
+    double QR_Z2 = (sws/3.0)*FAC;
+
+    double QL_A1 = (2.0/3.0)*FAC_A;
+    double QR_A1 = (2.0/3.0)*FAC_A;
+    double QL_A2 = (-1.0/3.0)*FAC_A;
+    double QR_A2 = (-1.0/3.0)*FAC_A;
+    double EL_A = -1.0*FAC_A;
+    double ER_A = -1.0*FAC_A;
+    return 4*M_PI/3.0*((QL_Z1*QL_Z1+QR_Z1*QR_Z1)*(pert[0]-asym[0])
+                      +(QL_Z2*QL_Z2+QR_Z2*QR_Z2)*(pert[2]-asym[2]));
+    // double FACTOR=2.0*(M_PI/3.0)*(4.0*2.0)*8.0/3.0*2*M_PI;
+    // double mz = GetEW() -> GetMzReal();
+    // double gamZ = GetEW() -> GetGamZ();
+    // double prop = pow(Q*Q-mz*mz, 2) + pow(Q, 4)*pow(gamZ/mz, 2);
+    // double zzProp = pow(Q,4)/prop;
+    // return (CZZ_E[0]*(pert[0]-asym[0]) + CZZ_E[1]*(pert[2]-asym[2]))*zzProp*FACTOR/branching_ratio;
+}
+
+double DrellYan::NonPertW(double Q, const std::vector<double> &resum) const {
+    double sws = abs(GetEW() -> GetSW2());
+    double FAC = sqrt(abs(GetEW() -> GetZCoupl()));
+    double FAC_A = sqrt(2.0*abs(GetEW() -> GetACoupl()))/2.0;
+
+    double EL_Z = (-0.5 + sws)*FAC;
+    double ER_Z = sws*FAC;
+
+    double QL_Z1 = (0.5 - 2.0/3.0*sws)*FAC; 
+    double QR_Z1 = (-2.0/3.0*sws)*FAC;
+    double QL_Z2 = (-0.5 + 1.0/3.0*sws)*FAC;
+    double QR_Z2 = (sws/3.0)*FAC;
+
+    double QL_A1 = (2.0/3.0)*FAC_A;
+    double QR_A1 = (2.0/3.0)*FAC_A;
+    double QL_A2 = (-1.0/3.0)*FAC_A;
+    double QR_A2 = (-1.0/3.0)*FAC_A;
+    double EL_A = -1.0*FAC_A;
+    double ER_A = -1.0*FAC_A;
+    return 4*M_PI/3.0*((QL_Z1*QL_Z1+QR_Z1*QR_Z1)*resum[0]
+                      +(QL_Z2*QL_Z2+QR_Z2*QR_Z2)*resum[2]);
+    // double FACTOR=2.0*(M_PI/3.0)*(4.0*2.0)*8.0/3.0*2*M_PI;
+    // double mz = GetEW() -> GetMzReal();
+    // double gamZ = GetEW() -> GetGamZ();
+    // double prop = pow(Q*Q-mz*mz, 2) + pow(Q, 4)*pow(gamZ/mz, 2);
+    // double zzProp = pow(Q,4)/prop;
+    // return (CZZ_E[0]*resum[0] + CZZ_E[1]*resum[2])*zzProp*FACTOR/branching_ratio;
 }
 
 double DrellYan::ME(const std::vector<double> &psPoint, const std::vector<double> &wgt) const {

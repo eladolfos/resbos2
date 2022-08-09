@@ -14,4 +14,12 @@ Process::Process(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) 
 
 Process::~Process() {}
 
+double Process::NonPertY(double, const std::vector<double> &pert, const std::vector<double> &asym) const {
+    return pert[0] - asym[0];
+}
+
+double Process::NonPertW(double, const std::vector<double> &resum) const {
+    return resum[0];
+}
+
 }

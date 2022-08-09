@@ -20,13 +20,11 @@ Z0::Z0(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) : Process(
 
 // Process specific initialization
 void Z0::Initialize([[maybe_unused]]const IO::Settings &settings) {
-#ifndef FITTING
     ps = std::unique_ptr<PhaseSpace>(new PhaseSpace(pow(resbos -> GetECM(),2)));
-    std::vector<double> Mass = {0,0,0};
+    std::vector<double> Mass = {GetEW() -> GetMzReal(),0,0};
     ps->SetMass(Mass);
     ps->SetQRange(settings.GetSettingDouble("Qmin"), settings.GetSettingDouble("Qmax"));
     ps->SetQtRange(settings.GetSettingDouble("Qtmin"), settings.GetSettingDouble("Qtmax"));
-#endif
 
     // Define couplings using EW class
     double sw2 = std::abs(GetEW() -> GetSW2());
