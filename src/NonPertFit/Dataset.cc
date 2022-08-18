@@ -55,7 +55,8 @@ void DataSet::Print() const {
     std::cout << "  NPts: " << m_data.size() << "\n";
     for(size_t i = 0; i < m_data.size(); ++i) {
         std::cout << "    * " << m_data[i].Qmin << " " << m_data[i].Qmax << " " << m_data[i].ymin << " ";
-        std::cout << m_data[i].ymax << " " << m_data[i].pT << " ";
+//        std::cout << m_data[i].ymax << " " << m_data[i].pT << " ";
+        std::cout << m_data[i].ymax << " " << m_data[i].pTmin << " " << m_data[i].pTmax << " ";
         std::cout << m_data[i].data << " " << m_data[i].uncorr_error << " " << m_data[i].yk << " ";
         std::cout << m_data[i].efficiency << " " << m_data[i].corr_errors << "\n";
     }
@@ -88,7 +89,8 @@ void DataSet::ParseLine(const std::string &line, size_t lineNum) {
     point.Qmax = std::stod(tokens[1]);
     point.ymin = std::stod(tokens[2]);
     point.ymax = std::stod(tokens[3]);
-    point.pT = std::stod(tokens[4]);
+
+/*    point.pT = std::stod(tokens[4]);
     point.data = std::stod(tokens[5]);
     point.uncorr_error = std::stod(tokens[6]);
     // point.pdf_error = std::stod(tokens[7])/100;
@@ -104,6 +106,27 @@ void DataSet::ParseLine(const std::string &line, size_t lineNum) {
     Eigen::VectorXd corr(static_cast<int>(ncorr));
     for(size_t i = 0; i < ncorr; ++i) {
         corr[i] = std::stod(tokens[9+i])/100;
+    }
+    point.corr_errors = corr;
+*/
+    point.pT = std::stod(tokens[4]);
+    point.pTmin = std::stod(tokens[5]);
+    point.pTmax = std::stod(tokens[6]);
+    point.data = std::stod(tokens[7]);
+    point.uncorr_error = std::stod(tokens[8]);
+    // point.pdf_error = std::stod(tokens[7])/100;
+    point.yk = std::stod(tokens[9]);
+    point.efficiency = std::stod(tokens[10]);
+    if(ncorr == 0) {
+        ncorr = tokens.size() - 11;
+    } else {
+        if(ncorr != tokens.size() - 11)
+            throw std::runtime_error("Invalid data point at line: " + std::to_string(lineNum));
+    }
+
+    Eigen::VectorXd corr(static_cast<int>(ncorr));
+    for(size_t i = 0; i < ncorr; ++i) {
+        corr[i] = std::stod(tokens[11+i])/100;
     }
     point.corr_errors = corr;
 

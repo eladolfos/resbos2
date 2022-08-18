@@ -124,6 +124,7 @@ void Experiment::Init() {
     yResults.resize(data.NPoints());
     yMean.resize(data.NPoints());
     QMean.resize(data.NPoints());
+    qtMean.resize(data.NPoints());
 }
 
 double Experiment::GetPrediction(size_t idx, bool reset) {
@@ -134,63 +135,96 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
     double ykVal = 1.0;
     if(yk) ykVal = point.yk;
 
-    const double pT = point.pT;
+    const double pTmin = point.pTmin;
+    const double pTmax = point.pTmax;
     const double QMax = point.Qmax;
     const double QMin = point.Qmin;
 
     if(experiment == ExpType::Collider) {
-        const double ymax = std::min(resbos -> GetCalculation() -> GetYMax(QMax, pT), point.ymax);
+        const double pTmin = point.pTmin;
+        const double pTmax = point.pTmax;
+        const double DelpT = pTmax - pTmin;
+        const size_t qtrange = 10;
+        const double dqt = (pTmax - pTmin) / (qtrange-1);
+        const double ptavg = (pTmin + pTmax)/2.0;
+        const double ymax = std::min(resbos -> GetCalculation() -> GetYMax(QMax, ptavg), point.ymax);
         const double ymin = std::max(0.0, point.ymin);
         const double DelY = ymax - ymin;
         const size_t yrange = 10;
-        const double dy = DelY/(yrange);
+        const double dy = DelY/(yrange-1);
         double err;
         // Only calculate Y Piece if it hasn't been calculated yet
-        if(pT > ptYInc) {
+        if(ptavg > ptYInc) {
             if(yResults[idx] != 0) {
                 result += yResults[idx];
             }else {
-                std::vector<double> SigY(yrange);
-                for(size_t i = 0; i < yrange; ++i) {
-                    double y = ymin + static_cast<int>(i)*dy;
-                    std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
-                    std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
-                    SigY[i] = resbos -> GetProcess() -> NonPertY(QMax, tmpPert, tmpAsym);
+                std::vector<double> SigY(qtrange);
+                for(size_t i = 0; i < qtrange; ++i) {
+                    std::vector<double> SigY1(yrange);
+                    double pT = pTmin + static_cast<int>(i)*dqt;
+                    for(size_t j = 0; j < yrange; ++j) {
+                        double y = ymin + static_cast<int>(j)*dy;
+                        std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
+                        std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
+                        SigY1[j] = resbos -> GetProcess() -> NonPertY(QMax, tmpPert, tmpAsym);
+                    }
+                    SigY[i] = Simpson(yrange, dy, SigY1, err);
                 }
-                yResults[idx] = Simpson(yrange, dy, SigY, err)*ykVal;
+                yResults[idx] = Simpson(qtrange, dqt, SigY, err)*ykVal;
                 result += yResults[idx];
             }
         }
 
-        if(yMean[idx] == 0 || reset) {
-            std::vector<double> SigW(yrange);
-            for(size_t i = 0; i < yrange; ++i) {
-                auto y = ymin + static_cast<int>(i)*dy;
-                std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
-                SigW[i] = resbos -> GetProcess() -> NonPertW(QMax, tmp);
-            }
-            auto resum = Simpson(yrange, dy, SigW, err);
-            auto yCrossing = [&](double yGuess) {
-                auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
-                return resbos -> GetProcess() -> NonPertW(QMax, tmp)*DelY - resum;
-            };
+        if((yMean[idx] == 0 && qtMean[idx] == 0) || reset) {
+            std::vector<double> SigW(qtrange);
+            for(size_t i = 0; i < qtrange; ++i) {
+                std::vector<double> SigW1(yrange);
+                double pT = pTmin + static_cast<int>(i)*dqt;
+                for(size_t j = 0; j < yrange; ++j) {
+                    auto y = ymin + static_cast<int>(j)*dy;
+                    std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
+                    SigW1[j] = resbos -> GetProcess() -> NonPertW(QMax, tmp);
+                }
+                SigW[i] = Simpson(yrange, dy, SigW1, err);
 
-            Brent brent{yCrossing};
-            try{
-                yMean[idx] = brent.CalcRoot(ymin, ymax);
-                if(yMean[idx] != yMean[idx])
+                auto yCrossing = [&](double yGuess) {
+                    auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
+                    return resbos -> GetProcess() -> NonPertW(QMax, tmp)*DelY - SigW[i];
+                };
+
+                Brent brent{yCrossing};
+                try{
+                    yMean[idx] = brent.CalcRoot(ymin, ymax);
+                    if(yMean[idx] != yMean[idx])
+                        yMean[idx] = 0;
+                } catch (std::runtime_error &e) {
                     yMean[idx] = 0;
-            } catch (std::runtime_error &e) {
-                yMean[idx] = 0;
+                }
             }
+            auto resum = Simpson(qtrange, dqt, SigW, err) / DelpT;
+
+            auto qtCrossing = [&](double qtGuess) {
+                auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, qtGuess, yMean[idx]);
+                return resbos -> GetProcess() -> NonPertW(QMax, tmp)*DelpT - resum;
+            };
+            Brent brent{qtCrossing};
+            try{
+                qtMean[idx] = brent.CalcRoot(pTmin, pTmax);
+                if(qtMean[idx] != qtMean[idx])
+                    qtMean[idx] = 0;
+            } catch (std::runtime_error &e) {
+                qtMean[idx] = 0;
+            }
+
             result += resum;
         } else {
-            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, pT, yMean[idx]);
+            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, qtMean[idx], yMean[idx]);
             result += resbos -> GetProcess() -> NonPertW(QMax, resum)*DelY;
         }
 
         return 2.0*result;
     } else if(experiment == ExpType::Fixed) {
+        double pT = point.pTmin;
         constexpr size_t NQQ = 10;
         const double DelQQ = QMax*QMax - QMin*QMin;
         const double dQQ = DelQQ/(NQQ);
@@ -260,6 +294,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
 
         return result;
     } else if(experiment == ExpType::Fixed2) {
+        double pT = point.pTmin;
         constexpr size_t Ny = 10;
         constexpr size_t NQQ = 10;
         const double ymax = std::min(resbos -> GetCalculation() -> GetYMax(QMax, pT), point.ymax);
@@ -271,7 +306,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
         const double dQQ = DelQQ/(NQQ-1);
         double err;
         // Only calculate Y Piece if it hasn't been calculated yet
-        if(pT > 1.5) {
+        if(pT > ptYInc) {
             if(yResults[idx] != 0) 
                 result += yResults[idx];
             else {

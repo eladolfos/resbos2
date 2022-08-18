@@ -15,7 +15,7 @@ namespace Utility {
     }
 
     double OgataQuad::OgataT(const func& f, const double &h, const double &rerr,
-                              const double &aerr) const {
+                             const double &aerr) const {
         double result = 0;
         size_t i;
         const size_t N = static_cast<size_t>(M_PI/h);
@@ -49,10 +49,10 @@ namespace Utility {
     }
 
     std::vector<double> OgataQuad::OgataT(const funcVec& f, const double &h, const double &rerr,
-                                           const double &aerr) const {
-        static const size_t fsize = f(1.0).size();
-        static std::vector<double> err(fsize);
-        static std::vector<double> aerr_(fsize);
+                                          const double &aerr) const {
+        const size_t fsize = f(1.0).size();
+        std::vector<double> err(fsize);
+        std::vector<double> aerr_(fsize);
         static size_t iwarn = 0;
         static constexpr size_t nwarn = 10;
 

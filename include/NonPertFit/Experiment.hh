@@ -87,7 +87,7 @@ class Experiment {
         std::shared_ptr<ResBos::ResBos> resbos;
         std::unique_ptr<ResBos::Calculation> asym, pert;
         std::vector<double> yResults;
-        std::vector<double> QMean{}, yMean{};
+        std::vector<double> QMean{}, yMean{}, qtMean{};
 };
 
 #endif
