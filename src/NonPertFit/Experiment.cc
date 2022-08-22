@@ -170,12 +170,13 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
                     }
                     SigY[i] = Simpson(yrange, dy, SigY1, err);
                 }
-                yResults[idx] = Simpson(qtrange, dqt, SigY, err)*ykVal;
+                yResults[idx] = Simpson(qtrange, dqt, SigY, err)*ykVal/DelpT;
                 result += yResults[idx];
             }
         }
 
         if((yMean[idx] == 0 && qtMean[idx] == 0) || reset) {
+            double yavg = 0;
             std::vector<double> SigW(qtrange);
             for(size_t i = 0; i < qtrange; ++i) {
                 std::vector<double> SigW1(yrange);
@@ -194,18 +195,19 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
 
                 Brent brent{yCrossing};
                 try{
-                    yMean[idx] = brent.CalcRoot(ymin, ymax);
-                    if(yMean[idx] != yMean[idx])
-                        yMean[idx] = 0;
+                    double tmp = brent.CalcRoot(ymin, ymax);
+                    if(!std::isnan(tmp))
+                        yavg += tmp;
                 } catch (std::runtime_error &e) {
-                    yMean[idx] = 0;
+                    continue;
                 }
             }
             auto resum = Simpson(qtrange, dqt, SigW, err) / DelpT;
+            yMean[idx] = yavg/qtrange;
 
             auto qtCrossing = [&](double qtGuess) {
                 auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, qtGuess, yMean[idx]);
-                return resbos -> GetProcess() -> NonPertW(QMax, tmp)*DelpT - resum;
+                return resbos -> GetProcess() -> NonPertW(QMax, tmp)*DelY - resum;
             };
             Brent brent{qtCrossing};
             try{
