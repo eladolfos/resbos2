@@ -89,7 +89,7 @@ Electroweak::Electroweak(const IO::Settings *s){
     LOG_F(INFO,"top Width = %f",gamT);
     LOG_F(INFO,"GF = %f",GF);
     LOG_F(INFO,"alpha0 = %f + %f i",alpha0.real(),alpha0.imag());
-    LOG_F(INFO,"sin^2 \\theta_w = %f + %f i",(sw*sw).real(),(sw*sw).imag());
+    LOG_F(INFO,"sin^2 \\theta_w = %f + %f i",(sws).real(),(sws).imag());
     LOG_F(INFO,"Photon Coupling = %f + %f i",acoupl.real(),acoupl.imag());
     LOG_F(INFO,"Z Coupling = %f + %f i",zcoupl.real(),zcoupl.imag());
     LOG_F(INFO,"W Coupling = %f +%f i",wcoupl.real(),wcoupl.imag());
