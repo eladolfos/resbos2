@@ -46,6 +46,7 @@ namespace Utility {
                                const size_t &xOrder, const size_t &yOrder){
         // Find location of point
         //unsigned location = FindPointLocation(x,y);
+        static std::vector<double> xInterp, yInterp;
 
         // Obtain a vector of the nearest xOrder*yOrder points and ensure it doesn't go over a boundary
         // Begin with the x direction
@@ -54,21 +55,23 @@ namespace Utility {
         std::vector<double>::iterator itX = std::lower_bound(x_.begin(), x_.end(), x);
         while(static_cast<size_t>(std::distance(x_.begin(),itX)) < xOrder/2) itX++;
         while(static_cast<size_t>(std::distance(itX,x_.end())) < xOrder/2+xOrder%2) itX--;
-        std::vector<double> xInterp(itX-static_cast<long int>(xOrder/2),
-                                    itX+static_cast<long int>(xOrder/2+xOrder%2)); 
+        size_t xIdx = std::distance(x_.begin(), itX)-xOrder/2;
+        xInterp = std::vector<double>(itX-static_cast<long int>(xOrder/2),
+                                      itX+static_cast<long int>(xOrder/2+xOrder%2)); 
 
         // Repeat for y direction
         std::vector<double>::iterator itY = std::lower_bound(y_.begin(), y_.end(), y);
         while(static_cast<size_t>(std::distance(y_.begin(),itY)) < yOrder/2) itY++;
         while(static_cast<size_t>(std::distance(itY,y_.end())) < yOrder/2+yOrder%2) itY--;
-        std::vector<double> yInterp(itY-static_cast<long int>(yOrder/2),
-                                    itY+static_cast<long int>(yOrder/2+yOrder%2)); 
+        size_t yIdx = std::distance(y_.begin(), itY)-yOrder/2;
+        yInterp = std::vector<double>(itY-static_cast<long int>(yOrder/2),
+                                      itY+static_cast<long int>(yOrder/2+yOrder%2)); 
 
-        std::vector<double> tmp(yOrder), tmp2(xOrder);
+        static std::vector<double> tmp(yOrder), tmp2(xOrder);
 
         for(size_t i = 0; i < xOrder; i++) {
             for(size_t j = 0; j < yOrder; j++) {
-                tmp[j] = grid[FindPointLocation(xInterp[i],yInterp[j])];
+                tmp[j] = FindPoint(xIdx+i,yIdx+j);
             }
             tmp2[i] = Polint(yInterp,tmp,yOrder,y);
         }

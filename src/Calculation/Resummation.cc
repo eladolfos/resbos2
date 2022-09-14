@@ -142,7 +142,7 @@ namespace ResBos {
         auto bRange = std::make_pair(0, 10);
         constexpr double ogata_rerr = 1e-4;
         constexpr double ogata_aerr = 1e-8;
-        resTot = ogata.FBT(FTransformFunc, qt, bRange, ogata_rerr, ogata_aerr);
+        resTot = ogata.FBT(FTransformFunc, qt, y, bRange, ogata_rerr, ogata_aerr);
         double HardPart = 1.0;
         if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,GetC2()*Q);
         const double coupl = resbos -> GetProcess() -> GetCoupling(Q);
@@ -352,22 +352,32 @@ namespace ResBos {
 //    }
 
     double Resummation::GetA(const size_t &nf, const double &alpi, const double &C1_) const {
-        if(GetAOrder()==1) return alpi*GetA1();
-        if(GetAOrder()==2) return alpi*(GetA1()+alpi*GetA2(nf,C1_));
-        if(GetAOrder()==3) return alpi*(GetA1()+alpi*(GetA2(nf,C1_)+alpi*GetA3(nf,C1_)));
-        if(GetAOrder()==4) return alpi*(GetA1()+alpi*(GetA2(nf,C1_)+alpi*(GetA3(nf,C1_)+alpi*GetA4(nf,C1_))));
-        if(GetAOrder()==5) 
-            return alpi*(GetA1()+alpi*(GetA2(nf,C1_)+alpi*(GetA3(nf,C1_)
-                            +alpi*(GetA4(nf,C1_)+alpi*GetA5(nf,C1_)))));
+        switch(GetAOrder()) {
+            case 1:
+                return alpi*GetA1();
+            case 2:
+                return alpi*(GetA1()+alpi*GetA2(nf,C1_));
+            case 3:
+                return alpi*(GetA1()+alpi*(GetA2(nf,C1_)+alpi*GetA3(nf,C1_)));
+            case 4:
+                return alpi*(GetA1()+alpi*(GetA2(nf,C1_)+alpi*(GetA3(nf,C1_)+alpi*GetA4(nf,C1_))));
+            case 5:
+                return alpi*(GetA1()+alpi*(GetA2(nf,C1_)+alpi*(GetA3(nf,C1_)
+                                +alpi*(GetA4(nf,C1_)+alpi*GetA5(nf,C1_)))));
+        }
         return 0;
     }
 
     double Resummation::GetB(const size_t &nf, const double &alpi,
                              const double &C1_, const double &C2_) const {
-        if(GetBOrder()==1) return alpi*GetB1(nf,C1_,C2_);
-        if(GetBOrder()==2) return alpi*(GetB1(nf,C1_,C2_)+alpi*GetB2(nf,C1_,C2_));
-        if(GetBOrder()==3) return alpi*(GetB1(nf,C1_,C2_)+alpi*(GetB2(nf,C1_,C2_)
-                                       +alpi*GetB3(nf,C1_,C2_)));
+        switch(GetBOrder()) {
+            case 1:
+                return alpi*GetB1(nf,C1_,C2_);
+            case 2:
+                return alpi*(GetB1(nf,C1_,C2_)+alpi*GetB2(nf,C1_,C2_));
+            case 3:
+                return alpi*(GetB1(nf,C1_,C2_)+alpi*(GetB2(nf,C1_,C2_)+alpi*GetB3(nf,C1_,C2_)));
+        }
         return 0;
     }
 

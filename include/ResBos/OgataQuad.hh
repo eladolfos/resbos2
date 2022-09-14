@@ -30,8 +30,8 @@ class OgataQuad {
         // Vector integrators
         std::vector<double> OgataT(const funcVec&, const double&, const double& rerr= 1E-16,
                                    const double& aerr = 1E-16) const;
-        std::vector<double> FBT(const funcVec&, const double&, const std::pair<double, double>&,
-                                const double& rerr = 1E-16, const double& aerr = 1E-16) const;
+        std::vector<double> FBT(const funcVec&, const double&, double, const std::pair<double, double>&,
+                                const double& rerr = 1E-16, const double& aerr = 1E-16);
 
     private:
         void init();
@@ -53,6 +53,7 @@ class OgataQuad {
         static constexpr double hDefault = 0.001;
         static constexpr std::array<double, maxN> jnZeros = besselZero;
         std::array<double, maxN> xi, w;
+        std::map<std::pair<double, double>, double> htMap;
 };
 
 }

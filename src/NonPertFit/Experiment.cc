@@ -157,7 +157,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
         if(ptavg > ptYInc) {
             if(yResults[idx] != 0) {
                 result += yResults[idx];
-            }else {
+            } else {
                 std::vector<double> SigY(qtrange);
                 for(size_t i = 0; i < qtrange; ++i) {
                     std::vector<double> SigY1(yrange);
@@ -212,12 +212,14 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
             Brent brent{qtCrossing};
             try{
                 qtMean[idx] = brent.CalcRoot(pTmin, pTmax);
-                if(qtMean[idx] != qtMean[idx])
+                if(qtMean[idx] != qtMean[idx]) {
                     qtMean[idx] = 0;
+                }
             } catch (std::runtime_error &e) {
                 qtMean[idx] = 0;
             }
 
+            std::cout << "resum = " << resum << std::endl;
             result += resum;
         } else {
             auto resum = resbos -> GetCalculation() -> GetCalc(QMax, qtMean[idx], yMean[idx]);

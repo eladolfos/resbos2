@@ -58,7 +58,8 @@ namespace Utility {
 
         std::vector<double> result(fsize, 0.0);
         size_t i;
-        const size_t N = static_cast<size_t>(M_PI/h);
+        size_t N = static_cast<size_t>(M_PI/h);
+        N = N > maxN ? maxN : N;
         double max_rerr = 0, max_aerr = 0;
         for(i = 0; i < N; ++i) {
             double knot = static_cast<double>(N)*GetPsi(h*xi[i]);
@@ -176,17 +177,18 @@ namespace Utility {
         return OgataT(f, ht, rerr, aerr);
     }
 
-    std::vector<double> OgataQuad::FBT(const funcVec &g, const double &q,
-                                        const std::pair<double, double> &Q,
-                                        const double &rerr, const double &aerr) const {
+    std::vector<double> OgataQuad::FBT(const funcVec &g, const double &q, double y,
+                                       const std::pair<double, double> &Q,
+                                       const double &rerr, const double &aerr) {
 #ifdef FITTING
-        static bool first = true;
-        static double ht;
-        if(first) {
+        double ht;
+        if(htMap.find({q,y}) != htMap.end()) {
+            ht = htMap[{q,y}]; 
+        } else {
             double hu = GetHu(g, q, Q);
             ht = GetHt(hu);
             if(ht > hDefault) ht = hDefault;
-            first = false;
+            htMap[{q,y}] = ht;
         }
 #else
         double hu = GetHu(g, q, Q);

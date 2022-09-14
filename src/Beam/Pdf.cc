@@ -29,6 +29,11 @@ namespace Utility {
         as.setQuarkMass(5, s->GetSettingDouble("mb"));
         as.setQuarkMass(6, s->GetSettingDouble("mt"));
         as.setFlavorScheme(LHAPDF::AlphaS::VARIABLE,5);
+        masses = {s->GetSettingDouble("md"),
+                  s->GetSettingDouble("mu"),
+                  s->GetSettingDouble("ms"),
+                  s->GetSettingDouble("mc"),
+                  s->GetSettingDouble("mb")};
     }
 
     // Initialize the PDF for the calculation for a given set and set index
@@ -50,6 +55,11 @@ namespace Utility {
         as.setQuarkMass(5, s->GetSettingDouble("mb"));
         as.setQuarkMass(6, s->GetSettingDouble("mt"));
         as.setFlavorScheme(LHAPDF::AlphaS::VARIABLE,5);
+        masses = {s->GetSettingDouble("md"),
+                  s->GetSettingDouble("mu"),
+                  s->GetSettingDouble("ms"),
+                  s->GetSettingDouble("mc"),
+                  s->GetSettingDouble("mb")};
     }
 
     PDF::PDF(const PDF& other) {
@@ -62,7 +72,7 @@ namespace Utility {
 
     // Return the alphas value, ensuring that it is accesssed only on one thread
     double PDF::Alphas(const double &Q) {
-        return pdf -> alphasQ(Q);
+        return pdf -> alphasQ2(Q*Q);
     }
 
     // Return the pdf value, ensuring that it is accesssed only on one thread
@@ -78,9 +88,7 @@ namespace Utility {
     // Return the nf value, ensuring that it is accesssed only on one thread
     size_t PDF::NF(const double &Q) {
 //        std::lock_guard<std::mutex> lock(nfMutex);
-        size_t nf = static_cast<size_t>(as.numFlavorsQ(Q));
-        if(nf > 5) nf = 5;
-        return nf;
+        return std::distance(masses.begin(), std::lower_bound(masses.begin(), masses.end(), Q));
     }
 
     LHAPDF::PDFUncertainty PDF::Uncertainty(const std::vector<double> &data,

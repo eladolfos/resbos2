@@ -52,6 +52,7 @@ namespace Utility {
             std::vector<LHAPDF::PDF*> pdfSet;
             LHAPDF::AlphaS_ODE as;
             std::mutex alphasMutex, pdfMutex, nfMutex;
+            std::vector<double> masses;
     };
 }
 
