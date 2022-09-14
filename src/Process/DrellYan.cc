@@ -132,7 +132,7 @@ double DrellYan::NonPertY(double Q, const std::vector<double> &pert, const std::
     const double alphaQ2 = GetEW() -> GetAlphaEM(Q*Q);
     zaProp *= alphaQ2/alpha0;
     aaProp *= pow(alphaQ2/alpha0,2);
-    aaProp = 0; zaProp = 0;
+    // aaProp = 0; zaProp = 0;
 
     const double coeff0 = aaProp*CAA_E[0] + 2.0*zaProp*CZA_E[0] + zzProp*CZZ_E[0];
     const double coeff1 = aaProp*CAA_E[1] + 2.0*zaProp*CZA_E[1] + zzProp*CZZ_E[1];
