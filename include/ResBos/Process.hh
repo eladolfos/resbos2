@@ -68,6 +68,7 @@ namespace ResBos {
                                    const double&, const double&, const size_t&) const = 0;
             virtual double NonPertY(double, const std::vector<double>&, const std::vector<double>&) const;
             virtual double NonPertW(double, const std::vector<double>&) const;
+            virtual void NonPertCoeff(double coeff1, double coeff2){};
 
             // Function to generate an event to be passed to LHE
             virtual void MakeEvent(Event&, const std::vector<FourVector>&) = 0;

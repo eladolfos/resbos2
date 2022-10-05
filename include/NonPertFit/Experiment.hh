@@ -79,6 +79,7 @@ class Experiment {
         bool calculate{};
 
     private:
+        void CalcCoeff(ResBos::Process* process, double &Finalcoeff0, double &Finalcoeff1, int qrange);
         double GetPrediction(size_t, bool=false);
         bool fit{}, yk{};
         ExpType experiment;

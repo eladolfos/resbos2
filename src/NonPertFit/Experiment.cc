@@ -82,8 +82,8 @@ void Experiment::Init() {
     std::unique_ptr<ResBos::Process> process = ResBos::ProcessFactory::Instance().Create(
         processName,resbos,*NonPertFit::global_settings);
     process -> Initialize(*NonPertFit::global_settings);
+    ResBos::Process* myProcess = process.get();
     resbos -> SetProcess(std::move(process));
-
 
     // Setup the calculation class
     auto resum = ResBos::CalculationFactory::Instance().Create("Resummation");
@@ -125,6 +125,108 @@ void Experiment::Init() {
     yMean.resize(data.NPoints());
     QMean.resize(data.NPoints());
     qtMean.resize(data.NPoints());
+
+    double coeff0;
+    double coeff1;
+    if(processName == "DrellYan"){
+
+      std::vector<double> VectorQ = Utility::Logspace(1.0, 3.0, 10);
+      for(int i = 0; i < VectorQ.size(); i++){
+        int qrange = (int)VectorQ.at(i);
+        CalcCoeff(myProcess, coeff0, coeff1, qrange);
+        std::cout<<"qrange: "<<qrange<<" coeff0: "<<coeff0<<" coeff1: "<<coeff1<<std::endl;
+      }
+      myProcess->NonPertCoeff(coeff0, coeff1);
+    }
+}
+
+void Experiment::CalcCoeff(ResBos::Process* process, double &Finalcoeff0, double &Finalcoeff1, int qrange)
+{
+ const double DelQ = 116.0 - 66.0;
+// const size_t qrange = 10;
+ const double dq = DelQ/(qrange-1);
+ double err;
+
+ double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+
+ std::vector<double> v_coeff0(qrange);
+ std::vector<double> v_coeff1(qrange);
+ std::vector<double> v_denom0(qrange);
+ std::vector<double> v_denom1(qrange);
+
+ const double Q0 = 91.187;
+ const double mz = process -> GetEW() -> GetMzReal();
+ const double gamZ = process -> GetEW() -> GetGamZ();
+ const double Propagator0 = pow(Q0*Q0-mz*mz,2)+pow(Q0,4)*pow(gamZ/mz,2);
+ const double zzProp0 = pow(Q0,4)/Propagator0;
+
+ double sws = abs(process -> GetEW() -> GetSW2());
+ double FAC = sqrt(abs(process -> GetEW() -> GetZCoupl()));
+ double FAC_A = sqrt(2.0*abs(process -> GetEW() -> GetACoupl()))/2.0;
+ double QL_Z1 = (0.5 - 2.0/3.0*sws)*FAC;
+ double QR_Z1 = (-2.0/3.0*sws)*FAC;
+ double QL_Z2 = (-0.5 + 1.0/3.0*sws)*FAC;
+ double QR_Z2 = (sws/3.0)*FAC;
+
+ double EL_Z = (-0.5 + sws)*FAC;
+ double ER_Z = sws*FAC;
+
+ double QL_A1 = (2.0/3.0)*FAC_A;
+ double QR_A1 = (2.0/3.0)*FAC_A;
+ double QL_A2 = (-1.0/3.0)*FAC_A;
+ double QR_A2 = (-1.0/3.0)*FAC_A;
+ double EL_A = -1.0*FAC_A;
+ double ER_A = -1.0*FAC_A;
+
+ CAA_E[0] = ( QL_A1*QL_A1 + QR_A1*QR_A1 )*( EL_A*EL_A + ER_A*ER_A );
+ CAA_O[0] = ( QL_A1*QL_A1 - QR_A1*QR_A1 )*( EL_A*EL_A - ER_A*ER_A );
+ CZZ_E[0] = ( QL_Z1*QL_Z1 + QR_Z1*QR_Z1 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+ CZZ_O[0] = ( QL_Z1*QL_Z1 - QR_Z1*QR_Z1 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+ CZA_E[0] = ( QL_Z1*QL_A1 + QR_Z1*QR_A1 )*( EL_Z*EL_A + ER_Z*ER_A );
+ CZA_O[0] = ( QL_Z1*QL_A1 - QR_Z1*QR_A1 )*( EL_Z*EL_A - ER_Z*ER_A );
+ CAA_E[1] = ( QL_A2*QL_A2 + QR_A2*QR_A2 )*( EL_A*EL_A + ER_A*ER_A );
+ CAA_O[1] = ( QL_A2*QL_A2 - QR_A2*QR_A2 )*( EL_A*EL_A - ER_A*ER_A );
+ CZZ_E[1] = ( QL_Z2*QL_Z2 + QR_Z2*QR_Z2 )*( EL_Z*EL_Z + ER_Z*ER_Z );
+ CZZ_O[1] = ( QL_Z2*QL_Z2 - QR_Z2*QR_Z2 )*( EL_Z*EL_Z - ER_Z*ER_Z );
+ CZA_E[1] = ( QL_Z2*QL_A2 + QR_Z2*QR_A2 )*( EL_Z*EL_A + ER_Z*ER_A );
+ CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
+
+ for(int i = 0; i < qrange; i++){
+    auto Q = 66.0 + static_cast<int>(i)*dq;
+
+    const double alpha0 = process -> GetEW() -> GetAlphaEM(0);
+    const double mz = process -> GetEW() -> GetMzReal();
+    const double gamZ = process -> GetEW() -> GetGamZ();
+    const double Propagator = pow(Q*Q-mz*mz,2)+pow(Q,4)*pow(gamZ/mz,2);
+
+    const double zzProp = pow(Q,4)/Propagator;
+    double aaProp = 1.0;
+    double zaProp = Q*Q*(Q*Q-mz*mz)/Propagator;
+
+    const double alphaQ2 = process -> GetEW() -> GetAlphaEM(Q*Q);
+    zaProp *= alphaQ2/alpha0;
+    aaProp *= pow(alphaQ2/alpha0,2);
+    // aaProp = 0; zaProp = 0;
+
+    std::vector<double> resum = resbos -> GetCalculation() -> GetCalc(Q, 4.0, 0.0);
+
+    const double coeff0 = (aaProp*CAA_E[0] + 2.0*zaProp*CZA_E[0] + zzProp*CZZ_E[0])*resum[0];
+    const double coeff1 = (aaProp*CAA_E[1] + 2.0*zaProp*CZA_E[1] + zzProp*CZZ_E[1])*resum[2];
+
+    //std::cout<<"Q = "<<Q<<" coeff0 = "<<coeff0<<std::endl;
+    //std::cout<<"Q = "<<Q<<" coeff1 = "<<coeff1<<std::endl;
+
+    v_coeff0[i] = coeff0;
+    v_coeff1[i] = coeff1;
+    v_denom0[i] = zzProp*CZZ_E[0]*resum[0];
+    v_denom1[i] = zzProp*CZZ_E[1]*resum[2];
+ }
+
+ //std::cout<<"Q0 zzProc0*CZZ_E[0]: "<<(zzProp0*CZZ_E[0])<<std::endl;
+ //std::cout<<"Q0 zzProc0*CZZ_E[1]: "<<(zzProp0*CZZ_E[1])<<std::endl;
+
+ Finalcoeff0 = Simpson(qrange, dq, v_coeff0, err)/Simpson(qrange, dq, v_denom0, err);
+ Finalcoeff1 = Simpson(qrange, dq, v_coeff1, err)/Simpson(qrange, dq, v_denom1, err);
 }
 
 double Experiment::GetPrediction(size_t idx, bool reset) {
@@ -144,13 +246,13 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
         const double pTmin = point.pTmin;
         const double pTmax = point.pTmax;
         const double DelpT = pTmax - pTmin;
-        const size_t qtrange = 10;
+        const size_t qtrange = 20;
         const double dqt = (pTmax - pTmin) / (qtrange-1);
         const double ptavg = (pTmin + pTmax)/2.0;
         const double ymax = std::min(resbos -> GetCalculation() -> GetYMax(QMax, ptavg), point.ymax);
         const double ymin = std::max(0.0, point.ymin);
         const double DelY = ymax - ymin;
-        const size_t yrange = 10;
+        const size_t yrange = 20;
         const double dy = DelY/(yrange-1);
         double err;
         // Only calculate Y Piece if it hasn't been calculated yet
@@ -184,6 +286,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
                 for(size_t j = 0; j < yrange; ++j) {
                     auto y = ymin + static_cast<int>(j)*dy;
                     std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
+                    //std::cout<<"pT: "<<pT<<" y: "<<y<<std::endl;
                     SigW1[j] = resbos -> GetProcess() -> NonPertW(QMax, tmp);
                 }
                 SigW[i] = Simpson(yrange, dy, SigW1, err);
@@ -219,7 +322,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
                 qtMean[idx] = 0;
             }
 
-            std::cout << "resum = " << resum << std::endl;
+            //std::cout << "resum = " << resum << std::endl;
             result += resum;
         } else {
             auto resum = resbos -> GetCalculation() -> GetCalc(QMax, qtMean[idx], yMean[idx]);
@@ -228,7 +331,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
 
         return 2.0*result;
     } else if(experiment == ExpType::Fixed) {
-        double pT = point.pTmin;
+        double pT = point.pT;
         constexpr size_t NQQ = 10;
         const double DelQQ = QMax*QMax - QMin*QMin;
         const double dQQ = DelQQ/(NQQ);
@@ -298,7 +401,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
 
         return result;
     } else if(experiment == ExpType::Fixed2) {
-        double pT = point.pTmin;
+        double pT = point.pT;
         constexpr size_t Ny = 10;
         constexpr size_t NQQ = 10;
         const double ymax = std::min(resbos -> GetCalculation() -> GetYMax(QMax, pT), point.ymax);

@@ -39,6 +39,8 @@ class DrellYan : public Process {
                        const double&, const double&, const double&, const size_t&) const;
         double NonPertY(double, const std::vector<double>&, const std::vector<double>&) const;
         double NonPertW(double, const std::vector<double>&) const;
+        double coeff0, coeff1;
+        void NonPertCoeff(double coeff0, double coeff1);
 
         // Function to generate an event to be passed to LHE
         void MakeEvent(Event&, const std::vector<FourVector>&);
