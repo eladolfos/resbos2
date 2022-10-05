@@ -18,8 +18,12 @@ double Process::NonPertY(double, const std::vector<double> &pert, const std::vec
     return pert[0] - asym[0];
 }
 
-double Process::NonPertW(double, const std::vector<double> &resum) const {
+double Process::NonPertW(double, const std::array<double, 2>&, const std::vector<double> &resum) const {
     return resum[0];
+}
+
+std::array<double, 4> Process::CalcCorrection(double, const std::vector<double>&) const {
+    return {1, 1, 1, 1};
 }
 
 }

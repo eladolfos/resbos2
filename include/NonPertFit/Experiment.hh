@@ -80,6 +80,7 @@ class Experiment {
 
     private:
         double GetPrediction(size_t, bool=false);
+        void CalculateCorrection(std::array<double, 2>&, double, double, double, double, size_t) const;
         bool fit{}, yk{};
         ExpType experiment;
         DataSet data;
@@ -88,6 +89,7 @@ class Experiment {
         std::unique_ptr<ResBos::Calculation> asym, pert;
         std::vector<double> yResults;
         std::vector<double> QMean{}, yMean{}, qtMean{};
+        std::vector<std::array<double, 2>> correction;
 };
 
 #endif

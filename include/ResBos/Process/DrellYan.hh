@@ -38,7 +38,8 @@ class DrellYan : public Process {
         double GetPert(const double&, const double&, const double&, const double&, const double&,
                        const double&, const double&, const double&, const size_t&) const;
         double NonPertY(double, const std::vector<double>&, const std::vector<double>&) const;
-        double NonPertW(double, const std::vector<double>&) const;
+        double NonPertW(double, const std::array<double, 2>&, const std::vector<double>&) const;
+        std::array<double, 4> CalcCorrection(double, const std::vector<double>&) const;
 
         // Function to generate an event to be passed to LHE
         void MakeEvent(Event&, const std::vector<FourVector>&);
@@ -59,6 +60,7 @@ class DrellYan : public Process {
         const InitialState initState = InitialState::qq;
 
         double CAA_E[2],CAA_O[2],CZA_E[2],CZA_O[2],CZZ_E[2],CZZ_O[2];
+        double QL_Z1, QL_Z2, QR_Z1, QR_Z2;
         double branching_ratio;
 
         // Particles produced
