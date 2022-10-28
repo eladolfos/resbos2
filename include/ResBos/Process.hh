@@ -66,9 +66,8 @@ namespace ResBos {
             virtual double GetPert(const double&, const double&, const double&,
                                    const double&, const double&, const double&,
                                    const double&, const double&, const size_t&) const = 0;
-            virtual double NonPertY(double, const std::vector<double>&, const std::vector<double>&) const;
-            virtual double NonPertW(double, const std::array<double, 2>&, const std::vector<double>&) const;
-            virtual std::array<double, 4> CalcCorrection(double, const std::vector<double>&) const;
+            virtual double NonPert(const std::array<double, 2>&, const std::vector<double>&, bool=false) const;
+            virtual std::array<double, 4> CalcCorrection(double, const std::vector<double>&, bool) const;
 
             // Function to generate an event to be passed to LHE
             virtual void MakeEvent(Event&, const std::vector<FourVector>&) = 0;

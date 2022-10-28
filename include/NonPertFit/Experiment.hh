@@ -80,7 +80,9 @@ class Experiment {
 
     private:
         double GetPrediction(size_t, bool=false);
-        void CalculateCorrection(std::array<double, 2>&, double, double, double, double, size_t) const;
+        void CalculateCorrection(const std::function<std::vector<double>(double, double, double)> &,
+                                 std::array<double, 2>&, double, double, double, double,
+                                 size_t, bool=false) const;
         bool fit{}, yk{};
         ExpType experiment;
         DataSet data;

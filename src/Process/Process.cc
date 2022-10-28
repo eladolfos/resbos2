@@ -14,15 +14,11 @@ Process::Process(std::shared_ptr<ResBos> resbos_, const IO::Settings &settings) 
 
 Process::~Process() {}
 
-double Process::NonPertY(double, const std::vector<double> &pert, const std::vector<double> &asym) const {
-    return pert[0] - asym[0];
+double Process::NonPert(const std::array<double, 2>&, const std::vector<double> &calc, bool) const {
+    return calc[0];
 }
 
-double Process::NonPertW(double, const std::array<double, 2>&, const std::vector<double> &resum) const {
-    return resum[0];
-}
-
-std::array<double, 4> Process::CalcCorrection(double, const std::vector<double>&) const {
+std::array<double, 4> Process::CalcCorrection(double, const std::vector<double>&, bool) const {
     return {1, 1, 1, 1};
 }
 

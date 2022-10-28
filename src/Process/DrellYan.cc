@@ -119,27 +119,13 @@ void DrellYan::InitializeMCFM() {
     CZA_O[1] = ( QL_Z2*QL_A2 - QR_Z2*QR_A2 )*( EL_Z*EL_A - ER_Z*ER_A );
 }
 
-double DrellYan::NonPertY(double Q, const std::vector<double> &pert, const std::vector<double> &asym) const {
-    const double y0 = pert[0]-asym[0];
-    const double y1 = pert[5]-asym[2];
-
-    return 4*M_PI/3.0*((QL_Z1*QL_Z1+QR_Z1*QR_Z1)*y0
-                      +(QL_Z2*QL_Z2+QR_Z2*QR_Z2)*y1);
+double DrellYan::NonPert(const std::array<double, 2> &correction, const std::vector<double> &calc, bool pert) const {
+    return 4*M_PI/3.0*((QL_Z1*QL_Z1+QR_Z1*QR_Z1)*correction[0]*calc[0]
+                      +(QL_Z2*QL_Z2+QR_Z2*QR_Z2)*correction[1]*calc[pert ? 5 : 2]);
 }
 
-double DrellYan::NonPertW(double Q, const std::array<double, 2> &correction, const std::vector<double> &resum) const {
-
-    std::cout << "correction[0] = " << correction[0] << " resum[0] = " << resum[0] << std::endl;
-    std::cout << "correction[1] = " << correction[1] << " resum[2] = " << resum[2] << std::endl;
-    std::cout << "QL1 = " << QL_Z1 << " QR1 = " << QR_Z1 << std::endl;
-    std::cout << "QL2 = " << QL_Z2 << " QR2 = " << QR_Z2 << std::endl;
-    throw;
-    
-    return 4*M_PI/3.0*((QL_Z1*QL_Z1+QR_Z1*QR_Z1)*correction[0]*resum[0]
-                      +(QL_Z2*QL_Z2+QR_Z2*QR_Z2)*correction[1]*resum[2]);
-}
-
-std::array<double, 4> DrellYan::CalcCorrection(double Q, const std::vector<double> &resum) const {
+std::array<double, 4> DrellYan::CalcCorrection(double Q, const std::vector<double> &calc, bool pert) const {
+    size_t idx2 = pert ? 5 : 2;
     const double alpha0 = GetEW() -> GetAlphaEM(0);
     const double mz = GetEW() -> GetMzReal();
     const double gamZ = GetEW() -> GetGamZ();
@@ -156,7 +142,7 @@ std::array<double, 4> DrellYan::CalcCorrection(double Q, const std::vector<doubl
     const double coeff0 = aaProp*CAA_E[0] + 2.0*zaProp*CZA_E[0] + zzProp*CZZ_E[0];
     const double coeff1 = aaProp*CAA_E[1] + 2.0*zaProp*CZA_E[1] + zzProp*CZZ_E[1];
 
-    return {coeff0*resum[0], coeff1*resum[2], zzProp*CZZ_E[0]*resum[0], zzProp*CZZ_E[1]*resum[2]};
+    return {coeff0*calc[0], coeff1*calc[idx2], zzProp*CZZ_E[0]*calc[idx2], zzProp*CZZ_E[1]*calc[idx2]};
 }
 
 double DrellYan::ME(const std::vector<double> &psPoint, const std::vector<double> &wgt) const {

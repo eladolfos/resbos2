@@ -4,6 +4,8 @@
 #include "ResBos/Utility.hh"
 #include "ResBos/Brent.hh"
 
+using namespace std::placeholders;
+
 double Simpson(const size_t& nx, const double& dx, const std::vector<double>& f, double& err) {
     double simp, errd, trpz;
     size_t ms = 0;
@@ -128,14 +130,16 @@ void Experiment::Init() {
     correction.resize(data.NPoints());
 }
 
-void Experiment::CalculateCorrection(std::array<double, 2> &corr, double pt, double y, double qmin, double qmax, size_t nsteps) const {
+void Experiment::CalculateCorrection(const std::function<std::vector<double>(double, double, double)> &calc, 
+                                     std::array<double, 2> &corr, double pt, double y,
+                                     double qmin, double qmax, size_t nsteps, bool pert) const {
     std::vector<double> coeff0(nsteps), coeff1(nsteps), denom0(nsteps), denom1(nsteps);
     double dq = (qmax - qmin)/(nsteps - 1);
     for(size_t i = 0; i < nsteps; ++i) {
         double Q = qmin + i*dq;
 
-        auto resum = resbos -> GetCalculation() -> GetCalc(Q, pt, y);
-        auto result = resbos -> GetProcess() -> CalcCorrection(Q, resum);
+        auto calculation = calc(Q, pt, y);
+        auto result = resbos -> GetProcess() -> CalcCorrection(Q, calculation, pert);
         coeff0[i] = result[0];
         coeff1[i] = result[1];
         denom0[i] = result[2];
@@ -145,8 +149,6 @@ void Experiment::CalculateCorrection(std::array<double, 2> &corr, double pt, dou
     double err;
     corr[0] = Simpson(nsteps, dq, coeff0, err) / Simpson(nsteps, dq, denom0, err);
     corr[1] = Simpson(nsteps, dq, coeff1, err) / Simpson(nsteps, dq, denom1, err);
-
-    std::cout << corr[0] << " " << corr[1] << std::endl;
 }
 
 double Experiment::GetPrediction(size_t idx, bool reset) {
@@ -166,40 +168,58 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
         const double pTmin = point.pTmin;
         const double pTmax = point.pTmax;
         const double DelpT = pTmax - pTmin;
-        const size_t qtrange = 10;
+        const size_t qtrange = 20;
         const double dqt = (pTmax - pTmin) / (qtrange-1);
         const double ptavg = (pTmin + pTmax)/2.0;
         const double ymax = std::min(resbos -> GetCalculation() -> GetYMax(QMax, ptavg), point.ymax);
         const double ymin = std::max(0.0, point.ymin);
         const double yavg = (ymax + ymin)/2.0;
         const double DelY = ymax - ymin;
-        const size_t yrange = 10;
+        const size_t yrange = 20;
         const double dy = DelY/(yrange-1);
+        const double Qavg = (QMax + QMin)/2;
         double err;
         // Only calculate Y Piece if it hasn't been calculated yet
         if(ptavg > ptYInc) {
             if(yResults[idx] != 0) {
                 result += yResults[idx];
             } else {
-                std::vector<double> SigY(qtrange);
+                std::array<double, 2> correctionA, correctionP;
+                auto pertCalc = std::function<std::vector<double>(double, double, double)>(
+                        std::bind(&ResBos::Calculation::GetCalc, pert.get(), _1, _2, _3));
+                auto asymCalc = std::function<std::vector<double>(double, double, double)>(
+                        std::bind(&ResBos::Calculation::GetCalc, asym.get(), _1, _2, _3));
+                CalculateCorrection(pertCalc, correctionP, 4.0, 0, QMin, QMax, 50, true);
+                CalculateCorrection(asymCalc, correctionA, 4.0, 0, QMin, QMax, 50);
+                std::vector<double> SigA(qtrange);
+                std::vector<double> SigP(qtrange);
                 for(size_t i = 0; i < qtrange; ++i) {
-                    std::vector<double> SigY1(yrange);
+                    std::vector<double> SigA1(yrange);
+                    std::vector<double> SigP1(yrange);
                     double pT = pTmin + static_cast<int>(i)*dqt;
                     for(size_t j = 0; j < yrange; ++j) {
                         double y = ymin + static_cast<int>(j)*dy;
-                        std::vector<double> tmpPert = pert -> GetCalc(QMax,pT,y);
-                        std::vector<double> tmpAsym = asym -> GetCalc(QMax,pT,y);
-                        SigY1[j] = resbos -> GetProcess() -> NonPertY(QMax, tmpPert, tmpAsym);
+                        std::vector<double> tmpPert = pert -> GetCalc(Qavg,pT,y);
+                        std::vector<double> tmpAsym = asym -> GetCalc(Qavg,pT,y);
+                        SigA1[j] = resbos -> GetProcess() -> NonPert(correctionA, tmpAsym);
+                        SigP1[j] = resbos -> GetProcess() -> NonPert(correctionP, tmpPert, true);
                     }
-                    SigY[i] = Simpson(yrange, dy, SigY1, err);
+                    SigA[i] = Simpson(yrange, dy, SigA1, err);
+                    SigP[i] = Simpson(yrange, dy, SigP1, err);
                 }
-                yResults[idx] = Simpson(qtrange, dqt, SigY, err)*ykVal/DelpT;
+                double asym = Simpson(qtrange, dqt, SigA, err)/DelpT;
+                double pert = Simpson(qtrange, dqt, SigP, err)/DelpT*ykVal;
+                yResults[idx] = pert-asym;
+                std::cout << "y = " << yResults[idx] << std::endl;
                 result += yResults[idx];
             }
         }
 
         if((yMean[idx] == 0 && qtMean[idx] == 0 && correction[idx][0] == 0) || reset) {
-            CalculateCorrection(correction[idx], ptavg, yavg, QMin, QMax, 50);
+            // CalculateCorrection(correction[idx], ptavg, yavg, QMin, QMax, 50);
+            auto resCalc = std::function<std::vector<double>(double, double, double)>(
+                    std::bind(&ResBos::Calculation::GetCalc, resbos->GetCalculation(), _1, _2, _3));
+            CalculateCorrection(resCalc, correction[idx], 4.0, 0, QMin, QMax, 50);
             double yavg = 0;
             std::vector<double> SigW(qtrange);
             for(size_t i = 0; i < qtrange; ++i) {
@@ -207,15 +227,14 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
                 double pT = pTmin + static_cast<int>(i)*dqt;
                 for(size_t j = 0; j < yrange; ++j) {
                     auto y = ymin + static_cast<int>(j)*dy;
-                    std::cout << "qt = " << pT << " y = " << y << std::endl;
-                    std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(QMax,pT,y);
-                    SigW1[j] = resbos -> GetProcess() -> NonPertW(QMax, correction[idx], tmp);
+                    std::vector<double> tmp = resbos -> GetCalculation() -> GetCalc(Qavg,pT,y);
+                    SigW1[j] = resbos -> GetProcess() -> NonPert(correction[idx], tmp);
                 }
                 SigW[i] = Simpson(yrange, dy, SigW1, err);
 
                 auto yCrossing = [&](double yGuess) {
-                    auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, pT, yGuess);
-                    return resbos -> GetProcess() -> NonPertW(QMax, correction[idx], tmp)*DelY - SigW[i];
+                    auto tmp = resbos -> GetCalculation() -> GetCalc(Qavg, pT, yGuess);
+                    return resbos -> GetProcess() -> NonPert(correction[idx], tmp)*DelY - SigW[i];
                 };
 
                 Brent brent{yCrossing};
@@ -231,8 +250,8 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
             yMean[idx] = yavg/qtrange;
 
             auto qtCrossing = [&](double qtGuess) {
-                auto tmp = resbos -> GetCalculation() -> GetCalc(QMax, qtGuess, yMean[idx]);
-                return resbos -> GetProcess() -> NonPertW(QMax, correction[idx], tmp)*DelY - resum;
+                auto tmp = resbos -> GetCalculation() -> GetCalc(Qavg, qtGuess, yMean[idx]);
+                return resbos -> GetProcess() -> NonPert(correction[idx], tmp)*DelY - resum;
             };
             Brent brent{qtCrossing};
             try{
@@ -247,8 +266,8 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
             std::cout << "resum = " << resum << std::endl;
             result += resum;
         } else {
-            auto resum = resbos -> GetCalculation() -> GetCalc(QMax, qtMean[idx], yMean[idx]);
-            result += resbos -> GetProcess() -> NonPertW(QMax, correction[idx], resum)*DelY;
+            auto resum = resbos -> GetCalculation() -> GetCalc(Qavg, qtMean[idx], yMean[idx]);
+            result += resbos -> GetProcess() -> NonPert(correction[idx], resum)*DelY;
         }
 
         return 2.0*result;

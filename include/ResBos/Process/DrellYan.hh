@@ -37,9 +37,8 @@ class DrellYan : public Process {
                                   std::vector<FourVector>&) const;
         double GetPert(const double&, const double&, const double&, const double&, const double&,
                        const double&, const double&, const double&, const size_t&) const;
-        double NonPertY(double, const std::vector<double>&, const std::vector<double>&) const;
-        double NonPertW(double, const std::array<double, 2>&, const std::vector<double>&) const;
-        std::array<double, 4> CalcCorrection(double, const std::vector<double>&) const;
+        double NonPert(const std::array<double, 2>&, const std::vector<double>&, bool) const;
+        std::array<double, 4> CalcCorrection(double, const std::vector<double>&, bool) const;
 
         // Function to generate an event to be passed to LHE
         void MakeEvent(Event&, const std::vector<FourVector>&);
