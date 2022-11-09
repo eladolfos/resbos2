@@ -282,7 +282,7 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
             if(yResults[idx] != 0) 
                 result += yResults[idx];
             else {
-                std::vector<double> SigY(NQQ);
+                std::vector<double> SigP(NQQ), SigA(NQQ);
                 for(size_t i = 0; i < NQQ; i++) {
                     double Q = sqrt(QMin*QMin+static_cast<int>(i)*dQQ);
                     if(Id() == 2) {
@@ -293,9 +293,12 @@ double Experiment::GetPrediction(size_t idx, bool reset) {
                     }
                     std::vector<double> tmpPert = pert -> GetCalc(Q,pT,y);
                     std::vector<double> tmpAsym = asym -> GetCalc(Q,pT,y);
-                    SigY[i] = tmpPert[0] - tmpAsym[0];
+                    SigP[i] = tmpPert[0];
+                    SigA[i] = tmpAsym[0];
                 }
-                yResults[idx] = Simpson(NQQ,dQQ,SigY,err)/2.0/M_PI/pT*ykVal;
+                double pert = Simpson(NQQ,dQQ,SigP,err)*ykVal;
+                double asym = Simpson(NQQ,dQQ,SigA,err);
+                yResults[idx] = (pert-asym)/2.0/M_PI/pT;
                 result += yResults[idx];
             }
         }
