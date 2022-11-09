@@ -182,13 +182,22 @@ namespace Utility {
                                        const double &rerr, const double &aerr) {
 #ifdef FITTING
         double ht;
-        if(htMap.find({q,y}) != htMap.end()) {
-            ht = htMap[{q,y}]; 
-        } else {
+        auto close = htMap.lower_bound({q, y});
+        if(close == htMap.end()) {
             double hu = GetHu(g, q, Q);
             ht = GetHt(hu);
             if(ht > hDefault) ht = hDefault;
             htMap[{q,y}] = ht;
+        } else {
+            if(std::abs(close -> first.first - q) > 0.1 ||
+               std::abs(close -> first.second - y) > 0.1) {
+                double hu = GetHu(g, q, Q);
+                ht = GetHt(hu);
+                if(ht > hDefault) ht = hDefault;
+                htMap[{q,y}] = ht;
+            } else {
+                ht = close -> second;
+            }
         }
 #else
         double hu = GetHu(g, q, Q);
