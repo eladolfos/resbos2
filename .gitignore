@@ -55,6 +55,6 @@ src/gzstream/version
 CMakeFiles/
 ptData/
 CTestTestfile.cmake
-.clangd
+.cache/clangd
 .vim
 NonPert

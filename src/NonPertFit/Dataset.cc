@@ -20,7 +20,7 @@ DataSet::DataSet(const std::string &filename) {
         RemoveComment(temp);
         if(OnlyWhitespace(temp)) continue;
         ParseHeaderLine(temp, lineNum, headerLine++);
-        if(headerLine == 3) break;
+        if(headerLine == 4) break;
     }
 
     // Parse Body
@@ -43,8 +43,10 @@ DataSet::DataSet(const std::string &filename) {
     for(size_t i = 0; i < m_data.size(); ++i) {
         S(i) = m_data[i].uncorr_error;
         D(i) = m_data[i].data;
+        P(i) = m_data[i].pdf_error;
     }
     // S_inv = S.inverse();
+    Print();
 }
 
 void DataSet::Print() const {
@@ -57,7 +59,7 @@ void DataSet::Print() const {
         std::cout << "    * " << m_data[i].Qmin << " " << m_data[i].Qmax << " " << m_data[i].ymin << " ";
 //        std::cout << m_data[i].ymax << " " << m_data[i].pT << " ";
         std::cout << m_data[i].ymax << " " << m_data[i].pTmin << " " << m_data[i].pTmax << " ";
-        std::cout << m_data[i].data << " " << m_data[i].uncorr_error << " " << m_data[i].yk << " ";
+        std::cout << m_data[i].data << " " << m_data[i].uncorr_error << " " << m_data[i].pdf_error << " " << m_data[i].yk << " ";
         std::cout << m_data[i].efficiency << " " << m_data[i].corr_errors << "\n";
     }
 }
@@ -78,6 +80,18 @@ void DataSet::ParseHeaderLine(const std::string &line, size_t lineNum, size_t he
         if(tokens.size() != 3)
             throw std::runtime_error("Invalid header at line: " + std::to_string(lineNum));
         m_ecm = std::stod(tokens[2]);
+    } else if(headerLine == 3) {
+        if(tokens.size() != 3)
+            throw std::runtime_error("Invalid header at line: " + std::to_string(lineNum));
+        if(tokens[2] == "uncorrelated") {
+            m_pdf = PDFError::uncorr;
+        } else if(tokens[2] == "correlated") {
+            m_pdf = PDFError::corr;
+        } else if(tokens[2] == "mixed") {
+            m_pdf = PDFError::mixed;
+        } else {
+            throw std::runtime_error("Invalid pdf error. Options are \"uncorrelated\", \"correlated\", \"mixed\"");
+        }
     }
 }
 
@@ -85,10 +99,11 @@ void DataSet::ParseLine(const std::string &line, size_t lineNum) {
     std::vector<std::string> tokens;
     tokenize(line, tokens);
     DataPoint point;
-    point.Qmin = std::stod(tokens[0]);
-    point.Qmax = std::stod(tokens[1]);
-    point.ymin = std::stod(tokens[2]);
-    point.ymax = std::stod(tokens[3]);
+    size_t idx = 0;
+    point.Qmin = std::stod(tokens[idx++]);
+    point.Qmax = std::stod(tokens[idx++]);
+    point.ymin = std::stod(tokens[idx++]);
+    point.ymax = std::stod(tokens[idx++]);
 
 /*    point.pT = std::stod(tokens[4]);
     point.data = std::stod(tokens[5]);
@@ -109,24 +124,26 @@ void DataSet::ParseLine(const std::string &line, size_t lineNum) {
     }
     point.corr_errors = corr;
 */
-    point.pT = std::stod(tokens[4]);
-    point.pTmin = std::stod(tokens[5]);
-    point.pTmax = std::stod(tokens[6]);
-    point.data = std::stod(tokens[7]);
-    point.uncorr_error = std::stod(tokens[8]);
-    // point.pdf_error = std::stod(tokens[7])/100;
-    point.yk = std::stod(tokens[9]);
-    point.efficiency = std::stod(tokens[10]);
+    point.pT = std::stod(tokens[idx++]);
+    point.pTmin = std::stod(tokens[idx++]);
+    point.pTmax = std::stod(tokens[idx++]);
+    point.data = std::stod(tokens[idx++]);
+    point.uncorr_error = std::stod(tokens[idx++]);
+    if(m_pdf == PDFError::uncorr || m_pdf == PDFError::mixed)
+        point.pdf_error = std::stod(tokens[idx++])/100;
+    else point.pdf_error = 0;
+    point.yk = std::stod(tokens[idx++]);
+    point.efficiency = std::stod(tokens[idx++]);
     if(ncorr == 0) {
-        ncorr = tokens.size() - 11;
+        ncorr = tokens.size() - idx;
     } else {
-        if(ncorr != tokens.size() - 11)
+        if(ncorr != tokens.size() - idx)
             throw std::runtime_error("Invalid data point at line: " + std::to_string(lineNum));
     }
 
     Eigen::VectorXd corr(static_cast<int>(ncorr));
     for(size_t i = 0; i < ncorr; ++i) {
-        corr[i] = std::stod(tokens[11+i])/100;
+        corr[i] = std::stod(tokens[idx+i])/100;
     }
     point.corr_errors = corr;
 
@@ -135,13 +152,15 @@ void DataSet::ParseLine(const std::string &line, size_t lineNum) {
 
 double DataSet::Chi2(const Eigen::VectorXd &theory, bool print) const {
     Eigen::MatrixXd beta(m_data.size(), ncorr);
+    Eigen::VectorXd pdf(m_data.size());
     for(size_t k = 0; k < m_data.size(); ++k) {
         for(size_t alpha = 0; alpha < ncorr; ++alpha) {
             beta(k, alpha) = m_data[k].corr_errors[alpha]*theory(k);
         }
+        pdf(k) = P(k)*theory(k);
     }
    
-    Eigen::MatrixXd S_inv = S.array().inverse().matrix().asDiagonal();
+    Eigen::MatrixXd S_inv = (S+pdf).array().inverse().matrix().asDiagonal();
 
     Eigen::MatrixXd b = S_inv*beta;
     Eigen::VectorXd d = S_inv*(D-theory);

@@ -24,10 +24,16 @@ void tokenize(const std::string& str, ContainerT& tokens,
     }
 }
 
+enum class PDFError {
+    uncorr,
+    corr,
+    mixed,
+};
+
 struct DataPoint {
     double Qmin, Qmax, ymin, ymax, pT;
     double pTmin, pTmax;
-    double data, uncorr_error; //, pdf_error;
+    double data, uncorr_error, pdf_error;
     double yk, efficiency;
     Eigen::VectorXd corr_errors;
 };
@@ -67,4 +73,5 @@ class DataSet {
         std::vector<DataPoint> m_data;
         Eigen::VectorXd D, S, P;
         size_t ncorr{};
+        PDFError m_pdf;
 };
