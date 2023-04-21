@@ -50,6 +50,7 @@ namespace ResBos {
         else if(nonPertStr.compare("IY1") == 0) iNonPert = NonPertEnum::IY1;
         else if(nonPertStr.compare("IY2") == 0) iNonPert = NonPertEnum::IY2;
         else if(nonPertStr.compare("IY6") == 0) iNonPert = NonPertEnum::IY6;
+        else if(nonPertStr.compare("TMD") == 0) iNonPert = NonPertEnum::TMD;
         else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         Calculation::Initialize(s,r);
@@ -295,6 +296,9 @@ namespace ResBos {
             case NonPertEnum::None:
                 exponent = 0.0;
                 break;
+            case NonPertEnum::TMD:
+                exponent = -(g[0]*(1-x1)+g[1]*x1+g[2]*x1*(1-x1))*b2/sqrt(1+g[3]*pow(x1, g[4])*b2)
+                           -(g[0]*(1-x2)+g[1]*x2+g[2]*x2*(1-x2))*b2/sqrt(1+g[3]*pow(x2, g[4])*b2);
             default:
                 throw std::runtime_error("Resummation: Invalid NonPert Function");
         }
