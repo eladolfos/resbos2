@@ -276,11 +276,11 @@ namespace Beam {
             DLOG_F(3,"Scale Variation: result(alphas) = %e", conv*alpi);
             return conv*alpi;
         } else if(scaleOrder==2) {
-            static double A2c, B2c, logC3B0, C1Val, H1;
+            static double A2c, B2c, logC3B0, C1Val, H1 = 0;
             if(C2*B0 != C1) {
                 A2c = resbos -> GetCalculation() -> GetA2(nf);
                 B2c = resbos -> GetCalculation() -> GetB2(nf);
-                H1 = resbos -> GetProcess() -> H1();
+                if(scheme == Scheme::CSS) H1 = resbos -> GetProcess() -> H1();
                 C1Val = C1Conv(pid,x,mu)+0.5*H1*fpdf;
                 conv += (-1.0/4.0*beta0(nf)*A1c*pow(logB0C2C1,2)*logC3B0
                         + 0.5*beta0(nf)*B1c*logB0C2C1*logC3B0+1.0/32.0*pow(A1c,2)*pow(logB0C2C1,4)

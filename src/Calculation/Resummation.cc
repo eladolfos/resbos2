@@ -145,7 +145,7 @@ namespace ResBos {
         constexpr double ogata_aerr = 1e-8;
         resTot = ogata.FBT(FTransformFunc, qt, y, bRange, ogata_rerr, ogata_aerr);
         double HardPart = 1.0;
-        if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,GetC2()*Q);
+        if(GetScheme() == Scheme::CFG) HardPart = resbos -> H(GetHOrder(),Q,GetMuR()*Q);
         const double coupl = resbos -> GetProcess() -> GetCoupling(Q);
         for(size_t resumMode = 0; resumMode < resum.size(); resumMode++) {
             // Obtain the result in terms of pb instead of 1/GeV^2

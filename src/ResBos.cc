@@ -128,34 +128,31 @@ bool ResBos::SaveHists() const {
 //    return true;
 //}
 
-double ResBos::H(const size_t& order, const double& Q, const double&) const {
+double ResBos::H(const size_t& order, const double& Q, const double &muR) const {
     using namespace QCD;
     double value = 0;
-    // int db = GetProcess() -> GetAlphasCoupling();
-    // double logMuR = 2.0*log(muR/Q);
-    // size_t nf = GetNF(Q);
+    int db = GetProcess() -> GetAlphasCoupling();
+    double logMuR = 2.0*log(muR/Q);
+    size_t nf = GetNF(Q);
     switch(order) {
         case 2:
-            value += process -> H2(Q);
-// Need to check if this is correct
-//            // Taken from 1705.09127 Eq. 3.32
-//            if(Q != muR) {
-//                value += 4.0*db*((1+db)/2.0*pow(M_PI*beta0(nf)*logMuR,2)+pi2*beta1(nf)*logMuR)
-//                      +  2*(1+db)*M_PI*beta0(nf)*logMuR*process->H1();
-//            }
-            value *= GetAlpi(Q);
+            value += process -> H2(muR);
+            // Taken from 1705.09127 Eq. 3.32
+            if(Q != muR) {
+                value += 4.0*db*((1+db)/2.0*pow(M_PI*beta0(nf)*logMuR,2)+pi2*beta1(nf)*logMuR)
+                      +  2*(1+db)*M_PI*beta0(nf)*logMuR*process->H1();
+            }
+            value *= GetAlpi(muR);
             value += process -> H1();
-// Need to check if this is correct
-//            // Taken from 1705.09127 Eq. 3.31
-//            if(Q != muR) value += 2*db*M_PI*beta0(nf)*logMuR;
-            value *= GetAlpi(Q);
+            // Taken from 1705.09127 Eq. 3.31
+            if(Q != muR) value += 2*db*M_PI*beta0(nf)*logMuR;
+            value *= GetAlpi(muR);
             break;
         case 1:
             value += process -> H1();
-// Need to check if this is correct
-//            // Taken from 1705.09127 Eq. 3.31
-//            if(Q != muR) value += 2*db*M_PI*beta0(nf)*logMuR;
-            value *= GetAlpi(Q);
+            // Taken from 1705.09127 Eq. 3.31
+            if(Q != muR) value += 2*db*M_PI*beta0(nf)*logMuR;
+            value *= GetAlpi(muR);
             break;
     }
 
