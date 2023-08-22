@@ -32,6 +32,9 @@ namespace ResBos {
         SetC1(s->GetSettingDouble("C1")*QCD::B0);
         SetC2(s->GetSettingDouble("C2"));
         SetC3(s->GetSettingDouble("C3")*QCD::B0);
+        if(GetScheme() == Scheme::CFG) {
+            SetMuR(s->GetSettingDouble("muR"));
+        }
         
         std::string gees = s -> GetSettingString("g");
         std::stringstream ss(gees);

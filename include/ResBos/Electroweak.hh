@@ -1,6 +1,7 @@
 #ifndef ELECTROWEAK_HH
 #define ELECTROWEAK_HH
 
+#include <array>
 #include <complex>
 #include <map>
 

@@ -9,7 +9,7 @@
 #include <fstream>
 #include <algorithm>
 
-struct ciLess : public std::binary_function<std::string, std::string, bool> {
+struct ciLess {
     // Less than function to allow map to be independent of string capitalization
     bool operator()(const std::string &lhs, const std::string &rhs) const {
         return strcasecmp(lhs.c_str(), rhs.c_str()) < 0;
