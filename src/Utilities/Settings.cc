@@ -3,13 +3,9 @@
 namespace IO {
 
     Settings::Settings(const std::string &fName_){
-        cfgProcess = new ConfigParser(fName_);     
+        cfgProcess = std::make_unique<ConfigParser>(fName_);     
         SetMandatory();
         SetDefaults();
-    }
-
-    Settings::~Settings() {
-        delete cfgProcess;
     }
 
     void Settings::SetMandatory() {

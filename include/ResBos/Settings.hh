@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <memory>
 
 #include "ResBos/ConfigParser.hh"
 #include "ResBos/loguru.hpp"
@@ -16,12 +17,12 @@ namespace IO {
         public:
             // Constructors and Destructors
             Settings() {
-                cfgProcess = new ConfigParser();
+                cfgProcess = std::make_unique<ConfigParser>();
                 SetMandatory();
                 SetDefaults();
             }
             Settings(const std::string&);
-            virtual ~Settings();
+            virtual ~Settings() {};
 
             // Get Settings
             template<typename SettingsType> 
@@ -70,7 +71,7 @@ namespace IO {
             void SetDefaults();
             void SetMandatory();
             std::string fName;
-            ConfigParser *cfgProcess;
+            std::unique_ptr<ConfigParser> cfgProcess;
     };
 
     template<> 

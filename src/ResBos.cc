@@ -23,8 +23,8 @@ ResBos::ResBos() {
 ResBos::ResBos(IO::Settings* _settings, std::unique_ptr<Process> _process, 
         std::unique_ptr<Calculation> _calc, std::pair<Beam::Beam*,Beam::Beam*> _beams) 
     : settings(_settings), process(std::move(_process)), calc(std::move(_calc)), beams(_beams) {
-        cuts = std::unique_ptr<Cuts>(new Cuts(settings));
-        hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
+        cuts = std::make_unique<Cuts>(settings);
+        hists = std::make_unique<HistogramCollection>(settings);
         writeHists_ = false;
         writeEvent_ = false;
 }
@@ -33,8 +33,8 @@ ResBos::~ResBos(){}
 
 void ResBos::SetSettings(IO::Settings *s) {
     settings = s;
-    cuts = std::unique_ptr<Cuts>(new Cuts(settings));
-    hists = std::unique_ptr<HistogramCollection>(new HistogramCollection(settings));
+    cuts = std::make_unique<Cuts>(settings);
+    hists = std::make_unique<HistogramCollection>(settings);
 }
 
 std::function<double(const std::vector<double>&, const double&)> ResBos::GetXSect() {

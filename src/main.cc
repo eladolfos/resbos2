@@ -157,15 +157,6 @@ int main(int argc, char* argv[]) {
     // PDF Initialization
     LOG_F(INFO,"Initializing PDF");
     Utility::PDF* pdf = new Utility::PDF(&settings);
-    std::map<std::thread::id,Utility::PDF*> pdfs;
-    //int nThreads = 0;
-    //pool = new ThreadPool(nThreads);
-    //pool -> GetIDs();
-    //std::vector<std::thread::id> ids(nThreads);
-    //for(int i = 0; i < nThreads; i++) {
-    //    pdfs[pool->GetID(i)] = new Utility::PDF(&settings);
-    //}
-    pdfs[std::this_thread::get_id()] = pdf;
     LOG_F(INFO,"Initializing Hoppet");
     Utility::Hoppet* hoppet = new Utility::Hoppet(pdf -> GetPDF());
 
@@ -208,7 +199,7 @@ int main(int argc, char* argv[]) {
                 resbos -> GetCalculation() -> GetScheme(),
                 resbos -> GetCalculation() -> GetC1(),
                 resbos -> GetCalculation() -> GetC2(), resbos -> GetCalculation() -> GetC3());
-        conv -> SetPDFs(pdfs);
+        conv -> SetPDF(pdf);
         // TODO: Add in so only need ones are generated (improve speed for lower orders, especially not including C2P1)
         std::vector<Conv> convEnums = {
             Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1, Conv::G1, Conv::G1P1
@@ -309,9 +300,7 @@ int main(int argc, char* argv[]) {
     // Clean-up
     LOG_F(INFO,"Cleaning up");
     delete hoppet;
-    for(auto mpdf : pdfs) {
-        delete mpdf.second;
-    }
+    delete pdf;
 
     LOG_F(INFO,"ResBos finished successfully");
 

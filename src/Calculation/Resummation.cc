@@ -22,6 +22,8 @@ namespace ResBos {
 
     // Initialize the Resummation class
     void Resummation::Initialize(IO::Settings *s, std::shared_ptr<ResBos> r) {
+        Calculation::Initialize(s,r);
+
         gType = GridType::Resum;
         SetAOrder(s->GetSettingSizet("AOrder"));
         SetBOrder(s->GetSettingSizet("BOrder"));
@@ -56,7 +58,6 @@ namespace ResBos {
         else if(nonPertStr.compare("TMD") == 0) iNonPert = NonPertEnum::TMD;
         else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
-        Calculation::Initialize(s,r);
         DLOG_F(INFO,"Resummation A Order: %zu", GetAOrder());
         DLOG_F(INFO,"Resummation B Order: %zu", GetBOrder());
         DLOG_F(INFO,"Resummation C Order: %zu", GetCOrder());

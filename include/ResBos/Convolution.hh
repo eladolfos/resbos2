@@ -25,7 +25,6 @@ namespace ResBos {
 
 namespace Beam {
     typedef std::map<int,Utility::Grid2D*> ConvGrid;
-    typedef std::map<std::thread::id,Utility::PDF*> PDFThreads;
 
     // Class to preform the convolutions and store grids
     class Convolution {
@@ -33,14 +32,14 @@ namespace Beam {
             // Constructors and Destructors
             Convolution() {}; // Purely for testing purposes
             Convolution(std::shared_ptr<ResBos::ResBos>, Utility::PDF*, 
-                    Utility::Hoppet*,
-                    const bool &gridGen=true, const size_t &COrder=2, const Scheme &s=Scheme::CFG, 
-                    const double &C1=QCD::B0, const double &C2=1, const double &C3=QCD::B0);
+                        Utility::Hoppet*,
+                        const bool &gridGen=true, const size_t &COrder=2, const Scheme &s=Scheme::CFG, 
+                        const double &C1=QCD::B0, const double &C2=1, const double &C3=QCD::B0);
             Convolution(const Convolution&);
             virtual ~Convolution();
 
             // Setters
-            void SetPDFs(const PDFThreads &pdfs_) {pdfs = pdfs_; pdf = pdfs[mainThread];}
+            void SetPDF(Utility::PDF *pdf_) { pdf = pdf_; }
             void SetHoppet(Utility::Hoppet* hoppet_) {hoppet = hoppet_;}
             void SetGridGen(const bool &gridGen_) {gridGen = gridGen_;}
             void SetOrder(const size_t &COrder_) {COrder = COrder_;}
@@ -55,7 +54,7 @@ namespace Beam {
             virtual ConvGrid GetGrid(const Conv&) const;
 
             // Generate Grid
-            void GenerateGrid(PDFThreads, Utility::Hoppet*, Conv);
+            void GenerateGrid(Utility::PDF*, Utility::Hoppet*, Conv);
             void GenerateGrid(const Conv &conv);
 
             // Search for grids
@@ -90,14 +89,13 @@ namespace Beam {
             double C2qg(const double&) const;
     
             // Actual convolution calculations
-            double CConv(const int&, const double&, const double&,
-                         const std::thread::id &id=mainThread);
+            double CConv(const int&, const double&, const double&);
             double C1Conv(const int&, const double&, const double&,
-                          const int &mode=0, const std::thread::id &id=mainThread);
+                          const int &mode=0);
             double C2Conv(const int&, const double&, const double&,
-                          const int &mode=0, const std::thread::id &id=mainThread);
+                          const int &mode=0);
             double G1Conv(const int&, const double&, const double&,
-                          const int &mode=0, const std::thread::id &id=mainThread);
+                          const int &mode=0);
             double Convolve(const double&, const std::function<double(const double&)>&) const;
 
             // Functions for CSS scheme dependence, must be run each time since grids will
@@ -106,10 +104,10 @@ namespace Beam {
             double HCxF(const int&, const double&, const double&, const double&, const int&) const;
 
             // Integrands and plus functions for convolution calculations
-            double C1xF(int,double,double,double,int,std::thread::id id=mainThread) const;
-            double C2xF(int,double,double,double,int,std::thread::id id=mainThread);
-            double SxF(int,double,double,double,int,std::thread::id id=mainThread) const;
-            double G1xF(int,double,double,double,int,std::thread::id id=mainThread) const;
+            double C1xF(int,double,double,double,int) const;
+            double C2xF(int,double,double,double,int);
+            double SxF(int,double,double,double,int) const;
+            double G1xF(int,double,double,double,int) const;
 
             // Scale variation of the C functions
             double ScaleVariation(int,int,double,double);
@@ -122,7 +120,6 @@ namespace Beam {
             ConvGrid Cf, C1f, C2f, C1P1f, C1P2f, C1P1P1f, C2P1f, G1f, G1P1f;
             std::vector<double> xVec, qVec;
             Utility::Hoppet *hoppet;
-            std::map<std::thread::id, Utility::PDF*> pdfs;
             double muF, muR;
             Scheme scheme;
             double C1, C2, C3;

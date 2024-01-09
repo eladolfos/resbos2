@@ -37,7 +37,7 @@ Histogram::Histogram(const std::vector<double>& binedges_, const std::string& na
 
 size_t Histogram::FindBin(const double& x) const {
     auto it = std::lower_bound(binedges.begin(),binedges.end(), x);
-    if(it == binedges.end()) return static_cast<size_t>(-1);
+    if(it == binedges.end()) return 0;
 
     return static_cast<size_t>(std::distance(binedges.begin(),it));
 }
@@ -45,7 +45,7 @@ size_t Histogram::FindBin(const double& x) const {
 void Histogram::Fill(const double& x, const double& wgt) {
     std::lock_guard<std::mutex> lock(fillHist);
     const size_t loc = FindBin(x);
-    if(loc != static_cast<size_t>(-1)) {
+    if(loc != 0) {
         binvals[loc-1] += wgt/(binedges[loc]-binedges[loc-1]);
         errors[loc-1] += pow(wgt/(binedges[loc]-binedges[loc-1]), 2);
     }

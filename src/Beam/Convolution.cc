@@ -127,9 +127,8 @@ namespace Beam {
     }
 
     // Helper function to generate Convolution grids
-    void Convolution::GenerateGrid(PDFThreads pdfs_, Utility::Hoppet *hoppet_, Conv conv){
-        pdf = pdfs_[mainThread];
-        pdfs = pdfs_;
+    void Convolution::GenerateGrid(Utility::PDF *pdf_, Utility::Hoppet *hoppet_, Conv conv){
+        pdf = pdf_;
         hoppet = hoppet_;
 
         GenerateGrid(conv);
@@ -141,9 +140,6 @@ namespace Beam {
             throw std::runtime_error("Convolution: Called grid generation without first setting Hoppet");
         if(pdf==NULL) 
             throw std::runtime_error("Convolution: Called grid generation without first setting PDF");
-        for(auto pdfi : pdfs)
-            if(pdfi.second==NULL) 
-                throw std::runtime_error("Convolution: Called grid generation without first setting threaded PDFs");
 
         switch(conv) {
             case Conv::C:
@@ -343,10 +339,10 @@ namespace Beam {
                 for(size_t i = 0; i < N; ++i) {
                     double x = xVec[i];
                     if(pid <= static_cast<int>(nf)) {
-                        double test_quark = C1Conv(pid, x, Q, mode, mainThread);
+                        double test_quark = C1Conv(pid, x, Q, mode);
                         PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
                         if(pid == 1 || pid == 2) {
-                            test_quark = C1Conv(-pid, x, Q, mode, mainThread);
+                            test_quark = C1Conv(-pid, x, Q, mode);
                             PDFMap[-pid] -> AddPoint(i,iQ,test_quark*x);
                         } else if(pid != 0) {
                             PDFMap[-pid] -> AddPoint(i,iQ,test_quark*x);
@@ -502,10 +498,10 @@ namespace Beam {
                 for(size_t i = 0; i < N; ++i) {
                     double x = xVec[i];
                     if(pid <= static_cast<int>(nf)) {
-                        double test_quark = C2Conv(pid, x, Q, mode, mainThread);
+                        double test_quark = C2Conv(pid, x, Q, mode);
                         PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
                         if(pid == 1 || pid == 2) {
-                            test_quark = C2Conv(-pid, x, Q, mode, mainThread);
+                            test_quark = C2Conv(-pid, x, Q, mode);
                             PDFMap[-pid] -> AddPoint(i,iQ,test_quark*x);
                         } else if(pid != 0) {
                             PDFMap[-pid] -> AddPoint(i,iQ,test_quark*x);
@@ -559,7 +555,7 @@ namespace Beam {
             const int pid = 0;
             for(size_t i = 0; i < N; ++i) {
                 double x = xVec[i];
-                double test_quark = G1Conv(pid, x, Q, mode, mainThread);
+                double test_quark = G1Conv(pid, x, Q, mode);
                 PDFMap[pid] -> AddPoint(i,iQ,test_quark*x);
                 pb.Update(1);
                 pb.Display();
@@ -590,13 +586,12 @@ namespace Beam {
     }
 
     // Function to calculate CxF at a given x and mu
-    double Convolution::CConv(const int &pid, const double &x, const double &mu,
-                              const std::thread::id &id) {
+    double Convolution::CConv(const int &pid, const double &x, const double &mu) {
         using namespace QCD;
 
-        double conv = pdfs.at(id) -> Apdf(pid,x,mu);
+        double conv = pdf -> Apdf(pid,x,mu);
         if(COrder>0) {
-            double alpi = pdfs.at(id)->Alpi(mu);
+            double alpi = pdf->Alpi(mu);
             conv += alpi*GetConv(pid,x,mu,Conv::C1);
             conv += ScaleVariation(1,pid,x,mu);
             if(COrder>1) {
@@ -610,27 +605,27 @@ namespace Beam {
 
     // Function to calculate C1xF in CFG 
     double Convolution::C1Conv(const int &pid, const double &x, const double &mu,
-                               const int &mode, const std::thread::id &id) {
-        auto fp = std::bind(&Convolution::C1xF, this, pid, x, mu, _1, mode, id);
+                               const int &mode) {
+        auto fp = std::bind(&Convolution::C1xF, this, pid, x, mu, _1, mode);
         return Convolve(x,fp);
     }
 
     // Function to calculate C2xF in CFG
     double Convolution::C2Conv(const int &pid, const double &x, const double &mu,
-                               const int &mode, const std::thread::id &id) {
+                               const int &mode) {
         using namespace QCD;
 
-        auto fp = std::bind(&Convolution::C2xF, this, pid, x, mu, _1, mode, id);
+        auto fp = std::bind(&Convolution::C2xF, this, pid, x, mu, _1, mode);
         double c = Convolve(x,fp);
         double fpdf;
         if(mode == 0) {
-            fpdf = pdfs.at(id) -> Apdf(pid, x, mu);
+            fpdf = pdf -> Apdf(pid, x, mu);
         } else {
             std::map<int, double> hoppetOut = hoppet -> GetConvolution(x, mu, 1);
             fpdf = hoppetOut[pid];
         }
-        const double nf = static_cast<double>(pdfs.at(id) -> NF(mu));
-        auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, mu, _1, mode, id);
+        const double nf = static_cast<double>(pdf -> NF(mu));
+        auto plusFunc = std::bind(&Convolution::SxF, this, pid, x, mu, _1, mode);
         if(pid != 0) {
             return c + 0.5*((7.0*ZETA3/2.0-101.0/27.0)*CA*CF+14.0/27.0*CF*nf)
                      * (Convolve(x,plusFunc)+log(1-x)*fpdf);
@@ -642,8 +637,8 @@ namespace Beam {
 
     // Function to calculate G1xF in CFG
     double Convolution::G1Conv(const int &pid, const double &x, const double &mu,
-                               const int &mode, const std::thread::id &id) {
-        auto fp = std::bind(&Convolution::G1xF, this, pid, x, mu, _1, mode, id);
+                               const int &mode) {
+        auto fp = std::bind(&Convolution::G1xF, this, pid, x, mu, _1, mode);
         return Convolve(x,fp);
     }
 
@@ -657,7 +652,7 @@ namespace Beam {
         std::string name;
         switch(conv) {
             case Conv::C1: 
-                fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
+                fpdf = pdf -> Apdf(pid,x,mu);
                 DLOG_F(3,"Scheme Dependence C1(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C1P1:
@@ -676,7 +671,7 @@ namespace Beam {
                 DLOG_F(3,"Scheme Dependence C1P2(%d,%e,%e) = %e",pid,x,mu,0.5*H1*fpdf);
                 return 0.5*H1*fpdf;
             case Conv::C2:
-                fpdf = pdfs.at(mainThread) -> Apdf(pid,x,mu);
+                fpdf = pdf -> Apdf(pid,x,mu);
                 result = 0.5*(resbos -> GetProcess() -> H2(mu) - 0.25*pow(H1,2))*fpdf;
                 mode = 0;
                 name = "C2";
@@ -708,8 +703,8 @@ namespace Beam {
         double H1 = resbos -> GetProcess() -> H1();
         if(pid != 0) {
             if(mode == 0) {
-                fpdf = pdfs.at(mainThread) -> Apdf(pid,z,mu);
-                fpdfg = pdfs.at(mainThread) -> Apdf(0,z,mu);
+                fpdf = pdf -> Apdf(pid,z,mu);
+                fpdfg = pdf -> Apdf(0,z,mu);
             } else {
                 std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
                 fpdf = hoppetOut[pid];
@@ -718,10 +713,10 @@ namespace Beam {
             return 0.5*H1*(0.5*QCD::CF*(1-y)*fpdf+0.5*y*(1-y)*fpdfg)/z;
         } else {
             if(mode == 0) {
-                fpdfg = pdfs.at(mainThread) -> Apdf(pid,z,mu);
+                fpdfg = pdf -> Apdf(pid,z,mu);
                 for(int ipid = -5; ipid < 6; ipid++) {
                     if(ipid != 0)
-                        fpdf += pdfs.at(mainThread) -> Apdf(ipid,z,mu);
+                        fpdf += pdf -> Apdf(ipid,z,mu);
                 }
             } else {
                 std::map<int, double> hoppetOut = hoppet -> GetConvolution(z, mu, 1);
@@ -736,14 +731,14 @@ namespace Beam {
     }
 
     // Convolution of the pdf with C1
-    double Convolution::C1xF(int pid, double x, double mu, double z, int mode, std::thread::id id) const {
+    double Convolution::C1xF(int pid, double x, double mu, double z, int mode) const {
         double fpdf, fpdfg;
         // Choose whether to convolute with PDF or with Splitting Function and PDF
         // This is done to only have to code up the convolution function once to reduce typos
         if(pid != 0) {
             if(mode == 0) {
-                fpdf = pdfs.at(id) -> Apdf(pid, z, mu);
-                fpdfg = pdfs.at(id) -> Apdf(0,z,mu);
+                fpdf = pdf -> Apdf(pid, z, mu);
+                fpdfg = pdf -> Apdf(0,z,mu);
             } else {
                 int j = mode/10;
                 int i = mode%10;
@@ -754,10 +749,10 @@ namespace Beam {
         } else { 
             fpdf = 0;
             if(mode == 0) {
-                fpdfg = pdfs.at(id) -> Apdf(pid,z,mu);
+                fpdfg = pdf -> Apdf(pid,z,mu);
                 for(int ipid = -5; ipid < 6; ipid++) {
                     if(ipid == 0) continue;
-                    fpdf += pdfs.at(id) -> Apdf(ipid,z,mu);
+                    fpdf += pdf -> Apdf(ipid,z,mu);
                 }
             } else {
                 int j = mode/10;
@@ -778,11 +773,11 @@ namespace Beam {
     }
 
     // Convolution of the pdf with C2
-    double Convolution::C2xF(int pid, double x, double mu, double z, int mode, std::thread::id id) {
+    double Convolution::C2xF(int pid, double x, double mu, double z, int mode) {
         using namespace QCD;
         using namespace Utility;
         double fpdf=0, fpdfg=0, fpdfqb=0, fpdfqp=0;
-        const int nfEff = static_cast<int>(pdfs.at(id) -> NF(mu));
+        const int nfEff = static_cast<int>(pdf -> NF(mu));
         double y = x/z;
         if(y >= 1) return 0;
         if(z >= 1) return 0;
@@ -801,13 +796,13 @@ namespace Beam {
         // This is done to only have to code up the convolution function once to reduce typos
         if(pid != 0) {
             if(mode == 0) {
-                fpdf = pdfs.at(id) -> Apdf(pid, y, mu);
-                fpdfg = pdfs.at(id) -> Apdf(0,y,mu);
-                fpdfqb = pdfs.at(id) -> Apdf(-pid, y, mu);
+                fpdf = pdf -> Apdf(pid, y, mu);
+                fpdfg = pdf -> Apdf(0,y,mu);
+                fpdfqb = pdf -> Apdf(-pid, y, mu);
                 for(int i = 1; i <= nfEff; i++) {
                     if(std::abs(i) != std::abs(pid)) {
-                        fpdfqp += pdfs.at(id) -> Apdf(i, y, mu);
-                        fpdfqp += pdfs.at(id) -> Apdf(-i, y, mu);
+                        fpdfqp += pdf -> Apdf(i, y, mu);
+                        fpdfqp += pdf -> Apdf(-i, y, mu);
                     }
                 }
             } else {
@@ -915,10 +910,10 @@ namespace Beam {
             return CxFQQ + CxFQG + CxFQQB + CxFQQP;
         } else {
             if(mode == 0) {
-                fpdfg = pdfs.at(id) -> Apdf(pid, y, mu);
+                fpdfg = pdf -> Apdf(pid, y, mu);
                 for(int ipid = 1; ipid <= nfEff; ipid++) {
-                    fpdf += pdfs.at(id) -> Apdf(ipid, y, mu);
-                    fpdf += pdfs.at(id) -> Apdf(-ipid, y, mu);
+                    fpdf += pdf -> Apdf(ipid, y, mu);
+                    fpdf += pdf -> Apdf(-ipid, y, mu);
                 }
             } else {
                 std::map<int, double> hoppetOut = hoppet -> GetConvolution(y, mu, 1);
@@ -995,13 +990,13 @@ namespace Beam {
     }
 
     // Convolution of the Plus function with the PDF
-    double Convolution::SxF(int pid,double x,double mu,double z,int mode, std::thread::id id) const {
+    double Convolution::SxF(int pid,double x,double mu,double z,int mode) const {
         double fpdf1, fpdf2;
         // Choose whether to convolute with PDF or with Splitting Function and PDF
         // This is done to only have to code up the convolution function once to reduce typos
         if(mode == 0) {
-            fpdf1 = pdfs.at(id) -> Apdf(pid, x/z, mu);
-            fpdf2 = pdfs.at(id) -> Apdf(pid, x, mu);
+            fpdf1 = pdf -> Apdf(pid, x/z, mu);
+            fpdf2 = pdf -> Apdf(pid, x, mu);
         } else {
             std::map<int, double> hoppetOut = hoppet -> GetConvolution(x/z, mu, 1);
             fpdf1 = hoppetOut[pid];
@@ -1013,16 +1008,16 @@ namespace Beam {
     }
 
     // Convolution of G1 with the PDF
-    double Convolution::G1xF(int pid, double x, double mu, double z, int mode, std::thread::id) const {
+    double Convolution::G1xF(int pid, double x, double mu, double z, int mode) const {
         double fpdf, fpdfg;
         // Choose whether to convolute with PDF or with Splitting Function and PDF
         // This is done to only have to code up the convolution function once to reduce typos
         fpdf = 0;
         if(mode == 0) {
-            fpdfg = pdfs.at(mainThread) -> Apdf(0,z,mu);
+            fpdfg = pdf -> Apdf(0,z,mu);
             for(int ipid = -5; ipid < 6; ipid++) {
                 if(ipid == 0) continue;
-                fpdf += pdfs.at(mainThread) -> Apdf(ipid,z,mu);
+                fpdf += pdf -> Apdf(ipid,z,mu);
             }
         } else {
             int j = mode/10;

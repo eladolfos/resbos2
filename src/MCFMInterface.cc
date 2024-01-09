@@ -23,8 +23,6 @@ std::shared_ptr<RESBOS> CreateResbos(char* fname, size_t len) {
 
     // Setup beams
     Utility::PDF* pdf = new Utility::PDF(&settings);
-    std::map<std::thread::id, Utility::PDF*> pdfs;
-    pdfs[std::this_thread::get_id()] = pdf;
     Utility::Hoppet *hoppet = new Utility::Hoppet(pdf -> GetPDF());
 
     std::pair<Beam::Beam*, Beam::Beam*> beams = Beam::Beam::MakeBeams(
@@ -59,7 +57,7 @@ std::shared_ptr<RESBOS> CreateResbos(char* fname, size_t len) {
         Beam::Convolution *conv = new Beam::Convolution(resbos, pdf, hoppet, gridGen,
                 resbos -> GetCalculation() -> GetCOrder(), resbos -> GetCalculation() -> GetScheme(), resbos -> GetCalculation() -> GetC1(),
                 resbos -> GetCalculation() -> GetC2(), resbos -> GetCalculation() -> GetC3());
-        conv -> SetPDFs(pdfs);
+        conv -> SetPDF(pdf);
         std::vector<Conv> convEnums = {
             Conv::C1, Conv::C1P1, Conv::C1P1P1, Conv::C1P2, Conv::C2, Conv::C2P1
         };
