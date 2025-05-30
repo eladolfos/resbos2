@@ -55,7 +55,7 @@ namespace ResBos {
 
         // Find all the different types of particles
         for(size_t i = 0; i < pids.size(); ++i) {
-            if(pids[i] > 21 && pids[i] < 38) { // Find bosons
+            if(std::abs(pids[i]) > 21 && std::abs(pids[i]) < 38) { // Find bosons
                 bosons.push_back(momenta[i]);
             } else if(std::abs(pids[i]) == 11 || std::abs(pids[i]) == 13) { // Find leptons
                 leptons.push_back(momenta[i]);
