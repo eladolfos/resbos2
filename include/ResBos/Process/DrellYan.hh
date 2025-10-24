@@ -32,7 +32,7 @@ class DrellYan : public Process {
         double H2(const size_t &nf = 5) const;
         double ME(const std::vector<double>&, const std::vector<double>&) const;
         inline double GetCoupling(const double&) const { return coupling; }
-        virtual double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        virtual double CxFCxF(const double&, const double&, const double&, const size_t&, NonPertEnum) const;
         double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
                                   std::vector<FourVector>&) const;
         double GetPert(const double&, const double&, const double&, const double&, const double&,
@@ -80,7 +80,7 @@ class ZU : public DrellYan {
         inline size_t GetChannels() const { return nChannels; }
 
         // Information pertaining to the hard part and matrix element
-        virtual double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        virtual double CxFCxF(const double&, const double&, const double&, const size_t&, NonPertEnum) const;
 
     private:
         // Factory variables
@@ -106,7 +106,7 @@ class ZD : public DrellYan {
         inline size_t GetChannels() const { return nChannels; }
 
         // Information pertaining to the hard part and matrix element
-        virtual double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        virtual double CxFCxF(const double&, const double&, const double&, const size_t&, NonPertEnum) const;
 
     private:
         // Factory variables
@@ -146,7 +146,7 @@ class A0 : public Process {
         double H2(const size_t &nf = 5) const;
         double ME(const std::vector<double>&, const std::vector<double>&) const;
         double GetCoupling(const double&) const;
-        double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        double CxFCxF(const double&, const double&, const double&, const size_t&, NonPertEnum) const;
         double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
                                           std::vector<FourVector>&) const;
         double GetPert(const double&, const double&, const double&, const double&, const double&,
@@ -212,7 +212,7 @@ class Z0 : public Process {
         double H2(const size_t &nf = 5) const;
         double ME(const std::vector<double>&, const std::vector<double>&) const;
         double GetCoupling(const double&) const;
-        double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        double CxFCxF(const double&, const double&, const double&, const size_t&, NonPertEnum) const;
         double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
                                   std::vector<FourVector>&) const;
         double GetPert(const double&, const double&, const double&, const double&, const double&,

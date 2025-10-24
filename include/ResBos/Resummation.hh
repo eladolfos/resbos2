@@ -77,6 +77,9 @@ namespace ResBos {
             void SetBMax(const double &bMax_) {bMax = bMax_;}
             void SetQ0(const double &Q0_) {Q0 = Q0_;}
 
+            // Non-Perturbative TMD functions
+            double MAPTMD(int, double, double) const;
+
 #ifdef FITTING
             void ClearMap() { SudPertMap.clear(); SudPertMap.rehash(0); }
 #endif
@@ -107,19 +110,36 @@ namespace ResBos {
                 {return b/sqrt(1+pow(b/mui,2));}
             double GetA(const size_t&, const double&, const double&) const;
             double GetB(const size_t&, const double&, const double&, const double&) const;
+            
+            double GFunc(double, double, double, double) const;
 
             // Static private variables
             static constexpr double p00=1.0,p02=-1.0/9.0/2.0/(8.0*8.0),
                              p04=9.0*25.0*49.0/24.0/Utility::ipow(8.0,4);
             static constexpr double q01=-1.0/8.0,q03=9.0*25.0/6.0/Utility::ipow(8.0,3);
             static constexpr double sudErr=1E-4;
+            static constexpr double hat_z = 0.5, hat_x = 0.1;
             Utility::OgataQuad ogata;
 
         protected:
             // Protected variables
             NonPertEnum iNonPert;
             std::vector<double> g;
-            static double bMax, Q0, rerr, aerr;
+            double g2;
+
+            struct MapTMDParams {
+                double N1, N2, N3;
+                double alpha1, sigma1, lambda1;
+                double alpha2, sigma2, lambda2;
+                double alpha3, sigma3;
+            };
+            MapTMDParams ParseParams(const std::string&) const;
+            MapTMDParams mapTMDParams_d;
+            MapTMDParams mapTMDParams_db;
+            MapTMDParams mapTMDParams_u;
+            MapTMDParams mapTMDParams_ub;
+            MapTMDParams mapTMDParams_sea;
+            static double Q0, rerr, aerr;
     };
 
 }

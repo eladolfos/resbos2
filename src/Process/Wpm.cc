@@ -69,7 +69,7 @@ double Wpm::H2(const size_t &nf) const {
         + QCD::CF*static_cast<double>(nf)/864.0*(192*QCD::ZETA3+1143-152*QCD::pi2);
 }
 
-double Wpm::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode) const{
+double Wpm::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode, NonPertEnum) const{
     static double total1, total2;
     if(mode % 2 == 0) {
         total1 = 0; total2 = 0;

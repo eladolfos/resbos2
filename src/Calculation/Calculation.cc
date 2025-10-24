@@ -37,6 +37,8 @@ struct Point {
 namespace ResBos {
     using namespace QCD;
 
+    double Calculation::bMax = 1.0;
+
     Calculation::~Calculation() {
         for(auto g : grid) {
             delete g.second;

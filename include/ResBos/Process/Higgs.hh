@@ -35,7 +35,7 @@ class Higgs : public Process {
         double H2(const size_t&) const { return 0; }
         double ME(const std::vector<double>&, const std::vector<double>&) const;
         double GetCoupling(const double&) const;
-        double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        double CxFCxF(const double&, const double&, const double&, const size_t&, NonPertEnum) const;
         double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
                                   std::vector<FourVector>&) const;
         double GetPert(const double&, const double&, const double&, const double&, const double&,

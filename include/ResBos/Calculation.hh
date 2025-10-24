@@ -138,6 +138,8 @@ namespace ResBos {
             virtual std::vector<double> GetCalc(const double&, const double&, const double&) = 0;
             const bool& IncludeY() const { return includeY; }
             bool& IncludeY() { return includeY; }
+            virtual double MAPTMD(int, double, double) const { return 1.0; }
+            double GetBMax() const { return bMax; }
 
             // Grid Functions
             void GridSetup(const IO::Settings&);
@@ -159,6 +161,7 @@ namespace ResBos {
             GridType gType; 
             MapGrid3D grid;
             std::shared_ptr<ResBos> resbos;
+            static double bMax;
             bool KinCorr;
             double qMin, qMax, qTMin, qTMax, yMin, yMax;
 

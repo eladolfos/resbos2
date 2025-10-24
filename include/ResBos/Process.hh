@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 
+#include "ResBos/Enums.hh"
 #include "ResBos/Electroweak.hh"
 #include "ResBos/Enums.hh"
 #include "ResBos/Event.hh"
@@ -60,7 +61,7 @@ namespace ResBos {
             virtual double ME(const std::vector<double>&, const std::vector<double>&) const = 0;
             virtual double GetCoupling(const double&) const = 0;
             virtual double CxFCxF(const double&, const double&,
-                                  const double&, const size_t&) const = 0;
+                                  const double&, const size_t&, NonPertEnum=NonPertEnum::None) const = 0;
             virtual double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
                                               std::vector<FourVector>&) const = 0;
             virtual double GetPert(const double&, const double&, const double&,

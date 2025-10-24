@@ -25,7 +25,7 @@ class Wpm : public Process {
         double H2(const size_t &nf = 5) const;
         double ME(const std::vector<double>&, const std::vector<double>&) const;
         inline double GetCoupling(const double&) const { return coupling; }
-        double CxFCxF(const double&, const double&, const double&, const size_t&) const;
+        double CxFCxF(const double&, const double&, const double&, const size_t&, NonPertEnum) const;
         double GetPhaseSpacePoint(const std::vector<double>&, std::vector<double>&,
                                   std::vector<FourVector>&) const;
         double GetPert(const double&, const double&, const double&, const double&, const double&,

@@ -14,8 +14,7 @@ namespace ResBos {
     using namespace std::placeholders;
     REGISTER_CALC(Resummation)
 
-    // Give initial values to bMax and Q0
-    double Resummation::bMax = 0.5;
+    // Give initial values to Q0
     double Resummation::Q0 = 1.6;
     double Resummation::aerr = 1e-8;
     double Resummation::rerr = 1e-16;
@@ -37,7 +36,8 @@ namespace ResBos {
         if(GetScheme() == Scheme::CFG) {
             SetMuR(s->GetSettingDouble("muR"));
         }
-        
+       
+        // TODO: Make this easier to setup in the settings file
         std::string gees = s -> GetSettingString("g");
         std::stringstream ss(gees);
         double i;
@@ -56,6 +56,7 @@ namespace ResBos {
         else if(nonPertStr.compare("IY2") == 0) iNonPert = NonPertEnum::IY2;
         else if(nonPertStr.compare("IY6") == 0) iNonPert = NonPertEnum::IY6;
         else if(nonPertStr.compare("TMD") == 0) iNonPert = NonPertEnum::TMD;
+        else if(nonPertStr.compare("MAPTMD") == 0) iNonPert = NonPertEnum::MAPTMD;
         else if(nonPertStr.compare("None") == 0) iNonPert = NonPertEnum::None;
         else throw std::runtime_error("Process: Invalid Non-pert function choice. Valid options can be found in the manual");
         DLOG_F(INFO,"Resummation A Order: %zu", GetAOrder());
@@ -70,6 +71,15 @@ namespace ResBos {
         std::cout << GetA3(5, QCD::B0) << " " << GetA3(5, 2*QCD::B0) << " " << GetA3(5, 0.5*QCD::B0) << std::endl;
         std::cout << GetA4(5, QCD::B0) << " " << GetA4(5, 2*QCD::B0) << " " << GetA4(5, 0.5*QCD::B0) << std::endl;
         // throw;
+
+        if(iNonPert == NonPertEnum::MAPTMD) {
+            g2 = s->GetSettingDouble("g2");
+            mapTMDParams_d = ParseParams(s -> GetSettingString("NPDown"));
+            mapTMDParams_db = ParseParams(s -> GetSettingString("NPDownBar"));
+            mapTMDParams_u = ParseParams(s -> GetSettingString("NPUp"));
+            mapTMDParams_ub = ParseParams(s -> GetSettingString("NPUpBar"));
+            mapTMDParams_sea = ParseParams(s -> GetSettingString("NPSea"));
+        }
     }
 
     // Test function for obtaining b-space
@@ -199,7 +209,7 @@ namespace ResBos {
 
         double sud = Sudakov(b,Q);
         if(sud < 1E-8) return 0;
-        double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode);
+        double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,mode,iNonPert);
         return b*sud*cfcf*nonPert;
     }
 
@@ -221,7 +231,7 @@ namespace ResBos {
         const double sud = Sudakov(b,Q);
         if(sud < 1E-8) return result;
         for(size_t i = 0; i < result.size(); ++i) {
-            const double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i);
+            const double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i,iNonPert);
             result[i] = b*sud*cfcf*nonPert;
         }
         return result;
@@ -248,7 +258,7 @@ namespace ResBos {
             const double sud = Sudakov(b,Q);
             std::vector<double> store(result.size());
             for(size_t i = 0; i < result.size(); ++i) {
-                const double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i);
+                const double cfcf = resbos -> GetProcess() -> CxFCxF(mu,x1,x2,i,iNonPert);
                 result[i] = b*sud*cfcf*nonPert;
                 store[i] = b*sud*cfcf;
             }
@@ -303,6 +313,10 @@ namespace ResBos {
             case NonPertEnum::TMD:
                 exponent = -(g[0]*(1-x1)+g[1]*x1+g[2]*x1*(1-x1))*b2/sqrt(1+g[3]*pow(x1, g[4])*b2)
                            -(g[0]*(1-x2)+g[1]*x2+g[2]*x2*(1-x2))*b2/sqrt(1+g[3]*pow(x2, g[4])*b2);
+                break;
+            case NonPertEnum::MAPTMD:
+                exponent = -g2*g2*b2;
+                break;
             default:
                 throw std::runtime_error("Resummation: Invalid NonPert Function");
         }
@@ -389,4 +403,48 @@ namespace ResBos {
         return 0;
     }
 
+    double Resummation::MAPTMD(int i, double b, double x) const {
+        // TODO: Parse parameters from settings file
+        MapTMDParams params;
+        if(i == 0) throw std::runtime_error("Resummation: Invalid TMD function index");
+        else if(i == 1) params = mapTMDParams_d;
+        else if(i == 2) params = mapTMDParams_u;
+        else if(i == -1) params = mapTMDParams_db;
+        else if(i == -2) params = mapTMDParams_ub;
+        else params = mapTMDParams_sea;
+
+        double lambdasq  = params.lambda1  * params.lambda1;
+        double lambda2sq = params.lambda2 * params.lambda2;
+        double bTsq = b * b;
+
+        double g1v = GFunc(x, params.N1, params.alpha1, params.sigma1);
+        double g2v = GFunc(x, params.N2, params.alpha2, params.sigma2);
+        double g3v = GFunc(x, params.N3, params.alpha3, params.sigma3);
+
+        double term1 = g1v * exp(-g1v * bTsq / 4.0);
+        double term2 = lambdasq * g2v * g2v * (1.0 - g2v * bTsq / 4.0) * exp(-g2v * bTsq / 4.0);
+        double term3 = lambda2sq * g3v * exp(-g3v * bTsq / 4.0);
+
+        double denom = g1v + lambdasq * g2v * g2v + lambda2sq * g3v;
+        return (term1 + term2 + term3) / denom;
+    }
+
+    double Resummation::GFunc(double x, double N, double alpha, double sigma) const {
+        double alphasq = alpha * alpha;
+        return N * std::pow(x, sigma) * std::pow(1.0 - x, alphasq)
+            / (std::pow(hat_x, sigma) * std::pow(1.0 - hat_x, alphasq));
+    }
+
+    Resummation::MapTMDParams Resummation::ParseParams(const std::string &params) const {
+        MapTMDParams p;
+        std::stringstream ss(params);
+        ss >> p.N1 >> p.N2 >> p.N3
+           >> p.alpha1 >> p.alpha2 >> p.alpha3
+           >> p.sigma1 >> p.sigma2 >> p.sigma3
+           >> p.lambda1 >> p.lambda2;
+        if(ss.fail() || !ss.eof()) {
+            throw std::runtime_error("Resummation: Invalid TMD parameters format");
+        }
+        return p;
+    }
 }

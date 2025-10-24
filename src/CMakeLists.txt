@@ -42,7 +42,7 @@ target_link_libraries(resbos PRIVATE project_options project_warnings project_ad
                              PUBLIC Resbos)
 
 install(TARGETS ResbosUtilities ResbosBeam ResbosCalculation ResbosProcess
-                ResbosUser Resbos MCFMInterface resbos fmt::fmt yaml-cpp
+                ResbosUser Resbos MCFMInterface resbos yaml-cpp
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

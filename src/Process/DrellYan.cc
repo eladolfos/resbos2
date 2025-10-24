@@ -238,16 +238,27 @@ Partons DrellYan::GetPartons(const size_t &i) const {
 }
 
 double DrellYan::CxFCxF(const double &mu, const double &x1, const double &x2,
-                        const size_t &mode) const {
+                        const size_t &mode, NonPertEnum nonPert) const {
     static double total1, total2;
     if(mode % 2 == 0) {
         total1 = 0; total2 = 0;
         Partons partons = GetPartons(mode/2);
+        double nonpert1x1 = 1, nonpert2x1 = 1;
+        double nonpert1x2 = 1, nonpert2x2 = 1;
         for(auto parton : partons) {
-            total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)
-                   * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu);
-            total2 += resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)
-                   * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu);
+            if(nonPert == NonPertEnum::MAPTMD) {
+                double bs=resbos->GetCalculation()->GetC3()/mu;
+                double bMax = resbos->GetCalculation()->GetBMax();  
+                double b=bMax*bs/sqrt(bMax*bMax-bs*bs);
+                nonpert1x1 = resbos->GetCalculation()->MAPTMD(parton.first, b, x1);
+                nonpert1x2 = resbos->GetCalculation()->MAPTMD(parton.first, b, x2);
+                nonpert2x1 = resbos->GetCalculation()->MAPTMD(parton.second, b, x1);
+                nonpert2x2 = resbos->GetCalculation()->MAPTMD(parton.second, b, x2);
+            }
+            total1 += resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.first,x1,mu)*nonpert1x1
+                   * resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.second,x2,mu)*nonpert2x2;
+            total2 += resbos -> GetBeams().second -> PDF(Beam::BDF::C,parton.first,x2,mu)*nonpert1x2
+                   * resbos -> GetBeams().first -> PDF(Beam::BDF::C,parton.second,x1,mu)*nonpert2x1;
         }
         return total1 + total2;
     }
@@ -381,7 +392,7 @@ Partons ZU::GetPartons(const size_t&) const {
     return partons;
 }
 
-double ZU::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode) const {
+double ZU::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode, NonPertEnum) const {
     static double total1, total2;
     if(mode % 2 == 0) {
         total1 = 0; total2 = 0;
@@ -409,7 +420,7 @@ Partons ZD::GetPartons(const size_t&) const {
     return partons;
 }
 
-double ZD::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode) const {
+double ZD::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode, NonPertEnum) const {
     static double total1, total2;
     if(mode % 2 == 0) {
         total1 = 0; total2 = 0;

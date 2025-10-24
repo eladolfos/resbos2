@@ -100,7 +100,7 @@ Partons A0::GetPartons(const size_t&) const {
     return partons;
 }
 
-double A0::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode) const {
+double A0::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode, NonPertEnum) const {
     double total1 = 0, total2 = 0;
     Partons partons = GetPartons(mode/2);
     for(auto parton : partons) {

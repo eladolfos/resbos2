@@ -169,7 +169,7 @@ std::vector<double> ZD::GetAsym(double x1, double x2, double amu, double Qt){
 }
 
 // Calculate the convolution with collinear functions for down-type quarks
-double ZD::CxfCxf(double b, double x1, double x2, int mode) {
+double ZD::CxfCxf(double b, double x1, double x2, int mode, NonPertEnum nonPert) {
     std::map<int,double> convPart1, convPart2;
     double bs=bStar(b);
     double mu=C3/bs;
@@ -192,6 +192,12 @@ double ZD::CxfCxf(double b, double x1, double x2, int mode) {
             convPart1[-i] = SearchCxFMap(-i,x1,mu,nfEff);
             convPart2[i] = SearchCxFMap(i,x2,mu,nfEff);
             convPart2[-i] = SearchCxFMap(-i,x2,mu,nfEff);
+        }
+        if(nonPert == NonPertEnum::MAPTMD) {
+            convPart1[i] *= resbos->GetCalculation()->MAPTMD(i, b, x1);
+            convPart1[-i] *= resbos->GetCalculation()->MAPTMD(-i, b, x1);
+            convPart2[i] *= resbos->GetCalculation()->MAPTMD(i, b, x2);
+            convPart2[-i] *= resbos->GetCalculation()->MAPTMD(-i, b, x2);
         }
     }
 

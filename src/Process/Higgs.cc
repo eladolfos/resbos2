@@ -100,7 +100,7 @@ Partons Higgs::GetPartons(const size_t&) const {
     return partons;
 }
 
-double Higgs::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t&) const {
+double Higgs::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t&, NonPertEnum) const {
     double result = resbos -> GetBeams().first -> PDF(Beam::BDF::C,0,x1,mu)
                   * resbos -> GetBeams().second -> PDF(Beam::BDF::C,0,x2,mu);
     if(resbos -> GetCalculation() -> GetCOrder() > 1) {

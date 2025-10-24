@@ -84,7 +84,7 @@ Partons Z0::GetPartons(const size_t&) const {
     return partons;
 }
 
-double Z0::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode) const {
+double Z0::CxFCxF(const double &mu, const double &x1, const double &x2, const size_t &mode, NonPertEnum) const {
     static double total1, total2;
     if(mode % 2 == 0) {
         total1 = 0; total2 = 0;
