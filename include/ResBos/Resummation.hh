@@ -107,7 +107,36 @@ namespace ResBos {
             double CxFCxF(const double,const double,const double,const int) const;
             double NonPert(const double&,const double&,const double&,const double&) const;
             inline double GetBStar(const double b, const double mui=bMax) const 
-                {return b/sqrt(1+pow(b/mui,2));}
+                {
+                    if (iNonPert == NonPertEnum::MAPTMD)
+                    {
+                        // --- MAPTMD b* Prescription ---
+                        // Formula: bmax * [ (1 - exp(-bT^4/bmax^4)) / (1 - exp(-bT^4/bmin^4)) ]^(1/4)
+                        // b_min = 2 * exp(-gamma_E) / mu_f, 
+                        // ASSUME mu_f = Q0
+                        // cf. Eq. (33)--(37) in 2206.07598
+                        const double b_min = 1.12292 / Q0; 
+                        // Be safe
+                        if (b < 1e-15) 
+                        {
+                            return b_min;
+                        }
+                        else 
+                        {
+                            const double b_t_4   = pow(b, 4);
+                            const double b_max_4 = pow(mui, 4);
+                            const double b_min_4 = pow(b_min, 4);
+                            const double numerator   = 1.0 - exp(-b_t_4 / b_max_4);
+                            const double denominator = 1.0 - exp(-b_t_4 / b_min_4);
+                            return mui * pow(numerator / denominator, 0.25);
+                        }
+                    }
+                    else
+                    {
+                        // --- Default (Original) CSS b* Prescription ---
+                        return b/sqrt(1+pow(b/mui,2));
+                    }
+                }
             double GetA(const size_t&, const double&, const double&) const;
             double GetB(const size_t&, const double&, const double&, const double&) const;
             
