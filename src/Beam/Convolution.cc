@@ -58,13 +58,13 @@ namespace Beam {
             xVec.push_back(exp(-uMin-i*uStep));
         }
 
+        dtt = (log(log(pdf -> qMax()/qBase)) - t0)/(nQ-2);
         qVec.push_back(pdf -> qMin());
         for(unsigned int j = 0; j < nQ-1; ++j) {
             qVec.push_back(qBase*exp(exp(t0+j*dtt)));
         }
 
-        m_integrator = std::unique_ptr<Utility::BaseIntegrator>(
-                new Utility::DoubleExponential());
+        m_integrator = std::make_unique<Utility::DoubleExponential>();
     }
 
     // Destructor

@@ -82,10 +82,7 @@ target_include_directories(lhapdf SYSTEM INTERFACE ${LHAPDF_INCLUDE_DIR})
 target_link_libraries(lhapdf INTERFACE ${LHAPDF_LIBRARY})
 
 # Initialize Hoppet information
-add_library(hoppet INTERFACE)
-find_package(Hoppet REQUIRED)
-target_include_directories(hoppet SYSTEM INTERFACE ${Hoppet_INCLUDE_DIR})
-target_link_libraries(hoppet INTERFACE ${Hopppet_LIBRARY} gfortran)
+find_package(hoppet REQUIRED)
 
 # Check if python extension is asked for
 if(PYEXT)
@@ -140,7 +137,7 @@ option(BUILD_SHARED_LIBS "Build shared libraries where possible." ON)
 mark_as_advanced(BUILD_SHARED_LIBS)
 
 include(CMake/CPM.cmake)
-include(external)
+include(external/CMakeLists.txt)
 
 include(Resbos-tarballs)
 # include(ExternalProject)
@@ -237,7 +234,6 @@ check_cxx_compiler_flag(-fconstexpr-ops-limit=100000 has_constexpr_limit)
 add_compile_options(-fconstexpr-ops-limit=1000000000)
 # endif()
 add_subdirectory(src)
-add_subdirectory(scripts)
 if(CMAKE_BUILD_TYPE MATCHES DEBUG)
     MESSAGE(STATUS "Enabling tests")
     enable_testing()

@@ -1,14 +1,11 @@
 include(FetchContent)
 
 # fmt
-CPMFindPackage(
+CPMAddPackage(
     NAME fmt
     GIT_TAG 12.0.0
     GITHUB_REPOSITORY fmtlib/fmt
 )
-if(NOT TARGET fmt::fmt)
-add_library(fmt::fmt ALIAS fmt)
-endif()
 
 CPMAddPackage(
     NAME yaml-cpp

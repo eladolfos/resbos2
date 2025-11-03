@@ -9,7 +9,7 @@ target_sources(ResbosBeam
     Pdf.cc
     )
 target_link_libraries(ResbosBeam PRIVATE project_options project_warnings project_addons
-                                 PUBLIC ResbosUtilities lhapdf hoppet ${Hoppet_LIBRARY})
+                                 PUBLIC ResbosUtilities lhapdf hoppet::hoppet)
 
 install(TARGETS ResbosBeam
         EXPORT ResbosBeam-export

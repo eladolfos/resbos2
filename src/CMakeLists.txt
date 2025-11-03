@@ -54,16 +54,3 @@ endif(FITTING)
 if(PYEXT)
     add_subdirectory(PythonExt)
 endif(PYEXT)
-
-#include_directories(${Resbos_SOURCE_DIR}/include)
-#add_library(resbosfitlib "")
-#set_target_properties(resbosfitlib PROPERTIES DEFINE_SYMBOL FITTING)
-#include_directories(${LHAPDF_INCLUDE_DIR})
-#include_directories(${Hoppet_INCLUDE_DIR})
-#include_directories(${ROOT_INCLUDE_DIR})
-#include_directories(${YODA_INCLUDE_DIR})
-#target_link_libraries(resbosfitlib ${RESBOS_LIBRARIES} ${LHAPDF_LIBRARY} ${Hoppet_LIBRARY} gfortran)
-#target_sources(resbosfitlib
-#    PRIVATE
-#    )
-#target_include_directories(resbosfitlib PUBLIC ${Resbos_SOURCE_DIR}/include)
