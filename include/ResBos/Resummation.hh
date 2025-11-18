@@ -10,6 +10,7 @@
 #include "ResBos/Enums.hh"
 #include "ResBos/Utility.hh"
 #include "ResBos/OgataQuad.hh"
+#include "ResBos/QCDConst.hh"
 
 #ifdef FITTING
 #include "ResBos/Grid3D.hh"
@@ -106,7 +107,7 @@ namespace ResBos {
             double SudInt(const double&,const double&) const;
             double CxFCxF(const double,const double,const double,const int) const;
             double NonPert(const double&,const double&,const double&,const double&) const;
-            inline double GetBStar(const double b, const double mui=bMax) const 
+            inline double GetBStar(const double b, const double Q, const double mui=bMax) const 
                 {
                     if (iNonPert == NonPertEnum::MAPTMD)
                     {
@@ -115,7 +116,7 @@ namespace ResBos {
                         // b_min = 2 * exp(-gamma_E) / mu_f, 
                         // ASSUME mu_f = Q0
                         // cf. Eq. (33)--(37) in 2206.07598
-                        const double b_min = 1.12292 / Q0; 
+                        const double b_min = QCD::B0 / Q; 
                         // Be safe
                         if (b < 1e-15) 
                         {
