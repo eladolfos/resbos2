@@ -1,0 +1,5 @@
+mcp>=1.26
+
+[dev]
+pytest>=9
+pytest-asyncio>=1.3

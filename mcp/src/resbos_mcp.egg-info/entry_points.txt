@@ -1,0 +1,2 @@
+[console_scripts]
+resbos-mcp = resbos_mcp.server:main
